@@ -1,0 +1,3504 @@
+{
+  "about": "Every diagnostic event the Natively desktop app sends (TelemetryService.track). This file is the allowlist the app enforces (catalogueCore.mjs) and the reference for reading a customer's timeline: each event says what it tells you, each property its type and meaning. A property not listed here never leaves the app. An event whose name is not listed is still sent, marked uncatalogued: true, with the sanitizer's usual rules.",
+  "record_fields": {
+    "name": "Event name (an entry below).",
+    "timestamp": "When the app recorded it (ISO 8601, the machine clock; the server keeps its own time when the clock is far off).",
+    "sessionId": "Telemetry session: the meeting for meeting events, the answer pipeline session for answer milestones.",
+    "modeId": "Id of the active mode, when the event belongs to one.",
+    "provider": "AI or speech provider the event is about, when there is one.",
+    "durationMs": "How long the thing took, in ms. On answer milestones: time since the press.",
+    "status": "'error' or 'failed' on failures; the server sends error-shaped events to Sentry unless properties.expected is true.",
+    "meeting_id": "The meeting that was running when the event was recorded: the id the meeting is saved under (a resumed meeting keeps its id). On post_call_summary_* events, the meeting the notes are for. Absent outside a meeting.",
+    "seq": "The event's place in its launch, starting at 1. Read it with app_session_id. A missing number is an event that was lost (diagnostics_dropped says how many and why, when the app dropped it itself)."
+  },
+  "batch_fields": {
+    "app_session_id": "One launch of the app (a random id made at start; the same id is on that launch's funnel events). Absent on events saved by a version from before it existed.",
+    "app_version": "Version of the app that recorded the events.",
+    "platform": "Operating system: 'darwin' (macOS), 'win32' (Windows) or 'linux'.",
+    "os_version": "The system's release number as Node reports it: the Darwin kernel version on macOS, '10.0.<build>' on Windows.",
+    "arch": "Processor type the app was built for: 'arm64' or 'x64'.",
+    "build": "'release', or 'dev' for an unpackaged run or a package built with NATIVELY_DEV_BUILD=1 (never a customer)."
+  },
+  "reserved_fields": {
+    "expected": {
+      "type": "boolean",
+      "meaning": "true: a failure the app expects (a denied permission, a shortcut another app holds, a mistyped key). The server keeps it out of Sentry. Set by an entry flag or by the caller for one event."
+    },
+    "uncatalogued": {
+      "type": "boolean",
+      "meaning": "true: the event name is not in this file, so its properties were not checked against an entry. Add the entry."
+    }
+  },
+  "entry_flags": {
+    "expected": "Every event of this name is an expected failure (properties.expected = true).",
+    "relay": "false: kept in the local log (logs/telemetry.jsonl) only, never sent.",
+    "routine": "A frequent event: at most 150 a day per install are sent (all routine names together), and it is the first kind dropped when the queue is full. One that reports a failure is not limited."
+  },
+  "field_keys": {
+    "type": "'string', 'number' or 'boolean'; a value of another type is dropped.",
+    "meaning": "What the value tells you.",
+    "values": "The only values accepted; any other is dropped.",
+    "list": "true: an array of that type, sent joined with commas (at most 20 items)."
+  },
+  "events": [
+    {
+      "name": "app_start",
+      "tells": "The app started and telemetry was set up: one per launch. A launch with no app_start after it never got this far.",
+      "fields": {
+        "platform": {
+          "type": "string",
+          "meaning": "Operating system: 'darwin' (macOS), 'win32' (Windows) or 'linux'."
+        },
+        "release": {
+          "type": "string",
+          "meaning": "App version of this launch (for example 3.3.2)."
+        }
+      }
+    },
+    {
+      "name": "update_error",
+      "tells": "The auto-updater reported an error while checking for, downloading or installing an update. Type and code only, no message.",
+      "fields": {
+        "error_type": {
+          "type": "string",
+          "meaning": "Error class from electron-updater (for example 'Error', 'HttpError')."
+        },
+        "code": {
+          "type": "string",
+          "meaning": "The error's code when it has one (for example 'ERR_UPDATER_LATEST_VERSION_NOT_FOUND', 'ENOTFOUND'), else empty."
+        },
+        "platform": {
+          "type": "string",
+          "meaning": "Operating system: 'darwin' (macOS), 'win32' (Windows) or 'linux'."
+        }
+      }
+    },
+    {
+      "name": "main_error",
+      "tells": "A main-process error the code did not catch: an uncaught exception (the app exits after it) or an unhandled promise rejection (the app keeps running). Type, code and our stack frames, no message.",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "meaning": "'uncaught_exception' or 'unhandled_rejection'."
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "Error class (for example 'TypeError'), or the JS type when something other than an Error was thrown."
+        },
+        "code": {
+          "type": "string",
+          "meaning": "The error's code (for example 'ENOENT', 'ERR_...'), else empty."
+        },
+        "frames": {
+          "type": "string",
+          "meaning": "Up to five stack frames as file:line, nearest first, joined by ' < '. A packaged app names its bundle files (main.js), not source files."
+        }
+      }
+    },
+    {
+      "name": "renderer_error",
+      "tells": "A window's own code failed: a React render error the window's error boundary caught (the window then shows its 'crashed' card), or an error or promise rejection nothing in the window caught. At most 10 a launch across all windows, and the same error (type, message and place) once. The window says which part of the app it was. error_message never quotes what the window was working on: every quoted span is replaced by \"…\" and nothing after a JSON position is kept, so a parse error of an answer reads 'Unexpected token \"…\", \"…\" is not valid JSON'.",
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "'boundary' (React's error boundary caught a render error), 'onerror' (an error nothing caught) or 'unhandledrejection' (a promise rejection nothing handled).",
+          "values": [
+            "boundary",
+            "onerror",
+            "unhandledrejection"
+          ]
+        },
+        "window": {
+          "type": "string",
+          "meaning": "Which window, taken from the window's own page, never from what it sent: 'launcher' (the main window, also Settings), 'overlay' (the meeting overlay), 'overlay-pill' and 'overlay-toggle' (its small controls), 'settings' (the quick-toggles panel), 'model-selector', 'cropper' (the screenshot area picker), 'notes', or 'other' for a window this version does not list.",
+          "values": [
+            "launcher",
+            "overlay",
+            "overlay-pill",
+            "overlay-toggle",
+            "settings",
+            "model-selector",
+            "cropper",
+            "notes",
+            "other"
+          ]
+        },
+        "component": {
+          "type": "string",
+          "meaning": "The nearest React component in the error boundary's component stack (for example 'AnswerCard'), only when its name reads as an identifier; never a prop or a text. A packaged app's code is minified, so there it can be a short made-up name ('Xt')."
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "Class of the error that was thrown (for example 'TypeError', 'SyntaxError'), or the JS type ('string', 'object', 'undefined') when something other than an error was thrown; then error_message is empty, because a thrown text would be the content itself."
+        },
+        "error_message": {
+          "type": "string",
+          "meaning": "The first line of the error in its own words with every quoted span replaced by \"…\", nothing after a JSON position, the value V8 prints without quotes in a few messages (BigInt, RegExp, Intl, 'in', structuredClone) replaced too, and paths, emails, keys, hosts and queries removed; at most 300 characters. A property name V8 quotes in \"Cannot read properties of undefined (reading 'x')\" stays, because it is code."
+        },
+        "error_where": {
+          "type": "string",
+          "meaning": "Where in our code it was thrown, as file:line. In development the source file (AnswerCard.tsx:41); a packaged app names its minified bundle (index-abc123.js:1), whose line says little."
+        }
+      }
+    },
+    {
+      "name": "resource_summary",
+      "tells": "How much memory and CPU the whole app used (every process together: main, GPU, each window, helpers), read every 30 s by the stability heartbeat. scope 'meeting': one when a meeting ends, also when the app quits, restarts or Windows ends the session during it. scope 'run': one when the app quits, restarts or Windows ends the session. A meeting shorter than 30 s has samples: 0 and no numbers. Read it with memory_high when a user says the app or the computer got slow.",
+      "fields": {
+        "scope": {
+          "type": "string",
+          "meaning": "'meeting' (from the meeting's start to its end; the record's meeting_id says which) or 'run' (from the app's start to its exit).",
+          "values": [
+            "meeting",
+            "run"
+          ]
+        },
+        "mem_peak_mb": {
+          "type": "number",
+          "meaning": "The highest memory reading of the scope, in MB: the working sets (memory in physical RAM) of all the app's processes added up. Shared memory is counted in each process, so it reads somewhat higher than the system's own total."
+        },
+        "mem_mean_mb": {
+          "type": "number",
+          "meaning": "The mean of the memory readings of the scope, in MB, counted as for mem_peak_mb."
+        },
+        "cpu_peak_pct": {
+          "type": "number",
+          "meaning": "The highest CPU reading of the scope: the CPU use of all the app's processes added up, each as a share of the whole machine (all its cores together) averaged over the time since the reading before (usually 30 s). It stays at or under about 100: 100 is every core busy, and 25 on an 8-core machine means about two cores busy."
+        },
+        "cpu_mean_pct": {
+          "type": "number",
+          "meaning": "The mean of the CPU readings of the scope, counted as for cpu_peak_pct (a share of the whole machine, at or under about 100)."
+        },
+        "samples": {
+          "type": "number",
+          "meaning": "How many 30 s readings the numbers come from. 0: none (a meeting shorter than one reading, or an exit before the first); then the other numbers are absent."
+        }
+      }
+    },
+    {
+      "name": "memory_high",
+      "tells": "The whole app (every process together) used more than 1,536 MB of memory at a 30 s reading. Once a run, at the first reading past it; resource_summary has the peak. The record's meeting_id says whether a meeting was running.",
+      "fields": {
+        "mem_mb": {
+          "type": "number",
+          "meaning": "The reading that passed 1,536 MB: the working sets of all the app's processes added up, in MB."
+        }
+      }
+    },
+    {
+      "name": "diagnostics_dropped",
+      "tells": "The app dropped some of its own diagnostics before sending them, so this customer's timeline has gaps. One event per reason, with the next batch after it happened; the missing seq numbers show where.",
+      "fields": {
+        "count": {
+          "type": "number",
+          "meaning": "How many events were dropped for this reason since the last report."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'queue_full': more events waited than the app keeps (3,000; a long meeting or a long time offline), routine ones dropped first and failures last. 'daily_budget': this install had already sent its 150 routine events of the day. 'send_refused': our server refused the batch they were in (an install token it did not accept three times, or a batch it can never take). Being offline or the server being down drops nothing by itself.",
+          "values": ["queue_full", "daily_budget", "send_refused"]
+        }
+      }
+    },
+    {
+      "name": "credential_storage_status",
+      "tells": "Whether the OS can keep saved keys (Keychain on macOS, DPAPI on Windows, a keyring on Linux): sent at startup and again when saving a speech key failed. Keys stored in the app's own encrypted file instead mean the OS store was missing or unreadable.",
+      "fields": {
+        "phase": {
+          "type": "string",
+          "meaning": "'startup' or 'stt_save_failed'."
+        },
+        "available": {
+          "type": "boolean",
+          "meaning": "The OS secure storage can encrypt (safeStorage.isEncryptionAvailable)."
+        },
+        "platform": {
+          "type": "string",
+          "meaning": "Operating system: 'darwin' (macOS), 'win32' (Windows) or 'linux'."
+        },
+        "packaged": {
+          "type": "boolean",
+          "meaning": "A packaged build (false for a dev run)."
+        },
+        "mode": {
+          "type": "string",
+          "meaning": "Where keys are actually written: 'keyring' (the OS store) or 'fallback' (the app's own encrypted file)."
+        },
+        "usedFallback": {
+          "type": "boolean",
+          "meaning": "Keys go to the app's encrypted fallback file."
+        },
+        "storesAmbiguous": {
+          "type": "boolean",
+          "meaning": "Both stores hold keys and neither is provably newer."
+        },
+        "keyIdentity": {
+          "type": "string",
+          "meaning": "Whether the OS store's encryption key is the one that wrote the saved keys: 'same', 'different' or 'unknown'."
+        },
+        "keyIdentityMismatch": {
+          "type": "boolean",
+          "meaning": "The OS store handed over a different key than the one that encrypted the saved keys (saved keys cannot be read)."
+        },
+        "keyringUnreadable": {
+          "type": "boolean",
+          "meaning": "The OS store refused to decrypt what it holds."
+        },
+        "backend": {
+          "type": "string",
+          "meaning": "Linux only: the storage backend ('basic_text' means no keyring; 'gnome_libsecret', 'kwallet...' mean one exists)."
+        }
+      }
+    },
+    {
+      "name": "meeting_start",
+      "tells": "A meeting started (Start pressed, or a saved meeting resumed). The record's sessionId is the meeting's telemetry session.",
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "hasMetadata": {
+          "type": "boolean",
+          "meaning": "The meeting started with metadata attached (for example a calendar event)."
+        }
+      }
+    },
+    {
+      "name": "meeting_stop",
+      "tells": "A meeting ended. Sent when Stop is pressed, before teardown, so a crash in teardown still leaves it; sent a second time with persisted false when the meeting was not saved.",
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "persisted": {
+          "type": "boolean",
+          "meaning": "false: the meeting was not saved (no notes, no history row)."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Why it was not saved: 'do_not_persist' (the user's retention setting or the meeting's do-not-save toggle)."
+        },
+        "durationMs": {
+          "type": "number",
+          "meaning": "How long the unsaved meeting ran, in ms."
+        }
+      }
+    },
+    {
+      "name": "post_call_summary_started",
+      "tells": "After a meeting, writing its notes (title, summary, action items) started.",
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "transcriptSegmentCount": {
+          "type": "number",
+          "meaning": "Transcript lines the notes are written from."
+        },
+        "durationMs": {
+          "type": "number",
+          "meaning": "How long the meeting ran, in ms."
+        }
+      }
+    },
+    {
+      "name": "post_call_summary_skipped",
+      "tells": "After a meeting, no notes were written because no transcript line could be used (for example a meeting that captured no audio). Nothing was sent to the AI.",
+      "fields": {
+        "reason": {
+          "type": "string",
+          "meaning": "'NO_MEMORY_ELIGIBLE_TRANSCRIPT'."
+        },
+        "transcriptSegmentCount": {
+          "type": "number",
+          "meaning": "Transcript lines the meeting had (none usable)."
+        },
+        "meetingSummaryCalls": {
+          "type": "number",
+          "meaning": "AI calls made for notes (0)."
+        },
+        "ragChunks": {
+          "type": "number",
+          "meaning": "Passages indexed for search (0)."
+        },
+        "embeddings": {
+          "type": "number",
+          "meaning": "Embeddings made (0)."
+        },
+        "hindsightQueued": {
+          "type": "boolean",
+          "meaning": "Queued for long-term memory (false)."
+        }
+      }
+    },
+    {
+      "name": "post_call_summary_completed",
+      "tells": "After a meeting, its notes were written. The record's durationMs is how long writing them took.",
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "actionItemCount": {
+          "type": "number",
+          "meaning": "Action items in the notes."
+        },
+        "coachingInsightCount": {
+          "type": "number",
+          "meaning": "Coaching insights in the notes."
+        },
+        "sectionsCount": {
+          "type": "number",
+          "meaning": "Sections in the notes."
+        },
+        "schemaVersion": {
+          "type": "number",
+          "meaning": "Version of the notes format."
+        },
+        "v3Used": {
+          "type": "boolean",
+          "meaning": "The newer notes pipeline wrote them."
+        },
+        "chunkCount": {
+          "type": "number",
+          "meaning": "Transcript chunks the pipeline split the meeting into."
+        },
+        "summaryStrategy": {
+          "type": "string",
+          "meaning": "How the notes were written: 'direct', 'map_reduce' (long meetings, in parts), 'long_context' or 'fallback'."
+        },
+        "transcriptCoveragePercent": {
+          "type": "number",
+          "meaning": "Share of the transcript the notes drew on, 0 to 100."
+        }
+      }
+    },
+    {
+      "name": "post_call_summary_failed",
+      "tells": "After a meeting, writing its notes failed. The record's durationMs is how long it ran before failing.",
+      "fields": {
+        "errorClass": {
+          "type": "string",
+          "meaning": "JS class of the error (for example 'Error', 'TypeError', 'AbortError')."
+        }
+      }
+    },
+    {
+      "name": "mode_switched",
+      "tells": "The user changed the active mode or cleared it. The record's modeId is the new mode.",
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "cleared": {
+          "type": "boolean",
+          "meaning": "true: no mode is active now."
+        }
+      }
+    },
+    {
+      "name": "dynamic_action_detected",
+      "tells": "A Dynamic Action (a suggested next step, such as answering a pricing objection) was detected in the meeting and shown.",
+      "fields": {
+        "actionId": {
+          "type": "string",
+          "meaning": "Id of the action: joins detected, accepted and dismissed."
+        },
+        "actionType": {
+          "type": "string",
+          "meaning": "Kind of action (for example 'pricing_objection', 'competitor_mention', 'behavioral_question')."
+        },
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "confidence": {
+          "type": "number",
+          "meaning": "How sure the detector was, 0 to 1."
+        },
+        "priority": {
+          "type": "number",
+          "meaning": "Priority the detector gave it (higher shows first)."
+        }
+      }
+    },
+    {
+      "name": "dynamic_action_accepted",
+      "tells": "The user accepted a Dynamic Action; the app then asks the AI with its instruction.",
+      "fields": {
+        "actionId": {
+          "type": "string",
+          "meaning": "Id of the action, as on its detected event."
+        },
+        "actionType": {
+          "type": "string",
+          "meaning": "Kind of action, as on its detected event."
+        },
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        }
+      }
+    },
+    {
+      "name": "dynamic_action_dismissed",
+      "tells": "The user dismissed a Dynamic Action.",
+      "fields": {
+        "actionId": {
+          "type": "string",
+          "meaning": "Id of the action, as on its detected event."
+        }
+      }
+    },
+    {
+      "name": "stt_error",
+      "tells": "Speech to text failed on one channel. Sent once per streak for a drop the app reconnects from, and every time for an error that stops speech (the key refused, the plan's speech used up, the on-device engine unavailable). The record's provider is the speech provider: 'custom' for a server at an address the user typed, 'local-whisper' or 'apple-speech' for a model on this computer, 'unknown' for an id this version does not know. stt_reconnect counts every drop with its reason, stt_failover says who took over.",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "meaning": "The app's verdict: 'retry' (a drop it reconnects from), 'auth' (the provider refused the key), 'quota' (speech minutes used up) or 'local_unavailable' (the on-device engine could not start)."
+        },
+        "http_status": {
+          "type": "number",
+          "meaning": "The provider's HTTP status, 0 when there was none."
+        },
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from system audio).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "meaning": "The error's code when it has one, else empty. For speech the user runs themselves (a local model, their own server) only a code from a fixed list is kept."
+        },
+        "streak": {
+          "type": "number",
+          "meaning": "Errors in a row on this channel before this one (0 = the first)."
+        }
+      }
+    },
+    {
+      "name": "relay_session_resolved",
+      "tells": "Natively speech: the server picked a regional speech relay for this session.",
+      "fields": {
+        "region": {
+          "type": "string",
+          "meaning": "Region of the speech relay the server picked (for example 'us', 'eu', 'in'), or 'railway' for the main server."
+        },
+        "hadFallback": {
+          "type": "boolean",
+          "meaning": "The session came with a second relay to fall back to."
+        }
+      }
+    },
+    {
+      "name": "relay_selected",
+      "tells": "Natively speech: which speech connection the app will open first.",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "meaning": "Which rung of the speech connection chain: 'relay' (the regional relay), 'alternate' (a second relay) or 'railway' (the main server)."
+        },
+        "region": {
+          "type": "string",
+          "meaning": "Region of the speech relay the server picked (for example 'us', 'eu', 'in'), or 'railway' for the main server."
+        }
+      }
+    },
+    {
+      "name": "relay_connected",
+      "tells": "Natively speech: the speech connection opened and the server accepted it.",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "meaning": "Which rung of the speech connection chain: 'relay' (the regional relay), 'alternate' (a second relay) or 'railway' (the main server)."
+        },
+        "region": {
+          "type": "string",
+          "meaning": "Region of the speech relay the server picked (for example 'us', 'eu', 'in'), or 'railway' for the main server."
+        },
+        "firstConnectMs": {
+          "type": "number",
+          "meaning": "Milliseconds from starting to connect to the connection being accepted."
+        }
+      }
+    },
+    {
+      "name": "relay_failed",
+      "tells": "Natively speech: a speech connection closed, or the relay refused the session token. Two failures on one relay (or one token refusal) move the app to the next rung.",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "meaning": "Which rung of the speech connection chain: 'relay' (the regional relay), 'alternate' (a second relay) or 'railway' (the main server)."
+        },
+        "closeCode": {
+          "type": "number",
+          "meaning": "WebSocket close code (for example 1006 for a dropped connection), when the connection closed."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'close' (the connection closed) or 'token_fatal' (the relay refused the session token)."
+        }
+      }
+    },
+    {
+      "name": "relay_fallback_used",
+      "tells": "Natively speech: the app moved to the next speech connection after failures.",
+      "fields": {
+        "fromKind": {
+          "type": "string",
+          "meaning": "The rung it left: 'relay', 'alternate' or 'railway'."
+        },
+        "toKind": {
+          "type": "string",
+          "meaning": "The rung it moved to: 'relay', 'alternate' or 'railway'."
+        }
+      }
+    },
+    {
+      "name": "first_transcript_latency_bucket",
+      "tells": "Natively speech: time from opening the speech connection to the first transcript of the session, in buckets.",
+      "fields": {
+        "bucket": {
+          "type": "string",
+          "meaning": "'<500', '<1000', '<2000', '<4000' or '>=4000' (milliseconds)."
+        },
+        "kind": {
+          "type": "string",
+          "meaning": "Which rung of the speech connection chain: 'relay' (the regional relay), 'alternate' (a second relay) or 'railway' (the main server)."
+        }
+      }
+    },
+    {
+      "name": "stt_relay_disabled_flag_off",
+      "tells": "Natively speech: regional relays are off for this key, so the app connected straight to the main server. Once per speech session.",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "Which audio: 'mic' (the user's microphone) or 'system' (the other side)."
+        }
+      }
+    },
+    {
+      "name": "llm_first_token_latency",
+      "tells": "An AI stream gave its first token but no end time was recorded (a normal or cold-start sample).",
+      "relay": false,
+      "fields": {
+        "provider": {
+          "type": "string",
+          "meaning": "AI provider id that served the stream (for example natively, gemini, openai, anthropic, groq, ollama, custom)."
+        },
+        "model": {
+          "type": "string",
+          "meaning": "Model id the request was sent to. 'custom' for an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama); an Ollama model is named only when it is one the app itself suggests."
+        },
+        "route": {
+          "type": "string",
+          "meaning": "How the request was routed: 'server_cascade' (Natively's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
+        },
+        "workload": {
+          "type": "string",
+          "meaning": "Size class of the input: 'small', 'medium', 'large' or 'vision'."
+        },
+        "sample_class": {
+          "type": "string",
+          "meaning": "What kind of sample this was: 'normal' and 'cold_start' are real latency; 'timeout', 'stall', 'rate_limit', 'server_error', 'client_error', 'connection_failure', 'user_cancelled', 'network_switch', 'app_resumed', 'calibration' and 'unknown' say why it is not."
+        },
+        "input_tokens": {
+          "type": "number",
+          "meaning": "Input tokens the route reported (0 when unknown)."
+        },
+        "output_tokens": {
+          "type": "number",
+          "meaning": "Output tokens the route reported (0 when unknown)."
+        },
+        "ttft_ms": {
+          "type": "number",
+          "meaning": "Milliseconds from sending the request to the first token (-1 when no token came)."
+        },
+        "interface_class": {
+          "type": "string",
+          "meaning": "Network interface class at the time ('wifi', 'ethernet', 'cellular', 'unknown'...), never a network name."
+        }
+      }
+    },
+    {
+      "name": "llm_completed",
+      "tells": "An AI stream finished normally: time to first token and total time.",
+      "relay": false,
+      "fields": {
+        "provider": {
+          "type": "string",
+          "meaning": "AI provider id that served the stream (for example natively, gemini, openai, anthropic, groq, ollama, custom)."
+        },
+        "model": {
+          "type": "string",
+          "meaning": "Model id the request was sent to. 'custom' for an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama); an Ollama model is named only when it is one the app itself suggests."
+        },
+        "route": {
+          "type": "string",
+          "meaning": "How the request was routed: 'server_cascade' (Natively's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
+        },
+        "workload": {
+          "type": "string",
+          "meaning": "Size class of the input: 'small', 'medium', 'large' or 'vision'."
+        },
+        "sample_class": {
+          "type": "string",
+          "meaning": "What kind of sample this was: 'normal' and 'cold_start' are real latency; 'timeout', 'stall', 'rate_limit', 'server_error', 'client_error', 'connection_failure', 'user_cancelled', 'network_switch', 'app_resumed', 'calibration' and 'unknown' say why it is not."
+        },
+        "input_tokens": {
+          "type": "number",
+          "meaning": "Input tokens the route reported (0 when unknown)."
+        },
+        "output_tokens": {
+          "type": "number",
+          "meaning": "Output tokens the route reported (0 when unknown)."
+        },
+        "ttft_ms": {
+          "type": "number",
+          "meaning": "Milliseconds from sending the request to the first token (-1 when no token came)."
+        },
+        "interface_class": {
+          "type": "string",
+          "meaning": "Network interface class at the time ('wifi', 'ethernet', 'cellular', 'unknown'...), never a network name."
+        },
+        "total_ms": {
+          "type": "number",
+          "meaning": "Milliseconds from sending the request to the last token."
+        }
+      }
+    },
+    {
+      "name": "provider_error",
+      "tells": "An AI request failed. From the text race: every provider failed (stage 'race_exhausted') and the app fell back to Gemini. From the performance recorder: a stream that ended without a usable answer, and sample_class says how.",
+      "fields": {
+        "path": {
+          "type": "string",
+          "meaning": "'text': the typed-question race."
+        },
+        "stage": {
+          "type": "string",
+          "meaning": "'race_exhausted': every provider in the race failed."
+        },
+        "provider": {
+          "type": "string",
+          "meaning": "AI provider id that served the stream (for example natively, gemini, openai, anthropic, groq, ollama, custom)."
+        },
+        "model": {
+          "type": "string",
+          "meaning": "Model id the request was sent to. 'custom' for an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama); an Ollama model is named only when it is one the app itself suggests."
+        },
+        "route": {
+          "type": "string",
+          "meaning": "How the request was routed: 'server_cascade' (Natively's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
+        },
+        "workload": {
+          "type": "string",
+          "meaning": "Size class of the input: 'small', 'medium', 'large' or 'vision'."
+        },
+        "sample_class": {
+          "type": "string",
+          "meaning": "What kind of sample this was: 'normal' and 'cold_start' are real latency; 'timeout', 'stall', 'rate_limit', 'server_error', 'client_error', 'connection_failure', 'user_cancelled', 'network_switch', 'app_resumed', 'calibration' and 'unknown' say why it is not."
+        },
+        "input_tokens": {
+          "type": "number",
+          "meaning": "Input tokens the route reported (0 when unknown)."
+        },
+        "output_tokens": {
+          "type": "number",
+          "meaning": "Output tokens the route reported (0 when unknown)."
+        },
+        "ttft_ms": {
+          "type": "number",
+          "meaning": "Milliseconds from sending the request to the first token (-1 when no token came)."
+        },
+        "interface_class": {
+          "type": "string",
+          "meaning": "Network interface class at the time ('wifi', 'ethernet', 'cellular', 'unknown'...), never a network name."
+        }
+      }
+    },
+    {
+      "name": "provider_race_started",
+      "tells": "A typed question raced several AI providers for the first token.",
+      "relay": false,
+      "fields": {
+        "candidates": {
+          "type": "string",
+          "meaning": "Provider ids in the race, healthiest first.",
+          "list": true
+        },
+        "path": {
+          "type": "string",
+          "meaning": "Which question path raced: 'text' (a typed question)."
+        }
+      }
+    },
+    {
+      "name": "provider_race_won",
+      "tells": "One provider gave the first real token in the race and its answer was used. The record's provider is the winner.",
+      "relay": false,
+      "fields": {
+        "path": {
+          "type": "string",
+          "meaning": "Which question path raced: 'text' (a typed question)."
+        },
+        "ttftMs": {
+          "type": "number",
+          "meaning": "Milliseconds from the race start to the first token."
+        }
+      }
+    },
+    {
+      "name": "rag_query",
+      "tells": "A question searched the active mode's reference files.",
+      "relay": false,
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "fileCount": {
+          "type": "number",
+          "meaning": "Reference files in the mode."
+        }
+      }
+    },
+    {
+      "name": "rag_hit",
+      "tells": "The mode's file search found passages by hybrid (vector plus keyword) search.",
+      "relay": false,
+      "fields": {
+        "chunkCount": {
+          "type": "number",
+          "meaning": "Number of passages the search found."
+        },
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        }
+      }
+    },
+    {
+      "name": "rag_lexical_fallback",
+      "tells": "The mode's file search used keyword search only: vector search was unavailable or failed (reason says which), or hybrid search came back empty. At most once a minute per mode and reason from the retriever.",
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "chunkCount": {
+          "type": "number",
+          "meaning": "Passages found by keyword search."
+        },
+        "fileCount": {
+          "type": "number",
+          "meaning": "Reference files in the mode."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'embedding_unavailable' (the embedding model is not ready), 'hybrid_threw' (vector search failed) or 'db_unavailable'."
+        },
+        "candidateCount": {
+          "type": "number",
+          "meaning": "Passages keyword search considered."
+        },
+        "queryTokenCount": {
+          "type": "number",
+          "meaning": "Words in the search query (a count, never the words)."
+        },
+        "errorClass": {
+          "type": "string",
+          "meaning": "JS class of the error when vector search failed."
+        },
+        "testRunId": {
+          "type": "string",
+          "meaning": "Test runs only (NATIVELY_TELEMETRY_TEST_RUN_ID); never set in production."
+        }
+      }
+    },
+    {
+      "name": "rag_miss",
+      "tells": "The mode's file search found nothing for the question.",
+      "relay": false,
+      "fields": {
+        "modeTemplateType": {
+          "type": "string",
+          "meaning": "Template the active mode is built on: 'general', 'looking-for-work', 'sales', 'recruiting', 'team-meet', 'lecture', 'technical-interview' or 'seminar' (a custom mode has one too); the mode's own id is the record's modeId."
+        },
+        "fileCount": {
+          "type": "number",
+          "meaning": "Reference files in the mode."
+        }
+      }
+    },
+    {
+      "name": "rag_confidence",
+      "tells": "How sure the mode's file search was of its best passages for one question.",
+      "relay": false,
+      "fields": {
+        "lowConfidence": {
+          "type": "boolean",
+          "meaning": "The results were weak."
+        },
+        "reasons": {
+          "type": "string",
+          "meaning": "Why: 'weak_top', 'flat_margin', 'thin_results', 'lexical_degraded', 'no_candidates'.",
+          "list": true
+        },
+        "topScore": {
+          "type": "number",
+          "meaning": "Score of the best passage (rounded to 0.001)."
+        },
+        "margin": {
+          "type": "number",
+          "meaning": "Score gap between the best two passages."
+        },
+        "clearedCount": {
+          "type": "number",
+          "meaning": "Passages above the cut."
+        },
+        "candidateCount": {
+          "type": "number",
+          "meaning": "Passages considered."
+        },
+        "queryTokenCount": {
+          "type": "number",
+          "meaning": "Words in the query (a count)."
+        },
+        "usedFallback": {
+          "type": "boolean",
+          "meaning": "Keyword search only."
+        },
+        "testRunId": {
+          "type": "string",
+          "meaning": "Test runs only (NATIVELY_TELEMETRY_TEST_RUN_ID); never set in production."
+        }
+      }
+    },
+    {
+      "name": "rag_rerank_unavailable",
+      "tells": "The on-device reranker that orders found passages could not run, so passages kept their search order. At most once a minute.",
+      "fields": {
+        "reason": {
+          "type": "string",
+          "meaning": "'not_cached' (the model is not downloaded), 'load_failed' or 'unknown'."
+        },
+        "modeId": {
+          "type": "string",
+          "meaning": "Always 'unknown' here (the retriever does not know the mode)."
+        },
+        "chunkCount": {
+          "type": "number",
+          "meaning": "Passages that were left in search order."
+        }
+      }
+    },
+    {
+      "name": "rerank_request",
+      "tells": "A hosted reranker (a provider set in Settings > Reranker, or a custom endpoint) was called to order found passages.",
+      "fields": {
+        "provider": {
+          "type": "string",
+          "meaning": "Hosted reranker provider id."
+        },
+        "model": {
+          "type": "string",
+          "meaning": "Reranker model id; 'custom' for a reranker at an address the user typed in."
+        },
+        "requestLatencyMs": {
+          "type": "number",
+          "meaning": "Milliseconds for the request, network included."
+        },
+        "candidateCount": {
+          "type": "number",
+          "meaning": "Passages sent to be ordered (a count, never their text)."
+        },
+        "ok": {
+          "type": "boolean",
+          "meaning": "The reranker answered with an order."
+        },
+        "failure": {
+          "type": "string",
+          "meaning": "Why it failed: 'no-api-key', 'no-model', 'auth', 'insufficient-credits', 'model-unavailable', 'rate-limited', 'timeout', 'server-error', 'malformed-response' or 'network'."
+        },
+        "costUsd": {
+          "type": "number",
+          "meaning": "Cost the provider reported, in US dollars."
+        },
+        "httpStatus": {
+          "type": "number",
+          "meaning": "The provider's HTTP status."
+        }
+      }
+    },
+    {
+      "name": "extension_rerank",
+      "tells": "The reranker registry ordered found passages with an extension or hosted reranker; fallback true means it gave no usable order, and reason says why.",
+      "fields": {
+        "provider": {
+          "type": "string",
+          "meaning": "Kind of reranker: 'openrouter' (hosted) or 'extension'."
+        },
+        "rerankerId": {
+          "type": "string",
+          "meaning": "Id of the reranker that was used; 'custom' for an extension the user installed from a folder of their own."
+        },
+        "candidateCount": {
+          "type": "number",
+          "meaning": "Number of passages it ordered."
+        },
+        "latencyMs": {
+          "type": "number",
+          "meaning": "Milliseconds the ordering took."
+        },
+        "fallback": {
+          "type": "boolean",
+          "meaning": "The chosen reranker gave no usable order, so its order was not used; reason says why."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Why, on a fallback: 'no_candidates' (nothing to order), 'no_extension_source' (the extension system was not available), 'timeout' (no answer in time), 'no_ranking' (it answered without an order), 'invalid_ranking' (its order was incomplete or malformed) or 'error' (it failed, or could not be loaded: see the error fields).",
+          "values": [
+            "no_candidates",
+            "no_extension_source",
+            "timeout",
+            "no_ranking",
+            "invalid_ranking",
+            "error"
+          ]
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "Class of the error that was thrown (for example 'TypeError', 'AbortError'), or the JS type when something other than an error was thrown."
+        },
+        "error_code": {
+          "type": "string",
+          "meaning": "The error's own code when it has one (for example 'ECONNREFUSED', 'ENOENT'). For a reranker the user runs, only a code the app knows."
+        },
+        "error_message": {
+          "type": "string",
+          "meaning": "The error in its own words, with paths, emails, keys, hosts and queries removed, at most 300 characters. For a reranker the user runs or made themselves nothing it said is sent: only 'custom: error' or 'extension: error', with the HTTP status."
+        },
+        "error_where": {
+          "type": "string",
+          "meaning": "Where in our code it was thrown, as file:line. A packaged app names its bundle file (main.js), not the source file."
+        },
+        "http_status": {
+          "type": "number",
+          "meaning": "HTTP status the error carried, when it came from a web request."
+        }
+      }
+    },
+    {
+      "name": "doc_grounded_hybrid_timeout",
+      "tells": "A typed question in a mode that answers from its documents: hybrid search of the mode's files ran past its time budget, so the answer used keyword search only.",
+      "fields": {
+        "budgetMs": {
+          "type": "number",
+          "meaning": "The time budget, in ms."
+        },
+        "forceDocumentGrounding": {
+          "type": "boolean",
+          "meaning": "The mode answers only from its documents."
+        }
+      }
+    },
+    {
+      "name": "pi_doc_grounded_retrieval_summary",
+      "tells": "What document search gave a typed question in a mode that answers from its documents: how it searched and how much evidence reached the AI.",
+      "relay": false,
+      "fields": {
+        "documentGroundedCustomModeActive": {
+          "type": "boolean",
+          "meaning": "A custom mode that answers from its documents is active."
+        },
+        "forceDocumentGrounding": {
+          "type": "boolean",
+          "meaning": "The answer may use only the documents."
+        },
+        "retrievalSourceUsed": {
+          "type": "string",
+          "meaning": "'hybrid' or 'lexical' (keyword only)."
+        },
+        "hybridAttempted": {
+          "type": "boolean",
+          "meaning": "Hybrid search was tried."
+        },
+        "topKUsed": {
+          "type": "number",
+          "meaning": "Passages asked for."
+        },
+        "tokenBudgetUsed": {
+          "type": "number",
+          "meaning": "Token budget for the evidence."
+        },
+        "retrievedChunkCount": {
+          "type": "number",
+          "meaning": "Passages that reached the prompt."
+        },
+        "retrievedOkfCardCount": {
+          "type": "number",
+          "meaning": "Knowledge Cards that reached the prompt."
+        },
+        "queryMatchedPages": {
+          "type": "number",
+          "meaning": "Page numbers cited in the evidence given to the AI.",
+          "list": true
+        },
+        "evidencePayloadSize": {
+          "type": "number",
+          "meaning": "Characters of evidence in the prompt (a size)."
+        },
+        "includedHindsightOrProfile": {
+          "type": "boolean",
+          "meaning": "Long-term memory or profile was added (always false here)."
+        }
+      }
+    },
+    {
+      "name": "prompt_injection_neutralized",
+      "tells": "Text about to be given to the AI held a prompt-injection pattern, and the app neutralised it.",
+      "fields": {
+        "blockType": {
+          "type": "string",
+          "meaning": "Where the text came from: 'transcript', 'screen_context', 'dom_context' (a web page) or 'reference_file'."
+        }
+      }
+    },
+    {
+      "name": "auto_answer_candidate",
+      "tells": "Auto Answer heard the other side finish a stretch of speech that may be a question, and started judging it.",
+      "relay": false,
+      "fields": {
+        "meetingGeneration": {
+          "type": "number",
+          "meaning": "Meeting counter within this launch: events with the same value belong to the same meeting."
+        },
+        "questionId": {
+          "type": "string",
+          "meaning": "Id of one heard candidate question within the meeting ('<meeting>-q<n>'), the same on its candidate, judged, decision and feedback events."
+        },
+        "candidateWordCount": {
+          "type": "number",
+          "meaning": "Words in the heard speech (a count, never the words)."
+        },
+        "endpointSource": {
+          "type": "string",
+          "meaning": "What marked the end of the speech: 'quiet_window' (a pause) or 'stt_stall' (speech recognition stopped updating)."
+        }
+      }
+    },
+    {
+      "name": "auto_answer_ignored",
+      "tells": "Auto Answer chose not to answer what it heard; skipReason says why. Normal for most speech in a meeting.",
+      "relay": false,
+      "fields": {
+        "meetingGeneration": {
+          "type": "number",
+          "meaning": "Meeting counter within this launch: events with the same value belong to the same meeting."
+        },
+        "questionId": {
+          "type": "string",
+          "meaning": "Id of one heard candidate question within the meeting ('<meeting>-q<n>'), the same on its candidate, judged, decision and feedback events."
+        },
+        "skipReason": {
+          "type": "string",
+          "meaning": "Why (for example 'not_question', 'incomplete', 'backchannel', 'duplicate', 'low_answerability', 'already_ruled_out', 'engine_busy_or_cooling', 'manual_answer_active', 'social', 'rhetorical')."
+        },
+        "candidateWordCount": {
+          "type": "number",
+          "meaning": "Words in the heard speech (a count)."
+        },
+        "dialogueAct": {
+          "type": "string",
+          "meaning": "What the AI judge took the speech to be: 'answerable_question', 'follow_up_question', 'coding_question', 'behavioral_question', 'technical_question', 'general_question', 'statement', 'backchannel', 'social', 'rhetorical', 'pause_request', 'confirmation' or 'incomplete'."
+        },
+        "answerability": {
+          "type": "number",
+          "meaning": "How answerable the judge rated it, 0 to 1."
+        }
+      }
+    },
+    {
+      "name": "auto_answer_judged",
+      "tells": "The AI judge ruled whether the heard speech is a question for the user, or its ruling could not be used (judgeOutcome says which).",
+      "relay": false,
+      "fields": {
+        "meetingGeneration": {
+          "type": "number",
+          "meaning": "Meeting counter within this launch: events with the same value belong to the same meeting."
+        },
+        "questionId": {
+          "type": "string",
+          "meaning": "Id of one heard candidate question within the meeting ('<meeting>-q<n>'), the same on its candidate, judged, decision and feedback events."
+        },
+        "judgeOutcome": {
+          "type": "string",
+          "meaning": "'verdict' (a ruling), 'held_applied' (an earlier ruling used now), 'stale' (newer speech made it out of date), 'timeout', 'error' or 'unparseable'."
+        },
+        "judgeMs": {
+          "type": "number",
+          "meaning": "Milliseconds the judge took."
+        },
+        "judgeIsAsk": {
+          "type": "boolean",
+          "meaning": "The judge found a question or request."
+        },
+        "judgeDirectedAtUser": {
+          "type": "boolean",
+          "meaning": "The judge found it was meant for the user."
+        },
+        "dialogueAct": {
+          "type": "string",
+          "meaning": "What the AI judge took the speech to be: 'answerable_question', 'follow_up_question', 'coding_question', 'behavioral_question', 'technical_question', 'general_question', 'statement', 'backchannel', 'social', 'rhetorical', 'pause_request', 'confirmation' or 'incomplete'."
+        },
+        "answerability": {
+          "type": "number",
+          "meaning": "How answerable the judge rated it, 0 to 1."
+        },
+        "supersededBy": {
+          "type": "string",
+          "meaning": "For 'stale': what made the ruling out of date ('interim', 'final', 'meeting_reset', 'meeting_ended', 'manual_answer')."
+        }
+      }
+    },
+    {
+      "name": "auto_answer_decision",
+      "tells": "Auto Answer decided to answer automatically.",
+      "relay": false,
+      "fields": {
+        "meetingGeneration": {
+          "type": "number",
+          "meaning": "Meeting counter within this launch: events with the same value belong to the same meeting."
+        },
+        "questionId": {
+          "type": "string",
+          "meaning": "Id of one heard candidate question within the meeting ('<meeting>-q<n>'), the same on its candidate, judged, decision and feedback events."
+        },
+        "action": {
+          "type": "string",
+          "meaning": "What it decided: 'auto' (answer now, automatically)."
+        },
+        "answerability": {
+          "type": "number",
+          "meaning": "How answerable the judge rated it, 0 to 1."
+        }
+      }
+    },
+    {
+      "name": "auto_answer_feedback",
+      "tells": "Whether an automatic answer did the job: 'superseded' when the user pressed What to answer soon after it (it did not), 'kept' when that window passed.",
+      "relay": false,
+      "fields": {
+        "meetingGeneration": {
+          "type": "number",
+          "meaning": "Meeting counter within this launch: events with the same value belong to the same meeting."
+        },
+        "questionId": {
+          "type": "string",
+          "meaning": "Id of one heard candidate question within the meeting ('<meeting>-q<n>'), the same on its candidate, judged, decision and feedback events."
+        },
+        "feedback": {
+          "type": "string",
+          "meaning": "'superseded' (the user pressed What to answer soon after) or 'kept'."
+        },
+        "feedbackMs": {
+          "type": "number",
+          "meaning": "For 'superseded': milliseconds from the automatic answer to the user's press."
+        },
+        "dialogueAct": {
+          "type": "string",
+          "meaning": "What the AI judge took the speech to be: 'answerable_question', 'follow_up_question', 'coding_question', 'behavioral_question', 'technical_question', 'general_question', 'statement', 'backchannel', 'social', 'rhetorical', 'pause_request', 'confirmation' or 'incomplete'."
+        },
+        "answerability": {
+          "type": "number",
+          "meaning": "How answerable the judge rated it, 0 to 1."
+        }
+      }
+    },
+    {
+      "name": "auto_answer_decided",
+      "tells": "The on-device Auto Answer decider (the step before the AI judge) made its call. In shadow mode it only records beside the judge.",
+      "fields": {
+        "questionId": {
+          "type": "string",
+          "meaning": "Id of one heard candidate question within the meeting ('<meeting>-q<n>'), the same on its candidate, judged, decision and feedback events."
+        },
+        "decisionMode": {
+          "type": "string",
+          "meaning": "'shadow' (recorded only, the judge decides) or 'on' (it decides)."
+        },
+        "decisionBackend": {
+          "type": "string",
+          "meaning": "'local' (on-device model), 'hosted' or 'none' (no model available)."
+        },
+        "decisionAction": {
+          "type": "string",
+          "meaning": "'answer', 'silent', 'wait' or 'escalate' (left to the AI judge)."
+        },
+        "decisionChoice": {
+          "type": "string",
+          "meaning": "The model's top choice: 'answer', 'silent' or 'wait'."
+        },
+        "decisionConfidence": {
+          "type": "number",
+          "meaning": "Confidence of the top choice, 0 to 1."
+        },
+        "decisionMs": {
+          "type": "number",
+          "meaning": "Milliseconds the decider took."
+        },
+        "escalated": {
+          "type": "boolean",
+          "meaning": "Left to the AI judge."
+        },
+        "escalateReason": {
+          "type": "string",
+          "meaning": "Why: 'below_threshold', 'truncated', 'backends_failed' or 'no_backend'."
+        },
+        "judgeLabel": {
+          "type": "string",
+          "meaning": "Shadow mode: what the AI judge decided, in the decider's terms: 'answer', 'silent' or 'wait'.",
+          "values": [
+            "answer",
+            "silent",
+            "wait"
+          ]
+        },
+        "shadowAgree": {
+          "type": "boolean",
+          "meaning": "Shadow mode: the decider's choice matched the judge."
+        },
+        "doubtAnswered": {
+          "type": "boolean",
+          "meaning": "On mode: the judge failed after an escalation and the doubt policy answered."
+        }
+      }
+    },
+    {
+      "name": "answer_finished",
+      "tells": "One per answer, when it is over: who answered, how fast and how it ended. Start here when a customer says the AI did not answer, was slow, or was not Natively. A request that ended in an error before any AI was reached is here too, with route 'none'. Not sent when no answer was needed or the question was not asked of an AI (Natively judged that nothing needed an answer, asked a clarifying question, or a newer question replaced this one first).",
+      "fields": {
+        "request_id": {
+          "type": "string",
+          "meaning": "Id of the answer request: the requestId of the milestones in the customer's local log, and of answer_waiting."
+        },
+        "trigger": {
+          "type": "string",
+          "meaning": "What asked: 'press' (What to answer or another answer button), 'auto_answer' (Natively heard a question and answered by itself), 'chat' (the chat in the main window) or 'typed' (a question typed in the overlay or on the phone).",
+          "values": [
+            "press",
+            "auto_answer",
+            "chat",
+            "typed"
+          ]
+        },
+        "route": {
+          "type": "string",
+          "meaning": "Who served the answer, after any fallback: 'natively' (Natively's server), 'own' (the user's own key, account or endpoint), 'local' (an AI on this computer) or 'none' (it ended in an error before any AI was reached: error_kind says why).",
+          "values": [
+            "natively",
+            "own",
+            "local",
+            "none"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "meaning": "AI provider id that gave the answer, or the last one tried when none did (for example natively, gemini, openai, claude, groq, codex-cli, ollama, custom). Absent, like model, when no AI was reached."
+        },
+        "model": {
+          "type": "string",
+          "meaning": "Model id that gave the answer ('natively' when Natively's server chose it). 'custom' for an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama); an Ollama model is named only when it is one the app itself suggests."
+        },
+        "first_word_ms": {
+          "type": "number",
+          "meaning": "From the press (or from Auto Answer's decision to answer) to the AI's first words on screen; equal to total_ms when the answer was shown in one piece. Absent when the AI's words were not the answer."
+        },
+        "total_ms": {
+          "type": "number",
+          "meaning": "From the press (or from Auto Answer's decision to answer) to the end of the answer."
+        },
+        "outcome": {
+          "type": "string",
+          "meaning": "'answered' (an AI's answer was shown, whole or in part), 'message' (a fixed Natively line was shown in place of an answer), 'empty' (nothing was shown) or 'failed' (an error: the AI gave one and no other AI answered, or the request failed before any AI was reached, route 'none').",
+          "values": [
+            "answered",
+            "message",
+            "empty",
+            "failed"
+          ]
+        },
+        "error_kind": {
+          "type": "string",
+          "meaning": "Why it was not a plain, whole answer; absent when it was one. Ended early, not an error: 'user_stopped' (the user pressed stop), 'superseded' (a newer question took over), 'mode_changed' (the mode was switched), 'session_ended' (the meeting ended, was reset, or the AI keys were changed), 'user_spoke' (Auto Answer gave way because the user began to speak). What came back: 'timeout' (no useful words by the deadline), 'cut_off' (it began, then stopped early: a length limit, a repeating or stalled stream, a lost connection), 'declined' (the AI judged that nothing needed an answer), 'unusable' (the AI's text could not be shown, so a fixed line was), 'no_text' (nothing came back). Not set up, or used up: 'no_provider' (no AI that can take the request is set up, signed in or switched on, or none that reads a screenshot), 'trial_ended', 'plan_limit', 'plan_expired' (the Natively trial or plan). The AI's own error: 'rate_limit', 'auth' (a wrong or refused key), 'overloaded', 'server_error', 'network' (it could not be reached), 'rejected' (it refuses this model or request for good), 'too_large' (the request is too long), 'not_sent' (a setting, the attachment or the request itself stopped it before it was sent), 'held_back' (Natively asked no AI: each one had just failed repeatedly, or this request's limit on calls was used up; the real cause is in the answer_finished events just before this one, and the '503 unavailable' in error_message, like http_status 503, is Natively's own wording, not an AI's reply), 'other' (read error_message). Natively's own error: 'internal' (Natively itself failed before any AI was reached; read error_message).",
+          "values": [
+            "user_stopped",
+            "superseded",
+            "mode_changed",
+            "session_ended",
+            "user_spoke",
+            "timeout",
+            "cut_off",
+            "declined",
+            "unusable",
+            "no_text",
+            "no_provider",
+            "trial_ended",
+            "plan_limit",
+            "plan_expired",
+            "rate_limit",
+            "auth",
+            "overloaded",
+            "server_error",
+            "network",
+            "rejected",
+            "too_large",
+            "not_sent",
+            "held_back",
+            "internal",
+            "other"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "meaning": "The active mode: a built-in mode's id, or 'custom' for a mode the user made. Absent with no mode.",
+          "values": [
+            "general",
+            "looking-for-work",
+            "sales",
+            "recruiting",
+            "team-meet",
+            "lecture",
+            "technical-interview",
+            "seminar",
+            "call-center",
+            "custom"
+          ]
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "Class of the error that was thrown (for example 'TypeError', 'AbortError'), or the JS type when something other than an error was thrown."
+        },
+        "error_code": {
+          "type": "string",
+          "meaning": "The error's own code when it has one (for example 'ECONNREFUSED', 'ENOENT'). For an AI the user runs, only a code the app knows."
+        },
+        "error_message": {
+          "type": "string",
+          "meaning": "The error in its own words, with paths, emails, keys, hosts and queries removed, at most 300 characters. For an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama) nothing it said is sent: only a fixed sentence with the provider kind, the kind of error and the HTTP status, for example 'litellm: rejected (HTTP 400)'."
+        },
+        "error_where": {
+          "type": "string",
+          "meaning": "Where in our code it was thrown, as file:line. A packaged app names its bundle file (main.js), not the source file."
+        },
+        "http_status": {
+          "type": "number",
+          "meaning": "HTTP status the error carried, when it came from a web request."
+        },
+        "provider_code": {
+          "type": "string",
+          "meaning": "The provider's own error code when it gave one (for example 'invalid_api_key', 'insufficient_quota'). For an AI the user runs, only a code the app knows."
+        }
+      }
+    },
+    {
+      "name": "answer_waiting",
+      "tells": "No answer text had come 15 seconds after the press: the user was left waiting. Sent once for a request; answer_finished with the same request_id says how it ended, and when there is none no answer was needed or a newer question replaced it first.",
+      "fields": {
+        "request_id": {
+          "type": "string",
+          "meaning": "Id of the answer request, the same as on its answer_finished."
+        },
+        "waited_ms": {
+          "type": "number",
+          "meaning": "Time since the press when this was sent: about 15000."
+        }
+      }
+    },
+    {
+      "name": "question_submitted",
+      "tells": "A typed or chat question was sent: the start of that answer. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "hasImages": {
+          "type": "boolean",
+          "meaning": "Screenshots or images were attached."
+        },
+        "speculative": {
+          "type": "boolean",
+          "meaning": "Started early, before the user pressed (a prefetch)."
+        }
+      }
+    },
+    {
+      "name": "what_to_answer_clicked",
+      "tells": "What to answer was pressed, or an automatic answer started: the start of that answer. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "hasImages": {
+          "type": "boolean",
+          "meaning": "Screenshots were attached to the request."
+        },
+        "speculative": {
+          "type": "boolean",
+          "meaning": "Started early, before the press (a prefetch)."
+        }
+      }
+    },
+    {
+      "name": "transcript_window_loaded",
+      "tells": "The recent transcript was read for the answer. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "turns": {
+          "type": "number",
+          "meaning": "Transcript turns in the window."
+        }
+      }
+    },
+    {
+      "name": "latest_question_extracted",
+      "tells": "The question to answer was picked out of the transcript. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "questionType": {
+          "type": "string",
+          "meaning": "Kind of question (for example 'identity', 'profile_detail', 'jd_alignment', 'negotiation', 'behavioral', 'technical')."
+        },
+        "detectedSpeaker": {
+          "type": "string",
+          "meaning": "Who asked it: 'interviewer', 'candidate' or 'unknown'."
+        },
+        "isFollowUp": {
+          "type": "boolean",
+          "meaning": "A follow-up to an earlier question."
+        },
+        "confidence": {
+          "type": "number",
+          "meaning": "How sure the extractor was, 0 to 1."
+        }
+      }
+    },
+    {
+      "name": "intent_classified",
+      "tells": "The question's intent was classified. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "intent": {
+          "type": "string",
+          "meaning": "'coding', 'clarification', 'follow_up', 'deep_dive', 'behavioral', 'example_request', 'summary_probe' or 'general'."
+        },
+        "confidence": {
+          "type": "number",
+          "meaning": "How sure the classifier was, 0 to 1."
+        }
+      }
+    },
+    {
+      "name": "answer_type_selected",
+      "tells": "The answer was planned: its type and voice. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        },
+        "outputPerspective": {
+          "type": "string",
+          "meaning": "Voice of the answer: 'first_person_candidate', 'second_person_user' or 'assistant_explanation'."
+        },
+        "isCoding": {
+          "type": "boolean",
+          "meaning": "A coding answer."
+        },
+        "forbiddenLayers": {
+          "type": "number",
+          "meaning": "Context layers the plan forbids for this answer."
+        },
+        "canonicalTurnReason": {
+          "type": "string",
+          "meaning": "Reason code of the turn plan (why the turn was read as it was)."
+        }
+      }
+    },
+    {
+      "name": "context_selected",
+      "tells": "Which context layers (résumé, job description, mode files, transcript...) the answer may use. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        },
+        "selected": {
+          "type": "string",
+          "meaning": "Layer names chosen.",
+          "list": true
+        },
+        "excluded": {
+          "type": "string",
+          "meaning": "Layer names left out.",
+          "list": true
+        },
+        "maxTotalPromptTokens": {
+          "type": "number",
+          "meaning": "Token budget for the whole prompt."
+        },
+        "via": {
+          "type": "string",
+          "meaning": "'context_os_profile_suppressed': the profile was kept out for this turn."
+        },
+        "sourceOwner": {
+          "type": "string",
+          "meaning": "Which source owns the question: 'reference_files', 'profile', 'transcript', 'mixed' or 'unknown'."
+        }
+      }
+    },
+    {
+      "name": "context_build_completed",
+      "tells": "Grounding context for the answer was built. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "groundingMs": {
+          "type": "number",
+          "meaning": "Milliseconds it took."
+        },
+        "grounded": {
+          "type": "boolean",
+          "meaning": "Grounding knowledge was found and added."
+        }
+      }
+    },
+    {
+      "name": "degraded_context",
+      "tells": "The answer went ahead with less context because building it ran out of time. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Why: 'grounding_timeout' (building context ran past its budget)."
+        },
+        "budgetMs": {
+          "type": "number",
+          "meaning": "The time budget for building context, in ms."
+        }
+      }
+    },
+    {
+      "name": "provider_request_started",
+      "tells": "The request was sent to the AI. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        },
+        "ignoreKnowledgeMode": {
+          "type": "boolean",
+          "meaning": "Typed question: the user's knowledge (résumé, files) was set to be ignored."
+        }
+      }
+    },
+    {
+      "name": "first_useful_token",
+      "tells": "The first useful text of the answer arrived (what the user perceives as speed). One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "path": {
+          "type": "string",
+          "meaning": "'v3': the newer typed-question path."
+        },
+        "via": {
+          "type": "string",
+          "meaning": "How it arrived: 'stream', 'gated' (held until it was safe to show), or a canned clarification ('context_free_clarification', 'context_os_clarification', 'source_switch_clarification')."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        }
+      }
+    },
+    {
+      "name": "first_visible_text",
+      "tells": "The first answer text was shown to the user. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "via": {
+          "type": "string",
+          "meaning": "How the text arrived: 'stream' (streamed from the AI)."
+        }
+      }
+    },
+    {
+      "name": "provider_timeout",
+      "tells": "The AI took too long: no useful text by the deadline, or the stream stalled mid-answer. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'first_useful' (nothing useful by the deadline) or 'inter_token_stall' (the stream went quiet); absent on the first deadline of What to answer, which sends budgetMs."
+        },
+        "budgetMs": {
+          "type": "number",
+          "meaning": "The first-text deadline, in ms."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        }
+      }
+    },
+    {
+      "name": "response_completed",
+      "tells": "The answer finished streaming. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "chars": {
+          "type": "number",
+          "meaning": "Characters in the answer (a size, never the text)."
+        },
+        "coding": {
+          "type": "boolean",
+          "meaning": "A coding answer."
+        },
+        "path": {
+          "type": "string",
+          "meaning": "'v3': the newer typed-question path."
+        },
+        "incomplete": {
+          "type": "boolean",
+          "meaning": "The answer was cut short."
+        },
+        "deterministic": {
+          "type": "boolean",
+          "meaning": "A canned reply, not written by the AI."
+        },
+        "finalGenerationMode": {
+          "type": "string",
+          "meaning": "How the final answer text was produced (for example 'jit_llm' from the AI, 'source_safe_refusal', 'provider_error_no_answer', 'nonanswer_sentinel_fallback')."
+        },
+        "repaired": {
+          "type": "boolean",
+          "meaning": "A repair replaced the streamed text."
+        }
+      }
+    },
+    {
+      "name": "answer_regeneration_started",
+      "tells": "No answer came in time, so the same request was sent again. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "budgetMs": {
+          "type": "number",
+          "meaning": "Time allowed for the second try, in ms."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        }
+      }
+    },
+    {
+      "name": "answer_regeneration_succeeded",
+      "tells": "The second try produced an answer. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "chars": {
+          "type": "number",
+          "meaning": "Characters in the answer."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        }
+      }
+    },
+    {
+      "name": "answer_regeneration_failed",
+      "tells": "The second try produced no answer either, so a fallback line was shown. Expected: provider_timeout before it is the failure; this is how the answer ended. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "expected": true,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "attempted": {
+          "type": "boolean",
+          "meaning": "A second try was actually made (false when no time was left)."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        }
+      }
+    },
+    {
+      "name": "fallback_answer_used",
+      "tells": "No usable AI answer, so a fallback message was shown instead. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        },
+        "finalGenerationMode": {
+          "type": "string",
+          "meaning": "How the final answer text was produced (for example 'jit_llm' from the AI, 'source_safe_refusal', 'provider_error_no_answer', 'nonanswer_sentinel_fallback')."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Why (for example 'provider_transport_error', 'leaked_schema_stub', 'leaked_internal_tag_block', 'no_action_sentinel')."
+        }
+      }
+    },
+    {
+      "name": "validation_started",
+      "tells": "Checks on the finished answer started. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        }
+      }
+    },
+    {
+      "name": "validation_completed",
+      "tells": "A check on the answer finished, or a repair it asked for was rejected. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Why the check ended as it did (for example 'clause_coverage', 'answer_relevance_observe_only', 'doc_grounded_kept_original_over_refusal', 'profile_repair_rejected', 'scaffold_contamination_repair_empty', 'structure_repair_skipped_deadline_truncated'); absent when only ok is sent."
+        },
+        "ok": {
+          "type": "boolean",
+          "meaning": "Structure check: the answer had every section its answer type needs."
+        },
+        "rewrite": {
+          "type": "string",
+          "meaning": "Document-grounded rescue: how the question was rewritten for the second search ('targeted_exact_lookup' or 'targeted_positional')."
+        },
+        "coverage": {
+          "type": "string",
+          "meaning": "Document-grounded check: the evidence-coverage verdict that kept the original answer (a reason code)."
+        },
+        "originalReason": {
+          "type": "string",
+          "meaning": "Document-grounded repair rejected: why the first answer had failed (a reason code)."
+        },
+        "code": {
+          "type": "string",
+          "meaning": "Profile check: the violation the rejected repair was for."
+        },
+        "rejection": {
+          "type": "string",
+          "meaning": "Why a repaired answer was not used: 'too_short', 'leaked_artifact', 'length_downgrade' or 'still_invalid'."
+        },
+        "incomplete": {
+          "type": "boolean",
+          "meaning": "Clause coverage: the answer missed part of a multi-part question."
+        },
+        "missing": {
+          "type": "number",
+          "meaning": "Clause coverage: how many parts were missing."
+        },
+        "confidence": {
+          "type": "number",
+          "meaning": "Answer relevance (observe only): how sure the check was that the answer was off-topic, 0 to 1."
+        }
+      }
+    },
+    {
+      "name": "validation_failed",
+      "tells": "The answer failed a check. Expected: the checks exist to catch this, and the answer is repaired or replaced; not a fault of the app. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "expected": true,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "missingSections": {
+          "type": "number",
+          "meaning": "Structure check: sections the answer was missing."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Document-grounded check: why it failed (a reason code such as false_refusal_evidence_exists, incomplete_list_answer)."
+        },
+        "action": {
+          "type": "string",
+          "meaning": "Document-grounded check: what it asked for, 'retry', 'ship' or 'refuse'."
+        }
+      }
+    },
+    {
+      "name": "repair_used",
+      "tells": "The answer, or the question it answers, was repaired; reason says which repair. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "For 'active_coding_problem' and 'clarification_answered': where the coding problem came from, 'transcript' or 'screenshot'. Otherwise what started the answer, as on every milestone."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Which repair ran (for example 'claim_verifier', 'followup_resolved', 'scaffold_misfire_extracted', 'candidate_sanitizer', 'profile', 'answer_relevance', 'clause_coverage_appended', 'assistant_voice_misfire'); absent on the structure repair after a failed section check."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        },
+        "outcome": {
+          "type": "string",
+          "meaning": "Claim verifier: how its run ended (for example 'edited', 'kept', 'timeout', 'error')."
+        },
+        "changed": {
+          "type": "boolean",
+          "meaning": "Claim verifier: it changed the answer."
+        },
+        "ms": {
+          "type": "number",
+          "meaning": "Claim verifier: how long it ran, in ms."
+        },
+        "draftWords": {
+          "type": "number",
+          "meaning": "Claim verifier: words in the answer before its edit."
+        },
+        "editWords": {
+          "type": "number",
+          "meaning": "Claim verifier: words after its edit."
+        },
+        "partsMissingDraft": {
+          "type": "number",
+          "meaning": "Claim verifier: parts of a multi-part question the draft left out."
+        },
+        "partsMissingEdit": {
+          "type": "number",
+          "meaning": "Claim verifier: parts still left out after the edit."
+        },
+        "role": {
+          "type": "string",
+          "meaning": "'question_from_any_speaker': who said the line taken as the question ('interviewer' or 'user')."
+        },
+        "resolved": {
+          "type": "string",
+          "meaning": "Follow-up resolution: how the follow-up was tied to an earlier question (a reason code)."
+        },
+        "matchCount": {
+          "type": "number",
+          "meaning": "Long-range recall: earlier transcript lines that matched."
+        },
+        "spliced": {
+          "type": "boolean",
+          "meaning": "The active coding problem was outside the transcript window and was added back."
+        },
+        "evidenceItems": {
+          "type": "number",
+          "meaning": "Profile evidence items given to the AI."
+        },
+        "promptChars": {
+          "type": "number",
+          "meaning": "Characters of the evidence prompt (a size, never the text)."
+        },
+        "originalReason": {
+          "type": "string",
+          "meaning": "Document-grounded repair: why the first answer failed its check (a reason code)."
+        },
+        "code": {
+          "type": "string",
+          "meaning": "Profile check: the violation that triggered the repair (a code such as an unsupported claim)."
+        },
+        "removedSentences": {
+          "type": "number",
+          "meaning": "Planning preamble: sentences removed from the start of the answer."
+        },
+        "markers": {
+          "type": "number",
+          "meaning": "Candidate sanitizer: assistant-voice markers removed."
+        },
+        "misfireReason": {
+          "type": "string",
+          "meaning": "Assistant-voice misfire: which pattern fired, 'identity', 'refusal' or 'repeat_request'."
+        },
+        "regenerated": {
+          "type": "boolean",
+          "meaning": "Assistant-voice misfire: the answer was written again."
+        },
+        "missing": {
+          "type": "number",
+          "meaning": "Clause coverage: parts of the question the answer had left out."
+        },
+        "confidence": {
+          "type": "number",
+          "meaning": "Answer relevance: how sure the relevance check was, 0 to 1."
+        }
+      }
+    },
+    {
+      "name": "claim_verifier_skipped",
+      "tells": "The claim verifier did not run. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'no_documents': nothing to check claims against."
+        }
+      }
+    },
+    {
+      "name": "wta_diversity_guard_checked",
+      "tells": "What to answer: the check that an answer does not repeat an earlier one ran. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "repeated": {
+          "type": "boolean",
+          "meaning": "The answer repeated an earlier one."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "How it repeated ('same_first_sentence', 'same_scaffold', 'near_duplicate', 'same_opening_window', 'same_skeleton', 'same_corporate_cluster', 'same_project_reused')."
+        },
+        "repaired": {
+          "type": "boolean",
+          "meaning": "The repetition was repaired."
+        }
+      }
+    },
+    {
+      "name": "code_syntax_checked",
+      "tells": "What to answer: the JavaScript code blocks in the answer were syntax-checked (observe only). One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "blocks": {
+          "type": "number",
+          "meaning": "Code blocks found in the answer."
+        },
+        "valid": {
+          "type": "number",
+          "meaning": "Code blocks that parse."
+        },
+        "invalid": {
+          "type": "number",
+          "meaning": "Code blocks that do not parse."
+        },
+        "skipped": {
+          "type": "number",
+          "meaning": "Code blocks not checked (another language)."
+        }
+      }
+    },
+    {
+      "name": "ui_render_completed",
+      "tells": "The finished answer was handed to the overlay. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "chars": {
+          "type": "number",
+          "meaning": "Characters in the answer."
+        }
+      }
+    },
+    {
+      "name": "coding_followup_resolved",
+      "tells": "Typed question: a coding follow-up was tied to the active coding problem. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "explicitContract": {
+          "type": "string",
+          "meaning": "What the user asked for: 'code_only', 'complexity_only', 'dry_run_only', 'explain_only', 'custom_format' or 'none'."
+        }
+      }
+    },
+    {
+      "name": "profile_evidence_diagnostics",
+      "tells": "Typed question: which profile evidence (résumé, job description) actually reached the AI. Counts and kinds only: never a document, its id or a hash of it. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        },
+        "sourceOwner": {
+          "type": "string",
+          "meaning": "Which source owns the question: 'reference_files', 'profile', 'transcript', 'mixed' or 'unknown'."
+        },
+        "jdEvidenceCount": {
+          "type": "number",
+          "meaning": "Job description evidence items given to the AI."
+        },
+        "resumeEvidenceCount": {
+          "type": "number",
+          "meaning": "Résumé evidence items given to the AI."
+        },
+        "hasProfileJDBlock": {
+          "type": "boolean",
+          "meaning": "Job description evidence was in the prompt."
+        },
+        "hasProfileResumeBlock": {
+          "type": "boolean",
+          "meaning": "Résumé evidence was in the prompt."
+        },
+        "renderedEvidenceSourceTypes": {
+          "type": "string",
+          "meaning": "Source kinds of the evidence in the prompt.",
+          "list": true
+        },
+        "selectedContextLayers": {
+          "type": "string",
+          "meaning": "Context layers chosen.",
+          "list": true
+        },
+        "excludedContextLayers": {
+          "type": "string",
+          "meaning": "Context layers left out.",
+          "list": true
+        },
+        "exactQuestionIncluded": {
+          "type": "boolean",
+          "meaning": "The user's exact question was in the prompt."
+        },
+        "finalGenerationMode": {
+          "type": "string",
+          "meaning": "How the final answer text was produced (for example 'jit_llm' from the AI, 'source_safe_refusal', 'provider_error_no_answer', 'nonanswer_sentinel_fallback')."
+        },
+        "providerActuallyDispatched": {
+          "type": "boolean",
+          "meaning": "The request reached the AI."
+        }
+      }
+    },
+    {
+      "name": "profile_evidence_selected",
+      "tells": "Typed question: profile evidence was selected for the answer. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "answerType": {
+          "type": "string",
+          "meaning": "The kind of answer the app planned (for example 'coding_question_answer', 'identity_answer', 'behavioral_interview_answer'); it decides which context and checks apply."
+        },
+        "evidenceItems": {
+          "type": "number",
+          "meaning": "Evidence items selected."
+        },
+        "promptChars": {
+          "type": "number",
+          "meaning": "Characters of the evidence prompt (a size)."
+        },
+        "finalGenerationMode": {
+          "type": "string",
+          "meaning": "How the final answer text was produced (for example 'jit_llm' from the AI, 'source_safe_refusal', 'provider_error_no_answer', 'nonanswer_sentinel_fallback')."
+        }
+      }
+    },
+    {
+      "name": "code_verify_started",
+      "tells": "Checking the coding answer's code by running it started (in the background, after the answer). One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        }
+      }
+    },
+    {
+      "name": "code_verify_skipped",
+      "tells": "The code was not run; reason says why. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'no_code', 'unsupported_language', 'unknown_language', 'no_sql_spec', 'runtime_unavailable' (no local runtime for the language), 'cloud_language_pending', 'no_entry' or 'unverifiable'."
+        },
+        "language": {
+          "type": "string",
+          "meaning": "Language of the code being verified: 'python', 'javascript', 'typescript', 'java', 'cpp', 'c', 'go' or 'sql'."
+        }
+      }
+    },
+    {
+      "name": "tests_extracted",
+      "tells": "Test cases for the code were gathered. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "count": {
+          "type": "number",
+          "meaning": "Number of test cases gathered."
+        },
+        "rows": {
+          "type": "number",
+          "meaning": "SQL only: rows in the expected result."
+        },
+        "problem": {
+          "type": "number",
+          "meaning": "Test cases taken from the problem statement."
+        },
+        "model": {
+          "type": "number",
+          "meaning": "Test cases the AI proposed."
+        },
+        "language": {
+          "type": "string",
+          "meaning": "Language of the code being verified: 'python', 'javascript', 'typescript', 'java', 'cpp', 'c', 'go' or 'sql'."
+        }
+      }
+    },
+    {
+      "name": "code_executed",
+      "tells": "The code was run locally against the tests. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "language": {
+          "type": "string",
+          "meaning": "Language of the code being verified: 'python', 'javascript', 'typescript', 'java', 'cpp', 'c', 'go' or 'sql'."
+        },
+        "backend": {
+          "type": "string",
+          "meaning": "Where the code ran: 'local' (on this computer)."
+        },
+        "ms": {
+          "type": "number",
+          "meaning": "Milliseconds the run took."
+        },
+        "status": {
+          "type": "string",
+          "meaning": "SQL only: the query's result, 'pass', 'fail' or 'error'."
+        },
+        "total": {
+          "type": "number",
+          "meaning": "Number of tests that were run."
+        },
+        "passed": {
+          "type": "number",
+          "meaning": "Number of tests that passed."
+        }
+      }
+    },
+    {
+      "name": "code_verify_passed",
+      "tells": "The code passed its tests. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "language": {
+          "type": "string",
+          "meaning": "Language of the code being verified: 'python', 'javascript', 'typescript', 'java', 'cpp', 'c', 'go' or 'sql'."
+        },
+        "total": {
+          "type": "number",
+          "meaning": "Number of tests that were run (all passed)."
+        }
+      }
+    },
+    {
+      "name": "code_verify_failed",
+      "tells": "The code failed a test. Expected: a wrong answer from the AI, which the check is there to catch (code_correction_used follows); not a fault of the app. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "expected": true,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "language": {
+          "type": "string",
+          "meaning": "Language of the code being verified: 'python', 'javascript', 'typescript', 'java', 'cpp', 'c', 'go' or 'sql'."
+        },
+        "firstFailureStatus": {
+          "type": "string",
+          "meaning": "Result of the first failing test: 'fail' or 'error'."
+        }
+      }
+    },
+    {
+      "name": "code_correction_used",
+      "tells": "A corrected version of the code was asked for after a failed test. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "language": {
+          "type": "string",
+          "meaning": "Language of the code being verified: 'python', 'javascript', 'typescript', 'java', 'cpp', 'c', 'go' or 'sql'."
+        }
+      }
+    },
+    {
+      "name": "code_correction_error",
+      "tells": "Asking the AI for a corrected version of the code failed; the error fields say why. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "Class of the error that was thrown (for example 'TypeError', 'AbortError'), or the JS type when something other than an error was thrown."
+        },
+        "error_code": {
+          "type": "string",
+          "meaning": "The error's own code when it has one (for example 'ECONNREFUSED', 'ENOENT'). For an AI the user runs, only a code the app knows."
+        },
+        "error_message": {
+          "type": "string",
+          "meaning": "The error in its own words, with paths, emails, keys, hosts and queries removed, at most 300 characters. For an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama) nothing it said is sent: only a fixed sentence with the provider kind, the kind of error and the HTTP status, for example 'litellm: rejected (HTTP 400)'."
+        },
+        "error_where": {
+          "type": "string",
+          "meaning": "Where in our code it was thrown, as file:line. A packaged app names its bundle file (main.js), not the source file."
+        },
+        "http_status": {
+          "type": "number",
+          "meaning": "HTTP status the error carried, when it came from a web request."
+        }
+      }
+    },
+    {
+      "name": "code_correction_reverified",
+      "tells": "The corrected code was run again. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "relay": false,
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "passed": {
+          "type": "boolean",
+          "meaning": "The corrected code passed every test."
+        },
+        "total": {
+          "type": "number",
+          "meaning": "Number of tests that were run."
+        }
+      }
+    },
+    {
+      "name": "code_verify_error",
+      "tells": "Checking the code stopped with an error of its own (not a failed test); the error fields say why. One milestone of an answer request: durationMs is the time since the press, requestId joins the milestones of one answer.",
+      "fields": {
+        "source": {
+          "type": "string",
+          "meaning": "What started the answer: 'manual' (a typed or chat question), 'what_to_answer' (the What to answer press, or an automatic answer) or 'system'."
+        },
+        "requestId": {
+          "type": "string",
+          "meaning": "Id of one answer request, the same on all of its milestones: group by it to rebuild one answer's timeline in order of durationMs."
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "Class of the error that was thrown (for example 'TypeError', 'AbortError'), or the JS type when something other than an error was thrown."
+        },
+        "error_code": {
+          "type": "string",
+          "meaning": "The error's own code when it has one (for example 'ECONNREFUSED', 'ENOENT'). For an AI the user runs, only a code the app knows."
+        },
+        "error_message": {
+          "type": "string",
+          "meaning": "The error in its own words, with paths, emails, keys, hosts and queries removed, at most 300 characters. For an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama) nothing it said is sent: only a fixed sentence with the provider kind, the kind of error and the HTTP status, for example 'litellm: rejected (HTTP 400)'."
+        },
+        "error_where": {
+          "type": "string",
+          "meaning": "Where in our code it was thrown, as file:line. A packaged app names its bundle file (main.js), not the source file."
+        },
+        "http_status": {
+          "type": "number",
+          "meaning": "HTTP status the error carried, when it came from a web request."
+        }
+      }
+    },
+    {
+      "name": "meeting_audio",
+      "tells": "What one channel of a meeting heard, and with what. Two per meeting (mic and system), also when a channel got nothing, sent when the last lines are in, or when the app quits or restarts or Windows shuts down during the meeting. Read it first when a user says the app did not hear, and read its fields together, because most of them have an innocent cause too. No seconds_captured: the capture gave nothing (see capture_backend and capture_failed). seconds_with_sound without final_lines: sound came in and no text came back, so look at the speech to text (stt_route, stt_no_text, stt_error), unless it was music or noise. No seconds_with_sound: nothing as loud as normal speech came through, which is also what a channel looks like on which nobody spoke. Then final_lines say whether speech was heard all the same, loudest_dbfs whether something quieter was there, and the other channel whether the meeting had speech at all. If that one has lines and this one has nothing, it is a muted or wrong device or somebody who only listened, and these numbers cannot say which.",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "seconds_captured": {
+          "type": "number",
+          "meaning": "Seconds of audio that arrived from the capture, not how long the meeting ran: in quiet every capture sends about a fifth of the time, so a silent half hour shows about 6 minutes. 0 means nothing ever arrived. It carries on through a rebuilt capture or a fallback."
+        },
+        "seconds_with_sound": {
+          "type": "number",
+          "meaning": "Seconds of it that were louder than about -44 dBFS, measured every tenth of a second on what the capture gave, so also while the user was muted in the call or had transcription paused. 0 does not mean a fault: nobody may have spoken, or somebody spoke more quietly than that (see loudest_dbfs)."
+        },
+        "loudest_dbfs": {
+          "type": "number",
+          "meaning": "How loud the loudest tenth of a second that arrived was (its RMS), in whole dBFS: 0 is full scale, seconds_with_sound starts at about -44. With no seconds_with_sound it shows that something quieter came through, for example -47: a quiet talker, a low microphone level or noise. Absent when every sample that arrived was zero. The capture turns quiet audio (on a Mac's microphone also sound that is not a voice) into zeros before it is measured, so an absent value cannot tell a muted device from a quiet room."
+        },
+        "final_lines": {
+          "type": "number",
+          "meaning": "Finished lines of transcript on this channel, from any provider, with the lines recovered after an outage."
+        },
+        "stt_route": {
+          "type": "string",
+          "meaning": "Who transcribed the channel last: 'natively' (Natively's speech), 'own' (the user's own key or server), 'local' (a model on this computer), 'none' (the user has speech to text switched off), 'no_key' (the chosen provider has no key saved), 'off' (the meeting ran without audio because the user chose it, Ambient AI Chat) or 'unknown' (no provider was set up, for example because the meeting ended while starting).",
+          "values": [
+            "natively",
+            "own",
+            "local",
+            "none",
+            "no_key",
+            "off",
+            "unknown"
+          ]
+        },
+        "capture_backend": {
+          "type": "string",
+          "meaning": "What captured the channel last: 'core_audio_tap' (macOS, the usual way to the computer's sound), 'screencapturekit' (macOS, when the tap could not open or the user picked it), 'wasapi_loopback' (Windows), 'chromium_fallback' (the app's built-in browser captures because the native audio module did not load), 'microphone' (the native microphone capture, both systems) or 'unknown' (the capture did not say), 'none' (no capture was opened: see capture_failed) or 'off' (the user chose a meeting without audio).",
+          "values": [
+            "core_audio_tap",
+            "screencapturekit",
+            "wasapi_loopback",
+            "chromium_fallback",
+            "microphone",
+            "unknown",
+            "none",
+            "off"
+          ]
+        },
+        "device_kind": {
+          "type": "string",
+          "meaning": "Kind of the channel's last device, read from its name, which is never sent: 'builtin' (of this computer), 'usb', 'bluetooth' (a headset used as microphone gives telephone-like sound), 'virtual' (a software device, often silent) or 'unknown' (the name does not say, or there was no device).",
+          "values": [
+            "builtin",
+            "usb",
+            "bluetooth",
+            "virtual",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "name": "capture_started",
+      "tells": "Audio began to arrive on one channel: sent at the first sound data of a capture, also after one was rebuilt. A channel with neither this nor capture_failed was opened and never gave any data. At most 10 per channel and meeting.",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "capture_backend": {
+          "type": "string",
+          "meaning": "What captures it: 'core_audio_tap' (macOS, the usual way to the computer's sound), 'screencapturekit' (macOS, when the tap could not open or the user picked it), 'wasapi_loopback' (Windows), 'chromium_fallback' (the app's built-in browser captures because the native audio module did not load), 'microphone' (the native microphone capture, both systems) or 'unknown' (the capture did not say).",
+          "values": [
+            "core_audio_tap",
+            "screencapturekit",
+            "wasapi_loopback",
+            "chromium_fallback",
+            "microphone",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "name": "capture_stopped",
+      "tells": "A capture that had been giving audio was stopped by the app: at the end of the meeting, or to rebuild it (a new device, changed speech settings, the computer waking up). One that broke sends capture_failed instead. At most 10 per channel and meeting.",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "capture_backend": {
+          "type": "string",
+          "meaning": "What had captured it: 'core_audio_tap' (macOS, the usual way to the computer's sound), 'screencapturekit' (macOS, when the tap could not open or the user picked it), 'wasapi_loopback' (Windows), 'chromium_fallback' (the app's built-in browser captures because the native audio module did not load), 'microphone' (the native microphone capture, both systems) or 'unknown' (the capture did not say).",
+          "values": [
+            "core_audio_tap",
+            "screencapturekit",
+            "wasapi_loopback",
+            "chromium_fallback",
+            "microphone",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "name": "capture_failed",
+      "tells": "A capture could not start, or broke during the meeting; the app then tries to open it again. error_code is the thing to read. With error_code 'permission_denied' the system refuses the computer's sound: expected, and once per meeting. At most 10 others per channel and meeting.",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "capture_backend": {
+          "type": "string",
+          "meaning": "What was capturing, or was to: 'core_audio_tap' (macOS, the usual way to the computer's sound), 'screencapturekit' (macOS, when the tap could not open or the user picked it), 'wasapi_loopback' (Windows), 'chromium_fallback' (the app's built-in browser captures because the native audio module did not load), 'microphone' (the native microphone capture, both systems) or 'unknown' (the capture did not say).",
+          "values": [
+            "core_audio_tap",
+            "screencapturekit",
+            "wasapi_loopback",
+            "chromium_fallback",
+            "microphone",
+            "unknown"
+          ]
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "Class of the error that was thrown (for example 'TypeError', 'AbortError'), or the JS type when something other than an error was thrown."
+        },
+        "error_code": {
+          "type": "string",
+          "meaning": "Our code for what went wrong, for example 'native_module_missing' (the audio module did not load), 'input_device_not_found' (the chosen microphone is gone), 'output_device_failed', 'wasapi_init_failed', 'wasapi_timeout', 'sck_stopped', 'mic_stream_error', 'chromium_no_track', 'permission_denied', or 'capture_error' for one without a code of its own."
+        },
+        "error_message": {
+          "type": "string",
+          "meaning": "One of our own sentences, at most 300 characters. An error in the words of the system, the driver or the browser can hold a device's name, so it is replaced by a fixed sentence with the code, and the system's error number where it gave one: 'Audio capture failed: the microphone stream broke (mic_stream_error, 0x88890004)'."
+        },
+        "error_where": {
+          "type": "string",
+          "meaning": "Where in our code it was thrown, as file:line. A packaged app names its bundle file (main.js), not the source file."
+        }
+      }
+    },
+    {
+      "name": "capture_fallback",
+      "tells": "The app's built-in browser captures a channel instead of the native audio module. One per channel and meeting, after the capture_failed that says why. Windows; on macOS only in a developer's build. The change from the Core Audio tap to ScreenCaptureKit on macOS is not this event: capture_started names the one in use.",
+      "fields": {
+        "from": {
+          "type": "string",
+          "meaning": "What would have captured it: 'microphone', 'wasapi_loopback' (system sound on Windows) or 'core_audio_tap' (system sound on macOS, where the app tries it first). It says which channel it is.",
+          "values": [
+            "microphone",
+            "wasapi_loopback",
+            "core_audio_tap"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "meaning": "What captures it now: always the built-in browser, 'chromium_fallback'.",
+          "values": [
+            "chromium_fallback"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'native_module_missing' (the native audio module did not load: a missing Windows runtime, an antivirus that removed it, the wrong processor type) or 'forced' (a developer asked for it).",
+          "values": [
+            "native_module_missing",
+            "forced"
+          ]
+        }
+      }
+    },
+    {
+      "name": "audio_devices_changed",
+      "tells": "The system's default microphone or speaker became another device during a meeting (a headset connected, another one picked). Changes within 5 seconds are one event. Only changes of the default are seen, not every device that is plugged in; the speaker is watched only while the app follows the default one.",
+      "routine": true,
+      "fields": {
+        "inputs": {
+          "type": "number",
+          "meaning": "Number of microphones after the change. Absent when the meeting ended before they were counted."
+        },
+        "outputs": {
+          "type": "number",
+          "meaning": "Number of speakers and headphones after the change. Absent when the meeting ended before they were counted."
+        },
+        "default_input_changed": {
+          "type": "boolean",
+          "meaning": "The default microphone is another device."
+        },
+        "default_output_changed": {
+          "type": "boolean",
+          "meaning": "The default speaker is another device."
+        }
+      }
+    },
+    {
+      "name": "stt_connected",
+      "tells": "A streaming speech-to-text provider opened its connection on one channel and is ready for audio: the first time, and after each drop. A new connection that stt_reconnect does not count as a drop is not sent here either, nor is our server saying again that it is ready on a connection that stayed open. Providers without a connection (Groq, Azure, IBM Watson, a local model, a server of the user's) and Google never send it, so its absence says nothing about them. Not sent for a provider that is down while another stands in. At most 11 per channel and meeting.",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "meaning": "Speech-to-text provider: 'custom' is a server whose address the user typed, 'local-whisper' and 'apple-speech' run on this computer, 'unknown' is an id this version does not know.",
+          "values": [
+            "natively",
+            "deepgram",
+            "soniox",
+            "qwen",
+            "elevenlabs",
+            "openai",
+            "groq",
+            "azure",
+            "ibmwatson",
+            "google",
+            "nvidia_nim",
+            "custom",
+            "local-whisper",
+            "apple-speech",
+            "unknown"
+          ]
+        },
+        "stt_route": {
+          "type": "string",
+          "meaning": "Whose service it is: 'natively' (Natively's speech), 'own' (the user's own key or server), 'local' (a model on this computer) or 'unknown'.",
+          "values": [
+            "natively",
+            "own",
+            "local",
+            "unknown"
+          ]
+        },
+        "ms": {
+          "type": "number",
+          "meaning": "Milliseconds from starting to connect, or from the error that cut the connection, to being ready. Absent when the provider had closed the connection without an error."
+        }
+      }
+    },
+    {
+      "name": "stt_reconnect",
+      "tells": "A streaming speech-to-text provider lost its connection on one channel and is getting it back: one per failed attempt (stt_error is sent for the first of a row only). Not a drop, so not sent and not counted: a new connection the app or the provider made on purpose (another language or sample rate, 'Answer Now' with NVIDIA NIM, the provider's limit on a session's length, a restart of our server), one after the provider closed a silent connection, an error that left the connection open, and our server opening its own provider again, or another one, while the app's connection to it stayed open. At most 10 per channel and meeting, so 10 means a connection that kept dropping; if most of them say 'unknown', it may be a provider that keeps ending quiet connections without saying so.",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "meaning": "Speech-to-text provider: 'custom' is a server whose address the user typed, 'local-whisper' and 'apple-speech' run on this computer, 'unknown' is an id this version does not know.",
+          "values": [
+            "natively",
+            "deepgram",
+            "soniox",
+            "qwen",
+            "elevenlabs",
+            "openai",
+            "groq",
+            "azure",
+            "ibmwatson",
+            "google",
+            "nvidia_nim",
+            "custom",
+            "local-whisper",
+            "apple-speech",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Why, as far as the error says: 'network' (no connection, name not found, reset), 'timeout', 'server_error' (HTTP 5xx), 'rate_limit' (HTTP 429), 'closed' (it broke off or the provider cut it, with no error of its own), 'unknown' (the connection ended without an error and without a reason, or a new one was announced and nothing said why: it can be silence, a limit of the provider's, a restart or a fault, the app cannot tell) or 'other' (an error that is none of these).",
+          "values": [
+            "network",
+            "timeout",
+            "server_error",
+            "rate_limit",
+            "closed",
+            "unknown",
+            "other"
+          ]
+        }
+      }
+    },
+    {
+      "name": "stt_failover",
+      "tells": "Another provider took over the live transcription of one channel, or it went back to its own. Expected: the transcript goes on. The failure behind it is stt_error.",
+      "expected": true,
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "meaning": "Who transcribed until now. Speech-to-text provider: 'custom' is a server whose address the user typed, 'local-whisper' and 'apple-speech' run on this computer, 'unknown' is an id this version does not know.",
+          "values": [
+            "natively",
+            "deepgram",
+            "soniox",
+            "qwen",
+            "elevenlabs",
+            "openai",
+            "groq",
+            "azure",
+            "ibmwatson",
+            "google",
+            "nvidia_nim",
+            "custom",
+            "local-whisper",
+            "apple-speech",
+            "unknown"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "meaning": "Who transcribes from now on, as in from; 'none' when every stand-in has failed and the channel waits for its own provider again.",
+          "values": [
+            "natively",
+            "deepgram",
+            "soniox",
+            "qwen",
+            "elevenlabs",
+            "openai",
+            "groq",
+            "azure",
+            "ibmwatson",
+            "google",
+            "nvidia_nim",
+            "custom",
+            "local-whisper",
+            "apple-speech",
+            "unknown",
+            "none"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "'errors' (it kept failing), 'quota' (it refused the key for credit or quota), 'refused' (a stand-in's key was refused, or it could not start), 'recovered' (the channel's own provider is back) or 'exhausted' (no stand-in is left).",
+          "values": [
+            "errors",
+            "quota",
+            "refused",
+            "recovered",
+            "exhausted"
+          ]
+        }
+      }
+    },
+    {
+      "name": "stt_no_text",
+      "tells": "30 seconds of sound went to the speech-to-text provider on one channel and not one finished line has come back in this meeting. Once per channel and meeting. The usual causes are music or noise, the wrong speech language, or a provider that is down (then stt_error is near it).",
+      "fields": {
+        "channel": {
+          "type": "string",
+          "meaning": "'mic' (the user's microphone) or 'system' (the other side, from the computer's sound).",
+          "values": [
+            "mic",
+            "system"
+          ]
+        },
+        "seconds_with_sound": {
+          "type": "number",
+          "meaning": "Seconds of sound that were sent to the provider by then; muted and paused time is not in it."
+        }
+      }
+    },
+    {
+      "name": "setting_changed",
+      "tells": "One of five settings changed: the AI chosen in Settings (ai_route), the speech to text (stt_route), Auto Answer, Undetectable, or the active mode. by says whether the user changed it or the app did (a provider switched off moved the choice, a key stored or removed moved it to or from Natively, a trial switched Auto Answer on or off). Loading the settings at start sends nothing, and a change that keeps the same route (one own provider for another) sends nothing. Values only: never a key, a model, an endpoint, an address or a mode's name.",
+      "fields": {
+        "setting": {
+          "type": "string",
+          "meaning": "Which setting: 'ai_route', 'stt_route', 'auto_answer', 'undetectable' or 'mode'.",
+          "values": [
+            "ai_route",
+            "stt_route",
+            "auto_answer",
+            "mode",
+            "undetectable"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "meaning": "The value before. ai_route and stt_route: 'natively', 'own' (the user's own provider or key), 'local' (Ollama, or an endpoint on this computer or its network; for speech, Whisper or Apple speech on this computer), 'none' (no speech provider). auto_answer and undetectable: 'on' or 'off'. mode: a built-in mode's id, 'custom' for a mode the user made, 'none' for no mode.",
+          "values": [
+            "natively",
+            "own",
+            "local",
+            "none",
+            "on",
+            "off",
+            "general",
+            "looking-for-work",
+            "sales",
+            "recruiting",
+            "team-meet",
+            "lecture",
+            "technical-interview",
+            "seminar",
+            "call-center",
+            "custom"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "meaning": "The value after, in the same words as from.",
+          "values": [
+            "natively",
+            "own",
+            "local",
+            "none",
+            "on",
+            "off",
+            "general",
+            "looking-for-work",
+            "sales",
+            "recruiting",
+            "team-meet",
+            "lecture",
+            "technical-interview",
+            "seminar",
+            "call-center",
+            "custom"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "meaning": "'user': the user changed it in the app. 'app': the app changed it for them.",
+          "values": [
+            "user",
+            "app"
+          ]
+        }
+      }
+    },
+    {
+      "name": "overlay_visibility",
+      "tells": "The overlay (the answer bar) was shown or hidden, by any path: a shortcut, a meeting starting or ending, the tray, a screenshot. Sent only when it really changed.",
+      "routine": true,
+      "fields": {
+        "shown": {
+          "type": "boolean",
+          "meaning": "true: it is on screen now; false: hidden."
+        }
+      }
+    },
+    {
+      "name": "click_through",
+      "tells": "Click-through on the overlay turned on (clicks pass to the app behind it) or off. Sent only when it really changed; a refused switch-on sends nothing.",
+      "routine": true,
+      "fields": {
+        "on": {
+          "type": "boolean",
+          "meaning": "true: the overlay ignores the mouse now."
+        }
+      }
+    },
+    {
+      "name": "displays_changed",
+      "tells": "A screen was connected or removed, or the main screen's scale changed. Changes within 2 seconds are one event, and it is sent only when the number of screens or the main screen's scale is different from before. At most 20 a launch.",
+      "fields": {
+        "count": {
+          "type": "number",
+          "meaning": "Screens connected now."
+        },
+        "primary_scale": {
+          "type": "number",
+          "meaning": "The main screen's scale factor now (1 standard, 2 Retina or 200 %)."
+        }
+      }
+    },
+    {
+      "name": "overlay_offscreen",
+      "tells": "The overlay was shown on no screen at all (less than 16 pixels of it on any display), or came back on one. Checked when it is shown and after screens change; the app does not move it. At most 20 a launch.",
+      "fields": {
+        "recovered": {
+          "type": "boolean",
+          "meaning": "false: it is visible but off every screen now; true: it is on a screen again."
+        }
+      }
+    },
+    {
+      "name": "renderer_gone",
+      "tells": "A window's page process ended: crashed, ran out of memory, was killed, or exited. One per time it happens. A crash (crashed, abnormal-exit, oom, launch-failed, integrity-failure) is an error; a clean exit or a kill is not.",
+      "fields": {
+        "window": {
+          "type": "string",
+          "meaning": "The window, by its ?window= name: 'launcher' (the main window, with Settings), 'overlay' (the answer bar), 'overlay-pill' and 'overlay-toggle' (the small buttons beside it), 'settings' (the quick toggles panel), 'model-selector', 'cropper' (the screenshot area picker), 'notes', 'capture' (the hidden page that records sound when the native capture is missing), 'other' (a page not in this list), 'unknown' (no address).",
+          "values": [
+            "launcher",
+            "overlay",
+            "settings",
+            "model-selector",
+            "cropper",
+            "notes",
+            "overlay-pill",
+            "overlay-toggle",
+            "capture",
+            "other",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "meaning": "Why it ended, as Electron says on both systems: 'crashed', 'oom' (out of memory), 'abnormal-exit', 'killed', 'clean-exit', 'launch-failed', 'integrity-failure', 'memory-eviction', 'unknown' (a reason this version does not know).",
+          "values": [
+            "clean-exit",
+            "abnormal-exit",
+            "killed",
+            "crashed",
+            "oom",
+            "launch-failed",
+            "integrity-failure",
+            "memory-eviction",
+            "unknown"
+          ]
+        },
+        "exit_code": {
+          "type": "number",
+          "meaning": "The process's exit code."
+        }
+      }
+    },
+    {
+      "name": "renderer_unresponsive",
+      "tells": "A window stopped answering (its page was busy for several seconds). Once until it answers again (renderer_responsive), reloads, crashes or closes. At most 20 a launch.",
+      "fields": {
+        "window": {
+          "type": "string",
+          "meaning": "The window, by its ?window= name: 'launcher' (the main window, with Settings), 'overlay' (the answer bar), 'overlay-pill' and 'overlay-toggle' (the small buttons beside it), 'settings' (the quick toggles panel), 'model-selector', 'cropper' (the screenshot area picker), 'notes', 'capture' (the hidden page that records sound when the native capture is missing), 'other' (a page not in this list), 'unknown' (no address).",
+          "values": [
+            "launcher",
+            "overlay",
+            "settings",
+            "model-selector",
+            "cropper",
+            "notes",
+            "overlay-pill",
+            "overlay-toggle",
+            "capture",
+            "other",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "name": "renderer_responsive",
+      "tells": "A window that had stopped answering (renderer_unresponsive) answers again. At most 20 a launch, and none for a hang past the cap of renderer_unresponsive.",
+      "fields": {
+        "window": {
+          "type": "string",
+          "meaning": "The window, by its ?window= name: 'launcher' (the main window, with Settings), 'overlay' (the answer bar), 'overlay-pill' and 'overlay-toggle' (the small buttons beside it), 'settings' (the quick toggles panel), 'model-selector', 'cropper' (the screenshot area picker), 'notes', 'capture' (the hidden page that records sound when the native capture is missing), 'other' (a page not in this list), 'unknown' (no address).",
+          "values": [
+            "launcher",
+            "overlay",
+            "settings",
+            "model-selector",
+            "cropper",
+            "notes",
+            "overlay-pill",
+            "overlay-toggle",
+            "capture",
+            "other",
+            "unknown"
+          ]
+        },
+        "ms": {
+          "type": "number",
+          "meaning": "Milliseconds from renderer_unresponsive to now."
+        }
+      }
+    },
+    {
+      "name": "shortcuts_registered",
+      "tells": "How the first registration of the global shortcuts went, once a launch. Each shortcut it could not take is a shortcut_refused.",
+      "fields": {
+        "total": {
+          "type": "number",
+          "meaning": "Shortcuts tried: those registered now, and outside a meeting also those checked for later. 0 with global shortcuts turned off."
+        },
+        "failed": {
+          "type": "number",
+          "meaning": "How many of them the system refused or could not use."
+        }
+      }
+    },
+    {
+      "name": "shortcut_refused",
+      "tells": "The system refused a global shortcut (another app holds the key combination, or it cannot be used). Expected: the user can pick another one in Settings, and the app shows it there. Sent once per shortcut and combination until it works again; at most 30 a launch.",
+      "expected": true,
+      "fields": {
+        "action": {
+          "type": "string",
+          "meaning": "The shortcut's action id in the app (KeybindManager).",
+          "values": [
+            "general:toggle-visibility",
+            "general:toggle-mouse-passthrough",
+            "general:process-screenshots",
+            "general:capture-and-process",
+            "general:reset-cancel",
+            "general:take-screenshot",
+            "general:selective-screenshot",
+            "general:active-window-screenshot",
+            "general:capture-dom",
+            "chat:whatToAnswer",
+            "chat:clarify",
+            "chat:dynamicAction4",
+            "chat:followUp",
+            "chat:answer",
+            "chat:codeHint",
+            "chat:brainstorm",
+            "chat:acceptSuggestion",
+            "chat:scrollUp",
+            "chat:scrollDown",
+            "chat:scrollLeft",
+            "chat:scrollRight",
+            "chat:focusInput",
+            "window:move-up",
+            "window:move-down",
+            "window:move-left",
+            "window:move-right",
+            "dictation:toggle"
+          ]
+        },
+        "accelerator": {
+          "type": "string",
+          "meaning": "The key combination as stored, e.g. 'CommandOrControl+Shift+H'. Absent when it is not modifiers and one key."
+        },
+        "cause": {
+          "type": "string",
+          "meaning": "'refused': the system did not give it (on macOS and Windows another app holding it is the usual cause). 'unusable': the combination cannot be registered at all.",
+          "values": [
+            "refused",
+            "unusable"
+          ]
+        },
+        "caught_by": {
+          "type": "string",
+          "meaning": "Whether the key still works. 'windows_guard': on Windows the app's keyboard guard is on and covers this combination, so it fires while the guard runs. 'nothing': it does nothing until the user rebinds it or the other app lets go. 'unknown': a system this version does not know.",
+          "values": [
+            "windows_guard",
+            "nothing",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "name": "permission_state",
+      "tells": "What the system allows the app: one event per kind at the first check of a launch, then one when a kind's state changes. Checked at launch, when one of the app's windows gains focus (at most once every 10 s: someone back from System Settings or Windows Settings), when a meeting starts, after Ambient AI Chat is turned off mid-meeting and after the microphone request in Settings. Read without a prompt. A refused microphone leaves no capture_failed, so this is where it shows: the last permission_state for 'microphone' before a meeting (same app_session_id) says whether the system let the app hear the user. A denial is expected (never a Sentry error).",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "meaning": "'microphone'; 'screen' (macOS Screen Recording, which screenshots and, before macOS 14.2 or when the Core Audio tap cannot open, the other side's sound need); 'accessibility' (macOS Accessibility, which the keyboard guard in Undetectable needs).",
+          "values": [
+            "microphone",
+            "screen",
+            "accessibility"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "meaning": "As the system reports it now. 'granted'; 'denied' (the user refused, or switched it off later); 'restricted' (macOS: a device policy; Windows: the device-wide microphone switch is off, so the desktop-apps switch does nothing); 'not_determined' (not asked yet: macOS asks at the first meeting); 'not_applicable' (Windows has no such permission for screen and accessibility); 'unknown' (the system did not answer, or a system this version does not read). On macOS the screen value is the raw answer and can read 'denied' after a grant until the app restarts; accessibility is yes or no, so 'denied' also means never turned on.",
+          "values": [
+            "granted",
+            "denied",
+            "not_determined",
+            "restricted",
+            "not_applicable",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "name": "key_check",
+      "tells": "One real check of a Natively API key with our server (/v1/pro/verify): when a key is saved or entered in the licence box, at the startup and periodic re-check of a Pro licence that comes from the key, and when the Pro retry or the pack switch activates Pro with a key. Once per check, never per AI request. A refused key is expected (a typo, a lapsed plan). The key itself never travels in the event.",
+      "fields": {
+        "result": {
+          "type": "string",
+          "meaning": "'ok' (accepted, the plan includes Pro); 'no_pro' (accepted, the plan has no Pro: AI and speech still work); 'invalid' (refused: see error_code; the key does not work anywhere); 'rate_limited' (429: too many checks in a short time; the server did not look at the key, so this says nothing about it); 'error' (our server answered 5xx or a body the app cannot read: no verdict); 'network' (no reply: offline, blocked, TLS interception; see connect_diag on the funnel).",
+          "values": [
+            "ok",
+            "no_pro",
+            "invalid",
+            "rate_limited",
+            "error",
+            "network"
+          ]
+        },
+        "http_status": {
+          "type": "number",
+          "meaning": "HTTP status of the reply. Absent when no reply came."
+        },
+        "error_code": {
+          "type": "string",
+          "meaning": "Our server's code for a refused key: 'key_not_found' (no such key: mistyped, or not provisioned yet minutes after buying), 'subscription_inactive' (the plan ended or was cancelled), 'account_suspended' (a payment hold), 'invalid_key_format', 'identity_blocked', 'unauthorized', 'auth_required', 'rate_limited' (with result 'rate_limited'), 'ip_blocked', or 'other' (a code this version does not know).",
+          "values": [
+            "invalid_key_format",
+            "key_not_found",
+            "subscription_inactive",
+            "account_suspended",
+            "identity_blocked",
+            "unauthorized",
+            "auth_required",
+            "rate_limited",
+            "ip_blocked",
+            "other"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "meaning": "When the check ran: 'entry' (the user entered or saved a key: the licence box, Natively Key in Settings, a pack key put back or removed), 'startup' (the licence check a few seconds after launch), 'periodic' (a check the app makes by itself while it runs: every 6 hours, on wake, after a usage read without Pro, the Pro retry after a failed activation, the pack switch, the renderer's fallback check).",
+          "values": [
+            "entry",
+            "startup",
+            "periodic"
+          ]
+        }
+      }
+    },
+    {
+      "name": "licence_check",
+      "tells": "One check of a Pro licence bought from Dodo or Gumroad: when one is entered in the licence box, a few seconds after launch, and when the app re-checks it by itself. At startup it also says when no licence is stored, or when the stored one cannot be used here (another device, unreadable). One per check, whatever the check asked (an entry can ask Dodo, then Gumroad). A Pro licence that comes from a Natively API key is a key_check instead. The seller's own words never travel (they can quote the key or the buyer's email): error_message is our sentence for error_code. A mistyped, refunded or foreign licence is expected.",
+      "fields": {
+        "provider": {
+          "type": "string",
+          "meaning": "The seller the result is about: 'dodo', 'gumroad', or 'none' (no licence stored, or an entered key neither seller knows).",
+          "values": [
+            "dodo",
+            "gumroad",
+            "none"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "meaning": "'valid' (the seller confirmed it); 'invalid' (the seller refused the key); 'expired' (the seller says it no longer stands: Dodo disabled, expired or on hold, Gumroad refunded, charged back, disputed or ended; Pro is locked and the licence kept, a later 'valid' restores it); 'not_found' (Gumroad does not know the key, or it is disabled; with provider 'none' at startup: no licence stored); 'network_error' (no usable answer: offline, blocked, the seller busy; Pro is kept for up to 14 days since the last confirmation, see pro); 'hwid_mismatch' (the stored licence was activated on another device: grants nothing here); 'unreadable' (a licence file is here but could not be read: the system's encryption could not decrypt it); 'unavailable' (the check could not run here: the native module or the system's encryption is missing, or the check failed in the app: a broken install, sent as an error).",
+          "values": [
+            "valid",
+            "invalid",
+            "expired",
+            "hwid_mismatch",
+            "network_error",
+            "not_found",
+            "unreadable",
+            "unavailable"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "meaning": "When the check ran: 'entry' (the user entered or saved a key: the licence box, Natively Key in Settings, a pack key put back or removed), 'startup' (the licence check a few seconds after launch), 'periodic' (a check the app makes by itself while it runs: every 6 hours, on wake, after a usage read without Pro, the Pro retry after a failed activation, the pack switch, the renderer's fallback check).",
+          "values": [
+            "entry",
+            "startup",
+            "periodic"
+          ]
+        },
+        "pro": {
+          "type": "boolean",
+          "meaning": "Pro is on from this licence after the check (an entry: it was activated)."
+        },
+        "error_code": {
+          "type": "string",
+          "meaning": "Our code for what the seller or the app said: 'dodo_network', 'dodo_rejected', 'dodo_limit_reached' (Dodo's activation limit is full and the key could not be confirmed; it was stored anyway), 'dodo_not_valid', 'dodo_unexpected', 'dodo_binding', 'gumroad_network', 'gumroad_not_found', 'gumroad_rejected', 'gumroad_reversed', 'gumroad_unexpected', 'gumroad_binding', 'native_unavailable', 'encryption_unavailable', 'licence_unreadable', 'hwid_mismatch', 'store_failed' (confirmed, but it could not be saved), 'kept_lifetime' (a lifetime licence already here was kept), 'activation_error' (the error_type and error_where say where).",
+          "values": [
+            "dodo_network",
+            "dodo_rejected",
+            "dodo_limit_reached",
+            "dodo_not_valid",
+            "dodo_unexpected",
+            "dodo_binding",
+            "gumroad_network",
+            "gumroad_not_found",
+            "gumroad_rejected",
+            "gumroad_reversed",
+            "gumroad_unexpected",
+            "gumroad_binding",
+            "native_unavailable",
+            "encryption_unavailable",
+            "licence_unreadable",
+            "hwid_mismatch",
+            "store_failed",
+            "kept_lifetime",
+            "activation_error"
+          ]
+        },
+        "network_cause": {
+          "type": "string",
+          "meaning": "For a network_error: what kind of failure, in the app's words: 'dns', 'timeout', 'tls' (a certificate problem: often antivirus or a company proxy intercepting), 'refused', 'reset', 'proxy', 'http_429', 'http_5xx', 'other'.",
+          "values": [
+            "dns",
+            "timeout",
+            "tls",
+            "refused",
+            "reset",
+            "proxy",
+            "http_429",
+            "http_5xx",
+            "other"
+          ]
+        },
+        "http_status": {
+          "type": "number",
+          "meaning": "The seller's HTTP status, when the app learned one."
+        },
+        "error_type": {
+          "type": "string",
+          "meaning": "For 'activation_error': the class of the error thrown in the app."
+        },
+        "error_message": {
+          "type": "string",
+          "meaning": "Our sentence for error_code, with the code and the cause: 'Dodo could not be reached (dodo_network, tls)'. For 'activation_error': the thrown error's message, scrubbed, at most 300 characters."
+        },
+        "error_where": {
+          "type": "string",
+          "meaning": "For 'activation_error': where in our code it was thrown, as file:line."
+        }
+      }
+    },
+    {
+      "name": "quota_exhausted",
+      "tells": "Our server refused a request because an allowance of the plan (or of the free trial) is used up. At most one per resource per hour. answer_finished with error_kind 'plan_limit' shows each answer it cost; this shows the voice, knowledge and research allowances too, which no answer event names. Expected: the customer's plan, not a fault.",
+      "expected": true,
+      "fields": {
+        "resource": {
+          "type": "string",
+          "meaning": "'ai' (answers and chat), 'voice' (speech to text), 'knowledge' (embedding and reranking of files), 'research' (company search), 'other' (an allowance this version does not name).",
+          "values": [
+            "ai",
+            "voice",
+            "knowledge",
+            "research",
+            "other"
+          ]
+        },
+        "on_trial": {
+          "type": "boolean",
+          "meaning": "The request went out on the free trial (a used trial allowance ends the trial), not on a paid key."
+        }
+      }
+    },
+    {
+      "name": "update_check",
+      "tells": "The auto-updater finished a check for a new version (about 10 s after launch, and the Check for updates button). 'error' only for an error during the check; update_error (sent with it) has the error's type and code, and stays the failure event, also for download and install errors. About one a launch, plus the button.",
+      "fields": {
+        "result": {
+          "type": "string",
+          "meaning": "'available' (a newer version was found; update_downloaded follows when it is downloaded), 'none' (up to date, or the feed offered an older or equal version), 'error'.",
+          "values": [
+            "available",
+            "none",
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "name": "update_downloaded",
+      "tells": "A new version finished downloading and waits to be installed (at quit, or Restart now). app_updated at a later launch says it was installed.",
+      "fields": {
+        "version": {
+          "type": "string",
+          "meaning": "The version downloaded (for example 3.3.3)."
+        }
+      }
+    },
+    {
+      "name": "app_updated",
+      "tells": "The first launch on a new version (or an older one, after a reinstall): once. A fresh install sends nothing. The version is saved in the app settings, so an install where the settings could not be saved does not send it.",
+      "fields": {
+        "from": {
+          "type": "string",
+          "meaning": "The version of the last launch before this one."
+        },
+        "to": {
+          "type": "string",
+          "meaning": "The version of this launch."
+        }
+      }
+    }
+  ]
+}

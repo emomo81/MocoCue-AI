@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "kind": "seq-cls",
+  "id": "natively/auto-answer-decider-student",
+  "version": "2026.12.18-student-v6",
+  "about": "Auto Answer decider: ModernBERT-base (149.6M) student v6 = uniform soup of 3 seeds fine-tuned from student yt2 (lr 1e-5, 2 epochs, alpha 0.7) on dataset-v6 (2,363 more cleaned shared meetings on top of v5's real + 78 public YouTube calls; every label Claude Opus 5.5, older moments relabelled, likely label errors re-voted) with an equal replay of yt2's synthetic rows. Thresholds fitted on the calib split only: answer 0.84, silent 0.61, wait 0.775. Paid, private download: int8 per-channel reduced range on onnxruntime 1.24.3 (Windows, Apple Silicon macOS 14+), 4-bit MatMulNBits on 1.22 (Intel Macs, macOS 13). Gold (int8, app pipeline): 152/187 decided alone, 0 false answers. ml/auto-answer-decider.",
+  "graph": "decider-student-v6.int8.onnx",
+  "tokenizer": "tokenizer",
+  "labels": [
+    "answer",
+    "silent",
+    "wait"
+  ],
+  "state_room": 372,
+  "max_len": 512,
+  "head_max_len": 192,
+  "thresholds": {
+    "answer": 0.84,
+    "silent": 0.61,
+    "wait": 0.775
+  },
+  "files": [
+    {
+      "path": "tokenizer/tokenizer.json",
+      "sha256": "24e88219a52f2c11d47836d4877ec9218f1aeeceb04e913e437c65f13adb6015",
+      "bytes": 3583325
+    },
+    {
+      "path": "tokenizer/tokenizer_config.json",
+      "sha256": "1ac22ccabdfc304b50d42780a76bcd67b390c133fb9f17ddb946ca1e218ce164",
+      "bytes": 486
+    }
+  ],
+  "variants": {
+    "int8": {
+      "graph": "decider-student-v6.int8.onnx",
+      "sha256": "c0d532c01cde6056de53970c50ca232a5cff087d04d64dec58b88fa8775b8852",
+      "bytes": 151292425,
+      "runtime": "ort-1.24"
+    },
+    "q4": {
+      "graph": "decider-student-v6.q4.onnx",
+      "sha256": "2f9a0baae83787f54f8d04648576de2e0c518df5d2705d864b55c27610535c3c",
+      "bytes": 94228145,
+      "runtime": "ort-1.22"
+    }
+  }
+}
