@@ -298,11 +298,12 @@ test('the permissions, review and found-us stages alone may pass the launch limi
   assert.equal(review.bypassesLaunchCap({}, { meetingEndedThisLaunch: true }), true, 'the review card, right after a meeting (2026-12-06)');
   assert.equal(review.bypassesLaunchCap({}, { meetingEndedThisLaunch: false }), false);
   const foundUs = STAGES.find((s) => s.id === 'found_us');
-  const fu = (welcomeLaunch, launchShown) => foundUs.bypassesLaunchCap({}, { welcomeLaunch, launchShown });
-  assert.equal(fu(true, ['permissions', 'plans']), true, '"where did you find us?", right after Plans on the Welcome launch (2026-12-06)');
+  const fu = (welcomeLaunch, launchShown, completed = { plans: 1 }) => foundUs.bypassesLaunchCap({}, { welcomeLaunch, launchShown, completed });
+  assert.equal(fu(true, ['permissions']), true, '"where did you find us?", right after the invisible plans gate on the Welcome launch');
   assert.equal(fu(true, ['permissions', 'demo_video']), false, 'never a third card after another one');
-  assert.equal(fu(true, ['permissions']), false);
-  assert.equal(fu(false, ['permissions', 'plans']), false);
+  assert.equal(fu(true, ['permissions'], {}), false, 'the plans guide gate must have completed');
+  assert.equal(fu(true, ['permissions', 'demo_video'], { plans: 1 }), false);
+  assert.equal(fu(false, ['permissions']), false);
   for (const [id, kind] of [['auto_answer_paid', 'paid'], ['auto_answer_free', 'free']]) {
     const st = STAGES.find((s) => s.id === id);
     assert.equal(st.bypassesLaunchCap({ autoAnswerOffer: kind }, {}), true, `${id}: right after the purchase or own-keys choice (2026-12-13)`);
