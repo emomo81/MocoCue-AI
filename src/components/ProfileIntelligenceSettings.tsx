@@ -16,8 +16,6 @@ import { LiquidGlassButton, useLensTracking } from '../ui-components/LiquidGlass
 import { LiquidGlassBadge } from '../ui-components/LiquidGlassBadge';
 import { Presence } from './settings/SettingsRow';
 import { truncateResumeSummary } from '../utils/resumeSummary.mjs';
-import { UnlockProPlans } from './upgrade/UnlockProPlans';
-import { PlansSwap } from './upgrade/PlansSwap';
 import { useConfirmDialog } from './ui/ConfirmDialog';
 import { OwnAnswersSection } from './OwnAnswersSection';
 import { copyText } from '../lib/copyText';
@@ -1881,33 +1879,12 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
         if (coreBuild) return;
         (window as any).electronAPI?.funnelTrack?.('paywall_hit', { feature: 'profile_intelligence' })?.catch?.(() => {});
     }, [coreBuild]);
-    /* "Unlock Pro" swaps this paywall for the plans page (UnlockProPlans), in
-       this same panel: the $10 Pro Pack, API Pro and Pro Yearly side by side,
-       and a link to every plan on the website. It used to open the API Max checkout straight away, a $25/month
-       page behind a button that said Pro (6–9% of those checkouts were paid,
-       against 21–25% where plans are compared first; Oct 7–Nov 5, 2026). */
-    const [showPlans, setShowPlans] = useState(false);
-    const unlockPro = () => {
-        (window as any).electronAPI?.funnelTrack?.('upgrade_prompt', { surface: 'profile_intelligence', action: 'clicked' })?.catch?.(() => {});
-        setShowPlans(true);
+    const activatePro = () => {
+        if (onOpenNativelyAPI) onOpenNativelyAPI();
+        else void window.electronAPI?.openSettingsTab?.('plans');
     };
 
-    if (showPlans) {
-        return (
-            <PlansSwap swapKey="plans" direction={1}>
-                <UnlockProPlans
-                    surface="profile_intelligence"
-                    theme={theme === 'light' ? 'light' : 'dark'}
-                    onBack={() => setShowPlans(false)}
-                    onClose={onClose}
-                    onHaveLicense={onOpenNativelyAPI}
-                />
-            </PlansSwap>
-        );
-    }
-
     return (
-        <PlansSwap swapKey="gate" direction={-1}>
         <div className="pi-pro-gate" data-theme={theme} style={{
             position: 'relative',
             display: 'flex', flexDirection: 'column', height: '100%',
@@ -2068,7 +2045,7 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
                     {onOpenNativelyAPI && !paused && !coreBuild && (
                         <button className="pig-text-btn" onClick={onOpenNativelyAPI}>
-                            I have a license <ChevronRight size={12} />
+                            Add an existing key <ChevronRight size={12} />
                         </button>
                     )}
                 </div>
@@ -2087,7 +2064,7 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
                 ) : (
                     <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--pig-sub-low)', letterSpacing: '-0.01em', lineHeight: 1.4 }}>
                         Currently your answers carry no personal context.<br/>
-                        <span style={{ color: '#fbbf24' }}>Unlock Pro to ground every answer in your identity, experience, and research.</span>
+                        <span style={{ color: '#fbbf24' }}>Activate Pro to ground every answer in your identity, experience, and research.</span>
                     </div>
                 )}
 
@@ -2105,18 +2082,17 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
                     <LiquidGlassButton
                         variant={theme === 'dark' ? 'sky' : 'neutral'}
                         className="lg-sm pig-unlock-lg"
-                        onClick={paused ? resumePack : unlockPro}
+                        onClick={paused ? resumePack : activatePro}
                         disabled={!!paused && packPause?.state === 'busy'}
                         data-pack-pro-paused={paused ? 'true' : undefined}
                     >
-                        {paused ? PACK_PAUSE_BUTTON : 'Unlock Pro'}
+                        {paused ? PACK_PAUSE_BUTTON : 'Activate Pro'}
                         <ArrowRight className="pig-unlock-arrow" size={15} strokeWidth={2.25} aria-hidden="true" />
                     </LiquidGlassButton>
                     )}
                 </div>
             </div>
         </div>
-        </PlansSwap>
     );
 }
 
@@ -4046,7 +4022,7 @@ export function ProfileIntelligenceSettings({
                             className="lg-sm lg-wide pi-upgrade-lg"
                             onClick={() => openPlans()}
                         >
-                            Upgrade
+                            View usage
                         </LiquidGlassButton>
                     ) : (
                     <button
@@ -4056,7 +4032,7 @@ export function ProfileIntelligenceSettings({
                         onFocus={ctaLens.onFocus}
                         className={ctaClass}
                         style={{ width: '100%' }}
-                        aria-label={isPremium ? 'Manage Pro' : 'Unlock Pro'}
+                        aria-label={isPremium ? 'Manage Pro' : 'Activate Pro'}
                     >
                         {/* Painted above the flat fill and the rim, below the
                             content. Both pseudos are the material's already. */}
@@ -4065,7 +4041,7 @@ export function ProfileIntelligenceSettings({
                             ? <span className="pi-cta-shimmer" aria-hidden="true" />
                             : null}
                         <span className="pi-cta-label">
-                            {isPremium ? 'Manage Pro' : 'Unlock Pro'}
+                            {isPremium ? 'Manage Pro' : 'Activate Pro'}
                         </span>
                         <div className="pi-cta-ring">
                             {isPremium
