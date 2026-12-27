@@ -64,7 +64,7 @@ export function proStandDownCopy(notice, t = same) {
     return {
       title: t('{{mode}} is off').replace('{{mode}}', mode),
       message: gone ? `${lead} ${gone}` : lead,
-      action: t('See plans'),
+      action: t('Activate Pro'),
       tab: 'plans',
     };
   }
@@ -77,7 +77,7 @@ export function proStandDownCopy(notice, t = same) {
     message: `${gone} ${removed.resume && removed.jd
       ? t('Answers no longer use them. With Pro you can add them again.')
       : t('Answers no longer use it. With Pro you can add it again.')}`,
-    action: t('See plans'),
+    action: t('Activate Pro'),
     tab: 'plans',
   };
 }
