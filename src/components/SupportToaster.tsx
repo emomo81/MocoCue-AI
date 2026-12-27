@@ -18,9 +18,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { X, ArrowRight } from 'lucide-react';
 import { GenieModal } from './ui/GenieModal';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
+import { pageUrl } from '../config/website';
 import supportArt from '../assets/cards/support.jpg';
 
-const SUPPORT_URL = 'https://buymeacoffee.com/evinjohnn';
+const SUPPORT_URL = pageUrl('contribute');
 
 
 // ─── Tokens ────────────────────────────────────────────────────
