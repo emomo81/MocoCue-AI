@@ -178,7 +178,7 @@ export function categorizeSttError(rawError: string): SttErrorCategory {
     if (lower.includes('trial_expired')) {
         return {
             title: 'Trial Expired',
-            body: 'Your MocoCue AI Pro trial has ended. Upgrade your plan to continue using STT.',
+            body: 'Your MocoCue AI Pro trial has ended. Activate an existing license in Settings, License & Usage, or choose another transcription provider.',
             category: 'auth',
         };
     }
@@ -189,7 +189,7 @@ export function categorizeSttError(rawError: string): SttErrorCategory {
     if (lower.includes('subscription_inactive')) {
         return {
             title: 'Subscription Inactive',
-            body: 'Your MocoCue AI Pro subscription is not active. Renew it, or choose another transcription provider in Settings.',
+            body: 'Your MocoCue AI Pro subscription is not active. Activate an existing key in Settings, License & Usage, or choose another transcription provider.',
             category: 'auth',
         };
     }
