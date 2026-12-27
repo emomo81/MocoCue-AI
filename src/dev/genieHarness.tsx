@@ -47,7 +47,6 @@ import { GenieModal } from '../components/ui/GenieModal';
 import { NativelyQuotaBanner } from '../components/NativelyQuotaBanner';
 import { HindsightStatusBanner } from '../components/HindsightStatusBanner';
 import { ProviderChangeNotice, type ProviderChangeWarning, type ReindexProgress, type EmbeddingDegradedNotice } from '../components/ProviderChangeNotice';
-import { NativelyApiPromoToaster } from '../premium';
 
 // Outside Electron there is no capturePage. A probe that wants pictures
 // exposes __genieCaptureShim: an UNCLIPPED Page.captureScreenshot (the same
@@ -97,31 +96,6 @@ if (NOTICES) {
     openExternal: () => {},
     openSettingsTab: async (tab: string) => { (window as any).__openedSettingsTab = tab; },
   };
-}
-
-const CARDS = new URLSearchParams(location.search).get('cards') === '1';
-let cardsHasKey = false;
-if (CARDS) {
-  (window as any).electronAPI = {
-    ...(window as any).electronAPI,
-    getStoredCredentials: async () => ({ hasGeminiKey: cardsHasKey }),
-    openExternal: () => {},
-  };
-}
-
-function CardsStage() {
-  const [nap, setNap] = useState(false);
-  useEffect(() => {
-    (window as any).__cards = {
-      nap: (open: boolean) => setNap(open),
-      setKey: (has: boolean) => { cardsHasKey = has; },
-    };
-  }, []);
-  return (
-    <>
-      <NativelyApiPromoToaster isOpen={nap} onDismiss={() => setNap(false)} onOpenSettings={() => {}} />
-    </>
-  );
 }
 
 function NoticesStage() {
@@ -294,7 +268,7 @@ function Harness() {
           ))}
           <div className="flex items-center justify-between pt-0.5">
             <span className="text-[11px] text-white/30">Resets on your next billing date</span>
-            <span className="text-[11px] font-semibold text-amber-400">Upgrade</span>
+            <span className="text-[11px] font-semibold text-amber-400">View usage</span>
           </div>
         </GenieModal>
       ) : (
@@ -325,4 +299,4 @@ style.textContent = `@keyframes genie-harness-entrance { from { opacity: 0; tran
   background-size: 200% 100%; animation: genie-harness-shimmer 1.2s linear infinite; }`;
 document.head.appendChild(style);
 
-createRoot(document.getElementById('harness-root')!).render(CARDS ? <CardsStage /> : NOTICES ? <NoticesStage /> : <Harness />);
+createRoot(document.getElementById('harness-root')!).render(NOTICES ? <NoticesStage /> : <Harness />);
