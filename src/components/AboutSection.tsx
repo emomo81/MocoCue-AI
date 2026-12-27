@@ -2,14 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n';
 import {
-    Github, Twitter, Linkedin, Instagram, Send, Star, Bug, Mail, Heart,
+    Github, Globe, Linkedin, Star, Bug,
     LayoutGrid, Search, FileText, PlayCircle,
-    HardDrive, Sliders, Lock, ArrowRight, Check, HandCoins,
+    HardDrive, Sliders, Lock, ArrowRight, Check,
     FolderGit2, MonitorOff, SquareTerminal, KeyRound,
 } from 'lucide-react';
 import { ProfileIntelligenceIcon } from './ProfileIntelligenceIcon';
 import { AutoAnswerIcon } from './AutoAnswerIcon';
-import evinProfile from '../assets/evin.png';
 // Each platform's own app icon: the Liquid Glass render macOS shows in the Dock
 // (assets/icons/mac/dock-icon.png) and the Windows icon (assets/icons/png), at
 // 192px for an 80px header.
@@ -18,6 +17,7 @@ import appIconWin from '../assets/about/app-icon-win.webp';
 import { isMac, isWindows } from '../utils/platformUtils';
 import { getPlatformFacts } from '../lib/helpContent.mjs';
 import { APP_FEATURE_VERSION } from '../utils/appVersion';
+import { WEBSITE_URL } from '../config/website';
 import { LiquidGlassButton } from '../ui-components/LiquidGlassButton';
 import { LiquidGlassBadge } from '../ui-components/LiquidGlassBadge';
 import { SETTINGS_BTN, SettingsRow, SettingsSectionHeading } from './settings/SettingsRow';
@@ -131,17 +131,12 @@ const PRIVACY: AboutItem[] = [
     { title: 'Keys are encrypted', body: "In your OS secure storage.", Icon: Lock },
 ];
 
-const REPO_URL = 'https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant';
-const DONATE_URL = 'https://buymeacoffee.com/evinjohnn';
-// The website's affiliate page (natively-website src/pages/programs/Affiliate.tsx).
-// Its join button goes to the affiliate portal (natively.affonso.io).
-const AFFILIATE_URL = 'https://heynatively.com/affiliate';
+const REPO_URL = 'https://github.com/emomo81/MocoCue-AI';
+const LINKEDIN_URL = 'https://www.linkedin.com/search/results/people/?keywords=Emmanuel%20G.%20Momo';
 
 const CREATOR_LINKS = [
     { label: 'GitHub', url: REPO_URL, Icon: Github },
-    { label: 'X', url: 'https://x.com/evinjohnn', Icon: Twitter },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/evinjohn', Icon: Linkedin },
-    { label: 'Instagram', url: 'https://www.instagram.com/evinjohnn/', Icon: Instagram },
+    { label: 'LinkedIn', url: LINKEDIN_URL, Icon: Linkedin },
 ];
 
 // About is built from `./settings/SettingsRow` — the module General, Audio,
@@ -220,28 +215,8 @@ const GoButton: React.FC<{ label: string; onClick: () => void; wide?: boolean }>
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenModes, onOpenProfile, onOpenSearch, onOpenMeeting }) => {
     const t = useT();
-    const donationClickTimeRef = useRef<number | null>(null);
     const appVersion = import.meta.env.VITE_APP_VERSION || 'unknown';
     const buildCommit = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
-
-    useEffect(() => {
-        const handleFocus = async () => {
-            if (donationClickTimeRef.current) {
-                const elapsed = Date.now() - donationClickTimeRef.current;
-                if (elapsed > 20000) { // 20 seconds
-                    console.log("User returned after >20s. Marking as donated.");
-                    await window.electronAPI?.setDonationComplete();
-                    donationClickTimeRef.current = null; // Reset
-                } else {
-                    console.log("User returned too quickly (<20s). Not confirming donation.");
-                    donationClickTimeRef.current = null;
-                }
-            }
-        };
-
-        window.addEventListener('focus', handleFocus);
-        return () => window.removeEventListener('focus', handleFocus);
-    }, []);
 
     // Reviews. The card is the one the app's own review prompt opens, and it
     // goes through the same two calls (review:submit, review:update-testimonial),
@@ -289,11 +264,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
     }, []);
 
     const openLink = (url: string) => {
-        // Returning >20s after opening the donation page marks it complete (above).
-        if (url === DONATE_URL) {
-            donationClickTimeRef.current = Date.now();
-        }
-
         if (window.electronAPI?.openExternal) {
             window.electronAPI.openExternal(url);
         } else {
@@ -352,23 +322,11 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
         </span>
     );
 
-    // Ordered by the WIDTH of each row's Liquid Glass button, ascending. The
-    // buttons are right-aligned, so rising width steps their left edges
-    // leftward down the list — a deliberate staircase instead of the ragged
-    // column six arbitrary labels produce. Measured in the running app, not
-    // guessed from label length (the icon and padding dominate at this size):
-    //   Star 76 · Join 76 · Follow 89 · Report 91 · Affiliate (not measured) · Contact Me 118 · Support Project 143
-    // It doubles as an escalating-commitment ladder — one free click, then
-    // follow, then report, then write, then pay — so the order reads as
-    // intentional rather than as a sort. Re-measure if a label changes.
     const actions = [
-        { title: t('Star on GitHub'), body: t('Love MocoCue AI? Support us by starring the repo.'), action: actionButton(t('Star'), REPO_URL, Star, 'group-hover:text-[#E3B341]') },
-        { title: t('Telegram'), body: t('Early betas, direct help from the community, and usage tips.'), action: actionButton(t('Join'), 'https://t.me/nativelyaichat', Send, 'group-hover:text-sky-500') },
-        { title: t('LinkedIn'), body: t('Follow the climb to the top of AI note-taking assistants.'), action: actionButton(t('Follow'), 'https://www.linkedin.com/company/nativley-ai', Linkedin, 'group-hover:text-sky-600') },
-        { title: t('Report an Issue'), body: t('Found a bug? Let us know so we can fix it.'), action: actionButton(t('Report'), `${REPO_URL}/issues`, Bug, 'group-hover:text-red-500', false) },
-        { title: t('Affiliate Program'), body: t('Recommend MocoCue AI and earn a commission on every sale.'), action: actionButton(t('Affiliate'), AFFILIATE_URL, HandCoins, 'group-hover:text-emerald-500', false) },
-        { title: t('Get in Touch'), body: t('Open for professional collaborations and job offers.'), action: actionButton(t('Contact Me'), 'mailto:evin@heynatively.com', Mail, 'group-hover:text-accent-primary', false) },
-        { title: t('Support Development'), body: t('MocoCue AI is independent source-available software.'), action: actionButton(t('Support Project'), DONATE_URL, Heart, 'group-hover:text-pink-500') },
+        ...(WEBSITE_URL ? [{ title: t('Website'), body: t('Features, guides and downloads.'), action: actionButton(t('Visit'), WEBSITE_URL, Globe, 'group-hover:text-sky-600', false) }] : []),
+        { title: t('Star on GitHub'), body: t('Love MocoCue AI? Support the fork by starring the repo.'), action: actionButton(t('Star'), REPO_URL, Star, 'group-hover:text-[#E3B341]') },
+        { title: t('LinkedIn'), body: t('Follow Emmanuel’s work in data analytics and software development.'), action: actionButton(t('Follow'), LINKEDIN_URL, Linkedin, 'group-hover:text-sky-600') },
+        { title: t('Report an Issue'), body: t('Found a bug? Report it in the MocoCue AI fork.'), action: actionButton(t('Report'), `${REPO_URL}/issues`, Bug, 'group-hover:text-red-500', false) },
     ];
 
     // A row's glyph (neutral, the tile's own colour), and the button that takes
@@ -408,6 +366,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
                     draggable={false}
                 />
                 <h2 className="mt-2 text-[22px] leading-7 font-bold tracking-[-0.02em] text-text-primary">MocoCue AI</h2>
+                <div className="mt-1 text-xs text-text-secondary select-text">by Emmanuel G. Momo · Mocodex Tech</div>
                 <div className="mt-0.5 text-xs text-text-secondary tabular-nums select-text">{versionLine}</div>
                 {/* Required by LICENSE section 6 in any fork with an interface. */}
                 <div className="mt-1 text-[11px] text-text-tertiary select-text">This project is based on Natively, originally developed by Natively AI Private Limited.</div>
@@ -508,17 +467,14 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
             <section>
                 <SettingsSectionHeading
                     title={t('About MocoCue AI')}
-                    subtitle={t('Designed to be invisible, intelligent, and trusted.')}
+                    subtitle={t('A personal Mocodex Tech fork for reviewing meetings and practicing interviews.')}
                 />
                 <div className={ROW_GROUP}>
                     <SettingsRow
-                        /* The avatar FILLS the tile rather than sitting inside it:
-                           rounded-[7px] is the tile's 8px radius less its 1px border,
-                           so the photo meets the hairline exactly. */
-                        icon={<img src={evinProfile} alt="" className="w-full h-full object-cover rounded-[7px]" draggable={false} />}
-                        title="Evin John"
-                        badge={<LiquidGlassBadge variant="neutral">{t('Creator')}</LiquidGlassBadge>}
-                        description="I build software that stays out of the way."
+                        icon={<span aria-hidden="true" className="text-sm font-semibold tracking-tight">EM</span>}
+                        title="Emmanuel G. Momo"
+                        badge={<LiquidGlassBadge variant="neutral">{t('Maintainer')}</LiquidGlassBadge>}
+                        description="Liberian data analyst and software developer in Kigali. Mocodex Tech."
                         control={iconLinks(CREATOR_LINKS)}
                     />
                     {actions.map(({ title, body, action }) => (
