@@ -100,7 +100,7 @@ function launch(t, user = {}) {
     extensionSupported: true,
     extensionConnected: false,
     adsAvailable: true,
-    cardLedger: plansSeen(emptyLedger(Date.now())),
+    cardLedger: emptyLedger(Date.now()),
     ...user,
   });
   orchestrator.start([...STAGES, QUIET_WINDOW_STAGE]);
@@ -110,39 +110,38 @@ function launch(t, user = {}) {
 }
 
 const active = (orchestrator) => orchestrator.getSnapshot().activeToasterId;
-// The Natively Plans card already seen and acted on: the launches after it,
-// where the API offer and the extension compete for the slot.
-const plansSeen = (ledger = emptyLedger(epoch)) => applyOutcome(ledger, 'plans', 'acted', epoch);
-// No AI of their own, and the free trial behind them: the API offer's audience.
+// The Natively Plans pricing card is gone: the id is an invisible guide gate,
+// and the browser extension is the remaining onboarding card in the slot race.
+// No AI of their own, and the free trial behind them.
 const TRIAL_USED = { trialClaimed: true };
 
-test('trial used: the API offer wins before the extension can spend the launch slot', (t) => {
+test('no visible pricing card: the extension is the first card at six seconds', (t) => {
   const orchestrator = launch(t, TRIAL_USED);
-  advance(5_000);
-  assert.equal(active(orchestrator), null, 'the extension must not be ready a second early');
-  advance(999);
+  advance(5_999);
+  assert.equal(active(orchestrator), null, 'not a second early');
+  advance(1);
+  assert.equal(active(orchestrator), 'browser_extension');
+});
+
+test('the invisible plans guide gate completes without taking the card slot', (t) => {
+  const orchestrator = launch(t, { ...TRIAL_USED, cardLedger: emptyLedger(epoch) });
+  advance(5_999);
   assert.equal(active(orchestrator), null);
   advance(1);
-  assert.equal(active(orchestrator), 'natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
+  assert.ok(orchestrator.getSnapshot().completed.plans, 'the guide gate completed');
 });
 
-test('the old trial card turned down for good counts as trial used', (t) => {
-  const orchestrator = launch(t, { cardLedger: plansSeen(applyOutcome(emptyLedger(epoch), 'trial_promo', 'never', epoch)) });
-  advance(6_000);
-  assert.equal(active(orchestrator), 'natively_api_new');
-});
-
-test('a put-off API offer does not allow an extension card in the same launch', (t) => {
+test('after the extension card is closed no second card opens in the same launch', (t) => {
   const orchestrator = launch(t, TRIAL_USED);
   advance(6_000);
-  assert.equal(active(orchestrator), 'natively_api_new');
-  orchestrator.setUserState({ cardLedger: applyOutcome(plansSeen(), 'natively_api_new', 'later', Date.now()) });
-  orchestrator.markDismissed('natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
+  orchestrator.markDismissed('browser_extension');
   advance(120_000);
   assert.equal(active(orchestrator), null);
 });
 
-test('Home remount resets readiness without letting the extension get ahead', (t) => {
+test('Home remount resets readiness and the extension still waits for six seconds', (t) => {
   const orchestrator = launch(t, TRIAL_USED);
   advance(4_000);
   orchestrator.emit({ type: 'launcher:unmounted' });
@@ -152,41 +151,40 @@ test('Home remount resets readiness without letting the extension get ahead', (t
   advance(5_999);
   assert.equal(active(orchestrator), null);
   advance(1);
-  assert.equal(active(orchestrator), 'natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
 });
 
-test('ledger loaded at five seconds cannot let the extension get ahead', (t) => {
+test('ledger loaded at five seconds cannot let the card fire before six seconds', (t) => {
   const orchestrator = launch(t, { ...TRIAL_USED, cardLedger: null });
   advance(5_000);
   assert.equal(active(orchestrator), null);
-  orchestrator.setUserState({ cardLedger: plansSeen() });
+  orchestrator.setUserState({ cardLedger: emptyLedger(epoch) });
   advance(0);
   assert.equal(active(orchestrator), null);
   advance(1_000);
-  assert.equal(active(orchestrator), 'natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
 });
 
-test('ledger loaded after both deadlines still chooses the API offer', (t) => {
+test('ledger loaded after the deadline still schedules at once', (t) => {
   const orchestrator = launch(t, { ...TRIAL_USED, cardLedger: null });
   advance(10_000);
   assert.equal(active(orchestrator), null);
-  orchestrator.setUserState({ cardLedger: plansSeen() });
+  orchestrator.setUserState({ cardLedger: emptyLedger(epoch) });
   advance(0);
-  assert.equal(active(orchestrator), 'natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
 });
 
-// Everyone the API offer is not for still gets the extension, at the same six seconds.
 for (const [who, user] of [
   ['no keys, the trial still ahead of them', {}],
   ['a trial running', { hasTrialToken: true, trialClaimed: true }],
   ['own AI key', { hasOwnAiKey: true }],
   ['MocoCue AI key', { hasNativelyKey: true }],
   ['Premium', { isPremium: true }],
-  ['trial used, but no API offer in this build', { ...TRIAL_USED, adsAvailable: false }],
-  ['the API offer put off', { ...TRIAL_USED, cardLedger: applyOutcome(plansSeen(), 'natively_api_new', 'later', epoch) }],
+  ['a Max subscriber', { planTier: 'max' }],
+  ['an Ultra subscriber', { planTier: 'ultra' }],
 ]) {
   test(`${who}: the extension card, at six seconds`, (t) => {
-    const orchestrator = launch(t, user);
+    const orchestrator = launch(t, { ...user, cardLedger: emptyLedger(Date.now()) });
     advance(5_999);
     assert.equal(active(orchestrator), null);
     advance(1);
@@ -194,7 +192,7 @@ for (const [who, user] of [
   });
 }
 
-test('no trial card is ever shown, however long a no-keys user stays on Home', (t) => {
+test('no trial card or pricing card is ever shown, however long a no-keys user stays on Home', (t) => {
   const orchestrator = launch(t);
   const seen = new Set();
   for (let i = 0; i < 600; i++) { advance(1_000); const a = active(orchestrator); if (a) seen.add(a); }
@@ -209,7 +207,7 @@ test('a meeting suppresses ready offers until it ends', (t) => {
   assert.equal(active(orchestrator), null);
   orchestrator.emit({ type: 'meeting:state', isActive: false });
   advance(0);
-  assert.equal(active(orchestrator), 'natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
 });
 
 test('background time does not advance Home readiness', (t) => {
@@ -222,10 +220,9 @@ test('background time does not advance Home readiness', (t) => {
   advance(1_999);
   assert.equal(active(orchestrator), null);
   advance(1);
-  assert.equal(active(orchestrator), 'natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
 });
 
-// The first-run launch (Welcome): the permissions card may be followed by one more.
 test('permissions completion still requires the full 60-second spacing', (t) => {
   const orchestrator = launch(t, { ...TRIAL_USED, permsShown: false, welcomeThisLaunch: true });
   advance(2_000);
@@ -236,43 +233,5 @@ test('permissions completion still requires the full 60-second spacing', (t) => 
   advance(59_999);
   assert.equal(active(orchestrator), null);
   advance(1);
-  assert.equal(active(orchestrator), 'natively_api_new');
+  assert.equal(active(orchestrator), 'browser_extension');
 });
-
-// ── Natively Plans: the first card after getting started ─────────────────────
-
-test('MocoCue AI Plans comes first, at six seconds, ahead of the API offer and the extension', (t) => {
-  for (const user of [{}, TRIAL_USED, { hasOwnAiKey: true }]) {
-    store.clear(); timers.clear(); now = 0;
-    const orchestrator = launch(t, { ...user, cardLedger: emptyLedger(Date.now()) });
-    advance(5_999);
-    assert.equal(active(orchestrator), null, 'not a second early');
-    advance(1);
-    assert.equal(active(orchestrator), 'plans', JSON.stringify(user));
-    orchestrator.stop();
-  }
-});
-
-test('MocoCue AI Plans spends the launch slot: nothing else onboards in the same launch', (t) => {
-  const orchestrator = launch(t, { ...TRIAL_USED, cardLedger: emptyLedger(epoch) });
-  advance(6_000);
-  assert.equal(active(orchestrator), 'plans');
-  orchestrator.setUserState({ cardLedger: applyOutcome(emptyLedger(epoch), 'plans', 'later', Date.now()) });
-  orchestrator.markDismissed('plans');
-  advance(120_000);
-  assert.equal(active(orchestrator), null);
-});
-
-for (const [who, user] of [
-  ['a MocoCue AI key', { hasNativelyKey: true }],
-  ['Premium', { isPremium: true }],
-  ['a trial running', { hasTrialToken: true, trialClaimed: true }],
-  ['Max', { planTier: 'max' }],
-  ['Ultra', { planTier: 'ultra' }],
-]) {
-  test(`${who}: no MocoCue AI Plans card`, (t) => {
-    const orchestrator = launch(t, { ...user, cardLedger: emptyLedger(epoch) });
-    advance(6_000);
-    assert.notEqual(active(orchestrator), 'plans');
-  });
-}
