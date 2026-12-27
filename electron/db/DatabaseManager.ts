@@ -5137,8 +5137,8 @@ The credit can be used for Speech-to-Text and is sufficient for extended testing
 
 # Support
 
-If you need help with setup or usage, contact us anytime at:
-support@heynatively.com`;
+If you need help with setup or usage, open an issue at:
+https://github.com/emomo81/MocoCue-AI/issues`;
 
         const demoMeeting: Meeting = {
             id: demoId,
