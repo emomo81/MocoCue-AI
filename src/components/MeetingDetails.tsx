@@ -3439,7 +3439,7 @@ ${meeting.detailedSummary.keyPoints?.map(item => `- ${item}`).join('\n') || 'Non
                                                     onClick={() => { void window.electronAPI?.openSettingsTab?.('plans'); }}
                                                     className="text-[12.5px] font-medium text-text-primary hover:underline"
                                                 >
-                                                    {t('See plans')}
+                                                    {t('Activate Pro')}
                                                 </button>
                                             </p>
                                         )}
