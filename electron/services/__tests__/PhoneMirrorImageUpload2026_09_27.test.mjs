@@ -55,7 +55,7 @@ const electronStub = {
 };
 const originalLoad = Module._load;
 const originalListen = http.Server.prototype.listen;
-const DEV_EXTENSION_ORIGIN = 'chrome-extension://macjecgdfliikhplbbdbpljomcigjnjg';
+const DEV_EXTENSION_ORIGIN = 'chrome-extension://mfjfhiiplijpcdiifmjdfaeblhlnagna';
 const MAX = 12 * 1024 * 1024;
 
 // Smallest well-formed-enough headers for each accepted type.
