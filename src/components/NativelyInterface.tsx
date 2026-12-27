@@ -12592,10 +12592,10 @@ Provide only the answer, nothing else.`;
           kind: 'pack',
           title: packEndedReason === 'hours_used' ? t('Your pack hours are used up') : t('Your pack has ended'),
           message: sttFailed
-            ? t('MocoCue AI transcription has stopped. Add hours or choose a plan in Plans & Billing.')
-            : t('What the pack included has stopped. Add hours or choose a plan in Plans & Billing.'),
+            ? t('MocoCue AI transcription has stopped. View usage or manage your key in License & Usage.')
+            : t('What the pack included has stopped. View usage or manage your key in License & Usage.'),
           settingsTab: 'plans',
-          action: t('Add hours'),
+          action: t('View usage'),
           key: `pack:${packEndedReason}`,
         }
       : sttNotConfigured
@@ -13238,7 +13238,7 @@ Provide only the answer, nothing else.`;
                   tone="warning"
                   icon={<Sparkles strokeWidth={2.2} />}
                   title={t('Auto Answer is paused')}
-                  message={t('Auto Answer is now part of MocoCue AI Pro. Keep it free by sharing meeting transcripts to improve it, or get Pro.')}
+                  message={t('Auto Answer is now part of MocoCue AI Pro. Keep it free by sharing meeting transcripts to improve it, or activate Pro in Settings, License & Usage.')}
                   onDismiss={() => setAutoAnswerAccessNotice(false)}
                   dismissLabel={t('Dismiss')}
                   actions={
