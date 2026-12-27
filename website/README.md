@@ -31,6 +31,6 @@ Then open the address it prints. Opening `dist/index.html` straight from the dis
 
 ## Things to replace before launch
 
-- The installer links: `DOWNLOADS` in `src/site.js`. Until they are set, `/download` says the installer isn't ready.
+- The installer links: `DOWNLOADS` in `src/site.js`. Until they are set, `/download` says there is no public download.
 
 There are no sales or pricing pages, because the project's license does not allow commercial use without permission.

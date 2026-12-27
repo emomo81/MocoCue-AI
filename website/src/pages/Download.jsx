@@ -159,19 +159,19 @@ function ShotStart() {
 }
 
 /** Shown while DOWNLOADS (site.js) has no installer for the visitor's system. */
-function NoInstallerYet({ mac }) {
+function NoPublicDownload() {
   return (
     <div className="page subpage dl-page">
       <Nav />
       <main className="dl">
         <header className="dl-head">
           <h1 className="dl-title hero-in">
-            The {mac ? 'Mac' : 'Windows'} installer
+            A personal project,
             <br />
-            <em>isn’t ready yet.</em>
+            <em>with no public download.</em>
           </h1>
           <p className="dl-lede hero-in" style={{ '--i': 1 }}>
-            Until it is, you can run MocoCue from its source code. The steps are in the README on GitHub.
+            MocoCue AI is a modified copy of Natively, made for personal use. There is no installer to download. The source code and its license are on GitHub.
           </p>
           <div className="hero-in" style={{ '--i': 2 }}>
             <Pill href={REPO_URL} target="_blank" rel="noopener noreferrer" className="dl-cta" icon={<GitHub size={15} />}>
@@ -194,7 +194,7 @@ export default function DownloadPage() {
   const mac = os === 'mac';
   const file = mac ? 'MocoCue.dmg' : 'MocoCue.exe';
   const url = DOWNLOADS[os];
-  if (!url) return <NoInstallerYet mac={mac} />;
+  if (!url) return <NoPublicDownload />;
   return (
     <div className="page subpage dl-page">
       <Nav />
