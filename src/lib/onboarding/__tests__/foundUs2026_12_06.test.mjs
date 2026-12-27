@@ -160,22 +160,32 @@ const active = (o) => o.getSnapshot().activeToasterId;
 const wait = (o, ms) => { mockNow += ms; flush(); return active(o); };
 const close = (o) => { const id = active(o); o.markDismissed(id); return id; };
 
-test('first launch: Welcome → permissions → Plans → where did you find us', () => {
+test('first launch: Welcome → permissions → demo film; the invisible plans gate does not show a card', () => {
   const orch = boot({ welcomeThisLaunch: true, permsShown: false });
   assert.equal(active(orch), 'permissions');
   close(orch);
-  assert.equal(wait(orch, 61_000), 'plans');
-  close(orch);
-  assert.equal(wait(orch, 61_000), 'found_us', 'the Welcome launch lets it follow Plans');
+  assert.equal(wait(orch, 61_000), 'demo_video', 'the one card after permissions, not a pricing card');
   close(orch);
   assert.equal(wait(orch, 10 * 60_000), null, 'and nothing after it');
   orch.stop();
 });
 
-test('the first-run guide that starts after Plans holds it back until the guide ends', () => {
-  const orch = boot({ welcomeThisLaunch: true, permsShown: false });
+test('first launch with the demo film already watched still shows the guide-gated card through the completion gate', () => {
+  let l = fresh();
+  l = policy.applyOutcome(l, 'demo_video', 'never', Date.now());
+  const orch = boot({ welcomeThisLaunch: true, permsShown: false, cardLedger: l });
+  assert.equal(active(orch), 'permissions');
   close(orch);
-  assert.equal(wait(orch, 61_000), 'plans');
+  assert.equal(wait(orch, 61_000), 'found_us', 'the Welcome launch lets it follow the permissions card');
+  close(orch);
+  assert.equal(wait(orch, 10 * 60_000), null);
+  orch.stop();
+});
+
+test('the first-run guide holds the card slot while it runs', () => {
+  let l = fresh();
+  l = policy.applyOutcome(l, 'demo_video', 'never', Date.now());
+  const orch = boot({ welcomeThisLaunch: true, permsShown: false, cardLedger: l });
   close(orch);
   assert.equal(orch.claimExternalCard('first_run_guide', { force: true }), true, 'the guide takes the slot (App.tsx)');
   assert.equal(wait(orch, 10 * 60_000), null, 'never over the guide');
@@ -185,10 +195,10 @@ test('the first-run guide that starts after Plans holds it back until the guide 
   orch.stop();
 });
 
-test('first launch with statistics off: Plans is the last card', () => {
+test('first launch with statistics off: no found-us card follows the demo film', () => {
   const orch = boot({ welcomeThisLaunch: true, permsShown: false, usageStatsOn: false });
   close(orch);
-  assert.equal(wait(orch, 61_000), 'plans');
+  assert.equal(wait(orch, 61_000), 'demo_video');
   close(orch);
   assert.equal(wait(orch, 10 * 60_000), null);
   orch.stop();
@@ -200,13 +210,13 @@ test('first launch without Plans (a key already): the card waits for a later lau
   close(orch);
   assert.equal(wait(orch, 61_000), 'demo_video', 'the one card after permissions');
   close(orch);
-  assert.equal(wait(orch, 10 * 60_000), null, 'the limit holds: it only follows Plans');
+  assert.equal(wait(orch, 10 * 60_000), null, 'the limit holds');
   orch.stop();
 });
 
 test('a later launch: an onboarding card that is due keeps the one slot', () => {
   const orch = boot({ permsShown: true });
-  assert.equal(wait(orch, 5_000), 'plans', 'order: Plans before this card');
+  assert.equal(wait(orch, 6_000), 'demo_video', 'the first visible onboarding card');
   close(orch);
   assert.equal(wait(orch, 10 * 60_000), null, 'one card per launch outside the Welcome launch');
   orch.stop();
@@ -214,18 +224,18 @@ test('a later launch: an onboarding card that is due keeps the one slot', () => 
 
 test('a later launch with nothing else due asks then', () => {
   let l = fresh();
-  for (const id of ['plans', 'demo_video']) l = policy.applyOutcome(l, id, 'never', Date.now());
+  l = policy.applyOutcome(l, 'demo_video', 'never', Date.now());
   const orch = boot({ permsShown: true, cardLedger: l });
-  assert.equal(wait(orch, 5_000), 'found_us');
+  assert.equal(wait(orch, 6_000), 'found_us');
   orch.stop();
 });
 
-test('an existing install is never asked, Welcome launch or not', () => {
-  const orch = boot({ welcomeThisLaunch: true, permsShown: false, cardLedger: { ...fresh(60 * D), launchCount: 40 } });
+test('an existing install still meets the demo film, never a pricing card; found-us does not ask them', () => {
+  let l = { ...fresh(60 * D), launchCount: 40 };
+  l = policy.applyOutcome(l, 'demo_video', 'never', Date.now());
+  const orch = boot({ welcomeThisLaunch: true, permsShown: false, cardLedger: l });
   close(orch);
-  assert.equal(wait(orch, 61_000), 'plans');
-  close(orch);
-  assert.equal(wait(orch, 10 * 60_000), null);
+  assert.equal(wait(orch, 61_000), null);
   orch.stop();
 });
 
@@ -240,20 +250,16 @@ test('the tap is reported at once, before the close animation, and the close onl
   assert.ok(choose.indexOf('onChoice(choice)') > 0 && choose.indexOf('onChoice(choice)') < choose.indexOf('setTimeout'), 'reported before the close timer');
 });
 
-test('the card keeps the purchase card\'s size: 520 px wide, three columns of four rows', () => {
+test('the card keeps its size: 520 px wide, three columns of four rows', () => {
   const card = src('src/components/onboarding/FoundUsToaster.tsx');
-  const purchase = src('src/components/onboarding/PurchaseReasonToaster.tsx');
   const wrap = /wrapStyle=\{\{ width: '(\d+)px'/;
   assert.equal(card.match(wrap)[1], '520');
-  assert.equal(card.match(wrap)[1], purchase.match(wrap)[1]);
   assert.match(card, /gridTemplateColumns: '1fr 1fr 1fr'/);
-  assert.equal(Math.ceil(fu.FOUND_US_ANSWERS.length / 3), 4, 'twelve in three columns: the same four rows as eight in two');
+  assert.equal(Math.ceil(fu.FOUND_US_ANSWERS.length / 3), 4, 'twelve in three columns');
   for (const { source } of fu.FOUND_US_ANSWERS) {
     assert.match(card, new RegExp(`\\n  ${source}: +\\{ Icon: `), `${source} has a mark`);
   }
   assert.ok(!/\p{Extended_Pictographic}/u.test(card), 'no emoji in the card');
   assert.match(card, /setTimeout\(\(\) => setOpen\(false\), reduced \? 140 : 460\)/, 'a tap is seen to land before the card closes');
-  const pad = /padding: '40px 40px 30px'/;
-  assert.match(card, pad);
-  assert.match(purchase, pad);
+  assert.match(card, /padding: '40px 40px 30px'/);
 });
