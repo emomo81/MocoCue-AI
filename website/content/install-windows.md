@@ -10,7 +10,7 @@ MocoCue AI runs on Windows 10 and 11. Download the installer, or start it from t
 ## Install it
 
 1. [Download the installer](https://mococue-ai.vercel.app/download/?os=windows) (about 835 MB).
-2. Open **MocoCue.AI-Setup-3.3.2.exe** from your **Downloads** folder.
+2. Open **MocoCue.AI-Setup-3.3.3.exe** from your **Downloads** folder.
 3. If Windows shows a warning, choose **More info**, then **Run anyway**. It appears because the installer isn't signed yet.
 4. Finish the installer, then open **MocoCue AI** from the Start menu.
 

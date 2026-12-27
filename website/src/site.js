@@ -10,6 +10,6 @@ export const REPO_URL = 'https://github.com/emomo81/MocoCue-AI';
  * works), not a link to a page.
  */
 export const DOWNLOADS = {
-  windows: 'https://github.com/emomo81/MocoCue-AI/releases/download/v3.3.2/MocoCue.AI-Setup-3.3.2.exe',
+  windows: 'https://github.com/emomo81/MocoCue-AI/releases/download/v3.3.3/MocoCue.AI-Setup-3.3.3.exe',
   mac: null,
 };
