@@ -33,6 +33,12 @@ test('trusted runs cannot silently downgrade when the premium credential is miss
   assert.match(workflow, /Run intelligence unit tests\s+if: \$\{\{ !cancelled\(\) && steps\.smoke_scope\.outputs\.mode == 'full' \}\}/);
 });
 
+test('a copy of the repository runs the core scope; only Natively\'s own must have the credential', () => {
+  assert.match(workflow, /IS_UPSTREAM_REPO: \$\{\{ github\.repository == 'Natively-AI-assistant\/natively-cluely-ai-assistant' \}\}/);
+  // Order matters: a token always means the full run, and invalid is the last resort.
+  assert.match(workflow, /mode=full[\s\S]*?"\$IS_FORK_PR" = "true"[\s\S]*?mode=core[\s\S]*?"\$IS_UPSTREAM_REPO" != "true"[\s\S]*?mode=core[\s\S]*?else\s+echo "mode=invalid"/);
+});
+
 test('a missing premium/ builds the core for development but can never be packaged', () => {
   assert.equal(packageJson.scripts['build:electron'], 'node scripts/build-electron.js');
   assert.match(packageJson.scripts['build:electron:core-smoke'], /NATIVELY_CORE_SMOKE=1/);

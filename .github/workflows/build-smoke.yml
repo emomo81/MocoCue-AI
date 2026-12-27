@@ -69,11 +69,16 @@ jobs:
       # tests instead. Trusted PRs and main must have the credential and keep
       # running the complete premium build/test gate; a missing trusted secret
       # is an explicit failure, never a silent downgrade.
+      #
+      # That rule is for Natively's own repository. A copy of it, such as
+      # MocoCue AI, has no access to the private code at all, so without a token
+      # it runs the core scope on every event, not only on pull requests.
       - name: Select smoke scope
         id: smoke_scope
         env:
           SUBMODULE_TOKEN: ${{ secrets.SUBMODULE_TOKEN || secrets.GH_APP_TOKEN }}
           IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          IS_UPSTREAM_REPO: ${{ github.repository == 'Natively-AI-assistant/natively-cluely-ai-assistant' }}
         shell: bash
         run: |
           if [ -n "${SUBMODULE_TOKEN:-}" ]; then
@@ -81,6 +86,9 @@ jobs:
           elif [ "$IS_FORK_PR" = "true" ]; then
             echo "mode=core" >> "$GITHUB_OUTPUT"
             echo "::notice::Private premium source is unavailable to fork PRs; running the fork-safe core smoke scope."
+          elif [ "$IS_UPSTREAM_REPO" != "true" ]; then
+            echo "mode=core" >> "$GITHUB_OUTPUT"
+            echo "::notice::This repository has no access to the private premium source; running the core smoke scope."
           else
             echo "mode=invalid" >> "$GITHUB_OUTPUT"
           fi
@@ -98,7 +106,7 @@ jobs:
         run: |
           {
             echo "### Fork-safe Build Smoke"
-            echo "Private premium source is not exposed to fork pull requests."
+            echo "Private premium source is not available to this run."
             echo "This run compiles the core Electron graph and executes focused Apple Speech, Direct Assist, screenshot-priority, SSRF, trace, and coding-task tests."
             echo "Trusted runs still require and validate the full premium integration."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -471,8 +479,7 @@ jobs:
       - name: Run extension unit tests
         run: npm test
 
-      # The unpacked build only: build:store shells out to `zip`, which
-      # Windows runners do not have.
+      # The unpacked build only: the store package is made by hand.
       - name: Build extension
         run: npm run build
 
