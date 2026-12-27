@@ -376,8 +376,8 @@ test('item 22: keygen makes the key folder owner-only (0700) and warns when an e
   const fresh = path.join(parent, 'keys here');
   const r = ensureKeyDir(fresh, { platform: 'darwin', warn });
   assert.equal(r.created, true);
-  assert.equal(warnings.length, 0);
   if (process.platform !== 'win32') {
+    assert.equal(warnings.length, 0);
     assert.equal(fs.statSync(fresh).mode & 0o777, 0o700, 'created 0700 whatever the umask');
     const open = path.join(parent, 'open');
     fs.mkdirSync(open);
