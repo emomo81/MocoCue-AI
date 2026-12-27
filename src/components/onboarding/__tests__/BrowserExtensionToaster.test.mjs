@@ -69,10 +69,10 @@ test('versionGte: boundary cases', () => {
     'the component still exports the comparator this test mirrors');
 });
 
-test('CTA opens the canonical Chrome Web Store listing', () => {
-  assert.ok(source.includes('chromewebstore.google.com/detail/lmhgnkbjnelmciecjkleaomjpejcgaln'));
-  assert.ok(source.includes('utm_source=item-share-cb'));
-  assert.ok(source.includes('window.electronAPI.openExternal(CHROME_STORE_URL)'));
+test('CTA opens the MocoCue AI extension page', () => {
+  assert.ok(source.includes("const EXTENSION_URL = pageUrl('companion');"));
+  assert.ok(!source.includes('chromewebstore.google.com'), "not Natively's store listing");
+  assert.ok(source.includes('window.electronAPI.openExternal(EXTENSION_URL)'));
 });
 
 test('install closes the card as acted, once the store opened', () => {
@@ -171,7 +171,7 @@ test('the report fires once, however many ways out are taken', () => {
 });
 
 test('clicks pass through while the card drains away', () => {
-  // Otherwise "Add to Chrome" could still be hit mid-close.
+  // Otherwise "Get the extension" could still be hit mid-close.
   assert.ok(modal.includes("pointerEvents: closing ? 'none' : 'auto'"));
   assert.ok(modal.includes("...(closing ? { pointerEvents: 'none' } : null)"), 'the dim too');
 });
@@ -451,7 +451,7 @@ test('close sits on the image panel with dark ink in both themes', () => {
 });
 
 test('CTA is outlined, and every hover channel moves', () => {
-  assert.ok(rendered.includes('Add to Chrome'));
+  assert.ok(rendered.includes('Get the extension'));
   assert.ok(rendered.includes("ctaActive ? 'rgba(255,255,255,0.44)' : 'rgba(255,255,255,0.24)'"),
     'dark outline brightens on hover');
   assert.ok(rendered.includes("ctaActive ? 'rgba(11,16,32,0.46)' : 'rgba(11,16,32,0.22)'"),
@@ -469,7 +469,7 @@ test('exits are quicker than entrances', () => {
 });
 
 test('copy is present and dash-free', () => {
-  for (const s of ['MocoCue AI for Chrome', 'Skip the', 'Screenshot.', 'Add to Chrome', 'Not now',
+  for (const s of ['MocoCue AI for Chrome', 'Skip the', 'Screenshot.', 'Get the extension', 'Not now',
     'Faster', 'Fewer Tokens', 'Screenshots']) {
     assert.ok(rendered.includes(s), `missing copy: ${s}`);
   }
@@ -481,10 +481,10 @@ test('copy is present and dash-free', () => {
 // ─── The store link failed (toaster policy Phase 3, spec §6 row 9) ─
 test('a store link that did not open says so, offers the link, and records nothing', () => {
   const install = source.slice(source.indexOf('const handleInstall'), source.indexOf('// ─── Auto-dismiss'));
-  assert.ok(install.includes("(await window.electronAPI.openExternal(CHROME_STORE_URL))?.ok === true"), 'reads the answer');
+  assert.ok(install.includes("(await window.electronAPI.openExternal(EXTENSION_URL))?.ok === true"), 'reads the answer');
   assert.ok(install.includes('else { setStoreFailed(true); setOpening(false); }'), 'stays open, no outcome');
-  assert.ok(rendered.includes("Couldn't open the Chrome Web Store."));
-  assert.ok(rendered.includes('copyText(CHROME_STORE_URL)'), 'the link to copy');
+  assert.ok(rendered.includes("Couldn't open the extension's page."));
+  assert.ok(rendered.includes('copyText(EXTENSION_URL)'), 'the link to copy');
 });
 
 test('host: connecting retires the card', () => {
