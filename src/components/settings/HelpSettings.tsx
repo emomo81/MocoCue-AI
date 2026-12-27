@@ -1,3 +1,4 @@
+import { pageUrl } from '../../config/website';
 import React, { useEffect, useState } from 'react';
 import {
     AppWindow, ArrowRight, AudioLines, Brain, CalendarCheck, Code, Crop, Eye, FileText, FlaskConical, Ghost, Globe, Info,
@@ -64,7 +65,7 @@ import { openDemoVideo } from '../../lib/demoVideo';
 // and Windows branches are both tested. The copy names UI labels, not model
 // ids, counts, durations or prices.
 
-const CHROME_WEB_STORE_URL = 'https://chromewebstore.google.com/detail/lmhgnkbjnelmciecjkleaomjpejcgaln?utm_source=item-share-cb';
+const COMPANION_URL = pageUrl('companion');
 const OLLAMA_DOWNLOAD_URL = 'https://ollama.com/download';
 // The model AI Providers' own Ollama empty state suggests (AIProvidersSettings).
 const OLLAMA_STARTER_COMMAND = 'ollama pull qwen2.5:3b';
@@ -567,7 +568,7 @@ const HelpPane: React.FC<{
                         active, suggestions such as Suggest response appear at the top of the overlay.
                     </p>
                     <p>
-                        Modes and Profile Intelligence are part of MocoCue AI Pro, in <HelpPath parts={['Plans & Billing']} />; a free trial
+                        Modes and Profile Intelligence are part of MocoCue AI Pro, in <HelpPath parts={['License & Usage']} />; a free trial
                         opens both.
                     </p>
                 </>
@@ -888,7 +889,7 @@ const HelpPane: React.FC<{
                     <HelpSubhead>Browser extension</HelpSubhead>
                     <HelpSteps
                         steps={[
-                            <>Install MocoCue AI Companion from the <HelpLink href={CHROME_WEB_STORE_URL}>Chrome Web Store</HelpLink>.</>,
+                            <>Install MocoCue AI Companion: <HelpLink href={COMPANION_URL}>follow these steps</HelpLink>.</>,
                             <>With Phone Mirror on, press Connect on its row in <HelpPath parts={['Companion', 'Browser Extension']} />.</>,
                             "Within a minute, click the extension's icon and press Connect to MocoCue AI.",
                         ]}
@@ -1196,7 +1197,7 @@ const HelpPane: React.FC<{
                         }
                         description={t(status.natively.detail)}
                         descriptionKey={status.natively.state}
-                        control={onNavigate && <GoButton label={t('Plans & Billing')} onClick={go('plans')} />}
+                        control={onNavigate && <GoButton label={t('License & Usage')} onClick={go('plans')} />}
                     />
                     <SettingsRow
                         icon={<ShieldCheck size={20} />}
