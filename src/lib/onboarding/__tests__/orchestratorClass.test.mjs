@@ -413,12 +413,11 @@ test('dismissing permissions does NOT wedge other toaster stages', () => {
   flushOneFrame();
   flushOneFrame();
 
-  // The next onboarding card for a user not on a plan is Natively Plans, the
-  // first card after getting started (permissions → plans → API offer →
-  // extension).
+  // The plans stage is now an invisible guide gate, so the next visible
+  // onboarding card after permissions is the demo film.
   assert.equal(
     orch.getSnapshot().activeToasterId,
-    'plans',
+    'demo_video',
     'the next stage must still be reachable — the session guard is per-stage, not global',
   );
 });
