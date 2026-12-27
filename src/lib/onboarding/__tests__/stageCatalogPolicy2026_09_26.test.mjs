@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 import { STAGES, STAGE_ORDER } from '../stageCatalog.ts';
 import { DEFAULT_USER_STATE } from '../orchestrator.ts';
-import { emptyLedger, applyOutcome } from '../../cards/cardPolicy.mjs';
+import { emptyLedger } from '../../cards/cardPolicy.mjs';
 
 const byId = Object.fromEntries(STAGES.map((s) => [s.id, s]));
 const NOW = Date.now();
@@ -34,29 +34,34 @@ test('catalog order and card links', () => {
       ['auto_answer_paid', 1.2, 'auto_answer_paid'],
       ['auto_answer_free', 1.4, 'auto_answer_free'],
       ['server_notice', 1.6, 'server_notice'],
-      ['plans', 2, 'plans'],
+      ['plans', 2, null],
       ['demo_video', 3, 'demo_video'],
-      ['natively_api_new', 4, 'natively_api_new'],
       ['browser_extension', 5, 'browser_extension'],
       ['found_us', 5.5, 'found_us'],
       ['profile_intelligence', 6, null],
       ['modes_manager', 7, null],
-      ['max_ultra', 10, 'max_ultra'],
-      ['natively_api_existing', 11, 'natively_api_existing'],
       ['profile_ad', 12, 'profile_ad'],
       ['jd_ad', 13, 'jd_ad'],
       ['review_prompt', 14, 'review_prompt'],
       ['support', 15, 'support'],
-      ['purchase_reason', 16, 'purchase_reason'],
     ],
   );
 });
 
+test('removed pricing/purchase stages stay out of the catalog; plans is an invisible guide gate', () => {
+  for (const id of ['natively_api_new', 'natively_api_existing', 'max_ultra', 'purchase_reason']) {
+    assert.equal(byId[id], undefined, id);
+  }
+  assert.equal(byId.plans.isGateOnly, true);
+  assert.equal(byId.plans.onceEver, true);
+  assert.equal(byId.plans.card, undefined);
+});
+
 test('onboarding cards wait for permissions; promos wait for nothing', () => {
-  for (const id of ['plans', 'demo_video', 'natively_api_new', 'browser_extension']) {
+  for (const id of ['plans', 'demo_video', 'browser_extension']) {
     assert.deepEqual(byId[id].requiresStages, ['permissions'], id);
   }
-  for (const id of ['max_ultra', 'natively_api_existing', 'profile_ad', 'jd_ad', 'review_prompt', 'support']) {
+  for (const id of ['profile_ad', 'jd_ad', 'review_prompt', 'support']) {
     assert.equal(byId[id].requiresStages, undefined, id);
   }
 });
@@ -110,38 +115,10 @@ test('there is no trial card stage: the trial starts with a meeting', () => {
   assert.ok(!STAGE_ORDER.includes('trial_promo'));
 });
 
-const trialRetired = applyOutcome(emptyLedger(NOW), 'trial_promo', 'never', NOW);
-table('natively_api_new', [
-  ['no keys, trial used', { trialClaimed: true }, {}, true],
-  ['no keys, trial promo retired', { cardLedger: trialRetired }, {}, true],
-  // Never had a trial: their first meeting starts one, so no API offer yet.
-  ['no keys, trial still ahead of them', {}, {}, false],
-  ['own AI key', { trialClaimed: true, hasOwnAiKey: true }, {}, false],
-  ['MocoCue AI key', { trialClaimed: true, hasNativelyKey: true }, {}, false],
-  ['paying', { trialClaimed: true, isPremium: true }, {}, false],
-  ['trial running', { trialClaimed: true, hasTrialToken: true }, {}, false],
-]);
-
 table('browser_extension', [
   ['not connected', {}, {}, true],
   ['connected', { extensionConnected: true }, {}, false],
   ['not supported', { extensionSupported: false }, {}, false],
-]);
-
-table('max_ultra', [
-  ['Pro at 80 %', { planTier: 'pro', nativelyQuotaPct: 80 }, {}, true],
-  ['Pro at 79 %', { planTier: 'pro', nativelyQuotaPct: 79 }, {}, false],
-  ['free at 95 %', { planTier: 'free', nativelyQuotaPct: 95 }, {}, false],
-  ['Max already', { planTier: 'max', nativelyQuotaPct: 95 }, {}, false],
-  ['Pro at 90 % during a trial', { planTier: 'pro', nativelyQuotaPct: 90, hasTrialToken: true }, {}, false],
-]);
-
-table('natively_api_existing', [
-  ['own keys, no MocoCue AI key', { hasOwnAiKey: true }, {}, true],
-  ['already has a MocoCue AI key', { hasOwnAiKey: true, hasNativelyKey: true }, {}, false],
-  ['no own keys', {}, {}, false],
-  ['paying', { hasOwnAiKey: true, isPremium: true }, {}, false],
-  ['during a trial', { hasOwnAiKey: true, hasTrialToken: true }, {}, false],
 ]);
 
 table('profile_ad', [
@@ -182,11 +159,8 @@ table('support', [
 
 test('ad cards need the premium module; without it they never schedule', () => {
   const noPremium = { adsAvailable: false };
-  assert.equal(eligible('natively_api_new', { ...noPremium, trialClaimed: true }), false);
-  assert.equal(eligible('natively_api_existing', { ...noPremium, hasOwnAiKey: true }), false);
   assert.equal(eligible('profile_ad', noPremium), false);
   assert.equal(eligible('jd_ad', { ...noPremium, hasProfile: true }), false);
-  assert.equal(eligible('max_ultra', { ...noPremium, planTier: 'pro', nativelyQuotaPct: 95 }), false);
   // Cards that live in this repo are unaffected.
   assert.equal(eligible('browser_extension', noPremium), true);
 });
