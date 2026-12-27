@@ -56,7 +56,6 @@ const GUARDED_FILES = [
   'src/components/settings/HelpSettings.tsx',
   'src/components/settings/help/HelpGraphics.tsx',
   'src/components/settings/help/HelpParts.tsx',
-  'src/components/settings/HowItWorksRefund.tsx',
   'src/components/settings/IntelligenceSettings.tsx',
   'src/components/settings/KeyResendHelp.tsx',
   'src/components/settings/ModesCoreGate.tsx',
