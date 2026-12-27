@@ -21,56 +21,9 @@ import { ArrowRight, Loader2, X } from 'lucide-react';
 import { useResolvedTheme } from '../../hooks/useResolvedTheme';
 import {
   formatCompact,
-  type NativelyPlanLimits, type TrialUsage,
+  type TrialUsage,
 } from '../../types/nativelyUsage';
 import timerArt from '../../assets/cards/timer.jpg';
-import { CHECKOUT_URLS } from '../../config/urls';
-import { API_PLAN_PRICES, PRO_PACKS, type BillingCycle } from '../../lib/apiPlans.mjs';
-import { BillingCycleSwitch } from '../ui/BillingCycleSwitch';
-
-type PlanKey = 'pro' | 'max' | 'ultra' | 'standard';
-
-/*
-  Each paid tier is described as a multiple of Standard rather than raw
-  allowances. `times` is the fallback until the plan catalog arrives, from
-  natively-api/lib/plans.js (Standard 3M tokens / 360 min; Pro 8M / 960,
-  Max 15M / 1,500, Ultra 28M / 3,000), the same figures MaxUltraUpgradeToaster
-  quotes. Once the catalog is here the multiple is computed from it.
-*/
-/*
-  Prices are fallbacks for the catalog (price_usd / price_usd_yearly), from
-  lib/apiPlans.mjs; yearly is 10x monthly and still refills monthly. Links are
-  config/urls.ts, never a product id here.
-*/
-const PLANS: { key: PlanKey; name: string; price: number; yearlyPrice: number; times: number | null; url: string; yearlyUrl: string }[] = [
-  { key: 'pro',      name: 'Pro',      price: API_PLAN_PRICES.pro.monthly,      yearlyPrice: API_PLAN_PRICES.pro.yearly,      times: 2.5,  url: CHECKOUT_URLS.apiPro,      yearlyUrl: CHECKOUT_URLS.apiProYearly },
-  { key: 'max',      name: 'Max',      price: API_PLAN_PRICES.max.monthly,      yearlyPrice: API_PLAN_PRICES.max.yearly,      times: 4,    url: CHECKOUT_URLS.apiMax,      yearlyUrl: CHECKOUT_URLS.apiMaxYearly },
-  { key: 'ultra',    name: 'Ultra',    price: API_PLAN_PRICES.ultra.monthly,    yearlyPrice: API_PLAN_PRICES.ultra.yearly,    times: 8,    url: CHECKOUT_URLS.apiUltra,    yearlyUrl: CHECKOUT_URLS.apiUltraYearly },
-  { key: 'standard', name: 'Standard', price: API_PLAN_PRICES.standard.monthly, yearlyPrice: API_PLAN_PRICES.standard.yearly, times: null, url: CHECKOUT_URLS.apiStandard, yearlyUrl: CHECKOUT_URLS.apiStandardYearly },
-];
-
-/*
-  The one-time Pro packs, for someone not ready to subscribe. No convertTrial:
-  the server's trial `choice` is a tier name (byok / standard / pro / max /
-  ultra), and the checkout link itself carries the product for the funnel.
-*/
-const PACK_URLS: Record<string, string> = { pack_light: CHECKOUT_URLS.packLight, pack_heavy: CHECKOUT_URLS.packHeavy };
-
-/**
- * The tier against Standard, on whichever of AI tokens and voice minutes grows
- * less, rounded DOWN to the half so it never overstates (Ultra is 9.33× the
- * tokens and 8.33× the minutes: "8×").
- */
-function timesStandard(plan: NativelyPlanLimits | undefined, standard: NativelyPlanLimits | undefined): number | null {
-  if (!plan || !standard || !standard.ai_tokens || !standard.transcription_minutes) return null;
-  const r = Math.min(plan.ai_tokens / standard.ai_tokens, plan.transcription_minutes / standard.transcription_minutes);
-  return Math.floor(r * 2) / 2;
-}
-
-function planGist(key: PlanKey, times: number | null): string {
-  if (key === 'standard') return 'Base plan, no Pro app';
-  return times ? `${times}× Standard, Pro app` : 'More than Standard, Pro app';
-}
 
 // ─── Tokens ────────────────────────────────────────────────────
 const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif';
@@ -117,7 +70,6 @@ interface TrialModalProps {
   usage:      TrialUsage | null;
   /** force: end the trial even if the wipe keeps failing. Says whether data was left behind. */
   onByok:     (opts?: { force?: boolean }) => Promise<{ wipeIncomplete?: boolean } | void>;
-  onStandard?: () => Promise<void>;
   /**
    * `'byok'` when the user deliberately ended the trial from this card and the
    * wipe has finished; `'dismissed'` when they simply closed it.
@@ -147,39 +99,17 @@ type Step = 'choose' | 'wiping' | 'done';
 // text: the trial is untouched, so trying again is safe.
 const WIPE_FAILED_COPY = "Couldn't finish clearing your trial data. Try again.";
 
-export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onStandard, onDone, activeTrialExpiresAt }) => {
+export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onDone, activeTrialExpiresAt }) => {
   const [step,       setStep]       = useState<Step>('choose');
   const [error,      setError]      = useState<string | null>(null);
   const [plateHover, setPlateHover] = useState(false);
   const [ctaActive,  setCtaActive]  = useState(false);
   const [ctaPressed, setCtaPressed] = useState(false);
-  const [planHover,  setPlanHover]  = useState<PlanKey | null>(null);
-  const [packHover,  setPackHover]  = useState<string | null>(null);
-  // Monthly by default, as in Settings › Plans & Billing.
-  const [cycle,      setCycle]      = useState<BillingCycle>('monthly');
-  const yearly = cycle === 'yearly';
   const reduced = useReducedMotion() ?? false;
   const isLight = useResolvedTheme() === 'light';
   const INK = isLight ? INK_LIGHT : INK_DARK;
 
-  // Unauthenticated and cached in the main process, so this is a cheap call
-  // even on the card that opens the instant a trial ends.
-  const [plans, setPlans] = useState<Record<string, NativelyPlanLimits> | null>(null);
-  useEffect(() => {
-    window.electronAPI?.getNativelyPlans?.()
-      .then((r) => { if (r?.ok && r.plans) setPlans(r.plans); })
-      .catch(() => { /* rows fall back to qualitative copy */ });
-  }, []);
 
-  const handlePlan = (key: PlanKey, url: string) => {
-    window.electronAPI?.convertTrial?.(key)?.catch(() => {});
-    if (key === 'standard' && onStandard) onStandard().catch(() => {});
-    (window.electronAPI as any)?.openExternal?.(url, { surface: 'trial_card' });
-  };
-
-  const handlePack = (url: string) => {
-    (window.electronAPI as any)?.openExternal?.(url, { surface: 'trial_card' });
-  };
 
   // Funnel: this card appeared, and (in dismiss, below) was closed without a
   // decision. The decisions themselves are reported by the main process.
@@ -193,6 +123,10 @@ export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onSta
   // Both hosts unmount this the moment they hear onDone, so the done step's
   // button closes the card first (the genie) and reports from onClosed.
   const [open, setOpen] = useState(true);
+  const openLicense = () => {
+    window.electronAPI?.openSettingsTab?.('plans');
+    setOpen(false);
+  };
 
   // Whether this card ENDED the trial, as opposed to merely being closed. Read
   // in onClosed, which fires for both, and a ref rather than state because the
@@ -231,12 +165,7 @@ export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onSta
   // query at its true Tavily cost, so one company research is ~20, not 1.
   // Round UP: a partially spent run has already consumed a run slot from the
   // customer's point of view.
-  const creditsPerRun = plans?.trial?.research_credits_per_run
-    ?? plans?.standard?.research_credits_per_run
-    ?? 0;
-  const researchRunsUsed = creditsPerRun > 0
-    ? Math.ceil((usage?.search ?? 0) / creditsPerRun)
-    : (usage?.search ?? 0);
+  const researchRunsUsed = usage?.search ?? 0;
 
   const item = ITEM;
   const ctaDur = ctaActive ? CTA_IN : CTA_OUT;
@@ -364,122 +293,9 @@ export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onSta
                   </>
                 )}
                 {isActiveTrial
-                  ? 'Nothing here ends your trial. Pick a plan when you are ready, or close this and carry on.'
-                  : 'Pick a plan to carry on, or bring your own keys.'}
+                  ? 'Nothing here ends your trial. Activate an existing license in Settings, License & Usage when you are ready, or close this and carry on.'
+                  : 'Activate an existing license in Settings, License & Usage to carry on, or bring your own keys.'}
               </motion.p>
-
-              <motion.div variants={item} style={{ margin: '18px 0 0' }}>
-                <BillingCycleSwitch value={cycle} onChange={setCycle} align="start" />
-              </motion.div>
-
-              <motion.div variants={item} style={{
-                margin: '10px 0 0',
-                display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px',
-              }}>
-                {PLANS.map(({ key, name, price, yearlyPrice, times, url: monthlyUrl, yearlyUrl }) => {
-                  const on = planHover === key;
-                  const url = yearly ? yearlyUrl : monthlyUrl;
-                  const shownPrice = yearly
-                    ? (plans?.[key]?.price_usd_yearly ?? yearlyPrice)
-                    : (plans?.[key]?.price_usd ?? price);
-                  const per = yearly ? 'yr' : 'mo';
-                  const shownGist = planGist(key, timesStandard(plans?.[key], plans?.standard) ?? times);
-                  const dur = on ? CTA_IN : CTA_OUT;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => handlePlan(key, url)}
-                      onPointerEnter={e => { if (e.pointerType === 'mouse') setPlanHover(key); }}
-                      onPointerLeave={() => setPlanHover(null)}
-                      onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setPlanHover(key); }}
-                      onBlur={() => setPlanHover(null)}
-                      aria-label={`${name}, $${shownPrice} a ${yearly ? 'year' : 'month'}: ${shownGist}. Opens checkout`}
-                      style={{
-                        display: 'flex', flexDirection: 'column', gap: '6px',
-                        padding: '12px 14px', borderRadius: '12px',
-                        border: `1px solid ${isLight
-                          ? (on ? 'rgba(11,16,32,0.30)' : 'rgba(11,16,32,0.12)')
-                          : (on ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.10)')}`,
-                        background: isLight
-                          ? (on ? 'rgba(11,16,32,0.03)' : 'rgba(11,16,32,0)')
-                          : (on ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0)'),
-                        outline: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: FONT,
-                        transition: `border-color ${dur}ms ${EASE_CSS}, background-color ${dur}ms ${EASE_CSS}`,
-                      }}
-                    >
-                      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', width: '100%' }}>
-                        <span style={{ fontSize: '14px', fontWeight: 600, letterSpacing: '-0.015em', color: INK.strong, whiteSpace: 'nowrap' }}>
-                          {name}{' '}
-                          <span style={{ fontWeight: 500, color: on ? INK.strong : INK.body, transition: `color ${dur}ms ${EASE_CSS}` }}>
-                            ${shownPrice}/{per}
-                          </span>
-                        </span>
-                        <ArrowRight
-                          size={14} strokeWidth={1.9} aria-hidden
-                          color={on ? INK.strong : INK.body}
-                          style={{
-                            flex: 'none',
-                            transform: on && !reduced ? 'translateX(3px)' : 'translateX(0)',
-                            transition: `transform ${dur}ms ${EASE_CSS}, color ${dur}ms ${EASE_CSS}`,
-                          }}
-                        />
-                      </span>
-                      <span style={{ fontSize: '12px', fontWeight: 500, letterSpacing: '-0.004em', color: INK.quiet, lineHeight: 1.35 }}>
-                        {shownGist}
-                      </span>
-                    </button>
-                  );
-                })}
-              </motion.div>
-
-              {/* The one-time packs: one quiet row under the plans, same outline
-                  language, half the height. The rule (hours or days, whichever
-                  ends first) is the line under it. */}
-              <motion.div variants={item} style={{ margin: '10px 0 0' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '10px' }}>
-                  {PRO_PACKS.map((p) => {
-                    const on = packHover === p.id;
-                    const dur = on ? CTA_IN : CTA_OUT;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handlePack(PACK_URLS[p.id])}
-                        onPointerEnter={e => { if (e.pointerType === 'mouse') setPackHover(p.id); }}
-                        onPointerLeave={() => setPackHover(null)}
-                        onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setPackHover(p.id); }}
-                        onBlur={() => setPackHover(null)}
-                        aria-label={`${p.name}, $${p.price} once: ${p.hours} hours of meetings within ${p.days} days. Opens checkout`}
-                        style={{
-                          display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0,
-                          padding: '8px 12px', borderRadius: '10px',
-                          border: `1px dashed ${isLight
-                            ? (on ? 'rgba(11,16,32,0.30)' : 'rgba(11,16,32,0.16)')
-                            : (on ? 'rgba(255,255,255,0.30)' : 'rgba(255,255,255,0.14)')}`,
-                          background: isLight
-                            ? (on ? 'rgba(11,16,32,0.03)' : 'rgba(11,16,32,0)')
-                            : (on ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0)'),
-                          outline: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: FONT,
-                          whiteSpace: 'nowrap',
-                          transition: `border-color ${dur}ms ${EASE_CSS}, background-color ${dur}ms ${EASE_CSS}`,
-                        }}
-                      >
-                        <span style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '-0.01em', color: INK.strong }}>
-                          {p.name}{' '}
-                          <span style={{ fontWeight: 500, color: on ? INK.strong : INK.body }}>${p.price}</span>
-                        </span>
-                        <span style={{ fontSize: '11px', fontWeight: 500, color: INK.quiet }}>
-                          {p.hours} hours · {p.days} days
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <p style={{ margin: '6px 0 0', fontSize: '11px', lineHeight: 1.4, color: INK.faint }}>
-                  Paid once: Pro and AI until the hours or the days run out.
-                </p>
-              </motion.div>
 
               {/* marginTop: auto pins the action row to the bottom of the column. */}
               <motion.div variants={item} style={{ marginTop: 'auto', paddingTop: '22px' }}>
@@ -494,7 +310,7 @@ export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onSta
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'nowrap' }}>
                   <button
                     type="button"
-                    onClick={() => handlePlan('pro', yearly ? CHECKOUT_URLS.apiProYearly : CHECKOUT_URLS.apiPro)}
+                    onClick={openLicense}
                     onPointerEnter={e => { if (e.pointerType === 'mouse') setCtaActive(true); }}
                     onPointerLeave={() => { setCtaActive(false); setCtaPressed(false); }}
                     onPointerDown={() => setCtaPressed(true)}
@@ -517,7 +333,7 @@ export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onSta
                         + ` color ${ctaDur}ms ${EASE_CSS}, transform 120ms ${EASE_CSS}`,
                     }}
                   >
-                    <span>Continue with Pro</span>
+                    <span>Activate Pro</span>
                     <ArrowRight
                       size={14} strokeWidth={1.9} aria-hidden
                       style={{
@@ -568,7 +384,7 @@ export const FreeTrialModal: React.FC<TrialModalProps> = ({ usage, onByok, onSta
                   )}
                 </div>
                 <div style={{ marginTop: '14px', fontSize: '11.5px', fontWeight: 500, color: INK.faint }}>
-                  Cancel anytime. Secure checkout by Dodo Payments.
+                  Existing licenses and API keys are managed in Settings, License & Usage.
                 </div>
               </motion.div>
             </motion.div>
