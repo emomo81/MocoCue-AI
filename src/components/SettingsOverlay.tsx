@@ -2,6 +2,7 @@ import { pageUrl } from '../config/website';
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect, useCallback } from 'react';
 import { LANG_NATIVE_NAMES, useLanguage, useT } from '../i18n';
 import { AutoAnswerAccessDialog, AutoAnswerModelCard, AutoAnswerStopSharingDialog } from '../premium';
+import { AssistantSettings } from './settings/AssistantSettings';
 import { CalendarSettings } from './settings/CalendarSettings';
 import { ConnectionsSettings } from './settings/ConnectionsSettings';
 import packageJson from '../../package.json';
@@ -458,6 +459,7 @@ const ProviderSelect: React.FC<ProviderSelectProps> = ({ value, options, onChang
    direction rather than guessing. Keep in sync with the <nav> below. */
 const SETTINGS_NAV_ORDER = [
     'general',
+    'assistant',
     'plans',
     'ai-providers',
     'retrieval',
@@ -2489,6 +2491,13 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     >
                                         {activeTab === 'general' && navActivePill}
                                         <Monitor size={16} /> {t('General')}
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('assistant')}
+                                        className={navItemClass(activeTab === 'assistant')}
+                                    >
+                                        {activeTab === 'assistant' && navActivePill}
+                                        <MessageSquare size={16} /> {t('Assistant')}
                                     </button>
                                     <button
                                         data-guide="nav-plans"
@@ -4747,6 +4756,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     }}
                                 />
                             )}
+
+                            {activeTab === 'assistant' && <AssistantSettings />}
 
                             {activeTab === 'calendar' && <CalendarSettings />}
 

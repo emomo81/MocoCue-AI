@@ -67,6 +67,8 @@ import { resolveDiagramTurn, v3DiagramTurn, withDiagramContract, withDiagramTurn
 import { registerDiagramIpc, broadcastDiagramsEnabled } from './services/diagram/diagramIpc';
 import { registerAssistIpc } from './services/assist/assistIpc';
 import { registerOutputsIpc } from './services/outputs/outputsIpc';
+import { registerAssistantIpc } from './services/mococue/assistantIpc';
+import { registerAccountIpc } from './services/mococue/account';
 import { registerOrganiseIpc, reindexOrganisePeople, organiseFolderMeetingIds, organiseScopeMeetingIds } from './services/organise/organiseIpc';
 import { isBareCodeRequest, looksLikeCodingAnswer, buildPriorCodingContextBlock as buildPriorCodingBlockForV3 } from './llm/codingFollowup';
 import { planAnswer, formatAnswerPlanForPrompt, isCodingAnswerType, validateAnswerStructure, validateProfileOutput, validateProfileEvidence, buildProfileRepairInstruction, raceStreamWithDeadline, firstUsefulDeadlineMs, totalHardTimeoutMs, repairDeadlineMs, LIVE_LOCAL_FIRST_USEFUL_TIMEOUT_MS, CODING_REGEN_ABORT_CHARS, stripProfileTokensFromCoding, isBareFollowUp, isRefinementFollowUp, buildContextFreeClarification, sanitizeCandidateAnswer, acceptRepairedAnswer, CANDIDATE_VOICE_ANSWER_TYPES, detectAssistantVoiceMisfire, ASSISTANT_VOICE_ANSWER_TYPES, piTelemetry, classifyProviderError, detectExplicitCodingContract, isCodingContinuation, buildPriorCodingContextBlock, buildCodingContractPrompt, explicitContractProducesCode, CODING_VERIFICATION_INSTRUCTION, humanizeDirectiveFor, detectCorporateFiller, humanizeForAnswerType, applySpeakabilityBudget, compressTechnicalConcept, checkCodeCompleteness, varySpokenOpening, type ExplicitCodingContract, type AnswerType } from './llm';
@@ -431,6 +433,22 @@ export function initializeIpcHandlers(appState: AppState): void {
   registerDiagramIpc(appState, safeHandle);
   // Meeting outputs: export, Slack, Notion, CRM notes, the local MCP server, follow-up style.
   registerOutputsIpc(appState, safeHandle);
+
+  // Settings > Assistant: MocoCue's own Modes, Profile and Auto Answer (services/mococue).
+  registerAssistantIpc(safeHandle, {
+    pickFile: async () => {
+      const picked = await dialog.showOpenDialog({
+        properties: ['openFile'],
+        filters: [{ name: 'Documents', extensions: ['pdf', 'docx', 'txt', 'md'] }],
+      });
+      return picked.canceled ? null : picked.filePaths[0] ?? null;
+    },
+    readText: async (file) => (await (require('./services/SafeDocumentTextExtractor') as typeof import('./services/SafeDocumentTextExtractor')).extractSafeDocumentText(file)).content,
+    onAutoAnswerOff: () => appState.stopMocoAutoAnswer(),
+  });
+
+  // Sign-in and sync for the same settings; off until a Firebase project is set.
+  registerAccountIpc(safeHandle);
 
   // Folders, tags, People and Companies (services/organise). One module.
   registerOrganiseIpc(appState, safeHandle);

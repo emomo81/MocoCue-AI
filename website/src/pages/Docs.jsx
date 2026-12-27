@@ -18,7 +18,7 @@ const LIBRARY = [
 const ALL_PAGES = LIBRARY.flatMap(([, , links]) => links);
 
 const RECENT = [
-  ['Install on Windows', 'Windows 10 and 11, from the source code.', 'Start here', 'install-windows'],
+  ['Install on Windows', 'Download and install on Windows 10 and 11.', 'Start here', 'install-windows'],
   ['Your first meeting', 'Speech, a model, and your first question.', '', 'first-meeting'],
   ['Keyboard shortcuts', 'Ask, hide, capture and move.', '', 'shortcuts'],
   ['MocoCue AI Companion', 'Send the page you are reading to the app.', '', 'companion'],

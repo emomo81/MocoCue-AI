@@ -169,6 +169,21 @@ export interface RepoBriefsState {
   max: number;
 }
 
+export interface AssistantMode { id: string; name: string; summary: string; instructions: string; builtIn: boolean }
+export interface AssistantView {
+  activeModeId: string | null
+  modes: AssistantMode[]
+  profile: { resume: string; job: string; enabled: boolean }
+  autoAnswer: boolean
+  limits: { name: number; instructions: number; modes: number; resume: number; job: number }
+}
+/** `cut`: the imported file was longer than the limit. */
+export interface AssistantReply { success: boolean; state?: AssistantView; error?: string; cancelled?: boolean; cut?: boolean }
+
+/** MocoCue account (electron/services/mococue/account.ts). `available` is false in a build with no Firebase project. */
+export interface AccountView { available: boolean; email: string | null; syncedAt: number | null; syncError: string | null }
+export interface AccountReply { success: boolean; error?: string; account: AccountView }
+
 export interface ElectronAPI {
   updateContentDimensions: (dimensions: {
     width: number
@@ -221,6 +236,21 @@ export interface ElectronAPI {
   // The model panel itself goes through its own `(window as any).electronAPI`
   // cast, so only the two read APIs SettingsOverlay calls are declared here.
   localWhisperGetModels?: () => Promise<{ models: any[]; activeModelId: string }>
+  /** Settings > Assistant: MocoCue's own Modes, Profile and Auto Answer (electron/services/mococue). */
+  assistantGet?: () => Promise<AssistantView>
+  assistantSetMode?: (id: string | null) => Promise<AssistantReply>
+  assistantSaveMode?: (mode: { id?: string; name: string; instructions: string }) => Promise<AssistantReply>
+  assistantDeleteMode?: (id: string) => Promise<AssistantReply>
+  assistantSetProfile?: (patch: { resume?: string; job?: string; enabled?: boolean }) => Promise<AssistantReply>
+  assistantSetAutoAnswer?: (on: boolean) => Promise<AssistantReply>
+  assistantImportFile?: (kind: 'resume' | 'job') => Promise<AssistantReply>
+  accountGet?: () => Promise<AccountView>
+  accountSignIn?: (email: string, password: string) => Promise<AccountReply>
+  accountSignUp?: (email: string, password: string) => Promise<AccountReply>
+  accountSignOut?: () => Promise<AccountReply>
+  accountResetPassword?: (email: string) => Promise<AccountReply>
+  accountDelete?: (password: string) => Promise<AccountReply>
+  accountSync?: () => Promise<AccountReply>
   /** People sharing the microphone: diarize the mic channel and split its voices at save. */
   /** "About you" (Profile Intelligence › Cue Cards, Pro): a few lines the meeting notes prompt reads as the user's own bio. */
   userBioGet?: () => Promise<{ bio: string }>

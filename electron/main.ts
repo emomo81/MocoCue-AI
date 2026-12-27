@@ -1371,6 +1371,10 @@ import { pickActiveWindow, activeWindowCaptureArea } from "./activeWindowCapture
 import { GoogleSTT } from "./audio/GoogleSTT"
 import { MissingKeySTT } from "./audio/MissingKeySTT"
 import { MicEchoGuard } from "./audio/micEchoGuard"
+import { MocoAutoAnswer } from "./services/mococue/autoAnswer"
+import { assistantStore } from "./services/mococue/assistantStore"
+import { hasQuestionSignal } from "./llm/PlannerDecision"
+import { isOnlySmallTalk } from "./llm/smallTalk"
 import { RestSTT } from "./audio/RestSTT"
 import { DeepgramStreamingSTT } from "./audio/DeepgramStreamingSTT"
 import { isIntelligenceFlagEnabled } from "./intelligence/intelligenceFlags"
@@ -4198,6 +4202,24 @@ export class AppState {
     // review#10 parity (2026-08-25): boot on the registry's no-mode default
     // (the stricter MEETING bar), not the compiled-in interview constants.
   }, resolveAutoAnswerThresholds(null));
+  /**
+   * MocoCue's own Auto Answer (Settings > Assistant, services/mococue). Separate
+   * from the Pro engine above, and it stands down whenever that one is active,
+   * so a question is never answered twice.
+   */
+  private readonly mocoAutoAnswer = new MocoAutoAnswer({
+    isEnabled: () => { try { return assistantStore().get().autoAnswer && !this.isAutoAnswerActive(); } catch { return false; } },
+    isMeetingActive: () => this.isMeetingActive,
+    isFree: () => this.intelligenceManager.canAutoAnswer(),
+    hasQuestion: hasQuestionSignal,
+    isSmallTalk: isOnlySmallTalk,
+    answer: ({ id, text }) => this.intelligenceManager.runAutoAnswer({
+      id, text, confidence: 0.8, answerability: 0.8, dialogueAct: 'question', isFollowUp: false,
+      candidateGeneration: this._meetingGeneration,
+    }, { reuseSpeculative: false }),
+  });
+  public stopMocoAutoAnswer(): void { this.mocoAutoAnswer.reset(); }
+
   private autoAnswerEmbedder: { embed(text: string): Promise<number[]> } | null = null;
   private _autoAnswerDecider: AutoAnswerDecider | null = null;
   /**
@@ -4652,6 +4674,7 @@ export class AppState {
     // What streams next is the manual answer, not the automatic one.
     this.autoAnswerUsage.stopAwaitingAnswer();
     try { require('./services/FunnelTelemetry').funnelTelemetry.autoAnswerManualPress(this.isAutoAnswerActive(), { mode: this.autoAnswerModeLabel(), model: () => this.autoAnswerModelVariant() }); } catch { /* analytics never blocks an answer */ }
+    this.mocoAutoAnswer.onManualAnswer();
     return this.simpleAutoAnswer.onManualAnswerStarted({ answersHeardSpeech: true }) || 0;
   }
 
@@ -4679,6 +4702,7 @@ export class AppState {
   }
 
   private cancelAutoAnswer(): void {
+    this.mocoAutoAnswer.reset();
     this.simpleAutoAnswer.onMeetingStop();
   }
 
@@ -5007,6 +5031,8 @@ export class AppState {
           punctuationSource: punctuationSourceFor(sttId, segment.isFinal),
         } as any);
       }
+
+      if (!micEcho) this.mocoAutoAnswer.ingest({ speaker, text: segment.text, final: segment.isFinal });
 
       // Feed final transcript to JIT RAG indexer
       if (segment.isFinal && this.ragManager && !micEcho) {
@@ -8506,6 +8532,7 @@ export class AppState {
     this._meetingAudioRequest = metadata?.audio
       ? { inputDeviceId: metadata.audio.inputDeviceId, outputDeviceId: metadata.audio.outputDeviceId }
       : null;
+    this.mocoAutoAnswer.reset();
     this.simpleAutoAnswer.onMeetingStart();
 
     // If a previous endMeeting() is still draining STT in the background, wait
@@ -13535,6 +13562,18 @@ if (process.env.THINKING_MATRIX === '1') {
   }, 4000);
   mcpStartTimer.unref?.();
   app.once('before-quit', () => clearTimeout(mcpStartTimer));
+
+  // MocoCue account sync, for a signed-in user. Off the launch path.
+  const accountStartTimer = setTimeout(() => {
+    try { require('./services/mococue/account').mocoAccount().start(); } catch (err) {
+      console.warn('[Init] account sync not started (non-fatal):', (err as Error)?.message);
+    }
+  }, 4500);
+  accountStartTimer.unref?.();
+  app.once('before-quit', () => {
+    clearTimeout(accountStartTimer);
+    try { require('./services/mococue/account').mocoAccount().stop(); } catch { /* nothing to stop */ }
+  });
 
   // Server notices (2026-12-20): the first check is off the launch path, after
   // the identity source and credentials above are ready. A development run

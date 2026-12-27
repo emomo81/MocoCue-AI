@@ -148,6 +148,32 @@ export function personalContextForAnswers(opts: AnswerPersonalContextOptions = {
     const block = SkillsManager.getInstance().getAlwaysOnPromptBlock(opts.explicitSkillId ?? undefined);
     if (block) out.standingSkills = block;
   } catch { /* skills unavailable */ }
+  addAssistantSettings(out, opts.answerType);
   return out;
+}
+
+/**
+ * MocoCue's own Modes and Profile (Settings > Assistant, services/mococue).
+ * They ride in the two channels above, so every answer path carries them: the
+ * mode's instructions with the skills, the résumé and job with the notes.
+ * The résumé and job are profile data: left out when the "Profile and history"
+ * scope is off or unreadable, and out of coding and system-design answers.
+ */
+function addAssistantSettings(out: AnswerPersonalContext, answerType?: AnswerType): void {
+  try {
+    const store = (require('./mococue/assistantStore') as typeof import('./mococue/assistantStore')).assistantStore();
+    const { buildAssistantContext, joinBlocks } = require('./mococue/answerContext') as typeof import('./mococue/answerContext');
+    let profileDenied = true;
+    try {
+      const scopes = require('../context-intelligence/policies/provider-scope-policy') as typeof import('../context-intelligence/policies/provider-scope-policy');
+      profileDenied = scopes.isScopeDenied('profile_history', scopes.readProviderScopePolicy());
+    } catch { /* unreadable: withheld */ }
+    const technical = (require('../llm/customContextClassifier') as typeof import('../llm/customContextClassifier')).isSelfFactsForbiddenType(answerType);
+    const extra = buildAssistantContext({ mode: store.activeMode(), profile: store.get().profile, profileDenied, technical });
+    const skills = joinBlocks(out.standingSkills, extra.instructions);
+    if (skills) out.standingSkills = skills;
+    const notes = joinBlocks(out.modeNotes, extra.facts);
+    if (notes) out.modeNotes = notes;
+  } catch { /* Assistant settings unavailable: the turn composes without them */ }
 }
 
