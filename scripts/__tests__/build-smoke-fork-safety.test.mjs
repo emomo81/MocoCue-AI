@@ -58,12 +58,12 @@ test('a missing premium/ builds the core for development but can never be packag
   assert.match(buildScript, /premium\/ is not checked out: building the open-source core/);
 });
 
-test('package-app refuses an installer made without premium/ (unpacked dir builds only warn)', () => {
+test('package-app refuses an installer made without premium/ (--core-only and unpacked dir builds only warn)', () => {
   const packageApp = read('scripts/package-app.js');
   const guardAt = packageApp.indexOf('premiumPackagingProblem(path.join(__dirname');
   assert.ok(guardAt > 0, 'package-app.js must call premiumPackagingProblem');
   const guard = packageApp.slice(guardAt, guardAt + 500);
-  assert.match(guard, /if \(problem && isUnpackedDirBuild\(builderArgs\)\)/);
+  assert.match(guard, /if \(problem && \(coreOnly \|\| isUnpackedDirBuild\(builderArgs\)\)\)/);
   assert.match(guard, /Refusing to package[\s\S]*?process\.exit\(1\)/);
   // Before the disguise productName is written to package.json, so a refusal
   // leaves the tree untouched.

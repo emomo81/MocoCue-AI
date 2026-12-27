@@ -185,20 +185,6 @@ export function GlobeCanvas() {
 }
 
 /* ---------- Feature stages ---------- */
-export function StageAutoAnswer() {
-  return (
-    <div className="stage-pad">
-      <Overlay actionsAlign="center" tint="soft">
-        <div className="ov-transcript">
-          <span>
-            Okay, let’s move on. · A page that loaded fast last week<i className="ov-live" />
-          </span>
-        </div>
-      </Overlay>
-    </div>
-  );
-}
-
 export function StageNotes() {
   const [tab, setTab] = useState('Summary');
   return (
@@ -392,39 +378,6 @@ export function StageStealth() {
       <span className="stealth-tag stealth-tag-r">What the call sees</span>
       <div className="stealth-handle" style={{ left: `${split}%` }} aria-hidden="true">
         <span className="stealth-pill">Invisible to others</span>
-      </div>
-    </div>
-  );
-}
-
-export function StageProfile() {
-  return (
-    <div className="profile">
-      <div className="profile-cards">
-        <div className="pc">
-          <p className="pc-k">Resume</p>
-          <p className="pc-name">Jordan Lee</p>
-          <p className="pc-sub">Senior Backend Engineer, Northwind</p>
-          <ul>
-            <li>7 years building billing systems</li>
-            <li>Cut payment failures by 35%</li>
-          </ul>
-        </div>
-        <div className="pc">
-          <p className="pc-k">Job description</p>
-          <p className="pc-name">Staff Engineer</p>
-          <p className="pc-sub">Contoso Pay · Remote, EU</p>
-          <ul>
-            <li>Own reliability of the payments core</li>
-            <li>6+ years on distributed systems</li>
-          </ul>
-        </div>
-      </div>
-      <div className="profile-ov">
-        <MiniOverlay
-          q="Why should we hire you?"
-          a="Because I have already done this work. I spent seven years on billing systems at Northwind and the reliability push I led cut payment failures by 35 percent, which is exactly what this role owns."
-        />
       </div>
     </div>
   );

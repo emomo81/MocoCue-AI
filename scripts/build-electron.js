@@ -221,7 +221,7 @@ const recordBuildInfo = async () => {
 if (CORE_SMOKE) {
   console.log('[build-electron] Core smoke mode: private premium imports are external');
 } else if (!PREMIUM_PRESENT) {
-  console.warn('[build-electron] premium/ is not checked out: building the open-source core without premium features. This build cannot be packaged.');
+  console.warn('[build-electron] premium/ is not checked out: building the open-source core without premium features. Packaging it needs `package-app.js --core-only`.');
 }
 
 if (WATCH) {

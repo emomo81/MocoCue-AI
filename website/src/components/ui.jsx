@@ -103,7 +103,7 @@ export function Overlay({ children, className = '', actionsAlign = 'start', tint
           ))}
         </div>
         <div className="ov-foot">
-          <div className="ov-input">Ask anything — MocoCue knows your resume and this company...</div>
+          <div className="ov-input">Ask anything about this call...</div>
           <div className="ov-bottom">
             <span className="lg lg-paper lg-sm ov-model">
               <span className="lg-content">

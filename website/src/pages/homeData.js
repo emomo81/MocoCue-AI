@@ -24,64 +24,7 @@ export const COMPAT = [
   ['Discord', 'discord'],
 ];
 
-export const FEATURES_NAV = ['Auto Answer', 'Meeting Notes', 'Stealth Mode', 'Profile Intelligence'];
-
-export const MODES = [
-  {
-    name: 'General',
-    tag: 'Everyday',
-    bullets: ['Plain answers', 'Short summaries', 'Follow-up ideas'],
-    prompt: 'Answer what was just asked in two or three clear sentences, then offer one useful follow-up the person could raise next.',
-  },
-  {
-    name: 'Technical Interview',
-    tag: 'Interview',
-    bullets: ['Structured answers', 'Edge cases', 'Reasoning before code'],
-    prompt: 'Lay out every answer as: the problem, my approach, edge cases, then time and space complexity. Never show code before explaining the reasoning behind it.',
-  },
-  {
-    name: 'Sales Mode',
-    tag: 'Sales',
-    bullets: ['Budget cues', 'Objection tracking', 'Suggested closes'],
-    prompt: 'Watch for buying signals: budget hints, pain points and objections. Suggest the next step and a natural close while the prospect is still on the call.',
-  },
-  {
-    name: 'Recruiting',
-    tag: 'Hiring',
-    bullets: ['Probing questions', 'Signal vs. noise', 'Scorecard notes'],
-    prompt: 'Suggest one sharp follow-up for every claim the candidate makes, and keep running notes against the role scorecard.',
-  },
-  {
-    name: 'Looking for Work',
-    tag: 'Job search',
-    bullets: ['Your story', 'Salary talk', 'Questions to ask'],
-    prompt: 'Tie every answer back to my resume and the job description. When pay comes up, give a confident range backed by what I have shipped.',
-  },
-  {
-    name: 'Team Meet',
-    tag: 'Meetings',
-    bullets: ['Decisions', 'Owners', 'Open questions'],
-    prompt: 'Track every decision, who owns it and the deadline. Flag anything left unresolved before the meeting ends.',
-  },
-  {
-    name: 'Lecture Mode',
-    tag: 'Learning',
-    bullets: ['Key ideas', 'Definitions', 'Exam hints'],
-    prompt: 'Capture each key idea with a one-line definition and an example, and mark anything the lecturer says will be on the exam.',
-  },
-  {
-    name: 'Seminar',
-    tag: 'Discussion',
-    bullets: ['Arguments', 'Counterpoints', 'Good questions'],
-    prompt: 'Summarise each speaker’s argument in a sentence, suggest a fair counterpoint, and propose one thoughtful question to ask.',
-  },
-  {
-    name: 'Call Center',
-    tag: 'Support',
-    bullets: ['Customer mood', 'Policy answers', 'Next best action'],
-    prompt: 'Read the customer’s mood, pull the right policy answer, and suggest the next best action in plain, friendly words.',
-  },
-];
+export const FEATURES_NAV = ['Meeting Notes', 'Stealth Mode'];
 
 export const FAQ = [
   [

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 const icon = (fill, inner = '') =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -158,6 +158,21 @@ function ShotStart() {
   );
 }
 
+/** The file's name as it lands in Downloads: the last part of its link. */
+const fileName = (url) => decodeURIComponent(new URL(url, window.location.href).pathname.split('/').pop());
+
+/** Starts the download once when the page is opened, not on a reload or on Back. */
+function useAutoDownload(url) {
+  const started = useRef(false);
+  useEffect(() => {
+    if (!url || started.current) return;
+    const [visit] = performance.getEntriesByType('navigation');
+    if (visit && visit.type !== 'navigate') return;
+    started.current = true;
+    window.location.assign(url);
+  }, [url]);
+}
+
 /** Shown while DOWNLOADS (site.js) has no installer for the visitor's system. */
 function NoPublicDownload() {
   return (
@@ -192,9 +207,11 @@ export default function DownloadPage() {
     return /Mac/i.test(navigator.platform || navigator.userAgent) && !/Win/i.test(navigator.userAgent) ? 'mac' : 'windows';
   }, []);
   const mac = os === 'mac';
-  const file = mac ? 'MocoCue.dmg' : 'MocoCue.exe';
   const url = DOWNLOADS[os];
+  useAutoDownload(url);
   if (!url) return <NoPublicDownload />;
+  const file = fileName(url);
+  const other = mac ? 'windows' : 'mac';
   return (
     <div className="page subpage dl-page">
       <Nav />
@@ -213,17 +230,11 @@ export default function DownloadPage() {
               Download {file}
             </Pill>
           </div>
-          <p className="dl-others hero-in" style={{ '--i': 3 }}>
-            For another computer:{' '}
-            {mac ? (
-              <a href="/download?os=windows">Windows 10/11</a>
-            ) : (
-              <>
-                <a href="/download?os=mac">Mac with Apple Silicon</a> · <a href="/download?os=mac">Mac with Intel</a>
-              </>
-            )}
-            .
-          </p>
+          {DOWNLOADS[other] && (
+            <p className="dl-others hero-in" style={{ '--i': 3 }}>
+              For another computer: <a href={`/download?os=${other}`}>{mac ? 'Windows 10/11' : 'Mac'}</a>.
+            </p>
+          )}
         </header>
         <ol className="dl-list">
           <li className="hero-in" style={{ '--i': 4 }}>

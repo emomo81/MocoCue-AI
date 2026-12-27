@@ -76,7 +76,10 @@ function run(scriptPath, args) {
   return result.status;
 }
 
-const builderArgs = process.argv.slice(2);
+// `--core-only`: an installer made on purpose without premium/ and calendar sync
+// (scripts/lib/core-only-package.cjs). Ours, so it is not passed on.
+const { takeCoreOnlyFlag, nativeModuleProblem } = require('./lib/core-only-package.cjs');
+const { coreOnly, builderArgs } = takeCoreOnlyFlag(process.argv.slice(2));
 
 // ─── Per-platform disguise name ─────────────────────────────────────────────
 // The on-disk app identity (bundle/exe/helpers on macOS, exe + PE version
@@ -183,7 +186,7 @@ function recoverFromKilledRun() {
 {
   const { calendarSecretProblem, isUnpackedDirBuild } = require('./lib/calendar-client-secret.cjs');
   const problem = calendarSecretProblem(path.join(__dirname, '..'));
-  if (problem && isUnpackedDirBuild(builderArgs)) {
+  if (problem && (coreOnly || isUnpackedDirBuild(builderArgs))) {
     console.warn(`[package-app] WARNING: calendar sync will not work in this build. ${problem}`);
   } else if (problem) {
     console.error(`[package-app] Refusing to package: ${problem}`);
@@ -193,16 +196,24 @@ function recoverFromKilledRun() {
 
 // A build made without the private premium/ submodule (a plain clone of the
 // public repository) runs fine in development but has no premium features
-// (scripts/lib/premium-presence.cjs). Never make an installer from one. Unpacked
-// `dir` builds are local and fork CI smoke builds, which cannot see premium/:
-// warn only.
+// (scripts/lib/premium-presence.cjs). Never make an installer from one unless
+// `--core-only` asks for it. Unpacked `dir` builds are local and fork CI smoke
+// builds, which cannot see premium/: warn only.
 {
   const { premiumPackagingProblem } = require('./lib/premium-presence.cjs');
   const { isUnpackedDirBuild } = require('./lib/calendar-client-secret.cjs');
   const problem = premiumPackagingProblem(path.join(__dirname, '..'));
-  if (problem && isUnpackedDirBuild(builderArgs)) {
+  if (problem && (coreOnly || isUnpackedDirBuild(builderArgs))) {
     console.warn(`[package-app] WARNING: this build has no premium features. ${problem}`);
   } else if (problem) {
+    console.error(`[package-app] Refusing to package: ${problem}`);
+    process.exit(1);
+  }
+}
+
+if (coreOnly) {
+  const problem = nativeModuleProblem(path.join(__dirname, '..'), targetPlatform);
+  if (problem) {
     console.error(`[package-app] Refusing to package: ${problem}`);
     process.exit(1);
   }
