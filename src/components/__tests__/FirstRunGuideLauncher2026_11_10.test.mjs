@@ -11,12 +11,11 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-test('closing the Plans card reports plans_closed with the user facts', () => {
+test('the invisible plans guide gate reports plans_closed with the user facts', () => {
   const host = read('src/components/onboarding/OrchestratedToasterHost.tsx');
-  const plansCase = host.slice(host.indexOf("case 'plans':"), host.indexOf("case 'demo_video':"));
-  assert.ok(plansCase.includes('onDismiss={closePlans}'), 'the plans card closes through closePlans');
-  const closePlans = host.slice(host.indexOf('const closePlans'), host.indexOf('const openSettings'));
-  assert.ok(closePlans.includes("type: 'plans_closed'"), 'closePlans dispatches plans_closed');
+  assert.ok(!host.includes('PlansToaster'), 'no public pricing card is mounted');
+  assert.ok(host.includes('state.completed?.plans'), 'the gate-only stage is observed');
+  assert.ok(host.includes("type: 'plans_closed'"), 'the guide starts when the gate completes');
   assert.ok(/hasOwnAiKey/.test(host) && /launchCount/.test(host), 'facts carry own key and launch count');
 });
 
