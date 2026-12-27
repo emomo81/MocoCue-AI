@@ -7,7 +7,7 @@ export const REPO_URL = 'https://github.com/emomo81/MocoCue-AI';
  * is not online: Settings > About shows no Website row, and pageUrl() opens the
  * same page's text on GitHub. It must be https: the app opens no other kind of link.
  */
-export const WEBSITE_URL: string | null = null;
+export const WEBSITE_URL: string | null = 'https://mococue-ai.vercel.app';
 
 /** The website pages the app links to. Each is website/content/<name>.md. */
 export type WebsitePage = 'companion' | 'contribute' | 'privacy' | 'supported-apps' | 'terms';
