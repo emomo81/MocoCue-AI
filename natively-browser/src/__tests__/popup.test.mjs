@@ -58,7 +58,7 @@ describe('popup markup', () => {
 
   test('nothing is loaded from the network, and the wordmark is inline', () => {
     assert.doesNotMatch(html, /(?:src|href)="https?:/);
-    assert.match(html, /<svg class="brand-word" role="img" aria-label="natively"/);
+    assert.match(html, /<svg class="brand-word" role="img" aria-label="MocoCue AI"/);
   });
 
   test('connected and set up, nothing extra shows: no status, no setup card', () => {
