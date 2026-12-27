@@ -65,7 +65,7 @@ const electronStub = {
 
 const originalLoad = Module._load;
 const originalListen = http.Server.prototype.listen;
-const DEV_EXTENSION_ORIGIN = 'chrome-extension://macjecgdfliikhplbbdbpljomcigjnjg';
+const DEV_EXTENSION_ORIGIN = 'chrome-extension://mfjfhiiplijpcdiifmjdfaeblhlnagna';
 // Well under the 150 ms debounce the fix removed, with room for a slow CI box.
 const PROMPT_MS = 120;
 
