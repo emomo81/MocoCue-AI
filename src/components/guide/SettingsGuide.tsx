@@ -130,7 +130,7 @@ export const SettingsGuide: React.FC = () => {
         dx={60}
         stepId="plans"
         title={title}
-        body={`${left}${tr('Pick a plan on the right to keep MocoCue AI Pro. Or use your own AI keys, free.')}`}
+        body={`${left}${tr('Activate an existing Pro license on the right, or use your own AI keys, free.')}`}
         action={{ label: tr('Use my own keys'), onClick: () => dispatch({ type: 'own_keys' }) }}
         done={justDone}
         onSkip={skip}
