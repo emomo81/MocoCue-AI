@@ -227,7 +227,7 @@ describe('PhoneMirror v2 — waitForExtension (MV3 race fix)', () => {
 });
 
 describe('PhoneMirror v2 — /dom reqId anti-clobber gate', () => {
-  const EXT_ORIGIN = 'chrome-extension://macjecgdfliikhplbbdbpljomcigjnjg';
+  const EXT_ORIGIN = 'chrome-extension://mfjfhiiplijpcdiifmjdfaeblhlnagna';
 
   test('an unknown reqId (no open capture) → 200 {duplicate:true}, NOT delivered', async () => {
     const { svc, info } = await freshService();
