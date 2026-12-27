@@ -1,8 +1,8 @@
 // Settings › Connectors without Pro or a trial: the card at the top of the list
 // and of each connector's page. Connectors are a Natively Pro feature; the main
 // process enforces it (electron/services/outputs/connectorAccess.ts), this card
-// only says so and leads to Plans & Billing. Saved connections are kept and can
-// always be disconnected; nothing is sent until the user upgrades.
+// only says so and leads to License & Usage. Saved connections are kept and can
+// always be disconnected; nothing is sent until the user activates Pro.
 
 import React from 'react';
 import { Lock } from 'lucide-react';
@@ -24,11 +24,11 @@ export const ConnectorsProCard: React.FC<{ className?: string }> = ({ className 
             <span className="min-w-0 flex-1">
                 <span className="block settings-title text-text-primary">{t('Connectors are part of MocoCue AI Pro')}</span>
                 <span className="mt-0.5 block text-xs text-text-secondary">
-                    {t('Upgrade to connect your tools and send notes to them. Anything already connected is kept, and nothing is sent until then.')}
+                    {t('Activate Pro to connect your tools and send notes to them. Anything already connected is kept, and nothing is sent until then.')}
                 </span>
             </span>
             <LiquidGlassButton variant="lavender" className={LAVENDER_PILL} onClick={openPlans}>
-                {t('See plans')}
+                {t('Activate Pro')}
             </LiquidGlassButton>
         </div>
     );
