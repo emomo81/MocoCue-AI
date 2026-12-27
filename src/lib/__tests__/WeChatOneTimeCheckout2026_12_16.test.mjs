@@ -62,14 +62,11 @@ test('every one-time link is a Dodo buy link for one of the six products', () =>
   }
 });
 
-test('the one-time link sits beside the subscription button, never instead of it', () => {
+test('pricing UI no longer reads one-time checkouts; the retained UnlockProPlans island still has them', () => {
   const api = read('components/settings/NativelyApiSettings.tsx');
-  assert.match(api, /useWeChatBuyer\(\)/);
-  assert.match(api, /ONE_TIME_URLS\[plan\.planKey\]/);
-  // Monthly view only: there is no one-time version of a yearly API plan.
-  assert.match(api, /wechatBuyer && !yearly/);
+  assert.doesNotMatch(api, /useWeChatBuyer|ONE_TIME_URLS\[plan\.planKey\]/);
   const pro = read('components/settings/NativelyProSettings.tsx');
-  assert.match(pro, /CHECKOUT_URLS\.proYearOnce/);
+  assert.doesNotMatch(pro, /CHECKOUT_URLS|proYearOnce/);
   const unlock = read('components/upgrade/UnlockProPlans.tsx');
   assert.match(unlock, /onceUrl/);
 });
