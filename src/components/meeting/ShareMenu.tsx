@@ -186,7 +186,7 @@ export const ShareMenu: React.FC<{
     // An unofficial build (no premium/) cannot unlock them by upgrading: it says so.
     const proOnly = (run: () => void) => (conn?.pro === false
         ? () => showMessage(PREMIUM_IN_BUILD
-            ? t('Sending notes to Slack, Notion and your CRM is part of MocoCue AI Pro. Upgrade in Settings, Plans & Billing.')
+            ? t('Sending notes to Slack, Notion and your CRM is part of MocoCue AI Pro. Activate Pro in Settings, License & Usage.')
             : t("Sending notes to Slack, Notion and your CRM isn't available in this unofficial build. Download the official build at heynatively.com."))
         : run);
     const send: Item[] = [
