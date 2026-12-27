@@ -7,6 +7,7 @@ How MocoCue AI protects your data, where its limits are, and how to report a pro
 - Provider keys are encrypted using your system's secure storage.
 - The browser extension and phone must be paired before they can connect.
 - Links open in your normal browser, and only secure (`https`) web links are allowed.
+- If you create an account, only you can open your synced modes from the app. Your sign-in is encrypted using your system's secure storage.
 - Your AI tools can read meetings only after you turn that on, and only from the same computer.
 
 ## What to know
