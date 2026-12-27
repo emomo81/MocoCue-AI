@@ -1,6 +1,6 @@
 # MocoCue AI website
 
-The marketing site for MocoCue AI: a home page, `/docs`, `/download`, `/enterprise` and `/pricing`, plus a page for each file in `content/`.
+The marketing site for MocoCue AI: a home page, `/docs` and `/download`, plus a page for each file in `content/`.
 
 This project is based on Natively, originally developed by Natively AI Private Limited.
 
@@ -32,6 +32,5 @@ Then open the address it prints. Opening `dist/index.html` straight from the dis
 ## Things to replace before launch
 
 - The installer links: `DOWNLOADS` in `src/site.js`. Until they are set, `/download` says the installer isn't ready.
-- The sales and contact e-mail addresses.
-- The numbers on the home and Enterprise pages and the reviews on the home page are samples.
-- Plan prices on the Pricing page are placeholders. No page links to it, because the project's license does not allow commercial use without permission, but it is still built at `/pricing`.
+
+There are no sales or pricing pages, because the project's license does not allow commercial use without permission.

@@ -1,4 +1,4 @@
-// Copy for the MocoCue AI home page (written for MocoCue; numbers and reviews are samples to replace).
+// Copy for the MocoCue AI home page. Only claim what is true: no made-up reviews, users or numbers.
 
 export const HERO_SCRIPT = [
   {
@@ -14,19 +14,6 @@ export const HERO_SCRIPT = [
     a: "Because it sits where I've done my best work: reliability for a product people depend on every day. I want to own that end to end, and your team is solving it at a scale I haven't seen yet.",
   },
 ];
-
-export const STATS_LEFT = [
-  { value: '4.8', suffix: '/5', label: 'In‑app rating' },
-  { value: '120,480', plus: true, label: 'Downloads' },
-  { value: '2,914', label: 'Stars on GitHub' },
-];
-export const STATS_RIGHT = [
-  { value: '41,207', plus: true, label: 'Users' },
-  { value: '2,386', plus: true, label: 'Daily active users' },
-  { value: '0', label: 'Security breaches' },
-];
-
-export const LOGOS = ['Northwind', 'Contoso', 'Fabrikam', 'Initech', 'Globex', 'Umbrella', 'Hooli', 'Acme', 'Vandelay', 'Wonka'];
 
 export const COMPAT = [
   ['Zoom', 'zoom'],
@@ -96,45 +83,6 @@ export const MODES = [
   },
 ];
 
-export const REVIEWS = [
-  {
-    big: '“Answers show up before I finish reading the question.”',
-    gist: 'Faster than anything I tried',
-    text: '“MocoCue is quick. Answers show up before I finish reading the question, and the screen reading is just as fast.”',
-    who: 'Sample review',
-  },
-  {
-    big: '“got me through both technical rounds”',
-    gist: 'Passed two interview rounds',
-    text: '“Wanted to say thank you. MocoCue got me through both technical rounds of my backend interviews. Fast and accurate every time.”',
-    who: 'Sample review',
-  },
-  {
-    big: '“the live coding round stopped being scary”',
-    gist: 'Landed an internship',
-    text: '“I used the free version for my interviews and just got an internship offer. With it running, the live coding round stopped being scary.”',
-    who: 'Sample review',
-  },
-  {
-    big: '“helped me pass my OA”',
-    gist: 'Passed the online assessment',
-    text: '“The latest update is great and helped me pass my OA.”',
-    who: 'Sample review',
-  },
-  {
-    big: '“worth more than the tool I paid a lifetime license for”',
-    gist: 'Better than the paid tools',
-    text: '“MocoCue has improved so much. It is worth more than the tool I paid a lifetime license for.”',
-    who: 'Sample review',
-  },
-  {
-    big: '“Honestly the best AI helper I have used.”',
-    gist: 'Better than the big names',
-    text: '“I tried a few of the well-known assistants before this one. Honestly the best AI helper I have used, and it simply works.”',
-    who: 'Sample review',
-  },
-];
-
 export const FAQ = [
   [
     'What is MocoCue?',
@@ -142,7 +90,7 @@ export const FAQ = [
   ],
   [
     'Is MocoCue really free?',
-    'Yes, for personal use. Run a local model at no cost, or bring your own API keys and pay that provider directly. Hosted plans are there if you would rather not set anything up.',
+    'Yes, for personal use. Run a local model at no cost, or bring your own API keys and pay that provider directly.',
   ],
   [
     'Does MocoCue work with Zoom, Teams, and Google Meet?',
@@ -150,15 +98,15 @@ export const FAQ = [
   ],
   [
     'Is my data safe?',
-    'MocoCue is private by design. Transcripts, notes and keys are stored on your own machine. Only the prompt you send reaches the AI provider you chose.',
+    'Your meetings and notes are saved on your own computer, and your provider keys are encrypted. Live audio goes to the speech provider you choose, and questions go to the AI provider you choose, unless you use local models. Some usage data goes to Natively, whose app this one is based on; you can turn that off. The privacy policy has the details.',
   ],
   [
     'Can I use it for technical interviews?',
     'MocoCue helps in any professional conversation. You are responsible for following your company’s policies and each interview’s rules.',
   ],
   [
-    'Is it truly undetectable?',
-    'MocoCue runs on your machine and reads system audio directly. It never joins a call as a bot, extension or browser plugin, and its overlay is left out of screen shares.',
+    'Can other people see it when I share my screen?',
+    'It never joins the call as a bot. With Undetectable on, it asks your system to leave its windows out of screen shares, which works in most apps but is not a promise. Hiding a window does not make using it allowed, so follow the rules of your meeting, interview or exam.',
   ],
   [
     'Which platforms does it support?',

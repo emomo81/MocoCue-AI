@@ -22,7 +22,7 @@ const redirectPages = (server) => {
 const pageFolders = { name: 'page-folders', configureServer: redirectPages, configurePreviewServer: redirectPages };
 
 // One HTML entry per page so every route is a real static file
-// (dist/index.html, dist/pricing/index.html, ...).
+// (dist/index.html, dist/docs/index.html, ...).
 export default defineConfig({
   plugins: [react(), pageFolders],
   // Keep CSS processing local: don't pick up a PostCSS/Tailwind config from parent folders.

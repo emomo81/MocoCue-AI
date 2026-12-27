@@ -39,7 +39,6 @@ const COLS = [
       ['About', '/about/'],
       ['Support the Project', '/contribute/'],
       ['GitHub', REPO_URL, true],
-      ['Enterprise', '/enterprise/'],
     ],
   },
 ];

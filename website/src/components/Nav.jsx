@@ -176,9 +176,6 @@ export default function Nav({ active = '' }) {
             >
               Features
             </button>
-            <a href="/enterprise" className={`nav-link ${active === 'enterprise' ? 'on' : ''}`}>
-              Enterprise
-            </a>
             <a href="/docs" className={`nav-link ${active === 'docs' ? 'on' : ''}`}>
               Docs
             </a>
@@ -226,9 +223,6 @@ export default function Nav({ active = '' }) {
         <div className="pm-links">
           <a href="/#features" onClick={() => setPhoneOpen(false)} tabIndex={phoneOpen ? 0 : -1}>
             Features
-          </a>
-          <a href="/enterprise" tabIndex={phoneOpen ? 0 : -1}>
-            Enterprise
           </a>
           <a href="/docs" tabIndex={phoneOpen ? 0 : -1}>
             Docs

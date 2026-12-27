@@ -6,7 +6,7 @@ import { GetWindows, Pill, FillText, StickyDownload } from '../components/ui.jsx
 import { GitHub, ArrowUpRight, ChevronDown, ChevronUp } from '../components/icons.jsx';
 import { useRevealAll, useScrollFrame, clamp01, viewH, hasInteracted } from '../components/hooks.js';
 import { HeroChat, FitBox, GlobeCanvas, StageAutoAnswer, StageNotes, StageStealth, StageProfile, CallScenes } from './homeDemos.jsx';
-import { STATS_LEFT, STATS_RIGHT, LOGOS, COMPAT, FEATURES_NAV, MODES, REVIEWS, FAQ } from './homeData.js';
+import { COMPAT, FEATURES_NAV, MODES, FAQ } from './homeData.js';
 import '../styles/home.css';
 
 /* ================= Hero ================= */
@@ -108,7 +108,7 @@ function Hero() {
               </span>
             </h1>
             <p className="hero-in hero-sub" style={{ '--i': 2 }}>
-              MocoCue writes your meeting notes and suggests answers in real time, <span>all while staying undetectable</span>
+              MocoCue writes your meeting notes and suggests answers in real time, <span>all from your own computer</span>
             </p>
             <div className="hero-in hero-ctas" style={{ '--i': 3 }}>
               <GetWindows id="hero-download" />
@@ -242,118 +242,15 @@ function OverlayControls() {
   );
 }
 
-/* ================= Logos ================= */
-function LogoMark({ name, i }) {
-  const shapes = [
-    <circle key="s" cx="9" cy="9" r="7" />,
-    <rect key="s" x="2" y="2" width="14" height="14" rx="3" />,
-    <path key="s" d="M9 1 17 16H1z" />,
-    <path key="s" d="M2 2h6v6H2zM10 2h6v6h-6zM2 10h6v6H2zM10 10h6v6h-6z" />,
-    <path key="s" d="M9 1a8 8 0 1 0 8 8H9z" />,
-  ];
-  return (
-    <li className="logo-item">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-        {shapes[i % shapes.length]}
-      </svg>
-      <span style={{ fontWeight: i % 3 === 0 ? 700 : i % 3 === 1 ? 500 : 600, letterSpacing: i % 2 ? '-0.04em' : '0.01em' }}>{name}</span>
-    </li>
-  );
-}
-
-function LogoStrip() {
-  return (
-    <section className="logos" aria-label="Used by candidates interviewing at">
-      <p className="logos-label">Used by candidates interviewing at</p>
-      <div className="marquee logos-track">
-        <div className="marquee-row">
-          {[0, 1].map((k) => (
-            <ul key={k} className="logos-row" aria-hidden={k === 1}>
-              {LOGOS.map((n, i) => (
-                <LogoMark key={n} name={n} i={i} />
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ================= Stats ================= */
-function StatCell({ s }) {
-  return (
-    <div className="stat-cell">
-      <p className="stat-num">
-        {s.plus && <span className="stat-plus">+</span>}
-        {s.value}
-        {s.suffix && <span className="stat-suf">{s.suffix}</span>}
-      </p>
-      <p className="stat-label">{s.label}</p>
-    </div>
-  );
-}
-
-function Stats() {
-  const ref = useRef(null);
-  const [shift, setShift] = useState(1);
-  useScrollFrame(() => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const vh = viewH();
-    setShift(hasInteracted() ? 1 - clamp01((vh - r.top) / (vh + r.height)) : 1);
-  });
-  return (
-    <section className="stats" ref={ref}>
-      <div className="stats-grid">
-        <div>
-          <div className="stats-copy">
-            <p className="stats-text">
-              Since its 2026 launch, MocoCue
-              <br className="br375" />
-              has become the AI
-              <br className="br375" />
-              copilot people open during
-              <br className="br375" />
-              meetings, interviews and calls.
-              <br className="br375" />
-              It runs on your computer
-              <br className="br375" />
-              and answers as they talk.
-            </p>
-            <a href="/meeting-assistant/" className="stats-link">
-              <span className="ul-anim">See how it works</span>
-              <ArrowUpRight size={11} sw={1.6} />
-            </a>
-          </div>
-        </div>
-        <div className="stats-cols">
-          <div className="stats-col">
-            {STATS_LEFT.map((s) => (
-              <StatCell key={s.label} s={s} />
-            ))}
-          </div>
-          <div className="stats-col stats-col-fast" style={{ '--shift': shift }}>
-            {STATS_RIGHT.map((s) => (
-              <StatCell key={s.label} s={s} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ================= Globe ================= */
 function GlobeSection() {
   return (
     <section className="globe-sec">
-      <p className="globe-label">Active users in the last 24 hours</p>
+      <p className="globe-label">Wherever you take the call</p>
       <FillText
         className="globe-title"
-        text="Every day, people all over the world use MocoCue in their meetings, interviews and conversations"
-        breaks={[6, 11]}
+        text="One assistant on your own computer, for your meetings, interviews and conversations"
+        breaks={[6, 9]}
         start={0.9}
         span={0.5}
       />
@@ -468,7 +365,7 @@ function AppGlyph({ kind }) {
 function CompatStrip() {
   return (
     <section className="compat">
-      <p className="compat-label">Compatible with every tool</p>
+      <p className="compat-label">Works with your meeting apps</p>
       <div className="marquee compat-track">
         <div className="marquee-row">
           {[0, 1].map((k) => (
@@ -522,7 +419,7 @@ const FEATURE_CARDS = [
   {
     id: 'feature-stealth',
     title: 'Stealth mode, built in',
-    text: 'The overlay stays out of screen shares and recordings, and off your Dock and taskbar. No bot ever joins your meeting.',
+    text: 'With Undetectable on, most screen shares and recordings leave the overlay out. No bot ever joins your meeting.',
     Stage: StageStealth,
     side: 'left',
   },
@@ -687,40 +584,6 @@ function Modes() {
   );
 }
 
-/* ================= Reviews ================= */
-function Reviews() {
-  return (
-    <section className="reviews">
-      <div className="wrap-1440">
-        <div className="reviews-in">
-          <p className="reviews-label">In their words</p>
-          <h2 className="reviews-title">
-            What people wrote to us
-            <br />
-            <span>after using it.</span>
-          </h2>
-          <div className="reviews-list">
-            {REVIEWS.map((r, i) => (
-              <div key={i} className={`review ${i % 2 ? 'flip' : ''}`}>
-                <FillText as="p" className="pull-big" text={r.big} start={0.85} span={0.45} />
-                <div className="review-side">
-                  <p className="pull-gist">{r.gist}</p>
-                  <p className="review-text">{r.text}</p>
-                  <p className="review-who">
-                    <i />
-                    {r.who}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="reviews-note">These reviews are samples. Replace them with quotes from your own users.</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ================= FAQ ================= */
 function Faq() {
   const [open, setOpen] = useState(-1);
@@ -785,14 +648,11 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <LogoStrip />
-        <Stats />
         <GlobeSection />
         <InsideCall />
         <CompatStrip />
         <Features />
         <Modes />
-        <Reviews />
         <Faq />
         <Footer />
       </main>
