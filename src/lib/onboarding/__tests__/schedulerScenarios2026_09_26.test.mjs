@@ -115,7 +115,7 @@ const NO_KEYS = { hasNativelyKey: false, hasOwnAiKey: false, isPremium: false, p
 // One full-window card per launch, except the Welcome launch, where the
 // permissions card may be followed by one more; onboarding cards come 24 h
 // apart across launches (2026-11-09).
-test('1. new user, no keys: Permissions → MocoCue AI Plans on the Welcome launch; the demo film, then the extension, a day apart; then a promo', () => {
+test('1. new user, no keys: Permissions → demo film on the Welcome launch; then the extension, a day apart; then a promo', () => {
   const first = launch(policy.emptyLedger(Date.now()), { ...NO_KEYS, permsShown: false, welcomeThisLaunch: true });
   first.run(5_000);
   assert.equal(first.active(), 'permissions');
@@ -123,71 +123,56 @@ test('1. new user, no keys: Permissions → MocoCue AI Plans on the Welcome laun
   first.run(55_000);
   assert.equal(first.active(), null, '60 s between cards');
   first.run(15_000);
-  assert.equal(first.active(), 'plans', 'the first card after getting started');
-  first.close('later').run(10 * 60_000).end();
-  assert.deepEqual(first.seen, ['permissions', 'plans'], 'permissions and one more on the Welcome launch, no trial card');
+  assert.equal(first.active(), 'demo_video', 'the first visible card after getting started');
+  first.close('acted').run(10 * 60_000).end();
+  assert.deepEqual(first.seen, ['permissions', 'demo_video'], 'permissions and one more on the Welcome launch, no trial card');
 
   const soon = launch(age(first.ledger, 1 * H), NO_KEYS).run(5 * 60_000);
   assert.deepEqual(soon.seen, [], 'a restart an hour later brings no onboarding card, and no promo on day 1');
   soon.end();
 
   const second = launch(age(soon.ledger, 24 * H), NO_KEYS).run(60_000);
-  assert.deepEqual(second.seen, ['demo_video'], 'the setup film a day later');
-  second.close('acted').run(10 * 60_000);
-  assert.deepEqual(second.seen, ['demo_video'], 'the launch had its one card: no promo after it');
-  second.end();
+  assert.deepEqual(second.seen, ['browser_extension'], 'the extension the day after');
+  second.close('later').end();
 
-  const third = launch(age(second.ledger, 25 * H), NO_KEYS).run(60_000);
-  assert.deepEqual(third.seen, ['browser_extension'], 'the extension the day after');
-  third.close('later').end();
-
-  const fourth = launch(age(third.ledger, 1 * H), NO_KEYS).run(2 * 60_000);
-  assert.deepEqual(fourth.seen, ['profile_ad'], 'a promo is not held by the onboarding gap');
-  fourth.end();
+  const third = launch(age(second.ledger, 1 * H), NO_KEYS).run(2 * 60_000);
+  assert.deepEqual(third.seen, ['profile_ad'], 'a promo is not held by the onboarding gap');
+  third.end();
 });
 
-test('1b. no keys, trial already used: MocoCue AI Plans, the demo film, then the MocoCue AI API offer, then the extension', () => {
+test('1b. no keys, trial already used: the demo film and the extension; the pricing API offer stage is gone', () => {
   const used = { ...NO_KEYS, trialClaimed: true };
   const first = launch(policy.emptyLedger(Date.now()), used).run(60_000);
-  assert.deepEqual(first.seen, ['plans']);
-  first.close('later').run(10 * 60_000).end();
-  assert.deepEqual(first.seen, ['plans'], 'one onboarding card per launch');
+  assert.deepEqual(first.seen, ['demo_video']);
+  first.close('acted').run(10 * 60_000).end();
+  assert.deepEqual(first.seen, ['demo_video'], 'one onboarding card per launch');
 
   const second = launch(age(first.ledger, 25 * H), used).run(60_000);
-  assert.deepEqual(second.seen, ['demo_video'], 'the setup film on the next launch');
-  second.close('acted').end();
-
-  const third = launch(age(second.ledger, 25 * H), used).run(60_000);
-  assert.deepEqual(third.seen, ['natively_api_new'], 'then the API offer');
-  third.close('later').end();
-
-  const fourth = launch(age(third.ledger, 25 * H), used).run(60_000);
-  assert.deepEqual(fourth.seen, ['browser_extension'], 'the extension after that');
-  fourth.end();
+  assert.deepEqual(second.seen, ['browser_extension'], 'then the extension');
+  second.close('later').end();
 });
 
 // Scenarios 2–7 follow other cards. Their installs have already watched the
 // demo film (8 covers the film itself), so it never takes their slot.
 const watchedLedger = () => policy.applyOutcome(policy.emptyLedger(Date.now()), 'demo_video', 'acted', Date.now());
 
-test('2. own keys on day 4: "Three services" shows; the next promo waits 72 h', () => {
-  const user = { hasOwnAiKey: true, extensionConnected: true };
-  const first = launch(age(watchedLedger(), 4 * D), user).run(60_000);
-  assert.deepEqual(first.seen, ['plans'], 'MocoCue AI Plans first: it is an onboarding card');
-  first.close('later').run(5 * 60_000);
-  assert.deepEqual(first.seen, ['plans'], 'one full-window card per launch');
-  first.end();
+test('2. promos: the first shows, then the 72 h budget holds the next one', () => {
+  const userA = { hasOwnAiKey: true, extensionConnected: true, hasProfile: false };
+  const first = launch(age(watchedLedger(), 4 * D), userA).run(60_000);
+  assert.deepEqual(first.seen, ['profile_ad'], 'the profile promo first');
+  first.close('acted').end();
 
-  const again = launch(age(first.ledger, 1 * H), user).run(2 * 60_000);
-  assert.deepEqual(again.seen, ['natively_api_existing'], 'the promo on the next launch');
-  again.close('later').end();
+  const userB = { ...userA, hasProfile: true, hasJD: false };
+  const again = launch(age(first.ledger, 1 * H), userB).run(2 * 60_000);
+  assert.deepEqual(again.seen, [], 'inside the 72 h budget');
+  again.end();
 
-  const nextDay = launch(age(again.ledger, 1 * D), user).run(5 * 60_000);
-  assert.deepEqual(nextDay.seen, [], 'inside the 72 h budget');
+  const nextDay = launch(age(again.ledger, 1 * D), userB).run(5 * 60_000);
+  assert.deepEqual(nextDay.seen, [], 'still inside the 72 h budget');
   nextDay.end();
 
-  const later = launch(age(nextDay.ledger, 2 * D + H), user).run(2 * 60_000);
-  assert.deepEqual(later.seen, ['profile_ad'], 'budget open again; "Three services" waits out its strike');
+  const later = launch(age(nextDay.ledger, 2 * D + H), userB).run(2 * 60_000);
+  assert.deepEqual(later.seen, ['jd_ad'], 'budget open again');
   later.end();
 });
 
@@ -248,14 +233,11 @@ test('6. Trial ended: nothing else opens, and an open card leaves the slot', () 
   s.end();
 });
 
-test('7. Pro at 80 %: Max/Ultra shows; "I\'m happy with Pro" retires it for good', () => {
+test('7. pricing promo stages are gone: Pro at 80 % schedules no max_ultra card', () => {
   const user = { isPremium: true, planTier: 'pro', hasNativelyKey: true, nativelyQuotaPct: 85, extensionConnected: true, hasProfile: true, hasJD: true };
   const s = launch(age(watchedLedger(), 4 * D), user).run(2 * 60_000);
-  assert.deepEqual(s.seen, ['max_ultra']);
-  s.close('never').end();
-  const much = launch(age(s.ledger, 400 * D), { ...user, nativelyQuotaPct: 99 }).run(2 * 60_000);
-  assert.ok(!much.seen.includes('max_ultra'), 'never again, whatever the quota');
-  much.end();
+  assert.deepEqual(s.seen, []);
+  s.end();
 });
 
 test('8. the demo film: shown once to a MocoCue AI-key user, retired by watching; never shown once watched elsewhere', () => {
