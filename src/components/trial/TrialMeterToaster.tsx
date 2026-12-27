@@ -235,7 +235,7 @@ export const TrialMeterToaster: React.FC<TrialMeterToasterProps> = ({ trial, rea
                                 onClick={() => { track('clicked'); onSeePlans(); }}
                                 className={`text-[11px] font-semibold ${view.tone === 'out' ? red : amber} hover:text-text-primary transition-colors duration-500 cursor-pointer`}
                             >
-                                {t('See plans')}
+                                {t('Activate Pro')}
                             </button>
                         </div>
                     </div>
