@@ -2,13 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n';
 import { NativelyApiSettings } from './NativelyApiSettings';
 import { NativelyProSettings } from './NativelyProSettings';
-import { HowItWorksRefund, PartnerPrograms } from './HowItWorksRefund';
 import { getLicenseSnapshot, setLicenseSnapshot } from '../../lib/licenseCache';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { BEAT, EASE_ENTER, EASE_LEAVE, INK, SETTLE } from '../../lib/plansMotion';
-import { plansVisit } from '../../lib/funnel/plansVisit.mjs';
-import { usePlansSeen } from '../../lib/funnel/usePlansSeen';
-import { usePlanAttention } from './usePlanAttention';
 import { PREMIUM_IN_BUILD } from '../../premium';
 import { UnofficialBuildCard } from './UnofficialBuildCard';
 
@@ -174,12 +170,6 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
     }, [readLicense]);
 
     const isPremium = !!licenseDetails?.isPremium;
-    // Funnel (plans_visit): the end of the page (partner programs, refund
-    // policy) was on screen, i.e. the visit scrolled all the way down.
-    const bottomSeenRef = usePlansSeen(() => plansVisit.seen('bottom'));
-    // Funnel (plans_visit): which plan card a mouse or pen rests on.
-    const plansRootRef = useRef<HTMLDivElement>(null);
-    usePlanAttention(plansRootRef);
     // Natively API is the primary/default-visible path (it's the managed
     // subscription this product sells). The app-only license is always the
     // secondary option UNLESS it's the user's actual active entitlement —
@@ -206,12 +196,9 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
     // second copy of them. (They were briefly meant to come from a
     // `getNativelyPricing` fetch; its /v1/pricing route was never built on the
     // server and the call has been removed.)
-    const collapseProSection = !isPremium;
-
     const proSection = (
         <NativelyProSettings
             initialIsPremium={initialIsPremium}
-            collapsePricing={collapseProSection}
             justActivated={justActivated}
             onExitComplete={handleProExitComplete}
             parentIsPremium={isPremium}
@@ -240,11 +227,11 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
                  reason `animated fadeIn` was stripped from NativelyProSettings.
 
             This tab already animates; it does not need the generic cascade. */}
-        <div ref={plansRootRef} className="space-y-6 animated fadeIn">
+        <div className="space-y-6 animated fadeIn">
             <header>
-                <h2 className="settings-heading text-text-primary mb-1">{t('Plans & Billing')}</h2>
+                <h2 className="settings-heading text-text-primary mb-1">{t('License & Usage')}</h2>
                 <p className="text-xs text-text-secondary">
-                    {t('MocoCue AI API covers AI, knowledge, voice, and research. Pro, Max, Ultra and Unlimited include the Pro app license at no extra cost. You can also buy Pro on its own if you prefer to use your own AI keys.')}
+                    {t('Manage your MocoCue AI API key, Pro license, free trial and usage.')}
                 </p>
             </header>
 
@@ -315,30 +302,6 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
                 )}
             </AnimatePresence>
 
-            {/* Renders last, below the app-only-license section. It used to live
-                at the tail of NativelyApiSettings, which pinned it *above* the
-                Pro section (a sibling here), so it was extracted into its own
-                component purely to make this ordering possible.
-                Last in the sequence, and the only region animated with opacity
-                and y but NO height: it is not appearing, it is being pushed down
-                by what appeared above it. Animating a height it always had would
-                misstate what changed. */}
-            <motion.div
-                // `layout="position"` and nothing else. This region never
-                // appears or disappears — it only SHIFTS as things above it
-                // change. FLIP translates it from its old box to its new one;
-                // giving it an entrance would animate an arrival that isn't
-                // happening. Without this prop it would simply jump.
-                layout="position"
-                transition={{ layout: reduceMotion ? { duration: 0 } : { duration: SETTLE.remove, ease: EASE_ENTER } }}
-                className="space-y-6"
-                ref={bottomSeenRef}
-            >
-                {/* The affiliate and creator programs ride in the same region:
-                    they shift with it and never appear on their own. */}
-                <PartnerPrograms />
-                <HowItWorksRefund />
-            </motion.div>
         </div>
         </LayoutGroup>
     );
