@@ -18,9 +18,10 @@ import { useT } from '../../i18n';
 import { useWelcomeTheme, useRise, LavenderButton } from './welcomeShared';
 import { fillText } from './i18nText';
 import { DEMO_VIDEO_URL, openDemoVideo } from '../../lib/demoVideo';
+import { pageUrl } from '../../config/website';
 
-const TERMS_URL = 'https://natively.software/termsandconditions';
-const PRIVACY_URL = 'https://natively.software/privacy';
+const TERMS_URL = pageUrl('terms');
+const PRIVACY_URL = pageUrl('privacy');
 
 interface Props {
   onGetStarted: () => void;
