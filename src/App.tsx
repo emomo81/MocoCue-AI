@@ -17,8 +17,6 @@ import { useTrialExpiry }       from "./components/trial/useTrialExpiry"
 import { TrialMeterToaster }    from "./components/trial/TrialMeterToaster"
 import type { TrialUsage, TrialLimits } from './types/nativelyUsage';
 import { FreeTrialModal }       from "./components/trial/FreeTrialModal"
-import { CheckoutHelpPrompt }   from "./components/CheckoutHelpPrompt"
-import { KeyArrivalPrompt }     from "./components/KeyArrivalPrompt"
 import { usageForEndedCard }    from "./lib/trial/endedTrialUsage.mjs"
 import { OrchestratorProvider, OrchestratedToasterHost, setUserState as setOrchestratorUserState, emitOrchestratorEvent } from "./components/onboarding/OrchestratedToasterHost"
 import { LauncherGuide } from "./components/guide/LauncherGuide"
@@ -1686,12 +1684,7 @@ const App: React.FC = () => {
         )}
 
 
-        {/* Back from a checkout opened in Russia, Belarus or Ukraine: did the payment fail? */}
-        {!isolateModals && (isLauncherWindow || isDefault) && <CheckoutHelpPrompt />}
-        {/* Back from any other checkout: the key is in the email, and goes here. */}
-        {!isolateModals && (isLauncherWindow || isDefault) && <KeyArrivalPrompt />}
-
-        {/* Post-trial upgrade modal — shown when trial expires */}
+        {/* Post-trial options modal — shown when trial expires */}
         {!isolateModals && (isLauncherWindow || isDefault) && showTrialExpiredModal && !guideHoldsScreen && (
           <FreeTrialModal
             // activeTrial is already cleared when the card opens: the last
@@ -1704,11 +1697,6 @@ const App: React.FC = () => {
               const res = await window.electronAPI?.endTrialByok?.(opts);
               if (!res?.success) throw new Error('wipe_failed');
               return { wipeIncomplete: !!res.wipeIncomplete };
-            }}
-            onStandard={async () => {
-              // The profile wipe already ran once, at expiry (main,
-              // settleExpiredTrial). Standard has no modes access.
-              await window.electronAPI?.modesSetActive?.(null).catch(() => {});
             }}
             onDone={(reason) => {
               setShowTrialExpiredModal(false);
