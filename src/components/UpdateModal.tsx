@@ -15,6 +15,7 @@
 //
 // Both the card and the corner toast pour out of, and back into, the bottom
 // of the window like every other popup (GenieModal).
+import { LATEST_RELEASE_URL } from '../config/website';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
@@ -24,7 +25,7 @@ import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { useT } from '../i18n';
 import { bareVersion as stripVersionPrefix, digestReleaseNotes } from '../lib/releaseNotesDigest.mjs';
 
-export const LATEST_RELEASE_URL = 'https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/latest';
+export { LATEST_RELEASE_URL };
 
 interface ReleaseNoteSection {
     title: string;
