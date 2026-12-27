@@ -228,13 +228,13 @@ const WAIT_FOR_EXTENSION_MS = 1_200;
 // Companion extension IDs the one-click /pair endpoint accepts. /pair requires an
 // EXACT origin match (not the structural [a-p]{32} check /dom uses), so it must
 // know every legitimate ID the extension can present:
-//   - the Chrome Web Store build (Google RE-SIGNS with its own key → this ID),
-//   - the unpacked dev build (deterministic from the manifest `key` → this ID),
+//   - MocoCue AI Companion, loaded unpacked (fixed by the manifest `key`),
+//   - Natively's Chrome Web Store build, which speaks the same protocol,
 //   - an optional override for contributors loading a differently-keyed build.
 // A web page cannot forge a chrome-extension:// origin, and a different extension
 // won't match any of these exact IDs. See natively-browser/README.md + CONTRACT.md.
-const STORE_EXTENSION_ID = 'lmhgnkbjnelmciecjkleaomjpejcgaln'; // Chrome Web Store
-const DEV_EXTENSION_ID = 'macjecgdfliikhplbbdbpljomcigjnjg'; // unpacked (manifest key)
+const STORE_EXTENSION_ID = 'lmhgnkbjnelmciecjkleaomjpejcgaln'; // Natively's Chrome Web Store build
+const DEV_EXTENSION_ID = 'mfjfhiiplijpcdiifmjdfaeblhlnagna'; // MocoCue AI Companion (manifest key)
 const PINNED_EXTENSION_IDS = new Set(
   [STORE_EXTENSION_ID, DEV_EXTENSION_ID, process.env.NATIVELY_DOM_EXTENSION_ID].filter(
     (id): id is string => !!id,
