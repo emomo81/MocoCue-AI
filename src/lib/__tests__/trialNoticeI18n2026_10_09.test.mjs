@@ -59,7 +59,7 @@ test('a translation keeps the placeholders of its sentence, and the product name
 
 test('the launcher card adds its two labels and shares the rest', () => {
   const card = fs.readFileSync(path.join(SRC, 'components/trial/TrialMeterToaster.tsx'), 'utf8');
-  for (const word of ['Free trial', 'Voice', 'AI', 'See plans', 'Dismiss']) {
+  for (const word of ['Free trial', 'Voice', 'AI', 'Activate Pro', 'Dismiss']) {
     assert.ok(card.includes(`t('${word}')`), `the card says "${word}" through t()`);
   }
 });
