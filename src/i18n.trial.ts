@@ -63,29 +63,29 @@ const ROWS: Record<string, Row> = {
     'La prueba gratuita terminó',
     'O teste grátis terminou',
   ],
-  'Pick a plan or add your own keys to keep getting answers.': [
-    'Выберите тариф или добавьте свои ключи, чтобы и дальше получать ответы.',
-    '选择套餐或添加你自己的密钥，以继续获得回答。',
-    'プランを選ぶか自分のキーを追加すると、引き続き回答を受け取れます。',
-    'Elige un plan o añade tus propias claves para seguir recibiendo respuestas.',
-    'Escolha um plano ou adicione suas próprias chaves para continuar recebendo respostas.',
+  'Activate an existing license or add your own keys to keep getting answers.': [
+    'Активируйте существующую лицензию или добавьте свои ключи, чтобы и дальше получать ответы.',
+    '激活已有许可证或添加你自己的密钥，以继续获得回答。',
+    '既存のライセンスを有効化するか自分のキーを追加すると、引き続き回答を受け取れます。',
+    'Activa una licencia existente o añade tus propias claves para seguir recibiendo respuestas.',
+    'Ative uma licença existente ou adicione suas próprias chaves para continuar recebendo respostas.',
   ],
   // When the trial's AI allowance, not its clock, is what runs out (2026-11-03).
-  "The trial's AI answers are nearly used. Pick a plan or add your own keys to keep getting answers.": [
-    'Ответы ИИ в пробном периоде почти закончились. Выберите тариф или добавьте свои ключи, чтобы и дальше получать ответы.',
-    '试用的 AI 回答即将用完。选择套餐或添加你自己的密钥，以继续获得回答。',
-    'トライアルの AI 回答はまもなく上限です。プランを選ぶか自分のキーを追加すると、引き続き回答を受け取れます。',
-    'Las respuestas de IA de la prueba casi se han agotado. Elige un plan o añade tus propias claves para seguir recibiendo respuestas.',
-    'As respostas de IA do teste estão quase esgotadas. Escolha um plano ou adicione suas próprias chaves para continuar recebendo respostas.',
+  "The trial's AI answers are nearly used. Activate an existing license or add your own keys to keep getting answers.": [
+    'Ответы ИИ в пробном периоде почти закончились. Активируйте существующую лицензию или добавьте свои ключи, чтобы и дальше получать ответы.',
+    '试用的 AI 回答即将用完。激活已有许可证或添加你自己的密钥，以继续获得回答。',
+    'トライアルの AI 回答はまもなく上限です。既存のライセンスを有効化するか自分のキーを追加すると、引き続き回答を受け取れます。',
+    'Las respuestas de IA de la prueba casi se han agotado. Activa una licencia existente o añade tus propias claves para seguir recibiendo respuestas.',
+    'As respostas de IA do teste estão quase esgotadas. Ative uma licença existente ou adicione suas próprias chaves para continuar recebendo respostas.',
   ],
-  "The trial's AI answers are used up. Pick a plan or add your own keys to keep getting answers.": [
-    'Ответы ИИ в пробном периоде закончились. Выберите тариф или добавьте свои ключи, чтобы и дальше получать ответы.',
-    '试用的 AI 回答已用完。选择套餐或添加你自己的密钥，以继续获得回答。',
-    'トライアルの AI 回答は上限に達しました。プランを選ぶか自分のキーを追加すると、引き続き回答を受け取れます。',
-    'Las respuestas de IA de la prueba se han agotado. Elige un plan o añade tus propias claves para seguir recibiendo respuestas.',
-    'As respostas de IA do teste acabaram. Escolha um plano ou adicione suas próprias chaves para continuar recebendo respostas.',
+  "The trial's AI answers are used up. Activate an existing license or add your own keys to keep getting answers.": [
+    'Ответы ИИ в пробном периоде закончились. Активируйте существующую лицензию или добавьте свои ключи, чтобы и дальше получать ответы.',
+    '试用的 AI 回答已用完。激活已有许可证或添加你自己的密钥，以继续获得回答。',
+    'トライアルの AI 回答は上限に達しました。既存のライセンスを有効化するか自分のキーを追加すると、引き続き回答を受け取れます。',
+    'Las respuestas de IA de la prueba se han agotado. Activa una licencia existente o añade tus propias claves para seguir recibiendo respuestas.',
+    'As respostas de IA do teste acabaram. Ative uma licença existente ou adicione suas próprias chaves para continuar recebendo respostas.',
   ],
-  'See plans': ['Посмотреть тарифы', '查看套餐', 'プランを見る', 'Ver planes', 'Ver planos'],
+  'Activate Pro': ['Активировать Pro', '激活 Pro', 'Pro を有効化', 'Activar Pro', 'Ativar Pro'],
 
   // ── It could not start by itself ──
   'Free trial could not start': [
