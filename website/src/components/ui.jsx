@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Windows, Download, MocoMark, ChevronUp, ChevronDown, Pencil, Message, Refresh, Help, Mic, ArrowRight } from './icons.jsx';
+import { Windows, Apple, Download, MocoMark, ChevronUp, ChevronDown, Pencil, Message, Refresh, Help, Mic, ArrowRight } from './icons.jsx';
+
+export function detectPlatform() {
+  if (typeof navigator === 'undefined') return 'windows';
+  return /Mac/i.test(navigator.platform || navigator.userAgent) && !/Win/i.test(navigator.userAgent) ? 'mac' : 'windows';
+}
 import { useScrollFrame, clamp01, viewH, hasInteracted } from './hooks.js';
 
 /** The rounded "liquid glass" pill button used across the site. */
@@ -16,9 +21,17 @@ export function Pill({ as = 'a', tone = 'lav', size = 'md', className = '', icon
 }
 
 export function GetWindows({ className = 'hero-cta', id }) {
+  const mac = detectPlatform() === 'mac';
+  const label = mac ? 'Get for macOS' : 'Get for Windows';
   return (
-    <Pill href="/download?os=windows" id={id} className={className} icon={<Windows size={14} />} aria-label="Get for Windows">
-      Get for Windows
+    <Pill
+      href={`/download?os=${mac ? 'mac' : 'windows'}`}
+      id={id}
+      className={className}
+      icon={mac ? <Apple size={15} /> : <Windows size={14} />}
+      aria-label={label}
+    >
+      {label}
     </Pill>
   );
 }
@@ -124,9 +137,11 @@ export function Overlay({ children, className = '', actionsAlign = 'start', tint
   );
 }
 
-/** Floating "Get for Windows" button that appears once the page's main button has scrolled away. */
+/** Floating download button that appears once the page's main button has scrolled away. */
 export function StickyDownload() {
   const [shown, setShown] = useState(false);
+  const mac = detectPlatform() === 'mac';
+  const label = mac ? 'Get for macOS' : 'Get for Windows';
   useScrollFrame(() => {
     const hero = document.getElementById('hero-download');
     if (hero) {
@@ -138,8 +153,13 @@ export function StickyDownload() {
   });
   return (
     <div className="sticky-download" data-shown={shown}>
-      <Pill href="/download?os=windows" icon={<Windows size={14} />} aria-label="Get for Windows" tabIndex={shown ? 0 : -1}>
-        Get for Windows
+      <Pill
+        href={`/download?os=${mac ? 'mac' : 'windows'}`}
+        icon={mac ? <Apple size={15} /> : <Windows size={14} />}
+        aria-label={label}
+        tabIndex={shown ? 0 : -1}
+      >
+        {label}
       </Pill>
     </div>
   );

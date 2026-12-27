@@ -10,7 +10,8 @@ MocoCue AI is not an official Natively product. Natively AI Private Limited does
 
 - The name, logo and website.
 - Some sales screens are removed.
-- Pro features can't be activated.
+- Natively's Pro features can't be activated.
+- MocoCue has its own Auto Answer, Modes and Profile.
 
 ## What still comes from Natively
 

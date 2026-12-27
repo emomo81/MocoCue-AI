@@ -2597,3 +2597,110 @@
     height: 100vw;
   }
 }
+
+/* Enhanced Download page (empty/personal-project state) */
+.dl-empty {
+  padding-bottom: 64px;
+}
+.dl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-family: var(--font-geist);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--violet-ink);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 12px -6px rgba(76, 46, 122, 0.25), inset 0 0 0 1px rgba(156, 111, 243, 0.16);
+}
+.dl-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--violet);
+  box-shadow: 0 0 0 3px rgba(156, 111, 243, 0.2);
+}
+.dl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.dl-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  max-width: 980px;
+  margin: 48px auto 0;
+  text-align: left;
+}
+@media (min-width: 768px) {
+  .dl-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+.dl-option-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-paper);
+  font-family: var(--font-geist);
+  transition: transform 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out), background-color 0.24s var(--ease-out);
+}
+.dl-option-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: rgba(255, 255, 255, 1) 0 1px 0 inset, rgba(139, 107, 224, 0.2) 0 0 0 1px inset,
+    rgba(76, 46, 122, 0.16) 0 18px 36px -18px;
+}
+.dl-option-card:focus-visible {
+  outline: 2.5px solid var(--violet);
+  outline-offset: 3px;
+}
+.dl-opt-k {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--violet-2);
+}
+.dl-option-card h2 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.dl-option-card p {
+  margin-top: 8px;
+  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.dl-opt-go {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--link);
+}
+.dl-option-card:hover .dl-opt-go {
+  gap: 8px;
+}
+.dl-opt-go {
+  transition: gap 0.2s var(--ease-out);
+}

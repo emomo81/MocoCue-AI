@@ -16,11 +16,14 @@
   user-select: none;
   transition: background-color 0.25s var(--ease-out), transform 0.11s var(--ease-out), box-shadow 0.25s var(--ease-out);
 }
+.lg:hover {
+  transform: translateY(-1px);
+}
 .lg:active {
-  transform: scale(0.985);
+  transform: scale(0.98);
 }
 .lg:focus-visible {
-  outline: 3px solid rgba(175, 214, 255, 0.95);
+  outline: 2.5px solid var(--violet);
   outline-offset: 3px;
 }
 .lg-content {
@@ -59,8 +62,11 @@
   color: var(--violet-ink);
 }
 .lg-lav:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 18%, rgba(255, 255, 255, 0)),
-    linear-gradient(rgba(156, 111, 243, 0.36), rgba(156, 111, 243, 0.36)), rgba(255, 255, 255, 0.58);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.14) 18%, rgba(255, 255, 255, 0)),
+    linear-gradient(rgba(156, 111, 243, 0.34), rgba(156, 111, 243, 0.34)), rgba(255, 255, 255, 0.68);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 0 0 2px rgba(156, 111, 243, 0.36),
+    rgba(90, 43, 176, 0.16) 0 -1px 0 0 inset, rgba(78, 46, 150, 0.12) 0 2px 4px 0,
+    rgba(156, 111, 243, 0.65) 0 18px 34px -12px;
 }
 .lg-paper {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.44), rgba(255, 255, 255, 0.16)),
@@ -71,7 +77,9 @@
   color: var(--ink);
 }
 .lg-paper:hover {
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 1), rgba(139, 107, 224, 0.22) 0 0 0 1px inset,
+    rgba(46, 42, 56, 0.06) 0 2px 4px 0, rgba(76, 46, 122, 0.2) 0 16px 32px -14px;
 }
 .lg-md {
   --h: 48px;
@@ -192,24 +200,27 @@
   flex-shrink: 0;
 }
 .nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  height: 56px;
+  height: 36px;
   padding: 0 14px;
+  border-radius: 9999px;
   white-space: nowrap;
   font-family: var(--font-geist);
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.015em;
   color: var(--nav-text);
-  transition: color var(--dur-leave), opacity var(--dur-leave);
+  transition: color var(--dur-leave), background-color 0.2s var(--ease-out), opacity var(--dur-leave);
 }
 .nav-link:hover,
 .nav-link.on {
   color: var(--ink);
+  background-color: rgba(156, 111, 243, 0.09);
 }
 .nav-link:active {
-  opacity: 0.6;
+  opacity: 0.65;
 }
 .nav-burger {
   display: flex;

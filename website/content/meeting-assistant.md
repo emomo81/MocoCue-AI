@@ -10,6 +10,14 @@ MocoCue AI listens to a call from your computer, suggests what to say, and write
 - **Your own buttons**: describe an action in plain words and add it to the overlay.
 - **Screenshots**: ask about a slide, a diagram or a piece of code.
 
+## Make it yours
+
+These are in **Settings › Assistant**:
+
+- **Auto Answer** starts an answer after the other person finishes a question. It is off until you turn it on.
+- **Modes** fit answers to the conversation: job interview, coding interview, sales call, team meeting, presentation or lecture. You can write your own too.
+- **Profile** holds your résumé and a job description, so answers can draw on your experience. They are saved on your computer and sent to your AI provider when it writes an answer. Coding and system design answers leave them out.
+
 ## After a call
 
 - Notes with a summary, decisions and action items.
@@ -19,7 +27,7 @@ MocoCue AI listens to a call from your computer, suggests what to say, and write
 
 ## What isn't available
 
-Modes, Profile Intelligence and other Pro features can't be activated in this copy, because they belong to the official Natively build.
+Natively's Pro features can't be activated in this copy, because they belong to the official Natively build. Auto Answer, Modes and Profile here are MocoCue's own versions.
 
 AI answers can be wrong. Check anything important before you rely on it.
 

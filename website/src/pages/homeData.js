@@ -24,7 +24,48 @@ export const COMPAT = [
   ['Discord', 'discord'],
 ];
 
-export const FEATURES_NAV = ['Meeting Notes', 'Stealth Mode'];
+export const FEATURES_NAV = ['Auto Answer', 'Meeting Notes', 'Stealth Mode', 'Profile'];
+
+// The six modes the app ships with. `prompt` is a line from each mode's own
+// instructions (electron/services/mococue/modes.ts): keep the two the same.
+export const MODES = [
+  {
+    name: "Job interview",
+    tag: "Interview",
+    bullets: ["Speaks as you","Real examples","About 45 seconds"],
+    prompt: "Open with the direct answer in one sentence, then support it with one concrete example.",
+  },
+  {
+    name: "Coding interview",
+    tag: "Technical",
+    bullets: ["Approach first","Runnable code","Complexity and edge cases"],
+    prompt: "State the approach in two or three spoken sentences before any code.",
+  },
+  {
+    name: "Sales call",
+    tag: "Sales",
+    bullets: ["Clear answers","Objections","A next step"],
+    prompt: "For an objection, acknowledge it, answer it plainly, and ask one question that moves things on.",
+  },
+  {
+    name: "Team meeting",
+    tag: "Work",
+    bullets: ["Short contributions","Decisions","Owners and dates"],
+    prompt: "Give a brief contribution of one to three sentences they could say next.",
+  },
+  {
+    name: "Presentation Q&A",
+    tag: "Presenting",
+    bullets: ["Plain words","Four sentences at most","Hard questions"],
+    prompt: "Answer in at most four sentences, in plain words the whole room can follow.",
+  },
+  {
+    name: "Lecture",
+    tag: "Learning",
+    bullets: ["Simple first","Then the definition","A short example"],
+    prompt: "Explain the idea in simple words first, then give the precise definition.",
+  },
+];
 
 export const FAQ = [
   [

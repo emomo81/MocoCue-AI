@@ -5,8 +5,8 @@ import { REPO_URL } from '../site.js';
 import { GetWindows, Pill, FillText, StickyDownload } from '../components/ui.jsx';
 import { GitHub, ArrowUpRight, ChevronDown, ChevronUp } from '../components/icons.jsx';
 import { useRevealAll, useScrollFrame, clamp01, viewH, hasInteracted } from '../components/hooks.js';
-import { HeroChat, FitBox, GlobeCanvas, StageNotes, StageStealth, CallScenes } from './homeDemos.jsx';
-import { COMPAT, FEATURES_NAV, FAQ } from './homeData.js';
+import { HeroChat, FitBox, GlobeCanvas, StageAutoAnswer, StageNotes, StageStealth, StageProfile, CallScenes } from './homeDemos.jsx';
+import { COMPAT, FEATURES_NAV, MODES, FAQ } from './homeData.js';
 import '../styles/home.css';
 
 /* ================= Hero ================= */
@@ -124,7 +124,20 @@ function Hero() {
                 View on GitHub
               </Pill>
             </div>
-            <div className="hero-highlights" role="list" aria-label="Product highlights" />
+            <div className="hero-highlights" role="list" aria-label="Product highlights">
+              <span className="hero-pill" role="listitem">
+                <i className="hero-pill-dot" aria-hidden="true" />
+                Free for personal use
+              </span>
+              <span className="hero-pill" role="listitem">
+                <i className="hero-pill-dot" aria-hidden="true" />
+                No bot joins your call
+              </span>
+              <span className="hero-pill" role="listitem">
+                <i className="hero-pill-dot" aria-hidden="true" />
+                Local models &amp; your own keys
+              </span>
+            </div>
           </div>
           <div className="hero-in hero-ov" style={{ '--i': 2 }}>
             <FitBox width={570} className="hero-fit">
@@ -295,7 +308,7 @@ function InsideCall() {
           <p className="inside-label">Inside every call</p>
           <FillText
             className="inside-title"
-            text="In each one, it hears the question and helps you find the answer"
+            text="In each one, it hears the question, knows your story, and helps you answer"
             start={0.95}
             span={0.45}
           />
@@ -402,6 +415,13 @@ function SplitWords({ text, className, style }) {
 
 const FEATURE_CARDS = [
   {
+    id: 'feature-auto-answer',
+    title: 'Answers when they finish asking',
+    text: 'Turn on Auto Answer and MocoCue listens for a finished question. After a short pause, your answer starts on its own, with no key to press.',
+    Stage: StageAutoAnswer,
+    side: 'left',
+  },
+  {
     id: 'feature-notes',
     title: 'The whole call, distilled',
     text: 'A summary, the full transcript and action items as soon as the call ends, saved on your own computer.',
@@ -414,6 +434,13 @@ const FEATURE_CARDS = [
     text: 'With Undetectable on, most screen shares and recordings leave the overlay out. No bot ever joins your meeting.',
     Stage: StageStealth,
     side: 'left',
+  },
+  {
+    id: 'feature-profile',
+    title: 'Answers built on your experience',
+    text: 'Add your resume and the job description. MocoCue uses them so its answers draw on work you have really done.',
+    Stage: StageProfile,
+    side: 'right',
   },
 ];
 
@@ -447,7 +474,7 @@ function Features() {
       <div className="wrap-1440">
         <header className="features-head">
           <h2 className="features-title">
-            <SplitWords text="Two ways we make" />
+            <SplitWords text="Four ways we make" />
             <SplitWords text="your meetings better" style={{ color: 'var(--muted)' }} />
           </h2>
         </header>
@@ -502,6 +529,65 @@ function Features() {
                 </span>
               </div>
             ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ================= Modes ================= */
+function Modes() {
+  const [sel, setSel] = useState(0);
+  const m = MODES[sel];
+  return (
+    <section className="modes">
+      <div className="wrap-1440">
+        <div className="modes-head reveal">
+          <h2 className="modes-title">
+            <span>Six modes.</span>
+            <span className="muted-line">Or write your own.</span>
+          </h2>
+          <p className="modes-sub">Pick the kind of conversation you’re in, and answers change to fit it.</p>
+        </div>
+        <div className="modes-tabs reveal" role="tablist" aria-label="Modes">
+          {MODES.map((mode, i) => (
+            <button
+              key={mode.name}
+              type="button"
+              role="tab"
+              aria-selected={sel === i}
+              aria-controls="mode-panel"
+              className={`mode-tab ${sel === i ? 'on' : ''}`}
+              onClick={() => setSel(i)}
+            >
+              <span className="mt-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="mt-name">{mode.name}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mode-frame reveal">
+          <div className="mode-card" id="mode-panel" role="tabpanel" tabIndex={0} key={sel}>
+            <div className="mode-left">
+              <p className="mode-tag">{m.tag}</p>
+              <h3>{m.name}</h3>
+              <ul>
+                {m.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="mode-right">
+              <p className="mode-rt">
+                <span>What it tells the AI</span>
+                <i />
+              </p>
+              <p className="mode-prompt">{m.prompt}</p>
+              <p className="mode-powered">Choose or change your mode any time in Settings, under Assistant.</p>
+            </div>
+            <span className="mode-big" aria-hidden="true">
+              {String(sel + 1).padStart(2, '0')}
+            </span>
           </div>
         </div>
       </div>
@@ -577,6 +663,7 @@ export default function Home() {
         <InsideCall />
         <CompatStrip />
         <Features />
+        <Modes />
         <Faq />
         <Footer />
       </main>

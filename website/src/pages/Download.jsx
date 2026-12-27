@@ -19,8 +19,9 @@ const ICONS = {
   note: icon('#d9d9d9', "<path d='M6 7h8M6 10h8M6 13h5' stroke='#777' stroke-width='1.2'/>"),
 };
 import Nav from '../components/Nav.jsx';
+import Footer from '../components/Footer.jsx';
 import { Pill } from '../components/ui.jsx';
-import { Download as DownloadIcon, GitHub } from '../components/icons.jsx';
+import { Download as DownloadIcon, GitHub, ArrowRight } from '../components/icons.jsx';
 import { DOWNLOADS, REPO_URL } from '../site.js';
 import '../styles/pages.css';
 
@@ -174,27 +175,63 @@ function useAutoDownload(url) {
 }
 
 /** Shown while DOWNLOADS (site.js) has no installer for the visitor's system. */
-function NoPublicDownload() {
+function NoPublicDownload({ mac }) {
+  const guideHref = mac ? '/install-mac/' : '/install-windows/';
+  const guideLabel = mac ? 'macOS install guide' : 'Windows install guide';
   return (
     <div className="page subpage dl-page">
       <Nav />
-      <main className="dl">
+      <main className="dl dl-empty">
         <header className="dl-head">
-          <h1 className="dl-title hero-in">
+          <span className="dl-badge hero-in">
+            <i aria-hidden="true" />
+            Source-available · No prebuilt installer
+          </span>
+          <h1 className="dl-title hero-in" style={{ '--i': 1 }}>
             A personal project,
             <br />
             <em>with no public download.</em>
           </h1>
-          <p className="dl-lede hero-in" style={{ '--i': 1 }}>
-            MocoCue AI is a modified copy of Natively, made for personal use. There is no installer to download. The source code and its license are on GitHub.
+          <p className="dl-lede hero-in" style={{ '--i': 2 }}>
+            MocoCue AI is a modified copy of Natively, made for personal use. There is no prebuilt installer to download yet — the full source code and setup guide are available below.
           </p>
-          <div className="hero-in" style={{ '--i': 2 }}>
+          <div className="dl-actions hero-in" style={{ '--i': 3 }}>
             <Pill href={REPO_URL} target="_blank" rel="noopener noreferrer" className="dl-cta" icon={<GitHub size={15} />}>
               View on GitHub
             </Pill>
+            <Pill href={guideHref} tone="paper" className="dl-cta-sec">
+              {guideLabel} <ArrowRight size={14} />
+            </Pill>
           </div>
         </header>
+        <section className="dl-options hero-in" style={{ '--i': 4 }} aria-label="Ways to get started">
+          <a href={guideHref} className="dl-option-card">
+            <span className="dl-opt-k">01 · Recommended</span>
+            <h2>Build &amp; run from source</h2>
+            <p>Clone the repository and follow the step-by-step instructions for {mac ? 'macOS 12+' : 'Windows 10/11'}.</p>
+            <span className="dl-opt-go">
+              Open {guideLabel} <ArrowRight size={13} />
+            </span>
+          </a>
+          <a href="/ai-keys/" className="dl-option-card">
+            <span className="dl-opt-k">02 · Setup</span>
+            <h2>Bring your own AI key</h2>
+            <p>Works with OpenAI, Anthropic, Gemini, or fully offline local models. Configure everything in Settings.</p>
+            <span className="dl-opt-go">
+              Read AI keys guide <ArrowRight size={13} />
+            </span>
+          </a>
+          <a href="/docs/" className="dl-option-card">
+            <span className="dl-opt-k">03 · Reference</span>
+            <h2>Explore the documentation</h2>
+            <p>Keyboard shortcuts, supported meeting apps, privacy details, and troubleshooting tips.</p>
+            <span className="dl-opt-go">
+              Browse docs <ArrowRight size={13} />
+            </span>
+          </a>
+        </section>
       </main>
+      <Footer />
     </div>
   );
 }
@@ -209,7 +246,7 @@ export default function DownloadPage() {
   const mac = os === 'mac';
   const url = DOWNLOADS[os];
   useAutoDownload(url);
-  if (!url) return <NoPublicDownload />;
+  if (!url) return <NoPublicDownload mac={mac} />;
   const file = fileName(url);
   const other = mac ? 'windows' : 'mac';
   return (
@@ -279,6 +316,7 @@ export default function DownloadPage() {
           See what changed in the <a href="/changelog/">changelog</a>.
         </p>
       </main>
+      <Footer />
     </div>
   );
 }
