@@ -5663,7 +5663,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                             <label className="block mb-0 aip-row-title">{t('MocoCue AI as backup')}</label>
                             <p className="text-xs aip-muted mt-0.5">
                                 {!hasPlanKey
-                                    ? t('Comes with a MocoCue AI plan. Add your MocoCue AI API key in Plans & Billing to use it.')
+                                    ? t('Comes with a MocoCue AI plan. Add your MocoCue AI API key in License & Usage to use it.')
                                     : planAiOn
                                         ? t('If your own AI can\'t answer, MocoCue AI\'s AI answers instead. It also runs a few background jobs. Uses your plan\'s AI usage.')
                                         : t('Off. Only your own AI answers. Your plan\'s AI usage isn\'t touched.')}
