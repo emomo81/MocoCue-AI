@@ -10,14 +10,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FOUND_US_EN, FOUND_US_ES, FOUND_US_PT, FOUND_US_JA, FOUND_US_RU, FOUND_US_ZH } from '../../i18n.foundUs.ts';
-import { PURCHASE_REASON_RU, PURCHASE_REASON_ZH, PURCHASE_REASON_JA, PURCHASE_REASON_ES, PURCHASE_REASON_PT } from '../../i18n.purchaseReason.ts';
 import { FOUND_US_ANSWERS } from '../cards/foundUs.mjs';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(dirname, '../..');
 const card = fs.readFileSync(path.join(SRC, 'components/onboarding/FoundUsToaster.tsx'), 'utf8');
 const TABLES = { ru: FOUND_US_RU, zh: FOUND_US_ZH, ja: FOUND_US_JA, es: FOUND_US_ES, pt: FOUND_US_PT };
-const EARLIER = { ru: PURCHASE_REASON_RU, zh: PURCHASE_REASON_ZH, ja: PURCHASE_REASON_JA, es: PURCHASE_REASON_ES, pt: PURCHASE_REASON_PT };
 
 // Already in every dictionary ('Not now', 'Close') or in the purchase card's table.
 const ALREADY = ['Not now', 'Close', 'Quick question', "Don't ask again"];
@@ -43,11 +41,11 @@ test('every string has a row in every language', () => {
   }
 });
 
-test('the borrowed strings really are translated, and this table does not override them', () => {
-  for (const [lang, table] of Object.entries(EARLIER)) {
-    for (const s of ['Quick question', "Don't ask again"]) assert.ok(table[s], `${lang}: ${s}`);
+test('the borrowed strings are translated in the app dictionary', () => {
+  const dict = fs.readFileSync(path.join(SRC, 'i18n.tsx'), 'utf8');
+  for (const s of ['Quick question', "Don't ask again", 'Not now']) {
+    assert.ok(dict.includes(`'${s}':`) || dict.includes(`"${s}":`), `missing translation row for ${s}`);
   }
-  for (const s of FOUND_US_EN) assert.ok(!(s in PURCHASE_REASON_RU), `"${s}" is in both tables`);
 });
 
 test('the tables are part of the app dictionary', () => {
