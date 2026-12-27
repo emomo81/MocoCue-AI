@@ -11,7 +11,7 @@
 // It pours out of, and back into, the bottom of the window like every other
 // popup (GenieModal), warping one picture of itself the way macOS does.
 //
-// Chrome Web Store URL canonical source: src/components/settings/HelpSettings.tsx
+// The extension's page: src/config/website.ts
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { X, ArrowRight } from 'lucide-react';
@@ -19,12 +19,12 @@ import { useResolvedTheme } from '../../hooks/useResolvedTheme';
 import chromeArt from '../../assets/cards/chrome.jpg';
 import { GenieModal } from '../ui/GenieModal';
 import { copyText } from '../../lib/copyText';
+import { pageUrl } from '../../config/website';
 
 const MIN_VERSION = '2.8.0';
 
-// Canonical Chrome Web Store URL (also in HelpSettings.tsx).
-const CHROME_STORE_URL =
-  'https://chromewebstore.google.com/detail/lmhgnkbjnelmciecjkleaomjpejcgaln?utm_source=item-share-cb';
+// How to install it (website/content/companion.md).
+const EXTENSION_URL = pageUrl('companion');
 
 /*
   ── Composition ─────────────────────────────────────────────────────────────
@@ -196,12 +196,12 @@ export const BrowserExtensionToaster: React.FC<Props> = ({ isOpen, onDismiss }) 
     let opened = false;
     try {
       opened = window.electronAPI?.openExternal
-        ? (await window.electronAPI.openExternal(CHROME_STORE_URL))?.ok === true
-        : !!window.open(CHROME_STORE_URL, '_blank');
+        ? (await window.electronAPI.openExternal(EXTENSION_URL))?.ok === true
+        : !!window.open(EXTENSION_URL, '_blank');
     } catch (e) {
       console.warn('[BrowserExtensionToaster] openExternal failed:', e);
     }
-    // Opened: close now, the user is in the Chrome store. Not a permanent
+    // Opened: close now, the page is open in the browser. Not a permanent
     // dismiss, so they can return next launch if they didn't install.
     // Not opened: stay, say so, offer the link, and record nothing.
     if (opened) closeThen(() => onDismiss('acted'));
@@ -209,7 +209,7 @@ export const BrowserExtensionToaster: React.FC<Props> = ({ isOpen, onDismiss }) 
   };
 
   const copyStoreLink = async () => {
-    try { await copyText(CHROME_STORE_URL); setCopied(true); } catch { /* clipboard refused */ }
+    try { await copyText(EXTENSION_URL); setCopied(true); } catch { /* clipboard refused */ }
   };
 
   // ─── Auto-dismiss when the extension connects ──────────────
@@ -382,7 +382,7 @@ export const BrowserExtensionToaster: React.FC<Props> = ({ isOpen, onDismiss }) 
                 flexBasis: '100%', margin: 0, fontSize: '12px', lineHeight: 1.45,
                 color: isLight ? '#B42318' : '#FCA5A5',
               }}>
-                Couldn't open the Chrome Web Store.{' '}
+                Couldn't open the extension's page.{' '}
                 <button
                   type="button"
                   onClick={copyStoreLink}
@@ -435,7 +435,7 @@ export const BrowserExtensionToaster: React.FC<Props> = ({ isOpen, onDismiss }) 
                   + ` color ${ctaDur}ms ${EASE_CSS}, opacity 200ms ${EASE_CSS}, transform 120ms ${EASE_CSS}`,
               }}
             >
-              <span>{opening ? 'Opening Chrome Web Store' : 'Add to Chrome'}</span>
+              <span>{opening ? 'Opening the page' : 'Get the extension'}</span>
               <ArrowRight
                 size={14} strokeWidth={1.9} aria-hidden
                 style={{
