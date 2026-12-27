@@ -3,13 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Bell, Rocket } from 'lucide-react';
 import mainui from "../UI_comp/mainui.png";
 import sidruneLogo from '../assets/sponsors/sidrune-logo-white.svg';
-import {
-    AFFILIATE_PROGRAM_URL,
-    CREATORS_PROGRAM_URL,
-    FLUXION_REFERRAL_URL,
-    SPONSORSHIP_EMAIL,
-    SPONSORSHIP_GMAIL_COMPOSE_URL,
-} from '../lib/partnerLinks';
+import { FLUXION_REFERRAL_URL } from '../lib/partnerLinks';
+import { pageUrl } from '../config/website';
 
 // --- Types ---
 
@@ -19,7 +14,7 @@ interface FeatureSlide {
     /** Drawn in place of the headline text; the headline becomes its alt text. */
     logo?: string;
     subtitle: string;
-    type?: 'feature' | 'support' | 'premium' | 'sponsor' | 'advertise' | 'program';
+    type?: 'feature' | 'support' | 'premium' | 'sponsor' | 'program';
     actionLabel?: string;
     url?: string;
     eyebrow?: string;
@@ -50,54 +45,31 @@ const FEATURES: FeatureSlide[] = [
         footer: 'Designed to work silently during live interviews.',
         type: 'premium',
     },
-    // The two programs on heynatively.com. Copy stays inside what those pages
-    // promise: the affiliate page shows no rate, so neither does this card.
+    // Natively's creator, affiliate and advertising programs are not MocoCue AI's
+    // to offer, so their cards are gone. These open MocoCue AI's own pages.
     {
-        id: 'program_creators',
-        headline: 'Post about MocoCue AI',
-        subtitle: 'Get a month of Ultra, free',
+        id: 'companion',
+        headline: 'MocoCue AI Companion',
+        subtitle: 'Bring in the page you are reading',
         bullets: [
-            'A public post in your own words',
-            'Yours once it reaches 5,000 views',
+            'One shortcut sends it to your next answer',
+            'Talks only to the app on this computer',
         ],
         type: 'program',
-        actionLabel: 'See how it works',
-        url: CREATORS_PROGRAM_URL,
+        actionLabel: 'Get the extension',
+        url: pageUrl('companion'),
     },
-    {
-        id: 'program_affiliate',
-        headline: 'Earn with MocoCue AI',
-        subtitle: 'Share what you use, earn when they buy',
-        bullets: [
-            'A commission on every sale you refer',
-            'Each click counts for 30 days',
-        ],
-        type: 'program',
-        actionLabel: 'Join the affiliate program',
-        url: AFFILIATE_PROGRAM_URL,
-    },
-
     {
         id: 'support_natively',
-        headline: 'Support development',
-        subtitle: 'Built openly and sustained by users',
+        headline: 'Support the project',
+        subtitle: 'Report a bug, or help improve a guide',
         bullets: [
-            'Development driven by real users',
-            'Faster iteration on features that matter',
-
+            'Shaped by the people who use it',
+            'No payment needed',
         ],
         type: 'support',
-        actionLabel: 'Contribute to development',
-        url: 'https://buymeacoffee.com/evinjohnn'
-    },
-    {
-        id: 'advertise_natively',
-        headline: 'Advertise with MocoCue AI',
-        subtitle: 'Sponsorship and ad slots are open',
-        bullets: [SPONSORSHIP_EMAIL],
-        type: 'advertise',
-        actionLabel: 'Get in touch',
-        url: SPONSORSHIP_GMAIL_COMPOSE_URL,
+        actionLabel: 'See how to help',
+        url: pageUrl('contribute'),
     },
 ];
 
@@ -186,10 +158,9 @@ export const FeatureSpotlight: React.FC = () => {
     const isSupport = currentFeature.type === 'support';
     const isPremium = currentFeature.type === 'premium';
     const isSponsor = currentFeature.type === 'sponsor';
-    const isAdvertise = currentFeature.type === 'advertise';
     const isProgram = currentFeature.type === 'program';
     // Slides whose button leaves the app (a link or an email) rather than toggling interest.
-    const isCallout = isSupport || isSponsor || isAdvertise || isProgram;
+    const isCallout = isSupport || isSponsor || isProgram;
 
     // --- Auto-Advance Logic ---
 
