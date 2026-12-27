@@ -738,3 +738,6 @@ agent-browser.json
 
 # Auto Answer decider graph: a paid, private download (userData), never in the repo or installer
 resources/models/auto-answer-decider/*.onnx
+
+# HackerAI terminal logs: local paths and account details, never in the repo
+/.hackerai/
