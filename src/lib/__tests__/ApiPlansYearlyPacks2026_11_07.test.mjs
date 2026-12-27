@@ -109,53 +109,19 @@ test('the six new checkout links live in CHECKOUT_URLS under their own names', (
   }
 });
 
-test('the Plans tab reads every checkout link from CHECKOUT_URLS, none hardcoded', () => {
-  assert.doesNotMatch(settingsCode, /pdt_0N/, 'a Dodo product id is hardcoded in NativelyApiSettings');
-  for (const tier of ['Standard', 'Pro', 'Max', 'Ultra']) {
-    assert.ok(settingsCode.includes(`url: CHECKOUT_URLS.api${tier},`), `${tier} monthly`);
-    assert.ok(settingsCode.includes(`yearlyUrl: CHECKOUT_URLS.api${tier}Yearly,`), `${tier} yearly`);
-  }
-  assert.ok(settingsCode.includes('CHECKOUT_URLS.packLight') && settingsCode.includes('CHECKOUT_URLS.packHeavy'));
-  assert.ok(settingsCode.includes('const checkoutUrl = yearly ? plan.yearlyUrl : plan.url;'));
+test('License & Usage no longer renders the pricing cards; PLANS stays only for the retained UnlockProPlans island', () => {
+  assert.doesNotMatch(settingsCode, /pdt_0N/, 'no Dodo product id is hardcoded in NativelyApiSettings');
+  assert.ok(settingsCode.includes('export const PLANS ='), 'compatibility catalogue export remains');
+  assert.doesNotMatch(settingsCode, /BillingCycleSwitch|PlansCard|PlanRail|ProPacks|RollingPrice|plansVisit|choosePlansView|checkoutUrl/);
 });
 
-test('Monthly is the default; a yearly key opens on Yearly and only matches Yearly', () => {
-  assert.match(settingsCode, /usageCache\?\.billing_period === 'yearly' \? 'yearly' : 'monthly'/);
-  assert.match(settingsCode, /keyCycle === billingCycle/);
-  // The switch is Hourly | Monthly | Yearly (2026-11-10): Monthly and Yearly
-  // still set billingCycle and tell plans_visit the person switched; Hourly
-  // shows the packs in the plans' place.
-  assert.match(settingsCode, /<BillingCycleSwitch value=\{plansView\} onChange=\{choosePlansView\} options=\{PLANS_VIEWS\} showNote=\{false\} align="start" \/>/);
-  assert.match(settingsCode, /plansVisit\.cycleSwitched\(next\);\s*setBillingCycle\(next\);/);
-  assert.match(settingsCode, /const \[packsView, setPacksView\] = useState<boolean>\(\(\) => isPackPlan\(usageCache\?\.plan\)\)/);
-  assert.match(settingsCode, /\{packsView \? \([\s\S]*?<ProPacks [\s\S]*?\) : \([\s\S]*?<PlanRail>/);
-  const views = stripComments(read('components/ui/BillingCycleSwitch.tsx'));
-  assert.match(views, /\{ id: 'hourly', label: 'Hourly' \},\s*\.\.\.BILLING_CYCLES/);
-  const sw = stripComments(read('components/ui/BillingCycleSwitch.tsx'));
-  assert.match(sw, /role="radiogroup"[\s\S]*?aria-label="Billing"/);
-  assert.ok(sw.includes('surface-switch'), "Overlay's two-way switch, not a new control");
-  // Yearly: the monthly share and the yearly total take turns in one cell
-  // (2026-11-16), so a plan card matches the packs' height.
-  assert.ok(settingsCode.includes("{yearly ? '/ year' : '/ month'}"));
-  assert.ok(settingsCode.includes("[['month', yearlyPerMonth, '/ month'], ['year', plan.yearlyPrice, '/ year']]"));
-  assert.match(settingsCode, /setYearlyFace\(\(f\) => \(f === 'month' \? 'year' : 'month'\)\)/);
-});
-
-test('the odometer takes three-digit prices: $150, $250, $350', () => {
-  const src = settings.slice(settings.indexOf('const reelDollars'), settings.indexOf('function RollingPrice'))
-    .replace('(label: string): number | null', '(label)');
-  const reelDollars = new Function(`${src}; return reelDollars;`)();
-  assert.equal(reelDollars('$8'), 8);
-  assert.equal(reelDollars('$35'), 35);
-  assert.equal(reelDollars('$150'), 150);
-  assert.equal(reelDollars('$350'), 350);
-  assert.equal(reelDollars('$1000'), null);
-  assert.equal(reelDollars('$9.99'), null);
-  const roll = settings.slice(settings.indexOf('function RollingPrice'), settings.indexOf('const TIER_SWAP_EASE'));
-  assert.ok(roll.includes('Math.floor(shown / 100)'), 'a hundreds reel');
-  assert.ok(roll.includes('Math.floor(shown / 10) % 10'), 'the tens reel is the tens digit, not shown / 10');
-  assert.ok(roll.includes('leading(shown >= 100, hundreds'), 'the hundreds reel collapses under $100');
-  assert.ok(roll.includes('leading(shown >= 10, tens'), 'the tens reel collapses under $10');
+test('the License & Usage tab keeps key, trial and usage handling without pricing UI', () => {
+  assert.match(settingsCode, /handleSave/);
+  assert.match(settingsCode, /activateProLicense/);
+  assert.match(settingsCode, /handleClear/);
+  assert.match(settingsCode, /endedPackFromRefusal\(r, usageCache\)/);
+  assert.match(settingsCode, /Usage this month/);
+  assert.doesNotMatch(settingsCode, /const \[billingCycle|const \[packsView|yearlyFace|priceFrom/);
 });
 
 test('a pack key shows its time left and use-by date, never a monthly reset', () => {
