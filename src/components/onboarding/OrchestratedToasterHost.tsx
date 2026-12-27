@@ -17,9 +17,7 @@ import { getOrchestrator, type OrchestratorEvent, type UserState } from '../../l
 import type { ToasterId } from '../../lib/onboarding/orchestrator.ts';
 import { PermissionsToaster } from './PermissionsToaster';
 import { BrowserExtensionToaster } from './BrowserExtensionToaster';
-import { PlansToaster } from './PlansToaster';
 import { DemoVideoToaster } from './DemoVideoToaster';
-import { PurchaseReasonToaster, type PurchaseReasonChoice } from './PurchaseReasonToaster';
 import { FoundUsToaster, type FoundUsChoice } from './FoundUsToaster';
 import { SupportToaster } from '../SupportToaster';
 import { ServerNoticeCard } from '../notices/ServerNoticeCard';
@@ -29,15 +27,12 @@ import type { NoticeButton } from '../../lib/notices/noticeSchema.mjs';
 import type { RendererNotice } from '../../types/electron';
 import ReviewPromptHost from '../ReviewPromptHost';
 import {
-  NativelyApiPromoToaster,
   ProfileFeatureToaster,
   JDAwarenessToaster,
-  MaxUltraUpgradeToaster,
   AutoAnswerOfferCard,
 } from '../../premium';
-import { CARDS, DAY_MS } from '../../lib/cards/cardPolicy.mjs';
+import { CARDS } from '../../lib/cards/cardPolicy.mjs';
 import { createShowingRecorder } from '../../lib/cards/outcomeLatch.mjs';
-import { PURCHASE_REASON_CARD_OUTCOME, purchaseReasonProps } from '../../lib/cards/purchaseReason.mjs';
 import { FOUND_US_CARD_OUTCOME, foundUsProps } from '../../lib/cards/foundUs.mjs';
 import { createOrchestratorEventChannel } from '../../lib/onboarding/orchestratorEventChannel.mjs';
 import { dispatchGuide } from '../guide/useGuide';
@@ -149,11 +144,15 @@ export const OrchestratedToasterHost: React.FC<HostProps> = ({ onOpenSettings, o
     else recorder.outcome(reason ?? 'later');
     orch.markDismissed(id);
   };
-  /** The Plans card closed, however: the first-run guide starts here for a
-   *  brand-new user (src/lib/onboarding/firstRunGuide.mjs decides who). */
-  const closePlans = (reason?: CloseReason) => {
-    closeWith('plans')(reason);
-    if (forced) return;
+  /**
+   * The invisible plans guide gate completed: the first-run guide starts here
+   * for a brand-new user (src/lib/onboarding/firstRunGuide.mjs decides who).
+   * Kept in the host because the gate-only stage never becomes the active card.
+   */
+  const plansGuideHandled = React.useRef(false);
+  useEffect(() => {
+    if (plansGuideHandled.current || !state.completed?.plans) return;
+    plansGuideHandled.current = true;
     const us = orch.getUserState();
     dispatchGuide({
       type: 'plans_closed',
@@ -164,25 +163,7 @@ export const OrchestratedToasterHost: React.FC<HostProps> = ({ onOpenSettings, o
         launchCount: us.cardLedger?.launchCount ?? 1,
       },
     });
-  };
-  /**
-   * The purchase survey closed: one purchase_reason event for the tap, with
-   * the last checkout's product and surface, then the card outcome (an answer
-   * is acted, "Not now" a later, "Don't ask again" a never). A forced (dev)
-   * showing sends nothing, like the ledger.
-   */
-  const closePurchaseReason = (choice: PurchaseReasonChoice) => {
-    if (!forced) {
-      const props = purchaseReasonProps(
-        choice.outcome,
-        orch.getUserState().lastCheckout,
-        choice.outcome === 'answered' ? choice.answer : undefined,
-      );
-      window.electronAPI?.funnelTrack?.('purchase_reason', props)?.catch?.(() => {});
-    }
-    const outcome = PURCHASE_REASON_CARD_OUTCOME[choice.outcome];
-    closeWith('purchase_reason')(outcome === 'later' ? undefined : outcome);
-  };
+  }, [state.completed?.plans, orch]);
   /**
    * "Where did you find us?": the tap is reported the moment it lands, before
    * the card's close animation, so nothing that takes the card away in that
@@ -248,7 +229,8 @@ export const OrchestratedToasterHost: React.FC<HostProps> = ({ onOpenSettings, o
       );
 
     case 'plans':
-      return <PlansToaster isOpen={true} onDismiss={closePlans} onOpenPlans={() => openSettings('plans')} />;
+      // Invisible gate-only guide marker; never an active visible card.
+      return null;
 
     case 'demo_video':
       return <DemoVideoToaster isOpen={true} onDismiss={closeWith('demo_video')} />;
@@ -290,24 +272,6 @@ export const OrchestratedToasterHost: React.FC<HostProps> = ({ onOpenSettings, o
       );
 
     // ── Ads (premium components; scheduled like every other card) ──
-    case 'natively_api_new':
-    case 'natively_api_existing': {
-      const id = activeId;
-      return (
-        <NativelyApiPromoToaster
-          isOpen={true}
-          variant={id === 'natively_api_new' ? 'new' : 'existing'}
-          onDismiss={(reason?: CloseReason) => {
-            // "I'll set up manually" on the new-user variant retires it and
-            // goes where the keys are entered.
-            if (reason === 'never' && id === 'natively_api_new') openSettings('ai-providers');
-            closeWith(id)(reason);
-          }}
-          onOpenSettings={(tab: string) => openSettings(tab)}
-        />
-      );
-    }
-
     case 'profile_ad':
       return (
         <ProfileFeatureToaster
@@ -325,26 +289,6 @@ export const OrchestratedToasterHost: React.FC<HostProps> = ({ onOpenSettings, o
           onSetupJD={() => onOpenProfile?.()}
         />
       );
-
-    case 'max_ultra':
-      return (
-        <MaxUltraUpgradeToaster
-          isOpen={true}
-          onDismiss={(reason?: CloseReason) => {
-            if (reason === 'acted') {
-              // Retired for this billing cycle only: back next cycle if the
-              // user is near the limit again. 30 days when the cycle end is unknown.
-              const until = orch.getUserState().nativelyQuotaResetsAt ?? Date.now() + 30 * DAY_MS;
-              recorder.outcome('acted', { until });
-            }
-            closeWith('max_ultra')(reason);
-          }}
-          onUpgrade={() => openSettings('plans')}
-        />
-      );
-
-    case 'purchase_reason':
-      return <PurchaseReasonToaster isOpen={true} onClose={closePurchaseReason} />;
 
     // The Auto Answer offer (2026-12-13): the card records consent in main, only from its main
     // button; here only the ledger outcome. A forced (dev) showing still calls main, which
