@@ -1,7 +1,9 @@
-# Natively Page Context — companion browser extension
+# MocoCue AI Companion — browser extension
+
+This project is based on Natively, originally developed by Natively AI Private Limited.
 
 A minimal, privacy-correct Manifest V3 extension that sends the **active tab's
-readable content** to your local Natively desktop app, only when the desktop app
+readable content** to your local MocoCue AI desktop app, only when the desktop app
 asks for it. It never streams page content, never sends it on navigation, and
 only ever talks to your own machine over loopback.
 
@@ -11,19 +13,19 @@ time you use What to answer while a coding problem page is the active tab.
 See [Automatic context](#automatic-context) for what that reads and how to turn it
 off.
 
-It is part of the [Natively](../) monorepo and is licensed under the
+It is part of the [MocoCue AI](../) monorepo and is licensed under the
 **Natively Personal Use Source License v1.0**, same as the desktop app. Source
 lives in this directory (`natively-browser/`).
 
 ## How it works
 
-Capture is triggered from the **Natively desktop app** (a global hotkey that works
-from any focused app — including while you're looking at the Natively overlay, not
+Capture is triggered from the **MocoCue AI desktop app** (a global hotkey that works
+from any focused app — including while you're looking at the MocoCue AI overlay, not
 the browser). The desktop pushes a "capture" command to the extension over a
 loopback WebSocket; the extension grabs the active tab and posts the content back:
 
 ```
-Natively desktop hotkey (default ⌘/Ctrl+Shift+Y, owned by the desktop app)
+MocoCue AI desktop hotkey (default ⌘/Ctrl+Shift+Y, owned by the desktop app)
    → desktop pushes {capture-dom} over  ws://127.0.0.1:<port>/ws?t=<token>
    → service worker picks the right tab and injects the content-script (on demand)
    → content-script runs Mozilla Readability → clean title + text + verbatim code
@@ -60,7 +62,7 @@ content when the page is eligible:
 
 Pages classified as sensitive are never extracted or sent in any of these paths.
 To stop automatic capture, turn off **Auto-detect coding problems** or
-**Auto-attach coding context** in Natively **Settings → Companion**, along with any
+**Auto-attach coding context** in MocoCue AI **Settings → Companion**, along with any
 of the optional switches above you turned on. Explicit captures keep working
 either way.
 
@@ -106,14 +108,14 @@ npm test            # compiles pure modules to dist-test/ then runs node --test
 2. Open `chrome://extensions`
 3. Toggle **Developer mode** (top right)
 4. Click **Load unpacked** → select `natively-browser/dist`
-5. The extension ID will be **`macjecgdfliikhplbbdbpljomcigjnjg`** (pinned, see below).
+5. The extension ID will be **`mfjfhiiplijpcdiifmjdfaeblhlnagna`** (pinned, see below).
 
 ## Pair (once — the token is persisted, so you don't re-pair every launch)
 
 **One-click (recommended):**
-1. In Natively desktop: **Settings → Companion** → turn on Phone Mirror, then in the
+1. In MocoCue AI desktop: **Settings → Companion** → turn on Phone Mirror, then in the
    **Browser Extension** section click **Connect** (opens a 60s window).
-2. Click the extension's toolbar icon → **Connect to Natively**. Done — a green
+2. Click the extension's toolbar icon → **Connect to MocoCue AI**. Done — a green
    dot ("Connected — capture ready") means the capture WebSocket is live.
 
 **Manual fallback:** in the same desktop card, copy the `port:token` string, then
@@ -125,9 +127,9 @@ changes. You only re-pair if you click **Reset pairing** in Settings → Compani
 
 ## Capture
 
-- **From the desktop (primary):** press the Natively capture hotkey
-  (**`⌘/Ctrl+Shift+Y`** by default, configurable in Natively's keybindings). This
-  works from any focused app — including the Natively overlay. If the browser
+- **From the desktop (primary):** press the MocoCue AI capture hotkey
+  (**`⌘/Ctrl+Shift+Y`** by default, configurable in MocoCue AI's keybindings). This
+  works from any focused app — including the MocoCue AI overlay. If the browser
   isn't reachable, the desktop takes a screenshot instead.
 - **From the popup:** click the toolbar icon → **Capture this page** (works while
   Chrome is focused).
@@ -138,8 +140,8 @@ consumes it on the next "What to say".
 ## Re-pairing / troubleshooting
 
 - **"Pairing expired"** (amber dot): you clicked **Reset pairing** in Settings (the
-  deliberate security reset). Re-pair via **Connect to Natively**.
-- **"Open Natively and enable Phone Mirror"** (red dot): Phone Mirror is off. The
+  deliberate security reset). Re-pair via **Connect to MocoCue AI**.
+- **"Open MocoCue AI and enable Phone Mirror"** (red dot): Phone Mirror is off. The
   port is auto-discovered (`4123..4134`), so a port change alone does **not**
   require re-pairing — just make sure Phone Mirror is running.
 - **Capture falls back to a screenshot** even on a web page: the service worker may
@@ -152,10 +154,10 @@ consumes it on the next "What to say".
 ## Deterministic extension ID (the `key` field)
 
 The manifest pins a public `key`, which gives the **unpacked dev build** a stable
-ID: `macjecgdfliikhplbbdbpljomcigjnjg`. NOTE: the **Chrome Web Store re-signs the
-published extension with Google's own key**, so the store build has a DIFFERENT,
-also-stable ID: `lmhgnkbjnelmciecjkleaomjpejcgaln`. The desktop `/pair` endpoint
-**exact-pins BOTH** (the store ID for normal users, the dev ID for contributors);
+ID: `mfjfhiiplijpcdiifmjdfaeblhlnagna`. It is MocoCue AI's own ID, so the
+extension can sit beside Natively's in the same browser. The desktop `/pair` endpoint
+**exact-pins** it, together with Natively's Chrome Web Store build
+(`lmhgnkbjnelmciecjkleaomjpejcgaln`), which also works with this app;
 `/dom` uses the looser structural `[a-p]{32}` origin check. CORS responses are only
 readable by the exact requesting origin — a different extension, even one that
 obtained the token, can't read replies cross-origin. Contributors building from
@@ -181,6 +183,14 @@ The **public** key is safe to commit (it only fixes the ID). The **private** key
 is gitignored; it's needed to produce a `.crx` with a matching ID for the Web
 Store / self-hosted distribution. Regenerate it and update the manifest `key`
 (and the desktop's origin pin, if/when it's exact-pinned) to rotate the ID.
+
+## Publishing
+
+`npm run build:store` writes `mococue-ai-companion-store.zip` on Windows and macOS. Before
+uploading it anywhere, read sections 4 and 5 of the [license](../LICENSE): offering a
+browser extension to other people needs written permission from Natively AI Private
+Limited. The store also gives a published extension a new ID, which must be added to
+`PINNED_EXTENSION_IDS` in `electron/services/PhoneMirrorService.ts`.
 
 ## License
 
