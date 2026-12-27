@@ -31,8 +31,8 @@ const rendered = source
 
 // ─── Behaviour ──────────────────────────────────────────────────
 
-test('support opens Buy Me a Coffee, with a browser fallback', () => {
-  assert.ok(source.includes("const SUPPORT_URL = 'https://buymeacoffee.com/evinjohnn'"));
+test('support opens the MocoCue AI page, with a browser fallback', () => {
+  assert.ok(source.includes("const SUPPORT_URL = pageUrl('contribute')"));
   assert.ok(rendered.includes('window.electronAPI.openExternal(SUPPORT_URL)'));
   assert.ok(rendered.includes("window.open(SUPPORT_URL, '_blank')"));
 });
