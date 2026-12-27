@@ -35,7 +35,7 @@ function linkedScript(t, name = 'tool.mjs') {
   try {
     fs.symlinkSync(real, link, 'junction');
   } catch (error) {
-    return { script, link: null, why: error.code };
+    return { script, link: null, dir, why: error.code };
   }
   return { script, link, dir };
 }
