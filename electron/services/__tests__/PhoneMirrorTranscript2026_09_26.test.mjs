@@ -60,7 +60,7 @@ const electronStub = {
 
 const originalLoad = Module._load;
 const originalListen = http.Server.prototype.listen;
-const DEV_EXTENSION_ORIGIN = 'chrome-extension://macjecgdfliikhplbbdbpljomcigjnjg';
+const DEV_EXTENSION_ORIGIN = 'chrome-extension://mfjfhiiplijpcdiifmjdfaeblhlnagna';
 
 let svc;
 let port = 0;
