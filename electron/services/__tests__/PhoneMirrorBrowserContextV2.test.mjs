@@ -62,7 +62,7 @@ after(() => {
   try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
 });
 
-const EXT_ORIGIN = 'chrome-extension://macjecgdfliikhplbbdbpljomcigjnjg';
+const EXT_ORIGIN = 'chrome-extension://mfjfhiiplijpcdiifmjdfaeblhlnagna';
 
 function connectExtension(port, token) {
   return new Promise((resolve, reject) => {
