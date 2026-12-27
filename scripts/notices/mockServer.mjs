@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { pathToFileURL } from 'node:url';
+import { isEntryScript } from '../lib/is-entry-script.mjs';
 
 const MAX_EVENT_BODY = 256 * 1024;
 
@@ -161,17 +161,7 @@ function main(argv) {
   process.on('SIGTERM', stop);
 }
 
-// import.meta.url is already resolved through symlinks and junctions, argv[1] is not.
-function isMain() {
-  if (process.argv[1] === undefined) return false;
-  try {
-    return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
-  } catch {
-    return import.meta.url === pathToFileURL(process.argv[1]).href;
-  }
-}
-
-if (isMain()) {
+if (isEntryScript(import.meta.url)) {
   try {
     main(process.argv.slice(2));
   } catch (e) {
