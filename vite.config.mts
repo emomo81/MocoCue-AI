@@ -72,6 +72,8 @@ export default defineConfig({
                 // the script tag references popup.js, which lives in src/ as
                 // popup.ts and is bundled separately to natively-browser/dist/.
                 '**/natively-browser/**',
+                // The website is its own Vite project (website/vite.config.js).
+                '**/website/**',
             ],
         },
     },
