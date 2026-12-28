@@ -13,4 +13,4 @@ Changes must work on both Windows and macOS. Say which one you tested on. Contri
 
 ## Donations
 
-MocoCue AI doesn't take donations. It is based on Natively, so if you want to give money, you can support [Natively's developer](https://buymeacoffee.com/evinjohnn), who built the original.
+MocoCue AI doesn't take donations.

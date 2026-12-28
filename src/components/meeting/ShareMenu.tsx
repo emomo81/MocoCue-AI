@@ -187,7 +187,7 @@ export const ShareMenu: React.FC<{
     const proOnly = (run: () => void) => (conn?.pro === false
         ? () => showMessage(PREMIUM_IN_BUILD
             ? t('Sending notes to Slack, Notion and your CRM is part of MocoCue AI Pro. Activate Pro in Settings, License & Usage.')
-            : t("Sending notes to Slack, Notion and your CRM isn't available in this unofficial build. Download the official build at heynatively.com."))
+            : t("Sending notes to Slack, Notion and your CRM isn't available in this unofficial build."))
         : run);
     const send: Item[] = [
         { key: 'slack', label: 'Slack', icon: <ConnectorMark id="slack" size={14} />, brand: true, run: proOnly(() => setDialog('slack')) },

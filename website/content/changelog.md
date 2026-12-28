@@ -40,8 +40,8 @@ December 2026. The first version with a Windows installer.
 
 - Some sales screens.
 - Help videos that still showed the original app.
-- The cards for Natively's creator, affiliate and advertising programs.
+- The cards for creator, affiliate and advertising programs.
 
 ## Before MocoCue AI
 
-Changes made in Natively before this copy are in the [full history](https://github.com/emomo81/MocoCue-AI/blob/main/CHANGELOG.md).
+Earlier changes, made in the original app, are in the [full history](https://github.com/emomo81/MocoCue-AI/blob/main/CHANGELOG.md).

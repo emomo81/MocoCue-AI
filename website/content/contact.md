@@ -14,6 +14,6 @@ Start with the guides, then ask on GitHub.
 
 > Issues are public. Don't include keys, transcripts, or anything private.
 
-## Natively plans, trials and payments
+## Plans, trials and payments
 
-MocoCue AI doesn't sell plans and can't see your purchase. Contact Natively through [heynatively.com](https://heynatively.com).
+MocoCue AI doesn't sell plans and can't see your purchase. The [Terms of use](./terms.md) say which company runs them and link to its refund policy.

@@ -82,7 +82,7 @@ export const FAQ = [
   ],
   [
     'Is my data safe?',
-    'Your meetings and notes are saved on your own computer, and your provider keys are encrypted. Live audio goes to the speech provider you choose, and questions go to the AI provider you choose, unless you use local models. Some usage data goes to Natively, whose app this one is based on; you can turn that off. The privacy policy has the details.',
+    'Your meetings and notes are saved on your own computer, and your provider keys are encrypted. Live audio goes to the speech provider you choose, and questions go to the AI provider you choose, unless you use local models. Some usage data goes to the company whose app this one is based on; you can turn that off. The privacy policy has the details.',
   ],
   [
     'Can I use it for technical interviews?',

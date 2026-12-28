@@ -118,7 +118,7 @@ test('Start automatically: counts down 10 s, then starts unless Not now; the cou
     const view = offers.offer(CALL);
     assert.equal(view.autoStartAt, now() + 10_000);
     assert.equal(state.notes[0].title, 'Starting MocoCue AI');
-    assert.equal(state.notes[0].body, 'A Zoom call started.\nNatively starts in 10 seconds.');
+    assert.equal(state.notes[0].body, 'A Zoom call started.\nMocoCue AI starts in 10 seconds.');
     assert.equal(state.notes[0].action, 'Start now');
     advance(9_999);
     assert.deepEqual(state.starts, []);

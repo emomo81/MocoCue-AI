@@ -29,4 +29,4 @@ You opened the desktop app's screen in a normal browser, where it can't run. Sta
 
 ## Pro features won't activate
 
-This copy can't activate Natively's Pro features. MocoCue's own Auto Answer, Modes and Profile need no activation: open **Settings › Assistant**. See [About MocoCue AI](./about.md).
+MocoCue AI can't activate the original app's Pro features. MocoCue's own Auto Answer, Modes and Profile need no activation: open **Settings › Assistant**. See [About MocoCue AI](./about.md).

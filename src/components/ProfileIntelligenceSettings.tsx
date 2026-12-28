@@ -9,7 +9,7 @@ import {
 import { ThinkingOrb } from 'thinking-orbs';
 import { useToggleInit } from './settings/useToggleInit';
 import { RoleInsightPanel, PROFILE_INTELLIGENCE_AVAILABLE } from '../premium';
-import { openOfficialBuild } from '../lib/officialBuild';
+import { openAssistantSettings } from '../lib/openAssistantSettings';
 import { RepoBriefsSection } from './profile/RepoBriefsCard';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { LiquidGlassButton, useLensTracking } from '../ui-components/LiquidGlassButton';
@@ -2053,7 +2053,7 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
                 {coreBuild ? (
                     <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--pig-sub-low)', letterSpacing: '-0.01em', lineHeight: 1.4 }}>
                         Profile Intelligence is not included in this build.<br/>
-                        <span style={{ color: '#fbbf24' }}>To unlock it, download the official build at heynatively.com.</span>
+                        <span style={{ color: '#fbbf24' }}>MocoCue's own Profile is in Settings › Assistant.</span>
                     </div>
                 ) : paused ? (
                     <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--pig-sub-low)', letterSpacing: '-0.01em', lineHeight: 1.4, maxWidth: 320 }}>
@@ -2073,9 +2073,9 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
                     <LiquidGlassButton
                         variant={theme === 'dark' ? 'sky' : 'neutral'}
                         className="lg-sm pig-unlock-lg"
-                        onClick={() => openOfficialBuild('profile_intelligence_core_build')}
+                        onClick={() => { onClose?.(); openAssistantSettings(); }}
                     >
-                        Download MocoCue AI
+                        Open Assistant
                         <ArrowRight className="pig-unlock-arrow" size={15} strokeWidth={2.25} aria-hidden="true" />
                     </LiquidGlassButton>
                     ) : (

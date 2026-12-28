@@ -20,4 +20,4 @@ How MocoCue AI protects your data, where its limits are, and how to report a pro
 
 Don't put the details of a security problem in a public issue. Open an [issue](https://github.com/emomo81/MocoCue-AI/issues) that says only that you want to report one privately, and wait for a reply.
 
-If the problem is also in the original Natively app or its servers, report it to Natively too.
+If the problem is also in the [original app](./about.md) or its servers, report it to its developer too.

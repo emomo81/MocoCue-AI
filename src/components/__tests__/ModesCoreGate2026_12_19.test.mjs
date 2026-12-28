@@ -17,18 +17,18 @@ test('the Modes stub uses the premium panel when it is in the build, the core ga
   assert.match(loader, /export const MODES_SETTINGS_AVAILABLE = Object\.keys\(_modesSettings\)\.length > 0;/);
 });
 
-test('the core gate sends people to the official build, never to plans or a license', () => {
+test('the core gate sends people to Settings, Assistant, never to plans or a license', () => {
   const gate = read('src/components/settings/ModesCoreGate.tsx');
-  assert.match(read('src/lib/officialBuild.ts'), /OFFICIAL_BUILD_URL = 'https:\/\/heynatively\.com'/);
-  assert.match(gate, /openOfficialBuild\('modes_core_build'\)/);
-  assert.match(gate, /download the official build at heynatively\.com/);
+  assert.match(read('src/lib/openAssistantSettings.ts'), /openSettingsTab\?\.\('assistant'\)/);
+  assert.match(gate, /openAssistantSettings\(\)/);
+  assert.match(gate, /MocoCue's own Modes are in Settings › Assistant\./);
   // A license or plan cannot unlock code that is not in this build.
   assert.doesNotMatch(gate, /<UnlockProPlans|onOpenNativelyAPI|className="pig-text-btn"/);
   // Public code only: nothing from the private submodule.
   assert.doesNotMatch(gate, /from ['"][^'"]*premium/);
 });
 
-test('Profile Intelligence shows its gate with the official build, not plans, when premium/ is missing', () => {
+test('Profile Intelligence shows its gate with Settings, Assistant, not plans, when premium/ is missing', () => {
   const pi = read('src/components/ProfileIntelligenceSettings.tsx');
   assert.match(read('src/premium/index.tsx'), /export const PROFILE_INTELLIGENCE_AVAILABLE = Object\.keys\(_profileVis\)\.length > 0;/);
   // Before the licence decides anything: no licence can serve code that is not in the build.
@@ -38,8 +38,8 @@ test('Profile Intelligence shows its gate with the official build, not plans, wh
   assert.match(pi.slice(core, core + 500), /if \(!hasProfileAccess\) \{\n\s*\/\/ Busy, not empty/);
   assert.match(pi.slice(core, core + 200), /<ProfileIntelligenceProGate onClose=\{onClose\} coreBuild \/>/);
   assert.match(pi, /Profile Intelligence is not included in this build\./);
-  assert.match(pi, /To unlock it, download the official build at heynatively\.com\./);
-  assert.match(pi, /openOfficialBuild\('profile_intelligence_core_build'\)/);
+  assert.match(pi, /MocoCue's own Profile is in Settings › Assistant\./);
+  assert.match(pi, /openAssistantSettings\(\)/);
   // The license link is hidden in the core variant.
   assert.match(pi, /onOpenNativelyAPI && !paused && !coreBuild &&/);
 });
@@ -48,9 +48,9 @@ test('Plans & Billing and Connectors say an unofficial build cannot activate Pro
   assert.match(read('src/premium/index.tsx'), /export const PREMIUM_IN_BUILD = PROFILE_INTELLIGENCE_AVAILABLE \|\| Object\.keys\(_modesSettings\)\.length > 0;/);
   const card = read('src/components/settings/UnofficialBuildCard.tsx');
   assert.match(card, /This is an unofficial build/);
-  assert.match(card, /Pro features can't be activated in it\. To use them, download the official build at heynatively\.com\./);
-  assert.match(card, /openOfficialBuild\(surface\)/);
-  assert.match(read('src/components/settings/PlansSettings.tsx'), /\{!PREMIUM_IN_BUILD && <UnofficialBuildCard surface="plans_core_build" \/>\}/);
+  assert.match(card, /Pro features can't be activated in it\. MocoCue's own Modes, Profile and Auto Answer are in Settings › Assistant\./);
+  assert.match(card, /onClick=\{openAssistantSettings\}/);
+  assert.match(read('src/components/settings/PlansSettings.tsx'), /\{!PREMIUM_IN_BUILD && <UnofficialBuildCard \/>\}/);
   // The Connectors Pro card (top of the list and of each connector page) turns into it.
-  assert.match(read('src/components/settings/connectors/ProCard.tsx'), /if \(!PREMIUM_IN_BUILD\) return <UnofficialBuildCard className=\{className\} surface="connectors_core_build" \/>;/);
+  assert.match(read('src/components/settings/connectors/ProCard.tsx'), /if \(!PREMIUM_IN_BUILD\) return <UnofficialBuildCard className=\{className\} \/>;/);
 });

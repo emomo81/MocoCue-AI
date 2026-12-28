@@ -18,7 +18,7 @@ import {
     PI_GATE_GAP_PX,
     PI_GATE_GRID_HEIGHT_PX,
 } from '../ProfileIntelligenceSettings';
-import { openOfficialBuild } from '../../lib/officialBuild';
+import { openAssistantSettings } from '../../lib/openAssistantSettings';
 
 const MODES_GATE_FEATURES: Array<{
     key: string;
@@ -186,15 +186,15 @@ export function ModesCoreGate({ onClose }: { onClose?: () => void }) {
                 <div />
                 <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--pig-sub-low)', letterSpacing: '-0.01em', lineHeight: 1.4 }}>
                     Modes are not included in this build.<br/>
-                    <span style={{ color: '#fbbf24' }}>To unlock them, download the official build at heynatively.com.</span>
+                    <span style={{ color: '#fbbf24' }}>MocoCue's own Modes are in Settings › Assistant.</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                     <LiquidGlassButton
                         variant={theme === 'dark' ? 'sky' : 'neutral'}
                         className="lg-sm pig-unlock-lg"
-                        onClick={() => openOfficialBuild('modes_core_build')}
+                        onClick={() => { onClose?.(); openAssistantSettings(); }}
                     >
-                        Download MocoCue AI
+                        Open Assistant
                         <ArrowRight className="pig-unlock-arrow" size={15} strokeWidth={2.25} aria-hidden="true" />
                     </LiquidGlassButton>
                 </div>

@@ -23,11 +23,11 @@ These are in **Settings › Assistant**:
 - Notes with a summary, decisions and action items.
 - A follow-up email drafted from the notes.
 - Search and questions across past meetings.
-- Copy, a PDF, or a share link. Anyone with the link can read the notes and transcript, and the link is hosted by Natively.
+- Copy, a PDF, or a share link. Anyone with the link can read the notes and transcript, and the link is hosted by another company, named in the [Privacy policy](./privacy.md).
 
 ## What isn't available
 
-Natively's Pro features can't be activated in this copy, because they belong to the official Natively build. Auto Answer, Modes and Profile here are MocoCue's own versions.
+The original app's Pro features can't be activated here. Auto Answer, Modes and Profile here are MocoCue's own versions.
 
 AI answers can be wrong. Check anything important before you rely on it.
 

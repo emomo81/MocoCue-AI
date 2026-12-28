@@ -1,6 +1,6 @@
 // An unofficial build (no premium/, built from the public repository alone)
 // cannot unlock Pro by any licence, trial or plan. Evin 2026-12-19: every
-// refusal and offer there points to the official build at heynatively.com.
+// refusal and offer there says so, and never offers a licence, trial or plan.
 // See also src/components/__tests__/ModesCoreGate2026_12_19.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ test('the bundle says whether premium/ was in it, and only "1" means an unoffici
     if (before === undefined) delete process.env.NATIVELY_CORE_ONLY_BUILD; else process.env.NATIVELY_CORE_ONLY_BUILD = before;
   }
   assert.match(UNOFFICIAL_BUILD_MESSAGE, /unofficial build/);
-  assert.match(UNOFFICIAL_BUILD_MESSAGE, /download the official build at heynatively\.com/);
+  assert.doesNotMatch(UNOFFICIAL_BUILD_MESSAGE, /natively/i);
   assert.doesNotMatch(UNOFFICIAL_BUILD_MESSAGE, /licen[cs]e|trial|Plans & Billing|Upgrade/i);
 });
 
@@ -42,7 +42,7 @@ test('main-process refusals use the unofficial-build words in such a build', () 
 test('the share menu and the MCP row say so instead of "upgrade"', () => {
   const share = read('src/components/meeting/ShareMenu.tsx');
   assert.match(share, /showMessage\(PREMIUM_IN_BUILD\n/);
-  assert.match(share, /isn't available in this unofficial build\. Download the official build at heynatively\.com\./);
+  assert.match(share, /isn't available in this unofficial build\."/);
   assert.match(read('src/components/settings/connectors/McpCard.tsx'), /\(!PREMIUM_IN_BUILD\n\s*\? t\('Not available in this unofficial build\.'\)/);
 });
 

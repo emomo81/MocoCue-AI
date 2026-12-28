@@ -236,7 +236,7 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
             </header>
 
             {/* An unofficial build (no premium/): no licence or plan activates Pro in it. */}
-            {!PREMIUM_IN_BUILD && <UnofficialBuildCard surface="plans_core_build" />}
+            {!PREMIUM_IN_BUILD && <UnofficialBuildCard />}
 
             {/* Position flips on entitlement. With no licence the app-only
                 option is an alternative to subscribing, so it belongs after the

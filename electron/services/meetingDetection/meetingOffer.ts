@@ -97,7 +97,7 @@ export const SAME_CALL_GAP_MS = 2 * 60_000;
 export function offerNotificationText(body: string, autoStart: boolean, countdownMs: number): { title: string; body: string; action: string } {
     if (!autoStart) return { title: 'Start MocoCue AI?', body, action: 'Start MocoCue AI' };
     const seconds = Math.max(1, Math.round(countdownMs / 1000));
-    return { title: 'Starting MocoCue AI', body: `${body}\nNatively starts in ${seconds} seconds.`, action: 'Start now' };
+    return { title: 'Starting MocoCue AI', body: `${body}\nMocoCue AI starts in ${seconds} seconds.`, action: 'Start now' };
 }
 
 /**

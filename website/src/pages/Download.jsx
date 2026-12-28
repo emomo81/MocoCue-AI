@@ -193,7 +193,7 @@ function NoPublicDownload({ mac }) {
             <em>with no public download.</em>
           </h1>
           <p className="dl-lede hero-in" style={{ '--i': 2 }}>
-            MocoCue AI is a modified copy of Natively, made for personal use. There is no prebuilt installer to download yet — the full source code and setup guide are available below.
+            MocoCue AI is made for personal use. There is no prebuilt installer to download yet — the full source code and setup guide are available below.
           </p>
           <div className="dl-actions hero-in" style={{ '--i': 3 }}>
             <Pill href={REPO_URL} target="_blank" rel="noopener noreferrer" className="dl-cta" icon={<GitHub size={15} />}>

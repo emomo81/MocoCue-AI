@@ -16,7 +16,7 @@ import { UnofficialBuildCard } from '../UnofficialBuildCard';
 export const ConnectorsProCard: React.FC<{ className?: string }> = ({ className = 'mt-4' }) => {
     const t = useT();
     // An unofficial build (no premium/): upgrading cannot unlock connectors there.
-    if (!PREMIUM_IN_BUILD) return <UnofficialBuildCard className={className} surface="connectors_core_build" />;
+    if (!PREMIUM_IN_BUILD) return <UnofficialBuildCard className={className} />;
     const openPlans = () => { void window.electronAPI?.openSettingsTab?.('plans'); };
     return (
         <div className={`${SETTINGS_CARD} ${className} flex items-center gap-4 px-4 py-3`} data-connectors-pro-card>
