@@ -2,6 +2,14 @@
 
 What changed in MocoCue AI, newest first.
 
+## Companion 1.3.3
+
+28 December 2026.
+
+### Added
+
+- A ready-built [Companion extension](./companion.md) to download. You no longer need to build it from the source code.
+
 ## Version 3.3.3
 
 27 December 2026. If you have 3.3.2, [download the new installer](https://mococue-ai.vercel.app/download/?os=windows). The app doesn't update itself.

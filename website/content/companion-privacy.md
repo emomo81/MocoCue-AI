@@ -31,7 +31,7 @@ In your browser only: the pairing code that connects it to the app, and which ta
 | `alarms` | Stay ready for the shortcut |
 | `offscreen` | Match the icon to your browser's light or dark theme |
 | Access to `127.0.0.1` and `localhost` | Talk to the app on your computer |
-| Access to other sites | Read a page you capture. A build you load yourself has this from the start |
+| Access to other sites | Read a page you capture. The browser asks you first. A copy you build from the source code has this from the start |
 
 ## Questions
 

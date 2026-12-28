@@ -192,9 +192,13 @@ browser extension to other people needs written permission from Natively AI Priv
 Limited. The store also gives a published extension a new ID, which must be added to
 `PINNED_EXTENSION_IDS` in `electron/services/PhoneMirrorService.ts`.
 
+`npm run build:download` writes `website/public/mococue-ai-companion.zip`, the ready-built
+copy on the website. It keeps the pinned ID, so the app accepts it. Run it again and commit
+the zip whenever the extension changes. The same permission is needed.
+
 ## License
 
 Licensed under the [Natively Personal Use Source License v1.0](../LICENSE).
-Bundles [Mozilla Readability](https://github.com/mozilla/readability) (MIT); its
+Bundles [Mozilla Readability](https://github.com/mozilla/readability) (Apache 2.0); its
 license attribution is emitted to `dist/content-script.js.LEGAL.txt` by the
 build.
