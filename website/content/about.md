@@ -19,4 +19,4 @@ The code, most of the design, and some online services the app uses, including i
 
 ## License
 
-MocoCue AI uses the same license as Natively: the [Natively Personal Use Source License](https://github.com/emomo81/MocoCue-AI/blob/main/LICENSE). You may use, study and change it for personal, educational, research and other non-commercial purposes. Selling it, offering it as a service, or using it in a business needs written permission from Natively AI Private Limited.
+MocoCue AI uses the same license as Natively: the [Natively Personal Use Source License](./license.md). You may use, study and change it for personal, educational, research and other non-commercial purposes. Selling it, offering it as a service, or using it in a business needs written permission from Natively AI Private Limited.

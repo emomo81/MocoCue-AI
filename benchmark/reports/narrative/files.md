@@ -12,7 +12,7 @@ All paths are relative to the repo root.
 | Judge evaluations | `benchmark/evaluations/<config>/<conversation>/run<N>.json` |
 | Provider wire logs (params, usage, model, latency; no text, no keys, no reasoning) | `benchmark/raw/wire/<config>.jsonl` |
 | natively-api server logs | `benchmark/raw/server-logs/<config>.log` |
-| Transcripts (authored/caption source + Natively segments) | `benchmark/transcripts/src/*.txt`, `benchmark/transcripts/*.segments.json` |
+| Transcripts (authored/caption source + MocoCue AI segments) | `benchmark/transcripts/src/*.txt`, `benchmark/transcripts/*.segments.json` |
 | Gold fact sheets | `benchmark/references/*.json` |
 | Corpus manifest / config / pricing | `benchmark/manifest.json`, `benchmark/config.json` |
 | Harness (shim, worker, orchestrator, judge, analysis, report) | `benchmark/harness/` |

@@ -45,7 +45,7 @@ Hands the extension the token with no copy-paste. Strictly gated:
   (never reachable off-box, even with `exposeOnLan`).
 - **Origin must EXACTLY equal a pinned extension ID** (not the structural `[a-p]{32}`
   check). The desktop pins two IDs:
-    - `chrome-extension://lmhgnkbjnelmciecjkleaomjpejcgaln` — Natively's Chrome Web Store build, which also works.
+    - `chrome-extension://lmhgnkbjnelmciecjkleaomjpejcgaln` — MocoCue AI's Chrome Web Store build, which also works.
     - `chrome-extension://mfjfhiiplijpcdiifmjdfaeblhlnagna` — MocoCue AI Companion, loaded unpacked
       (deterministic from the manifest `key`).
   Plus an optional `NATIVELY_DOM_EXTENSION_ID` override. A web page cannot forge a

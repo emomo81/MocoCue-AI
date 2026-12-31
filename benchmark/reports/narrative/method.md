@@ -47,7 +47,7 @@ No summary text in this benchmark came from a non-candidate model. When producti
 **Limitations**
 - **Judge noise.** The judge is a single LLM. Fact-level verdicts are more stable than the 1-10 scores, but not human-verified. A blind human-review bundle is provided.
 - **Synthetic content.** The synthetic transcripts are cleaner than real STT (light artifacts only). The two real lectures are single-channel (no diarization) and sentence-cased from all-caps captions.
-- **Transcription.** Transcription was not benchmarked: no Natively STT run, no audio downloaded (the disk had <500 MB free).
+- **Transcription.** Transcription was not benchmarked: no MocoCue AI STT run, no audio downloaded (the disk had <500 MB free).
 - **Caching.** Repeated runs of the same transcript can hit provider prompt caches. Cost is therefore reported cold-cache, and latency may be slightly optimistic for runs 2-3.
 - **Latency conditions.** Latency is from one machine in one region (India → provider APIs), at the concurrency used here (≤ ~20 simultaneous provider calls), on 2026-09-16 between 20:04 and 20:48 UTC (01:34-02:18 IST). That window is DeepSeek off-peak.
 - **Concurrent edits.** Other sessions edited this checkout during the benchmark. Seminar/call-center edits in `ModesManager.ts`, `MeetingModeDetector.ts` and `MeetingSummaryReducer.ts` predate the 01:20 IST bundle build and are in the bundle, but they don't touch the six modes or any prompt used here. About 15 more files (including `LLMHelper.ts`, `CredentialsManager.ts`, `ProcessingHelper.ts`) were modified at 02:33-02:37 IST. That is after all 198 runs had finished (last run 02:17 IST) and after the bundle was built, so no run could have used them. Every run used the same bundle.

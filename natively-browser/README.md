@@ -156,7 +156,7 @@ consumes it on the next "What to say".
 The manifest pins a public `key`, which gives the **unpacked dev build** a stable
 ID: `mfjfhiiplijpcdiifmjdfaeblhlnagna`. It is MocoCue AI's own ID, so the
 extension can sit beside Natively's in the same browser. The desktop `/pair` endpoint
-**exact-pins** it, together with Natively's Chrome Web Store build
+**exact-pins** it, together with MocoCue AI's Chrome Web Store build
 (`lmhgnkbjnelmciecjkleaomjpejcgaln`), which also works with this app;
 `/dom` uses the looser structural `[a-p]{32}` origin check. CORS responses are only
 readable by the exact requesting origin — a different extension, even one that

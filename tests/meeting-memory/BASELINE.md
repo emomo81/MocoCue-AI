@@ -56,7 +56,7 @@ from the user's own project instead of the interviewer's stack — the remaining
 
 `tests/meeting-memory/live-audio/`: the interviewer spoken into BlackHole 16ch (the meeting's output
 device, taken by the CoreAudio tap), the candidate into BlackHole 2ch (the meeting's mic), Soniox via the
-Natively relay, nothing injected. Details planted at known minutes, asked 14-58 minutes later. Hand-checked.
+MocoCue AI relay, nothing injected. Details planted at known minutes, asked 14-58 minutes later. Hand-checked.
 
 | route | first hour | final hour (all fixes) |
 |---|---|---|

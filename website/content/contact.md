@@ -1,6 +1,6 @@
 # Get help
 
-Start with the guides, then ask on GitHub.
+Start with the guides, then send an email.
 
 ## Try these first
 
@@ -10,9 +10,9 @@ Start with the guides, then ask on GitHub.
 
 ## Ask a question or report a bug
 
-[Open an issue on GitHub](https://github.com/emomo81/MocoCue-AI/issues). Say what you did, what happened, and whether you use Windows or a Mac.
+Email [emmanuelmomo81@gmail.com](mailto:emmanuelmomo81@gmail.com). Say what you did, what happened, and whether you use Windows or a Mac.
 
-> Issues are public. Don't include keys, transcripts, or anything private.
+> Don't include keys, transcripts, or anything private.
 
 ## Plans, trials and payments
 

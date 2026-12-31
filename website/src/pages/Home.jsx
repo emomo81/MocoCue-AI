@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Nav from '../components/Nav.jsx';
 import Footer from '../components/Footer.jsx';
-import { REPO_URL } from '../site.js';
 import { GetWindows, Pill, FillText, StickyDownload } from '../components/ui.jsx';
-import { GitHub, ArrowUpRight, ChevronDown, ChevronUp } from '../components/icons.jsx';
+import { ArrowUpRight, ChevronDown, ChevronUp } from '../components/icons.jsx';
 import { useRevealAll, useScrollFrame, clamp01, viewH, hasInteracted } from '../components/hooks.js';
 import { HeroChat, FitBox, GlobeCanvas, StageAutoAnswer, StageNotes, StageStealth, StageProfile, CallScenes } from './homeDemos.jsx';
 import { COMPAT, FEATURES_NAV, MODES, FAQ } from './homeData.js';
@@ -112,16 +111,8 @@ function Hero() {
             </p>
             <div className="hero-in hero-ctas" style={{ '--i': 3 }}>
               <GetWindows id="hero-download" />
-              <Pill
-                href={REPO_URL}
-                tone="paper"
-                className="hero-cta"
-                icon={<GitHub size={18} />}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View on GitHub"
-              >
-                View on GitHub
+              <Pill href="/docs/" tone="paper" className="hero-cta">
+                Read the docs
               </Pill>
             </div>
             <div className="hero-highlights" role="list" aria-label="Product highlights">

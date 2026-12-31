@@ -909,7 +909,7 @@ export const NativelyApiSettings: React.FC<NativelyApiSettingsProps> = ({ initia
   );
 
   const openTerms = () => {
-    (window.electronAPI as any)?.openExternal?.(pageUrl('terms', 'natively-s-paid-service'), { surface: 'api_settings' });
+    (window.electronAPI as any)?.openExternal?.(pageUrl('terms', 'mococue-ai-s-paid-service'), { surface: 'api_settings' });
   };
 
   return (

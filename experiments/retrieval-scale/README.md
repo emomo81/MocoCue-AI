@@ -71,7 +71,7 @@ the driver noticed; `live.mjs` now refuses to start a `--local-api` run without 
 grader also scored "seven engineers" WRONG against a gold "7" in both runs — fixed; the numbers above
 are after reading those answers.
 
-Natively leg (09-19): 60/60 queries hybrid, 60/60 reranked, 0 rerank timeouts, p50 2.0 s / p95 3.0 s.
+MocoCue AI leg (09-19): 60/60 queries hybrid, 60/60 reranked, 0 rerank timeouts, p50 2.0 s / p95 3.0 s.
 It ran against a **locally started natively-api** under `NATIVELY_LOCAL_TEST_AUTH` (see below) —
 the hosted API was unavailable that day, and is not needed for any of this.
 

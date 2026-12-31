@@ -1,10 +1,10 @@
-# Natively summary-model benchmark — DeepSeek V4.1 Flash vs GPT-5.6 Luna
+# MocoCue AI summary-model benchmark — DeepSeek V4.1 Flash vs GPT-5.6 Luna
 
 Benchmark id `natively-summary-models-2026-09-17` · generated 2026-09-16T21:00:02.673Z · 185 summary runs used (13 excluded as infra failures, 0 retries used) · 11 conversations × 6 configurations × 3 runs
 
 # Executive Summary
 
-**No GPT-5.6 Luna configuration should replace DeepSeek V4.1 Flash for Natively summaries.** On the real Natively pipeline, every Luna effort level fails the stated requirement of being "significantly cheaper". Each is also more than twice as slow, and each non-max level retains measurably fewer facts.
+**No GPT-5.6 Luna configuration should replace DeepSeek V4.1 Flash for MocoCue AI summaries.** On the real MocoCue AI pipeline, every Luna effort level fails the stated requirement of being "significantly cheaper". Each is also more than twice as slow, and each non-max level retains measurably fewer facts.
 
 | | Current: DS V4.1 Flash, thinking off | Luna none | Luna low | Luna medium | Luna max |
 |---|---|---|---|---|---|
@@ -27,9 +27,9 @@ Benchmark id `natively-summary-models-2026-09-17` · generated 2026-09-16T21:00:
 
 See "Requirements Screening" and "Failure Analysis" for detail. The overall 1-10 judge score is **not** a useful discriminator here: every configuration scores 4.5-5.2, dominated by model-independent duplication, "Speaker N" labels and superseded values. Use fact retention for decisions.
 
-# Current Natively Configuration
+# Current MocoCue AI Configuration
 
-**Natively currently generates post-meeting summaries with DeepSeek V4.1 Flash with thinking explicitly DISABLED.** The request contains `thinking: {"type": "disabled"}`, so DeepSeek's thinking-by-default does not apply. Natively does not use any reasoning today.
+**MocoCue AI currently generates post-meeting summaries with DeepSeek V4.1 Flash with thinking explicitly DISABLED.** The request contains `thinking: {"type": "disabled"}`, so DeepSeek's thinking-by-default does not apply. MocoCue AI does not use any reasoning today.
 
 | Question | Answer | Evidence |
 |---|---|---|
@@ -58,7 +58,7 @@ See "Requirements Screening" and "Failure Analysis" for detail. The overall 1-10
 
 **Client routing (Electron, `LLMHelper.generateMeetingSummary`, `electron/LLMHelper.ts:11602`).** The rungs are tried in order:
 1. The user's custom/cURL provider, if one is selected.
-2. **Natively API** (`POST {NATIVELY_API_URL}/v1/chat`, body `{messages:[{role:'user',content:'Context:\n'+context}], system, language:'auto', purpose?}`).
+2. **MocoCue AI API** (`POST {NATIVELY_API_URL}/v1/chat`, body `{messages:[{role:'user',content:'Context:\n'+context}], system, language:'auto', purpose?}`).
 3. Codex CLI.
 4. Antigravity.
 5. Groq.
@@ -99,7 +99,7 @@ Measured provider input tokens per summary (all calls, DeepSeek tokenizer, curre
 - **Long:** 5 conversations, 49-65 min.
 - **Very long:** 2 conversations, 90-99 min.
 
-**What the synthetic transcripts contain.** They use Natively's real channel model: mic = "Me", system audio diarized into "Speaker N", so names appear only when spoken. They include light STT artifacts. Each also deliberately plants:
+**What the synthetic transcripts contain.** They use MocoCue AI's real channel model: mic = "Me", system audio diarized into "Speaker N", so names appear only when spoken. They include light STT artifacts. Each also deliberately plants:
 - important facts distributed across the whole call (≥25% of critical facts only in the final third)
 - 4-11 corrections per conversation, both explicit ("sorry, 140 not 120") and implicit (the discussion simply lands elsewhere)
 - similar names (Jon/Joan, Maya/Mia, Devin/Devon, two Alexes)
@@ -207,7 +207,7 @@ Production summary calls are non-streaming (`stream:false`), so no first-token e
 **Production deadlines.** Measured against the deadlines in the code today:
 - **Current DeepSeek:** never breached one.
 - **DeepSeek thinking:** breached in 29/33 runs, mostly the 10 s cap on non-extraction calls (polish/follow-up/title) and the 45 s extraction cap.
-- **Every Luna level:** breached in every run. Most breaches are the server-wide undici `headersTimeout: 30 s`: OpenAI's non-streaming Responses API sends headers only when the response is complete, while DeepSeek sends headers in ~300 ms. As deployed, Natively would silently replace most Luna calls with Gemini, so adopting Luna would also require streaming or new deadlines.
+- **Every Luna level:** breached in every run. Most breaches are the server-wide undici `headersTimeout: 30 s`: OpenAI's non-streaming Responses API sends headers only when the response is complete, while DeepSeek sends headers in ~300 ms. As deployed, MocoCue AI would silently replace most Luna calls with Gemini, so adopting Luna would also require streaming or new deadlines.
 
 **TTFT** does not exist on this non-streaming path, so it is reported as N/A rather than approximated.
 
@@ -269,7 +269,7 @@ Luna `none` is not cheaper than `low`: Luna low produced slightly *less* output 
 **Assumptions.**
 - List prices only (no batch discounts, no negotiated rates).
 - Cold cache (every meeting unique).
-- DeepSeek peak/off-peak weighted by hours, assuming uniform traffic. Natively's real traffic shape would move the DeepSeek number between $0.027 (all off-peak) and $0.054 (all peak).
+- DeepSeek peak/off-peak weighted by hours, assuming uniform traffic. MocoCue AI's real traffic shape would move the DeepSeek number between $0.027 (all off-peak) and $0.054 (all peak).
 - Luna `cache_write_tokens` are billed as normal input.
 
 **As billed in this benchmark**, with cache hits and all runs in DeepSeek off-peak hours: $0.024 per summary for the current config.
@@ -383,7 +383,7 @@ Judge: `gemini-3.1-pro-preview` (neither candidate family), blind (opaque ids; n
 | Luna none | 57.6% | 93.9% | 1/33 | 0.03 | 202.2 | 22.1 | 11.8 |
 
 **How to read this section.** The most reliable signal is the per-fact verdicts against the gold fact sheets, aggregated as importance-weighted fact retention and compared **paired by conversation**. The 1-10 "overall", "structure", "conciseness" and "readability" scores are compressed into 1.9-5.9 for every configuration, and mostly measure model-independent pipeline behaviour:
-- The deterministic reducer duplicates the same items across mode sections and structured blocks. Natively's copy/export repeats them too.
+- The deterministic reducer duplicates the same items across mode sections and structured blocks. MocoCue AI's copy/export repeats them too.
 - Notes can only say "Speaker 1"/"Me".
 - Superseded values from earlier chunks survive the merge (see Failure Analysis).
 
@@ -522,7 +522,7 @@ Only two configurations score higher than the current one on quality, and neithe
 | DeepSeek V4.1 Flash, thinking ON | +1.5 pp [−2.8, +5.1] | 1.87× | 2.75× (114 s) | 29/33 runs |
 | GPT-5.6 Luna max | +2.8 pp [−0.8, +7.3] (8 conversations) | 7.05× | 14.5× (598 s) | 20/20 runs |
 
-If Natively later decides a few points of retention are worth paying for, DeepSeek-thinking is the far cheaper and faster way to get them. Neither is justified by this data for a high-volume default.
+If MocoCue AI later decides a few points of retention are worth paying for, DeepSeek-thinking is the far cheaper and faster way to get them. Neither is justified by this data for a high-volume default.
 
 # Requirements Screening
 
@@ -542,9 +542,9 @@ If Natively later decides a few points of retention are worth paying for, DeepSe
 
 The 70% capability screen is not the binding constraint. Every configuration passes it; cost and latency eliminate Luna. On OpenAI Flex, Luna low/none/medium would clear the cost bar by 23-32% (7-17% vs DeepSeek off-peak), but they would still be slower than today (Flex latency unmeasured) and retain 5.8-6.7 pp fewer facts. The saving buys a quality loss, not a like-for-like replacement.
 
-# Does the current Natively prompt cause model-specific differences?
+# Does the current MocoCue AI prompt cause model-specific differences?
 
-Yes. The prompts were deliberately *not* changed for this benchmark; these are observations for a follow-up. Several parts of the current Natively pipeline interact with model behaviour and change results per model:
+Yes. The prompts were deliberately *not* changed for this benchmark; these are observations for a follow-up. Several parts of the current MocoCue AI pipeline interact with model behaviour and change results per model:
 
 1. **The polish "no new tokens" gate rejects mostly correct rewrites, at model-dependent rates.**
    - **Where.** `SummaryPolisher.newSignificantTokens` strips punctuation from each output token but normalizes the grounded notes differently.
@@ -612,7 +612,7 @@ No summary text in this benchmark came from a non-candidate model. When producti
 **Limitations**
 - **Judge noise.** The judge is a single LLM. Fact-level verdicts are more stable than the 1-10 scores, but not human-verified. A blind human-review bundle is provided.
 - **Synthetic content.** The synthetic transcripts are cleaner than real STT (light artifacts only). The two real lectures are single-channel (no diarization) and sentence-cased from all-caps captions.
-- **Transcription.** Transcription was not benchmarked: no Natively STT run, no audio downloaded (the disk had <500 MB free).
+- **Transcription.** Transcription was not benchmarked: no MocoCue AI STT run, no audio downloaded (the disk had <500 MB free).
 - **Caching.** Repeated runs of the same transcript can hit provider prompt caches. Cost is therefore reported cold-cache, and latency may be slightly optimistic for runs 2-3.
 - **Latency conditions.** Latency is from one machine in one region (India → provider APIs), at the concurrency used here (≤ ~20 simultaneous provider calls), on 2026-09-16 between 20:04 and 20:48 UTC (01:34-02:18 IST). That window is DeepSeek off-peak.
 - **Concurrent edits.** Other sessions edited this checkout during the benchmark. Seminar/call-center edits in `ModesManager.ts`, `MeetingModeDetector.ts` and `MeetingSummaryReducer.ts` predate the 01:20 IST bundle build and are in the bundle, but they don't touch the six modes or any prompt used here. About 15 more files (including `LLMHelper.ts`, `CredentialsManager.ts`, `ProcessingHelper.ts`) were modified at 02:33-02:37 IST. That is after all 198 runs had finished (last run 02:17 IST) and after the bundle was built, so no run could have used them. Every run used the same bundle.
@@ -633,7 +633,7 @@ All paths are relative to the repo root.
 | Judge evaluations | `benchmark/evaluations/<config>/<conversation>/run<N>.json` |
 | Provider wire logs (params, usage, model, latency; no text, no keys, no reasoning) | `benchmark/raw/wire/<config>.jsonl` |
 | natively-api server logs | `benchmark/raw/server-logs/<config>.log` |
-| Transcripts (authored/caption source + Natively segments) | `benchmark/transcripts/src/*.txt`, `benchmark/transcripts/*.segments.json` |
+| Transcripts (authored/caption source + MocoCue AI segments) | `benchmark/transcripts/src/*.txt`, `benchmark/transcripts/*.segments.json` |
 | Gold fact sheets | `benchmark/references/*.json` |
 | Corpus manifest / config / pricing | `benchmark/manifest.json`, `benchmark/config.json` |
 | Harness (shim, worker, orchestrator, judge, analysis, report) | `benchmark/harness/` |

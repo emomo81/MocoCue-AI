@@ -56,10 +56,11 @@ export class ReleaseNotesManager {
 
             const data = JSON.parse(response);
             const body = data.body || "";
-            const htmlUrl = data.html_url || "";
+            // No link to the GitHub release: with an empty url, the update card
+            // opens the website's download page (LATEST_RELEASE_URL).
             const tagName = data.tag_name || version; // Use tag_name from API if available
 
-            const parsed = this.parseReleaseNotes(body, tagName, htmlUrl);
+            const parsed = this.parseReleaseNotes(body, tagName, "");
             this.cachedNotes = parsed;
             return parsed;
 

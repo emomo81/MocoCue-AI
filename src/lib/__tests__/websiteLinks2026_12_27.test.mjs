@@ -10,22 +10,28 @@ import { ISSUES_URL, LATEST_RELEASE_URL, WEBSITE_URL, pageUrl } from '../../conf
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
-const PAGES = ['companion', 'contribute', 'privacy', 'supported-apps', 'terms'];
+const PAGES = ['companion', 'contact', 'contribute', 'privacy', 'supported-apps', 'terms'];
 const slug = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 describe('pageUrl', () => {
-  test('opens the text on GitHub until the site is online, then the site', () => {
-    assert.equal(pageUrl('privacy', undefined, null), 'https://github.com/emomo81/MocoCue-AI/blob/main/website/content/privacy.md');
+  test('opens the page on the site', () => {
     assert.equal(pageUrl('terms', 'x', 'https://example.com'), 'https://example.com/terms/#x');
   });
   test('every link is https, the only kind the app opens', () => {
-    for (const url of [...PAGES.map((p) => pageUrl(p)), ISSUES_URL, LATEST_RELEASE_URL, ...(WEBSITE_URL ? [WEBSITE_URL] : [])]) {
+    for (const url of [...PAGES.map((p) => pageUrl(p)), ISSUES_URL, LATEST_RELEASE_URL, WEBSITE_URL]) {
       assert.equal(new URL(url).protocol, 'https:', url);
     }
   });
 });
 
 describe('the pages', () => {
+  test('no page or app link opens the code repository, and the license is on the site', () => {
+    const repo = /github\.com\/emomo81\/MocoCue-AI(?!\/releases\/download\/)/;
+    const files = [...fs.readdirSync(path.join(root, 'website', 'content')).map((f) => ['website', 'content', f]), ['website', 'src', 'site.js'], ['website', 'src', 'components', 'Footer.jsx'], ['website', 'src', 'pages', 'Home.jsx'], ['website', 'src', 'pages', 'Download.jsx'], ['src', 'config', 'website.ts'], ['src', 'components', 'AboutSection.tsx'], ['natively-browser', 'src', 'manifest.json']];
+    for (const p of files) assert.doesNotMatch(read(...p), repo, p.join('/'));
+    assert.match(read('website', 'content', 'license.md'), /^# Natively Personal Use Source License v1\.0/);
+    assert.ok(read('website', 'src', 'components', 'Footer.jsx').includes("['License', '/license/']"));
+  });
   test('each linked page has its text and its place on the site', () => {
     for (const page of PAGES) {
       assert.match(read('website', 'content', `${page}.md`), /^# .+\r?\n\r?\n\S/, page);

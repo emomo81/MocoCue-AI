@@ -41,7 +41,7 @@ HOW TO CONNECT
 2. Press Connect next to Browser Extension.
 3. Within a minute, open this extension and press Connect to MocoCue AI.
 
-Based on Natively, originally developed by Natively AI Private Limited. MocoCue AI is not an official Natively product.
+Based on MocoCue AI, originally developed by Natively AI Private Limited. MocoCue AI is not an official Natively product.
 ```
 
 | Field | Value |

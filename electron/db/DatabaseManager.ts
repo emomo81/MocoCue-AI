@@ -5137,8 +5137,8 @@ The credit can be used for Speech-to-Text and is sufficient for extended testing
 
 # Support
 
-If you need help with setup or usage, open an issue at:
-https://github.com/emomo81/MocoCue-AI/issues`;
+If you need help with setup or usage, visit:
+https://mococue-ai.vercel.app/contact/`;
 
         const demoMeeting: Meeting = {
             id: demoId,

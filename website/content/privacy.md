@@ -6,7 +6,7 @@ This page covers the MocoCue AI desktop app. The browser extension has [its own 
 
 ## Who is involved
 
-MocoCue AI is a personal, modified copy of Natively. The MocoCue AI project receives data from the app only if you create an [account](#if-you-create-an-account), which is optional. The app also uses online services run by **Natively AI Private Limited**, so some information goes to them. What they do with it is covered by [Natively's privacy policy](https://natively.software/privacy).
+MocoCue AI is a personal, modified copy of Natively. The MocoCue AI project receives data from the app only if you create an [account](#if-you-create-an-account), which is optional. The app also uses online services run by **Natively AI Private Limited**, so some information goes to them. What they do with it is covered by [MocoCue AI's privacy policy](https://natively.software/privacy).
 
 ## What stays on your computer
 
@@ -23,16 +23,16 @@ Meetings, résumés and job descriptions are never uploaded to a MocoCue AI acco
 | Your email address, password and synced modes | Google Firebase | Only if you create an account |
 | Live audio | The speech provider you choose | During a meeting, unless you use a local speech model |
 | Questions, parts of the transcript, screenshots and files, plus your résumé and job description if you turn on your profile | The AI provider you choose | When you ask, or when notes are written, unless you use a local model |
-| Usage events, such as "a meeting was held" | Natively's server and Google Analytics | By default |
-| Diagnostics, such as errors and timings | Natively's server and its logging services | By default |
-| An installation ID | Natively's server | Once, when the app is first used |
-| Notes and transcript you share as a link | Natively's server | Only when you create a link |
-| Full transcripts to improve Auto Answer | Natively | Only if you agree |
+| Usage events, such as "a meeting was held" | MocoCue AI's server and Google Analytics | By default |
+| Diagnostics, such as errors and timings | MocoCue AI's server and its logging services | By default |
+| An installation ID | MocoCue AI's server | Once, when the app is first used |
+| Notes and transcript you share as a link | MocoCue AI's server | Only when you create a link |
+| Full transcripts to improve Auto Answer | MocoCue AI | Only if you agree |
 | Notes you send to Slack, Notion, Gmail and others | That service | Only when you connect it |
 
 Usage events and diagnostics are designed not to contain what you say, see or type. They are linked to your device.
 
-If you use Natively's own transcription, Natively's policy says short excerpts of the transcript stay in its server logs for up to 30 days.
+If you use MocoCue AI's own transcription, MocoCue AI's policy says short excerpts of the transcript stay in its server logs for up to 30 days.
 
 ## If you create an account
 
@@ -69,4 +69,4 @@ You are responsible for telling people that they are being recorded or transcrib
 
 ## Questions
 
-See [Get help](./contact.md). For data held by Natively, contact Natively directly using the details in its policy.
+See [Get help](./contact.md). For data held by MocoCue AI, contact MocoCue AI directly using the details in its policy.

@@ -14,10 +14,10 @@ How MocoCue AI protects your data, where its limits are, and how to report a pro
 
 - The meeting database on your computer isn't encrypted. Use full-disk encryption and a strong password.
 - Phone Mirror over Wi-Fi is for networks you trust.
-- A build you make yourself isn't signed, so Windows or macOS may warn about it.
+- The Windows installer isn't signed yet, so Windows may warn about it.
 
 ## Report a problem
 
-Don't put the details of a security problem in a public issue. Open an [issue](https://github.com/emomo81/MocoCue-AI/issues) that says only that you want to report one privately, and wait for a reply.
+Email [emmanuelmomo81@gmail.com](mailto:emmanuelmomo81@gmail.com) with "Security" in the subject. Please don't post the details publicly before there is a fix.
 
 If the problem is also in the [original app](./about.md) or its servers, report it to its developer too.

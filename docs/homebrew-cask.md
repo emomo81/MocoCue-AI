@@ -57,7 +57,7 @@ The repo must be named `homebrew-tap` for `brew tap` to find it:
 
 ```bash
 gh repo create Natively-AI-assistant/homebrew-tap --public \
-  --description "Homebrew tap for Natively"
+  --description "Homebrew tap for MocoCue AI"
 
 git clone https://github.com/Natively-AI-assistant/homebrew-tap
 cd homebrew-tap
@@ -139,7 +139,7 @@ part that actually breaks.
 
 ## Why a tap and not `homebrew/cask` directly
 
-The core `homebrew/cask` repo has a notability gate. Natively clears it
+The core `homebrew/cask` repo has a notability gate. MocoCue AI clears it
 comfortably (2,564 stars, 588 forks against a 75-star / 30-fork threshold), and
 the app is Developer ID signed, notarized and stapled, which is the other thing
 core reviewers check. So a core submission is viable.
@@ -162,11 +162,11 @@ When you do submit to core, the same `natively.rb` is the PR — drop the
 
 `brew uninstall --cask natively` removes the app. `brew uninstall --zap` also
 removes user data. The paths are derived from Electron's `app.getName()`, which
-returns package.json's `name` (`natively`) — **not** the `Natively` product
+returns package.json's `name` (`natively`) — **not** the `MocoCue AI` product
 name — plus the `com.apple.corespeechd` app ID for the preference domain (that
 app ID is unchanged by the stealth revert). The userData profile is pinned to
-`Natively` and migrated back from the 2.9.x disguise name (see
-`electron/utils/migrateUserData.ts`), so both the `Natively` dir and the 2.9.x
+`MocoCue AI` and migrated back from the 2.9.x disguise name (see
+`electron/utils/migrateUserData.ts`), so both the `MocoCue AI` dir and the 2.9.x
 `corespeechd` dir are zapped. Verified against a real install:
 
 ```
@@ -196,7 +196,7 @@ They stay.
 
 The cask declares `auto_updates true` because signed builds carry
 `nativelySigned` and take the real `autoUpdater.quitAndInstall()` path. Homebrew
-therefore leaves the app alone on `brew upgrade` and lets Natively update
+therefore leaves the app alone on `brew upgrade` and lets MocoCue AI update
 itself; `brew upgrade --cask --greedy natively` forces it through Homebrew if a
 user prefers that. Without this stanza Homebrew and the in-app updater fight
 over the bundle.

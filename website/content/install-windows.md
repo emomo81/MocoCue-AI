@@ -1,6 +1,6 @@
 # Install on Windows
 
-MocoCue AI runs on Windows 10 and 11. Download the installer, or start it from the source code.
+MocoCue AI runs on Windows 10 and 11. Download the installer and follow these steps.
 
 ## What you need
 
@@ -13,25 +13,6 @@ MocoCue AI runs on Windows 10 and 11. Download the installer, or start it from t
 2. Open **MocoCue.AI-Setup-3.3.3.exe** from your **Downloads** folder.
 3. If Windows shows a warning, choose **More info**, then **Run anyway**. It appears because the installer isn't signed yet.
 4. Finish the installer, then open **MocoCue AI** from the Start menu.
-
-## Or start it from the source code
-
-You need [Node.js](https://nodejs.org), which also gives you the `npm` command, and a copy of the [MocoCue AI source code](https://github.com/emomo81/MocoCue-AI).
-
-1. Open PowerShell in the folder that holds the source code.
-2. The first time only, install the app's parts:
-
-```
-npm install
-```
-
-3. Start the app, and leave the window open while you use it:
-
-```
-npm run dev:agent
-```
-
-The first start can take a few minutes.
 
 ## Allow the microphone
 

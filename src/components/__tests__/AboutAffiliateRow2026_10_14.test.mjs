@@ -20,16 +20,15 @@ const I18N = read('../../i18n.tsx');
 
 describe('About: the MocoCue AI fork maintainer', () => {
     test('the fork and maintainer are identified without claiming upstream authorship', () => {
-        assert.match(ABOUT, /const REPO_URL = 'https:\/\/github\.com\/emomo81\/MocoCue-AI';/);
+        assert.doesNotMatch(ABOUT, /github\.com/);
         assert.match(RAW, /by Emmanuel G\. Momo · Mocodex Tech/);
         assert.match(ABOUT, /title="Emmanuel G\. Momo"/);
         assert.match(ABOUT, /t\('Maintainer'\)/);
         assert.match(RAW, /This project is based on Natively, originally developed by Natively AI Private Limited\./);
     });
 
-    test('GitHub, issues and LinkedIn open through the shared external-link path', () => {
-        assert.match(ABOUT, /actionButton\(t\('Star'\), REPO_URL,/);
-        assert.match(ABOUT, /actionButton\(t\('Report'\), `\$\{REPO_URL\}\/issues`,/);
+    test('Issues and LinkedIn open through the shared external-link path', () => {
+        assert.match(ABOUT, /actionButton\(t\('Report'\), ISSUES_URL,/);
         assert.match(ABOUT, /actionButton\(t\('Follow'\), LINKEDIN_URL,/);
         assert.match(ABOUT, /const actionButton = [\s\S]*?onClick=\{\(\) => openLink\(url\)\}/);
         assert.match(ABOUT, /const openLink = [\s\S]*?window\.electronAPI\.openExternal\(url\)/);
@@ -37,8 +36,8 @@ describe('About: the MocoCue AI fork maintainer', () => {
 
     test('the Website row appears only once the site has an https address', () => {
         assert.match(ABOUT, /WEBSITE_URL \? \[\{ title: t\('Website'\)[\s\S]*?actionButton\(t\('Visit'\), WEBSITE_URL,/);
-        const [, value] = live(read('../../config/website.ts')).match(/WEBSITE_URL: string \| null = (.+);/);
-        assert.match(value, /^(null|'https:\/\/[^'\/]+(\/[^'\/]+)*')$/);
+        const [, value] = live(read('../../config/website.ts')).match(/WEBSITE_URL: string = (.+);/);
+        assert.match(value, /^'https:\/\/[^'\/]+(\/[^'\/]+)*'$/);
     });
 
     test('the upstream creator identity and commercial links are not presented as the fork maintainer', () => {
@@ -50,7 +49,6 @@ describe('About: the MocoCue AI fork maintainer', () => {
     test('the new interface strings have translations where the other About rows do', () => {
         for (const key of [
             'Maintainer',
-            'Love MocoCue AI? Support the fork by starring the repo.',
             'Found a bug? Report it in the MocoCue AI fork.',
             'Follow Emmanuel’s work in data analytics and software development.',
             'A personal Mocodex Tech fork for reviewing meetings and practicing interviews.',

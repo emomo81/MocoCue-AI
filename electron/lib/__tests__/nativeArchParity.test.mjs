@@ -129,7 +129,7 @@ describe('nativeArch parity (cjs ↔ esm)', () => {
       assert.equal(c, e, 'packaged-mode fix messages must match');
       // Must NOT suggest a developer shell command.
       assert.ok(!c.includes('npm run rebuild:native'), 'must NOT suggest npm run rebuild:native to end-users');
-      assert.ok(c.includes('releases/latest'), 'must point users to the release page');
+      assert.ok(c.includes('mococue-ai.vercel.app/download/'), 'must point users to the download page');
     });
   });
 

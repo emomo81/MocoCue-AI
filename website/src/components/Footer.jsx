@@ -1,6 +1,5 @@
 import { Pill, DownloadPill } from './ui.jsx';
 import { ArrowRight, ArrowUpRight } from './icons.jsx';
-import { REPO_URL } from '../site.js';
 
 const COLS = [
   {
@@ -21,7 +20,7 @@ const COLS = [
       ['Companion Privacy', '/companion-privacy/'],
       ['Terms of Use', '/terms/'],
       ['Security', '/security/'],
-      ['License', `${REPO_URL}/blob/main/LICENSE`, true],
+      ['License', '/license/'],
     ],
   },
   {
@@ -29,7 +28,7 @@ const COLS = [
     links: [
       ['Get Help', '/contact/'],
       ['Troubleshooting', '/troubleshooting/'],
-      ['Report a Bug', `${REPO_URL}/issues`, true],
+      ['Report a Bug', '/contact/'],
       ['Changelog', '/changelog/'],
     ],
   },
@@ -38,7 +37,6 @@ const COLS = [
     links: [
       ['About', '/about/'],
       ['Support the Project', '/contribute/'],
-      ['GitHub', REPO_URL, true],
     ],
   },
 ];
@@ -127,7 +125,7 @@ export default function Footer() {
               <div className="ft-legal">
                 <p>This project is based on Natively, originally developed by Natively AI Private Limited.</p>
                 <p>
-                  <span className="ft-legal-long">Source-available under the Natively Personal Use Source License</span> · Made for Mac and Windows
+                  <span className="ft-legal-long">Licensed under the Natively Personal Use Source License</span> · Made for Mac and Windows
                 </p>
               </div>
             </div>

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n';
 import {
-    Github, Globe, Linkedin, Star, Bug,
+    Globe, Linkedin, Star, Bug,
     LayoutGrid, Search, FileText, PlayCircle,
     HardDrive, Sliders, Lock, ArrowRight, Check,
     FolderGit2, MonitorOff, SquareTerminal, KeyRound,
@@ -17,7 +17,7 @@ import appIconWin from '../assets/about/app-icon-win.webp';
 import { isMac, isWindows } from '../utils/platformUtils';
 import { getPlatformFacts } from '../lib/helpContent.mjs';
 import { APP_FEATURE_VERSION } from '../utils/appVersion';
-import { WEBSITE_URL } from '../config/website';
+import { ISSUES_URL, WEBSITE_URL } from '../config/website';
 import { LiquidGlassButton } from '../ui-components/LiquidGlassButton';
 import { LiquidGlassBadge } from '../ui-components/LiquidGlassBadge';
 import { SETTINGS_BTN, SettingsRow, SettingsSectionHeading } from './settings/SettingsRow';
@@ -131,11 +131,9 @@ const PRIVACY: AboutItem[] = [
     { title: 'Keys are encrypted', body: "In your OS secure storage.", Icon: Lock },
 ];
 
-const REPO_URL = 'https://github.com/emomo81/MocoCue-AI';
 const LINKEDIN_URL = 'https://www.linkedin.com/search/results/people/?keywords=Emmanuel%20G.%20Momo';
 
 const CREATOR_LINKS = [
-    { label: 'GitHub', url: REPO_URL, Icon: Github },
     { label: 'LinkedIn', url: LINKEDIN_URL, Icon: Linkedin },
 ];
 
@@ -324,9 +322,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
 
     const actions = [
         ...(WEBSITE_URL ? [{ title: t('Website'), body: t('Features, guides and downloads.'), action: actionButton(t('Visit'), WEBSITE_URL, Globe, 'group-hover:text-sky-600', false) }] : []),
-        { title: t('Star on GitHub'), body: t('Love MocoCue AI? Support the fork by starring the repo.'), action: actionButton(t('Star'), REPO_URL, Star, 'group-hover:text-[#E3B341]') },
         { title: t('LinkedIn'), body: t('Follow Emmanuel’s work in data analytics and software development.'), action: actionButton(t('Follow'), LINKEDIN_URL, Linkedin, 'group-hover:text-sky-600') },
-        { title: t('Report an Issue'), body: t('Found a bug? Report it in the MocoCue AI fork.'), action: actionButton(t('Report'), `${REPO_URL}/issues`, Bug, 'group-hover:text-red-500', false) },
+        { title: t('Report an Issue'), body: t('Found a bug? Report it in the MocoCue AI fork.'), action: actionButton(t('Report'), ISSUES_URL, Bug, 'group-hover:text-red-500', false) },
     ];
 
     // A row's glyph (neutral, the tile's own colour), and the button that takes

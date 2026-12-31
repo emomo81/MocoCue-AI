@@ -13,7 +13,7 @@ const LIBRARY = [
   ['Features', 'What it does during a conversation and afterwards.', [['AI meeting assistant', 'meeting-assistant'], ['Notepad', 'notepad'], ['Chat', 'chat'], ['Follow along on your phone', 'phone'], ['MocoCue AI Companion', 'companion']]],
   ['AI and privacy', 'Choose which AI you use, and see where your data goes.', [['Use your own AI key', 'ai-keys'], ['Run it with local models', 'local-ai'], ['Privacy policy', 'privacy'], ['Companion privacy policy', 'companion-privacy'], ['Security', 'security']]],
   ['Help', 'Common problems, and how to clear them.', [['Troubleshooting', 'troubleshooting'], ['Supported apps', 'supported-apps'], ['Get help', 'contact']]],
-  ['The project', 'Where MocoCue AI comes from, and how to take part.', [['About MocoCue AI', 'about'], ['Support the project', 'contribute'], ['Terms of use', 'terms'], ['Changelog', 'changelog']]],
+  ['The project', 'Where MocoCue AI comes from, and how to take part.', [['About MocoCue AI', 'about'], ['Support the project', 'contribute'], ['Terms of use', 'terms'], ['License', 'license'], ['Changelog', 'changelog']]],
 ];
 const ALL_PAGES = LIBRARY.flatMap(([, , links]) => links);
 

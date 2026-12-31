@@ -111,14 +111,14 @@ describe('nativeArch packaged resolution (v2.8.2 fix)', () => {
     const msg = cjs.buildFixCommand({ packaged: true, platform: 'darwin' });
     assert.ok(!msg.includes('npm run'), 'must NOT suggest npm scripts to end-users');
     assert.ok(!msg.includes('arch -'), 'must NOT suggest shell-arch wrappers');
-    assert.ok(msg.includes('releases/latest'), 'must point users to the release page');
+    assert.ok(msg.includes('mococue-ai.vercel.app/download/'), 'must point users to the download page');
     assert.ok(msg.includes('arm64'), 'must explain the two DMG flavors');
   });
 
   test('Packaged fix command on Windows is actionable and free of macOS wording', () => {
     const msg = cjs.buildFixCommand({ packaged: true, platform: 'win32' });
     assert.ok(!msg.includes('npm run'), 'must NOT suggest npm scripts to end-users');
-    assert.ok(msg.includes('releases/latest'), 'must point users to the release page');
+    assert.ok(msg.includes('mococue-ai.vercel.app/download/'), 'must point users to the download page');
     assert.ok(!/Mac|DMG|Apple Silicon/.test(msg), 'macOS wording must not leak into the Windows dialog');
   });
 
@@ -150,7 +150,7 @@ describe('nativeArch packaged resolution (v2.8.2 fix)', () => {
       assert.ok(result.mismatches.every((m) => m.actual === 'x64'), JSON.stringify(result.mismatches));
       assert.ok(result.mismatches.some((m) => m.path.includes('better-sqlite3')));
       assert.ok(result.mismatches.some((m) => m.path.includes('keytar')));
-      assert.ok(result.fix.includes('releases/latest'), 'fix message must be the packaged reinstall');
+      assert.ok(result.fix.includes('mococue-ai.vercel.app/download/'), 'fix message must be the packaged reinstall');
     } finally {
       rmSync(tmpResources, { recursive: true, force: true });
     }

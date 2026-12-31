@@ -21,8 +21,8 @@ const ICONS = {
 import Nav from '../components/Nav.jsx';
 import Footer from '../components/Footer.jsx';
 import { Pill } from '../components/ui.jsx';
-import { Download as DownloadIcon, GitHub, ArrowRight } from '../components/icons.jsx';
-import { DOWNLOADS, REPO_URL } from '../site.js';
+import { Download as DownloadIcon, ArrowRight } from '../components/icons.jsx';
+import { DOWNLOADS } from '../site.js';
 import '../styles/pages.css';
 
 function Taskbar() {
@@ -185,30 +185,27 @@ function NoPublicDownload({ mac }) {
         <header className="dl-head">
           <span className="dl-badge hero-in">
             <i aria-hidden="true" />
-            Source-available · No prebuilt installer
+            {mac ? 'Mac' : 'Windows'} · Not available yet
           </span>
           <h1 className="dl-title hero-in" style={{ '--i': 1 }}>
-            A personal project,
+            {mac ? 'The Mac version' : 'The Windows version'}
             <br />
-            <em>with no public download.</em>
+            <em>isn’t ready yet.</em>
           </h1>
           <p className="dl-lede hero-in" style={{ '--i': 2 }}>
-            MocoCue AI is made for personal use. There is no prebuilt installer to download yet — the full source code and setup guide are available below.
+            There is no installer for {mac ? 'macOS' : 'Windows'} to download yet.{DOWNLOADS[mac ? 'windows' : 'mac'] ? ` MocoCue AI is available for ${mac ? 'Windows' : 'Mac'} today.` : ''}
           </p>
           <div className="dl-actions hero-in" style={{ '--i': 3 }}>
-            <Pill href={REPO_URL} target="_blank" rel="noopener noreferrer" className="dl-cta" icon={<GitHub size={15} />}>
-              View on GitHub
-            </Pill>
-            <Pill href={guideHref} tone="paper" className="dl-cta-sec">
-              {guideLabel} <ArrowRight size={14} />
+            <Pill href="/docs/" className="dl-cta">
+              Read the docs <ArrowRight size={14} />
             </Pill>
           </div>
         </header>
         <section className="dl-options hero-in" style={{ '--i': 4 }} aria-label="Ways to get started">
           <a href={guideHref} className="dl-option-card">
-            <span className="dl-opt-k">01 · Recommended</span>
-            <h2>Build &amp; run from source</h2>
-            <p>Clone the repository and follow the step-by-step instructions for {mac ? 'macOS 12+' : 'Windows 10/11'}.</p>
+            <span className="dl-opt-k">01 · Status</span>
+            <h2>What to expect</h2>
+            <p>See what is planned for {mac ? 'macOS 12+' : 'Windows 10/11'}.</p>
             <span className="dl-opt-go">
               Open {guideLabel} <ArrowRight size={13} />
             </span>

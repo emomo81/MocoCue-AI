@@ -8,7 +8,7 @@ What changed in MocoCue AI, newest first.
 
 ### Added
 
-- A ready-built [Companion extension](./companion.md) to download. You no longer need to build it from the source code.
+- A ready-built [Companion extension](./companion.md) to download.
 
 ## Version 3.3.3
 
@@ -44,4 +44,4 @@ December 2026. The first version with a Windows installer.
 
 ## Before MocoCue AI
 
-Earlier changes, made in the original app, are in the [full history](https://github.com/emomo81/MocoCue-AI/blob/main/CHANGELOG.md).
+Earlier changes were made in the original app, Natively. See [About MocoCue AI](./about.md).

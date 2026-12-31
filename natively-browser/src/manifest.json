@@ -4,7 +4,7 @@
   "version": "1.3.3",
   "description": "MocoCue AI companion. Sends the active tab's content to your local MocoCue AI app when asked, and which meeting tab you're in.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6y7VtMGwcLZA/v9Dha3L53yLrRK2+qOyMJusiUWGF2j/oH6Jrkpqyh8K1QA2QD2VzTKN1llMj4mVcS1idr0nYmPQZtNTUU6f9SEjtjxC+hB6hei3itBk/JdbNEmTFSL1YiRcy4UeesXg3m8hL5tNFwuGuaTaHxsz8Y3y/3md2bcDA6xPVkJNsgm6rBsrrPwU2+J0BdOjLZfho+cIPy+GVeAA3TeYmM0C2HOTS9JkD+hYZsutD0bazqec8kGqWYfSrmwdHJZDDCNUJhqcV2VlDyeSvvYTbO1V1DgcDTMOXetJGy6VTCiRta9fotYPP6NwYVNNdy5BApbfoNbQc1BssQIDAQAB",
-  "homepage_url": "https://github.com/emomo81/MocoCue-AI",
+  "homepage_url": "https://mococue-ai.vercel.app",
   "minimum_chrome_version": "114",
   "permissions": ["activeTab", "scripting", "storage", "alarms", "tabs", "offscreen"],
   "host_permissions": ["http://127.0.0.1/*", "http://localhost/*", "ws://127.0.0.1/*"],

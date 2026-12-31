@@ -52,7 +52,7 @@ if (forDownload) {
 This project is based on Natively, originally developed by Natively AI Private Limited.
 MocoCue AI is not an official Natively product.
 
-Source code: https://github.com/emomo81/MocoCue-AI
+Website: https://mococue-ai.vercel.app
 
 Includes Mozilla Readability, Copyright (c) 2010 Arc90 Inc, under the Apache
 License 2.0. See LICENSE-readability.txt.

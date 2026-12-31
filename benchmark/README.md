@@ -1,6 +1,6 @@
-# Natively summary-model benchmark (2026-09-16/17)
+# MocoCue AI summary-model benchmark (2026-09-16/17)
 
-Compares DeepSeek V4.1 Flash (current Natively config and a thinking-on diagnostic) with GPT-5.6 Luna at reasoning effort max, medium, low and none. Every configuration runs through **Natively's real post-meeting summary pipeline**: the production `electron/` meeting-notes V3 code and an unmodified local `natively-api`.
+Compares DeepSeek V4.1 Flash (current MocoCue AI config and a thinking-on diagnostic) with GPT-5.6 Luna at reasoning effort max, medium, low and none. Every configuration runs through **MocoCue AI's real post-meeting summary pipeline**: the production `electron/` meeting-notes V3 code and an unmodified local `natively-api`.
 
 **Read first:** [`reports/REPORT.md`](reports/REPORT.md) · blind human review: [`reports/HUMAN_REVIEW_INDEX.md`](reports/HUMAN_REVIEW_INDEX.md)
 
@@ -13,7 +13,7 @@ Compares DeepSeek V4.1 Flash (current Natively config and a thinking-on diagnost
 
 ## How it works (one run)
 ```
-transcripts/<ID>.segments.json         (Natively TranscriptSegment[])
+transcripts/<ID>.segments.json         (MocoCue AI TranscriptSegment[])
   → harness/run-pipeline.cjs            (Electron-as-Node; replicates MeetingPersistence.processAndSaveMeeting V3 branch)
       MeetingContextAssembler → ChunkSummaryGenerator/generateStructured → Reducer → Validator
       → SummaryPolisher ×2 → FollowUpDraftGenerator → generateTitleFromSummaryWithSource → buildPostCallEnhancements
@@ -48,7 +48,7 @@ Keys are read from the existing `.env` files and never printed or written. `nati
 |---|---|
 | `config.json` | configurations, pricing (with sources), production deadlines, deadline overrides |
 | `manifest.json` | corpus metadata (source, duration, words, token estimate, transcript method, preprocessing) |
-| `transcripts/` | `CORPUS_SPEC.md`; `src/*.txt` authored/caption transcripts; `*.segments.json` Natively segments |
+| `transcripts/` | `CORPUS_SPEC.md`; `src/*.txt` authored/caption transcripts; `*.segments.json` MocoCue AI segments |
 | `references/` | gold fact sheets (facts, corrections, non-decisions, distractors) |
 | `outputs/` | full pipeline results per run (summary object, per-call timings, gzip raw visible model output, events) |
 | `evaluations/` | blind judge JSON per run |
