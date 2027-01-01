@@ -24,7 +24,7 @@ MocoCue AI connects to services it doesn't run. Your agreement for each one is w
 
 ### The paid service
 
-The plans, trial, API key and checkout inside the app are run by another company, not by MocoCue AI. Before you start a trial or buy a plan, read [its terms](https://mococue-ai.vercel.app/termsandconditions), its [API terms](https://mococue-ai.vercel.app/mococueapi/t&c) and its [refund policy](https://mococue-ai.vercel.app/refundpolicy). MocoCue AI can't refund a purchase.
+The plans, trial, API key and checkout inside the app are run by another company, not by MocoCue AI. Before you start a trial or buy a plan, read [its terms](https://mococue-ai.vercel.app/termsandconditions/), its [API terms](https://mococue-ai.vercel.app/termsandconditions/#4-mococue-api-service) and its [refund policy](https://mococue-ai.vercel.app/refundpolicy/). MocoCue AI can't refund a purchase.
 
 ## No warranty
 

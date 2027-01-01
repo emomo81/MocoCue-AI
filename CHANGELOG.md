@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.4.0] - 2026-12-31
+
+The 3.3.x name is gone: the app, the extension, the license and the legal pages say MocoCue AI only, and every file, stored key and identifier was renamed with it.
+
+### Changed
+
+* **Old brand removed everywhere** — UI copy, comments, docs, release notes, license name and website pages; the Companion folder, icon set, installer, database file, environment variables and settings keys were renamed.
+* **Free testing credit for new installs** — an empty profile is seeded with a pre-configured Arena provider (OpenAI-compatible) sharing a small test credit, set as the Active Model; existing installs are untouched. Longer use: WhatsApp +250 792 951 752.
+* **Legal pages on the site** — Terms & Conditions and Refund Policy are published at `/termsandconditions/` and `/refundpolicy/`; the site footer and Terms of use link to them.
+
+### Fixed
+
+* **Upgrades keep their data** — an existing 3.3.3 profile is adopted on first launch: the database (and its WAL sidecars), the donation store, `settings.json` keys, encrypted credential keys and the stored provider id, plus the renderer's localStorage keys.
+
 ## [3.3.2] - 2026-12-19
 
 Answers that wait for the question: Auto Answer that decides first on a sharper model, earlier answers that stay, your own AI first, and WeChat Pay in China. Full notes: [v3.3.2](https://www.google.com/search?q=docs/releases/v3.3.2.md).

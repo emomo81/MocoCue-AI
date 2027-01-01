@@ -7,6 +7,6 @@
  * works), not a link to a page.
  */
 export const DOWNLOADS = {
-  windows: 'https://github.com/emomo81/MocoCue-AI/releases/download/v3.3.3/MocoCue.AI-Setup-3.3.3.exe',
+  windows: 'https://github.com/emomo81/MocoCue-AI/releases/download/v3.4.0/MocoCue.AI-Setup-3.4.0.exe',
   mac: null,
 };

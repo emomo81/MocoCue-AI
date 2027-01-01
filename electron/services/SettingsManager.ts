@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import fs from 'fs';
 import path from 'path';
+import { adoptLegacyBrandKeys } from '../utils/legacyBrandMigration';
 
 export interface AppSettings {
     /** The Pro mode a Pro pack's provider rule switched off (2026-11-16): put
@@ -744,6 +745,13 @@ export class SettingsManager {
     // Normalize legacy screen-understanding mode values written by older builds.
     // Runs once on load; rewrites settings.json if any migration was applied.
     private migrateLegacySettings(): void {
+        // 3.4.0 renamed stored keys and ids that carried the old brand
+        // ("natively..." → "mocoCue..." / "mococue..."). Adopt what an older
+        // settings.json holds under the old names, once.
+        if (adoptLegacyBrandKeys(this.settings as unknown as Record<string, unknown>)) {
+            console.warn('[SettingsManager] Adopted settings stored under the old brand names');
+            this.saveSettings();
+        }
         const raw = this.settings.screenUnderstandingMode as unknown as string | undefined;
         if (!raw) return;
         if ((VALID_SCREEN_UNDERSTANDING_MODES as readonly string[]).includes(raw)) return;

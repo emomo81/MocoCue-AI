@@ -28,6 +28,19 @@
 </head>
 
 <body style="background-color: #000000; margin: 0; overflow: hidden;">
+  <!-- 3.4.0 renamed localStorage keys that carried the old brand ("natively…"
+       → "mococue…"). Copy an older install's value onto the new key once. -->
+  <script>
+    try {
+      var ls = window.localStorage, keys = [];
+      for (var i = 0; i < ls.length; i++) keys.push(ls.key(i));
+      keys.forEach(function (k) {
+        if (!k || (k.indexOf('mococue') !== 0 && k.indexOf('mocoCue') !== 0)) return;
+        var old = 'natively' + k.slice(7);
+        if (ls.getItem(k) === null && ls.getItem(old) !== null) ls.setItem(k, ls.getItem(old));
+      });
+    } catch(e) {}
+  </script>
   <!-- Synchronously apply cached theme before any render — prevents flash/mixed theme -->
   <script>
     try {

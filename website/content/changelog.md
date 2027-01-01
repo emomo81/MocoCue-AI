@@ -2,6 +2,23 @@
 
 What changed in MocoCue AI, newest first.
 
+## Version 3.4.0
+
+31 December 2026. If you have 3.3.3, [download the new installer](https://mococue-ai.vercel.app/download/?os=windows). The app doesn't update itself.
+
+### Changed
+
+- The app, the Companion extension, the license and the legal pages carry the MocoCue AI name only; the old name is gone from every screen, file and address.
+
+### Added
+
+- [Terms & Conditions](./termsandconditions.md) and [Refund Policy](./refundpolicy.md) pages on the site.
+- A free testing credit on Arena for new installs, so the first answer works before you add a key. For longer use, [message the maintainer on WhatsApp](https://wa.me/250792951752).
+
+### Kept on upgrade
+
+- Your meetings, settings, saved API keys and extension pairing carry over from 3.3.3.
+
 ## Companion 1.3.3
 
 28 December 2026.

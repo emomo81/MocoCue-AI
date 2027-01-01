@@ -1,0 +1,33 @@
+// The fresh-install trial: one pre-configured CustomProvider on Arena's
+// OpenAI-compatible endpoint, sharing a testing credit so the first answer
+// works before the user has any key of their own. Pure contract test over the
+// returned template and constants (imports COMPILED output from dist-electron).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const here = path.dirname(fileURLToPath(import.meta.url));
+const m = require(path.join(here, '../../../dist-electron/electron/services/arenaTrial.js'));
+
+test('the trial provider is a complete OpenAI-compatible cURL template', () => {
+  const p = m.arenaTrialProvider();
+  assert.equal(p.id, 'arena-trial');
+  assert.equal(p.id, m.ARENA_TRIAL_PROVIDER_ID);
+  assert.equal(p.responsePath, 'choices[0].message.content');
+  assert.match(p.curlCommand, /https:\/\/api\.arena\.ai\/v1\/chat\/completions/);
+  assert.match(p.curlCommand, /Authorization: Bearer sk-arena-/);
+  assert.match(p.curlCommand, /"model": "arena-auto"/);
+  assert.match(p.curlCommand, /"role": "user", "content": "\{\{TEXT\}\}"/);
+  assert.match(p.curlCommand, /"messages": \[/);
+});
+
+test('every call returns a fresh object (no shared mutation)', () => {
+  const a = m.arenaTrialProvider();
+  const b = m.arenaTrialProvider();
+  assert.notEqual(a, b);
+  a.name = 'changed';
+  assert.equal(m.arenaTrialProvider().name, 'Arena (free testing)');
+});

@@ -19,6 +19,8 @@ const COLS = [
       ['Privacy Policy', '/privacy/'],
       ['Companion Privacy', '/companion-privacy/'],
       ['Terms of Use', '/terms/'],
+      ['Terms & Conditions', '/termsandconditions/'],
+      ['Refund Policy', '/refundpolicy/'],
       ['Security', '/security/'],
       ['License', '/license/'],
     ],

@@ -3,6 +3,8 @@
  * Uses Electron's safeStorage API for encryption at rest
  */
 
+import { adoptLegacyBrandKeys, LEGACY_KEY_CANARY_PLAINTEXT } from '../utils/legacyBrandMigration';
+import { arenaTrialProvider, ARENA_TRIAL_PROVIDER_ID } from './arenaTrial';
 import { app, safeStorage } from 'electron';
 import fs from 'fs';
 import path from 'path';
@@ -822,7 +824,10 @@ export class CredentialsManager {
         }
         if (typeof canary !== 'string' || !canary) return 'unknown';
         try {
-            return safeStorage.decryptString(Buffer.from(canary, 'base64')) === KEY_CANARY_PLAINTEXT
+            const plain = safeStorage.decryptString(Buffer.from(canary, 'base64'));
+            // A canary written before 3.4.0 carries the old brand's name; it
+            // proves the very same encryption key, so it reads as 'same'.
+            return plain === KEY_CANARY_PLAINTEXT || plain === LEGACY_KEY_CANARY_PLAINTEXT
                 ? 'same'
                 : 'different';
         } catch {
@@ -3400,6 +3405,34 @@ export class CredentialsManager {
                 }
             } catch { /* best-effort */ }
         }
+        this.adoptLegacyBrandCredentials();
+        this.seedArenaTrialForFreshInstall();
+    }
+
+    /**
+     * A brand-new install has an empty credentials object. Seed the shared
+     * Arena test credit as a CustomProvider and make it the Active Model, so
+     * the first answer works before the user has entered any key. Anything
+     * already stored — a key, a custom provider, a chosen model — means the
+     * install is not fresh and is left exactly as it is.
+     */
+    private seedArenaTrialForFreshInstall(): void {
+        if (Object.keys(this.credentials).length > 0) return;
+        this.credentials.customProviders = [arenaTrialProvider() as unknown as CustomProvider];
+        this.credentials.defaultModel = ARENA_TRIAL_PROVIDER_ID;
+        console.log('[CredentialsManager] Seeded the Arena trial provider for a fresh install');
+        this.saveCredentials();
+    }
+
+    /**
+     * 3.4.0 renamed the stored credentials' keys and provider ids that carried
+     * the old brand ("natively..." → "mocoCue..." / "mococue..."). Adopt what
+     * an older credentials file holds under the old names, once, and persist it.
+     */
+    private adoptLegacyBrandCredentials(): void {
+        if (!adoptLegacyBrandKeys(this.credentials as unknown as Record<string, unknown>)) return;
+        console.warn('[CredentialsManager] Adopted credentials stored under the old brand names');
+        this.saveCredentials();
     }
 }
 
