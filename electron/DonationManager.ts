@@ -24,8 +24,11 @@ export class DonationManager {
                 lastShownAt: null,
                 lifetimeShows: 0
             },
-            // Encryption in v8 worked fine, keeping it for "obvious tampering" protection
-            encryptionKey: 'mococue-secure-storage-key'
+            // Encryption in v8 worked fine, keeping it for "obvious tampering" protection.
+            // The key string predates 3.4.0 on purpose: electron-store derives the
+            // file's cipher from it, so renaming it made an existing install's
+            // encrypted store unreadable ("Unexpected token" on every read).
+            encryptionKey: 'natively-secure-storage-key'
         });
     }
 

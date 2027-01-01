@@ -10754,8 +10754,17 @@ let isMultimodal = !!(imagePaths?.length);
     const textClaude = this.modelVersionManager.getTextTieredModels(TextModelFamily.CLAUDE).tier1;
     const textGroq = this.modelVersionManager.getTextTieredModels(TextModelFamily.GROQ).tier1;
 
+    // A custom provider (a cURL/OpenAI-compatible one — the Arena trial a
+    // fresh install starts on is one) is a first-class rung on THIS generator
+    // too. It used to be ignored here, so an Active Model that was a custom
+    // provider silently fell back to Codex/Gemini under the RAG path.
+    const customRung = this.customProvider && !this.isProviderDisabled('custom') && !this.isProviderDisabled(this.customProvider.id)
+      ? { name: `Custom (${this.customProvider.name})`, execute: () => this.streamWithCustom(message, context, imagePaths, openaiSystemPrompt, abortSignal) }
+      : null;
+
     if (isMultimodal) {
       // MULTIMODAL PROVIDER ORDER: [MocoCue AI] -> Codex CLI -> OpenAI -> Gemini Flash-Lite -> Gemini Flash -> Claude -> Gemini Pro -> Groq Scout 4
+      if (customRung) providers.push(customRung);
       if (this.hasMocoCue()) {
         providers.push({ name: 'MocoCue AI API', execute: () => this.streamWithMocoCue(userContent, openaiSystemPrompt, imagePaths, abortSignal) });
       }
@@ -10787,6 +10796,7 @@ let isMultimodal = !!(imagePaths?.length);
       // rate-limit that 413s on context-heavy prompts (e.g. a full meeting
       // summary + transcript shovelled into the fallback Gemini call).
       // Gemini cascade handles the same prompts at much higher quotas.
+      if (customRung) providers.push(customRung);
       if (this.hasMocoCue()) {
         providers.push({ name: 'MocoCue AI API', execute: () => this.streamWithMocoCue(userContent, openaiSystemPrompt, undefined, abortSignal) });
       }
@@ -10847,7 +10857,8 @@ let isMultimodal = !!(imagePaths?.length);
     // Ensure the model the user selected handles the request first
     // before falling back to others.
     // ============================================================
-    const currentFamilyLabel = this.currentModelId === 'mococue' ? 'MocoCue AI'
+    const currentFamilyLabel = this.customProvider && this.currentModelId === this.customProvider.id ? 'Custom ('
+      : this.currentModelId === 'mococue' ? 'MocoCue AI'
       : this.isClaudeModel(this.currentModelId) ? 'Claude'
         : this.isOpenAiModel(this.currentModelId) ? 'OpenAI'
           : this.isGroqModel(this.currentModelId) ? 'Groq'
