@@ -1707,7 +1707,7 @@ export const PT_GENERATED: Record<string, string> = {
     "Instructions the chat follows, and what MocoCue AI remembers.": "Instruções que o chat segue e o que o MocoCue AI lembra.",
     "MocoCue AI needs permissions, a speech provider and an AI model.": "O MocoCue AI precisa de permissões, um provedor de fala e um modelo de IA.",
     "Watch the full setup & demo": "Assista à configuração completa e à demonstração",
-    "Video · 9 min. Opens on YouTube.": "Vídeo · 9 min. Abre no YouTube.",
+    "Video · 2 min. Opens in your browser.": "Vídeo · 2 min. Abre no navegador.",
     "Watch": "Assistir",
     "Start": "Iniciar",
     "Ready for your first meeting": "Pronto para a sua primeira reunião",

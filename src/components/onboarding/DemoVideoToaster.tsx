@@ -1,6 +1,7 @@
 // src/components/onboarding/DemoVideoToaster.tsx
 //
-// "Watch the full setup & demo" card: the 9-minute film on YouTube.
+// "Watch the full setup & demo" card: the 2-minute guide video
+// on the website's demo page.
 //
 // An onboarding card (src/lib/cards/cardPolicy.mjs): the orchestrator raises it
 // after the Plans card (stageCatalog.ts) and the card ledger decides when it
@@ -9,7 +10,7 @@
 //
 // The film opens in the browser (electronAPI.openExternal, https on macOS and
 // Windows alike), never inside the app. The thumbnail ships with the app, so
-// nothing loads from YouTube until the user asks.
+// nothing loads from the website until the user asks.
 //
 // The review card's size and build (ReviewModal): it pours out of the bottom
 // of the window (GenieModal), 600 × 420, the words on a flat ground on the
@@ -20,11 +21,10 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { X, ArrowRight, Play } from 'lucide-react';
 import { useResolvedTheme } from '../../hooks/useResolvedTheme';
 import { GenieModal } from '../ui/GenieModal';
-// The YouTube thumbnail recomposed for this portrait panel (232 × 458, drawn at
-// 3×). Source: mococue-launch/films6/thumb/launcher-card.html, the same
-// world as the video's own thumbnail (yt-final.html), so the link feels continuous.
+// The guide video's opening recomposed for this portrait panel (232 × 458, drawn
+// at 3×), so the link feels continuous.
 import demoVideoCardArt from '../../assets/demo-video-card.jpg';
-import { DEMO_VIDEO_URL } from '../../lib/demoVideo';
+import { GUIDE_VIDEO_URL } from '../../lib/demoVideo';
 
 const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif';
 
@@ -103,7 +103,7 @@ export const DemoVideoToaster: React.FC<Props> = ({ isOpen, onDismiss }) => {
     setOpenFailed(false);
     let opened = false;
     try {
-      opened = (await window.electronAPI?.openExternal?.(DEMO_VIDEO_URL))?.ok === true;
+      opened = (await window.electronAPI?.openExternal?.(GUIDE_VIDEO_URL))?.ok === true;
     } catch (e) {
       console.warn('[DemoVideoToaster] openExternal failed:', e);
     }
@@ -168,7 +168,7 @@ export const DemoVideoToaster: React.FC<Props> = ({ isOpen, onDismiss }) => {
           <motion.div variants={item} style={{
             fontSize: '12px', fontWeight: 500, letterSpacing: '-0.005em', color: INK.quiet, margin: '0 0 22px',
           }}>
-            MocoCue AI in 9 minutes
+            MocoCue AI in 2 minutes
           </motion.div>
 
           <motion.h2 variants={item} id="demo-toast-title" style={{
@@ -231,7 +231,7 @@ export const DemoVideoToaster: React.FC<Props> = ({ isOpen, onDismiss }) => {
                   + ` color ${ctaDur}ms ${EASE_CSS}, opacity 200ms ${EASE_CSS}, transform 120ms ${EASE_CSS}`,
               }}
             >
-              <span>{opening ? 'Opening YouTube' : 'Watch on YouTube'}</span>
+              <span>{opening ? 'Opening browser' : 'Watch the video'}</span>
               <ArrowRight size={14} strokeWidth={1.9} aria-hidden style={{
                 flex: 'none',
                 transform: ctaActive && !reduced ? 'translateX(3px)' : 'translateX(0)',
@@ -267,7 +267,7 @@ export const DemoVideoToaster: React.FC<Props> = ({ isOpen, onDismiss }) => {
               type="button"
               onClick={handleWatch}
               disabled={opening}
-              aria-label="Watch the full setup & demo on YouTube"
+              aria-label="Watch the full setup & demo in your browser"
               onPointerEnter={e => { if (!reduced && e.pointerType === 'mouse') setPlateHover(true); }}
               onPointerLeave={() => setPlateHover(false)}
               style={{
@@ -282,8 +282,8 @@ export const DemoVideoToaster: React.FC<Props> = ({ isOpen, onDismiss }) => {
                 transformOrigin: '50% 40%',
                 transition: reduced ? undefined : `transform ${plateHover ? PLATE_ZOOM_IN : PLATE_ZOOM_OUT}ms ${EASE_CSS}`,
               }} />
-              {/* Play, in the corner over the sweater: clear of the face and
-                  the hand, which carry the picture. */}
+              {/* Play, in the corner clear of the words and the
+                  logo, which carry the picture. */}
               <span aria-hidden style={{
                 position: 'absolute', right: '14px', bottom: '14px',
                 width: '44px', height: '44px', borderRadius: '999px',

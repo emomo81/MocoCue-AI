@@ -10,7 +10,7 @@ import { ISSUES_URL, LATEST_RELEASE_URL, WEBSITE_URL, pageUrl } from '../../conf
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
-const PAGES = ['companion', 'contact', 'contribute', 'privacy', 'supported-apps', 'terms'];
+const PAGES = ['companion', 'contact', 'contribute', 'demo', 'privacy', 'supported-apps', 'terms'];
 const slug = (h) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 describe('pageUrl', () => {
@@ -45,6 +45,12 @@ describe('the pages', () => {
         assert.ok(fs.existsSync(path.resolve(dir, target)), `${file} -> ${target}`);
       }
     }
+  });
+  test('the Watch links open the demo page, which plays the guide video', () => {
+    assert.match(read('src', 'lib', 'demoVideo.ts'), /GUIDE_VIDEO_URL = pageUrl\('demo'\)/);
+    for (const p of [['src', 'components', 'onboarding', 'WelcomeScreen.tsx'], ['src', 'components', 'onboarding', 'DemoVideoToaster.tsx']]) assert.ok(read(...p).includes('GUIDE_VIDEO_URL'), p.join('/'));
+    assert.match(read('website', 'content', 'demo.md'), /^\[Watch: [^\]]+\]\(\.\.\/public\/demo\/guide\.mp4\)\r?$/m);
+    assert.ok(fs.existsSync(path.join(root, 'website', 'public', 'demo', 'guide.jpg')), 'the poster');
   });
   test("the API settings link lands on the section about MocoCue AI's service", () => {
     const section = /pageUrl\('terms', '([^']+)'\)/.exec(read('src', 'components', 'settings', 'MocoCueApiSettings.tsx'))[1];

@@ -37,7 +37,7 @@ const ROWS: Record<string, Row> = {
     'Tus 30 minutos gratis empiezan con tu primera reunión. Sin tarjeta.',
     'Seus 30 minutos grátis começam com a sua primeira reunião. Sem precisar de cartão.',
   ],
-  'Watch a 9-minute demo': ['Смотреть 9-минутное демо', '观看 9 分钟演示', '9 分のデモを見る', 'Ver una demo de 9 minutos', 'Assistir a uma demonstração de 9 minutos'],
+  'Watch a 2-minute demo': ['Смотреть 2-минутное демо', '观看 2 分钟演示', '2 分のデモを見る', 'Ver una demo de 2 minutos', 'Assistir a uma demonstração de 2 minutos'],
   'By continuing, you agree to our {terms} and {privacy}.': [
     'Продолжая, вы принимаете наши {terms} и {privacy}.',
     '继续即表示你同意我们的{terms}和{privacy}。',

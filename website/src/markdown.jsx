@@ -47,7 +47,7 @@ export function parse(source) {
     else if (/^\d+\. /.test(line)) {
       blocks.push({ type: 'ol', start: parseInt(line, 10), items: take((l) => /^\d+\. /.test(l)).map((l) => l.replace(/^\d+\. /, '')) });
     } else {
-      const video = /^\[Watch: ([^\]]+)\]\(([^)]+\.webm)\)$/.exec(line);
+      const video = /^\[Watch: ([^\]]+)\]\(([^)]+\.(?:webm|mp4))\)$/.exec(line);
       if (video) { blocks.push({ type: 'video', label: video[1], src: siteHref(video[2]) }); i++; }
       else { blocks.push({ type: 'p', text: line }); i++; }
     }
@@ -63,7 +63,10 @@ export function Block({ block: b }) {
     case 'note': return <aside className="art-note"><Inline text={b.text} /></aside>;
     case 'ul': return <ul>{b.items.map((t) => <li key={t}><Inline text={t} /></li>)}</ul>;
     case 'ol': return <ol start={b.start}>{b.items.map((t) => <li key={t}><Inline text={t} /></li>)}</ol>;
-    case 'video': return <video controls muted loop playsInline preload="metadata" src={b.src} aria-label={b.label} />;
+    // An .mp4 is a film with sound, and has a poster beside it; a .webm is a short silent loop.
+    case 'video': return b.src.endsWith('.mp4')
+      ? <video controls playsInline preload="metadata" src={b.src} poster={b.src.replace(/\.mp4$/, '.jpg')} aria-label={b.label} />
+      : <video controls muted loop playsInline preload="metadata" src={b.src} aria-label={b.label} />;
     case 'table':
       return (
         <div className="art-table" tabIndex={0} role="region" aria-label="Table">

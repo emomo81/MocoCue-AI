@@ -1,6 +1,10 @@
 # See it in action
 
-Short recordings of MocoCue AI itself, without sound.
+A two-minute guide from install to your first meeting notes, then short recordings of single features.
+
+[Watch: how to use MocoCue AI, from install to your first meeting notes](../public/demo/guide.mp4)
+
+The short recordings below have no sound.
 
 ## Choose an AI model
 

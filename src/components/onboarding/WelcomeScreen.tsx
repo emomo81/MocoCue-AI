@@ -17,7 +17,7 @@ import mocoCueMark from '../../assets/logo.webp';
 import { useT } from '../../i18n';
 import { useWelcomeTheme, useRise, LavenderButton } from './welcomeShared';
 import { fillText } from './i18nText';
-import { DEMO_VIDEO_URL, openDemoVideo } from '../../lib/demoVideo';
+import { GUIDE_VIDEO_URL, openDemoVideo } from '../../lib/demoVideo';
 import { pageUrl } from '../../config/website';
 
 const TERMS_URL = pageUrl('terms');
@@ -67,11 +67,11 @@ export const WelcomeLeft: React.FC<Props> = ({ onGetStarted }) => {
           </motion.div>
           {/* For someone who would rather watch first. A quiet text link, not a
               second button, so Get started stays the one thing to press. */}
-          <motion.a {...rise(0.34)} href={DEMO_VIDEO_URL} onClick={(e) => { e.preventDefault(); void openDemoVideo(); }}
+          <motion.a {...rise(0.34)} href={GUIDE_VIDEO_URL} onClick={(e) => { e.preventDefault(); void openDemoVideo(); }}
             className="inline-flex items-center underline-offset-2 hover:underline"
             style={{ gap: 6, fontSize: 13, fontWeight: 500, letterSpacing: '-0.005em', color: t.body }}>
             <Play size={12} strokeWidth={2.25} aria-hidden />
-            {tr('Watch a 9-minute demo')}
+            {tr('Watch a 2-minute demo')}
           </motion.a>
         </div>
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: t.faint }}>

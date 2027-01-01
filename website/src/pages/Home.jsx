@@ -111,6 +111,9 @@ function Hero() {
             </p>
             <div className="hero-in hero-ctas" style={{ '--i': 3 }}>
               <GetWindows id="hero-download" />
+              <Pill href="/demo/" tone="paper" className="hero-cta">
+                Watch the demo
+              </Pill>
               <Pill href="/docs/" tone="paper" className="hero-cta">
                 Read the docs
               </Pill>
