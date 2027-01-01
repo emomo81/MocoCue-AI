@@ -15,7 +15,7 @@ const ICONS = {
   mail: icon('#1677d2', "<path d='M5 7h10v6H5z' fill='#fff'/><path d='m5 7 5 4 5-4' fill='none' stroke='#1677d2'/>"),
   files: icon('#f3c94b'),
   settings: icon('#7c7c7c', "<circle cx='10' cy='10' r='3' fill='none' stroke='#fff' stroke-width='1.6'/>"),
-  moco: icon('#9c6ff3', "<path d='M6 14V7l4 4.5L14 7v7' fill='none' stroke='#fff' stroke-width='1.8' stroke-linejoin='round'/>"),
+  moco: icon('#378cfe', "<path d='M6 14V7l4 4.5L14 7v7' fill='none' stroke='#fff' stroke-width='1.8' stroke-linejoin='round'/>"),
   note: icon('#d9d9d9', "<path d='M6 7h8M6 10h8M6 13h5' stroke='#777' stroke-width='1.2'/>"),
 };
 import Nav from '../components/Nav.jsx';

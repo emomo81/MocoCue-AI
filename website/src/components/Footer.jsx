@@ -48,17 +48,17 @@ function FooterArt() {
     <svg className="footer-art-svg" viewBox="0 0 1552 566" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="fa-word" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#cbb8f7" />
-          <stop offset="0.55" stopColor="#a58af0" />
-          <stop offset="1" stopColor="#8f74e6" />
+          <stop offset="0" stopColor="#9fc7fe" />
+          <stop offset="0.55" stopColor="#5f9ff8" />
+          <stop offset="1" stopColor="#418aed" />
         </linearGradient>
         <linearGradient id="fa-ridge" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#b39cf3" />
-          <stop offset="1" stopColor="#efe9fb" stopOpacity="0" />
+          <stop offset="0" stopColor="#78affb" />
+          <stop offset="1" stopColor="#e2eefe" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="fa-ridge2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d7c9fa" />
-          <stop offset="1" stopColor="#f3effc" stopOpacity="0" />
+          <stop offset="0" stopColor="#b6d4ff" />
+          <stop offset="1" stopColor="#eaf2fe" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d="M0 400 L180 330 L320 372 L470 290 L600 350 L760 262 L900 330 L1040 250 L1200 318 L1350 240 L1552 300 V566 H0Z" fill="url(#fa-ridge2)" opacity="0.8" />

@@ -142,7 +142,7 @@ export function GlobeCanvas() {
         const z2 = y * st + z1 * ct;
         if (z2 < 0) continue;
         ctx.globalAlpha = 0.18 + z2 * 0.5;
-        ctx.fillStyle = '#9c86e8';
+        ctx.fillStyle = '#5c99ef';
         ctx.beginPath();
         ctx.arc(cx + x1 * R, cy - y2 * R, (1.1 + z2 * 1.3) * dpr, 0, Math.PI * 2);
         ctx.fill();
@@ -154,7 +154,7 @@ export function GlobeCanvas() {
         const z2 = y * st + z1 * ct;
         if (z2 < 0.1) continue;
         ctx.globalAlpha = 0.9;
-        ctx.fillStyle = '#7650d9';
+        ctx.fillStyle = '#026bde';
         ctx.beginPath();
         ctx.arc(cx + x1 * R, cy - y2 * R, 3.2 * dpr, 0, Math.PI * 2);
         ctx.fill();

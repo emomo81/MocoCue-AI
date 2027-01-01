@@ -27,7 +27,7 @@ export function WaveLines() {
         key={i}
         d={`M-40 ${y + 120} C 220 ${y - a}, 420 ${y + a * 1.4}, 720 ${y + 30} S 1180 ${y - a * 1.2}, 1480 ${y + 60}`}
         fill="none"
-        stroke={i % 3 === 0 ? '#b9a1f6' : '#d3c5f8'}
+        stroke={i % 3 === 0 ? '#7fb4fe' : '#b1d1fd'}
         strokeWidth="0.9"
         opacity={0.35 + (i % 5) * 0.08}
       />

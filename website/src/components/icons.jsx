@@ -153,7 +153,7 @@ export const Key = ({ size = 12 }) => (
 );
 
 /* MocoCue mark: an "M" in a soft circle, used inside the overlay demo. */
-export const MocoMark = ({ size = 28, color = '#B0ABBB' }) => (
+export const MocoMark = ({ size = 28, color = '#a5afbd' }) => (
   <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
     <circle cx="14" cy="14" r="12.3" fill="none" stroke={color} strokeWidth="2.6" />
     <path d="M8.6 19.5V9.2l5.4 6.2 5.4-6.2v10.3" fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />

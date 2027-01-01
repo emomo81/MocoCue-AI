@@ -14,14 +14,14 @@ function Mountains() {
     <svg className="hero-peaks" viewBox="0 0 1981 794" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
         <linearGradient id="pk-back" x1="0" y1="0.35" x2="0" y2="1">
-          <stop offset="0" stopColor="#9b80ee" />
-          <stop offset="0.45" stopColor="#c3b0f6" />
+          <stop offset="0" stopColor="#5096f6" />
+          <stop offset="0.45" stopColor="#94bffd" />
           <stop offset="1" stopColor="#ffffff" />
         </linearGradient>
         <linearGradient id="pk-front" x1="0" y1="0.3" x2="0" y2="1">
-          <stop offset="0" stopColor="#7a58e2" />
-          <stop offset="0.3" stopColor="#9878ec" />
-          <stop offset="0.6" stopColor="#c6b3f6" />
+          <stop offset="0" stopColor="#0572e9" />
+          <stop offset="0.3" stopColor="#4690f5" />
+          <stop offset="0.6" stopColor="#98c2fd" />
           <stop offset="1" stopColor="#ffffff" />
         </linearGradient>
         <linearGradient id="pk-snow" x1="0" y1="0" x2="1" y2="1">
@@ -167,8 +167,8 @@ function HeroOverlay() {
         <div className="ov-toggle">
           <span className="ov-icon">
             <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-              <circle cx="14" cy="14" r="12.3" fill="none" stroke="#B0ABBB" strokeWidth="2.6" />
-              <path d="M8.6 19.5V9.2l5.4 6.2 5.4-6.2v10.3" fill="none" stroke="#B0ABBB" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+              <circle cx="14" cy="14" r="12.3" fill="none" stroke="#a5afbd" strokeWidth="2.6" />
+              <path d="M8.6 19.5V9.2l5.4 6.2 5.4-6.2v10.3" fill="none" stroke="#a5afbd" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
             </svg>
           </span>
           <span className="ov-chip">
