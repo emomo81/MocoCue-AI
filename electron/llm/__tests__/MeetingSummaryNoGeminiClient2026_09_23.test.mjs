@@ -32,7 +32,7 @@ electronStub.exports = {
     isReady: () => true,
     getPath: (n) => (n === 'userData' ? tmpUserData : os.tmpdir()),
     getAppPath: () => root,
-    getName: () => 'natively-test',
+    getName: () => 'mococue-test',
     getVersion: () => '0.0.0-test',
     isPackaged: false,
     on: () => {},

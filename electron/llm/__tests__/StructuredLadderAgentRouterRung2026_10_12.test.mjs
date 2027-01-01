@@ -19,7 +19,7 @@ function bareHelper() {
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
     rateLimitCircuit: new Map(), isLocalOnlyMode: false, client: null, openaiClient: null, claudeClient: null, deepseekClient: null,
-    currentModelId: 'agentrouter/claude-opus-5', useOllama: false, customProvider: null, activeCurlProvider: null, nativelyKey: null,
+    currentModelId: 'agentrouter/claude-opus-5', useOllama: false, customProvider: null, activeCurlProvider: null, mocoCueKey: null,
     deepseekPermanentlyDead: false,
     rateLimiters: { openai: { acquire: async () => {} }, claude: { acquire: async () => {} }, gemini: { acquire: async () => {} }, deepseek: { acquire: async () => {} }, agentrouter: { acquire: async () => {} } },
   });
@@ -85,8 +85,8 @@ describe('structured ladder: AgentRouter is last, so nobody with a working rung 
   });
   test('a MocoCue AI key that answers: AgentRouter is never called', async () => {
     const h = bareHelper(); const a = agentrouter(h);
-    h.nativelyKey = 'k'; h.generateWithNatively = async () => '{"from":"natively"}';
-    assert.equal(await h.generateContentStructured('extract'), '{"from":"natively"}');
+    h.mocoCueKey = 'k'; h.generateWithMocoCue = async () => '{"from":"mococue"}';
+    assert.equal(await h.generateContentStructured('extract'), '{"from":"mococue"}');
     assert.equal(a.calls.length, 0);
   });
   test('a DeepSeek key that answers: the direct key is used, AgentRouter is never called', async () => {
@@ -97,7 +97,7 @@ describe('structured ladder: AgentRouter is last, so nobody with a working rung 
   });
   test('every other rung fails: AgentRouter answers instead of the call failing', async () => {
     const h = bareHelper(); const a = agentrouter(h);
-    h.nativelyKey = 'k'; h.generateWithNatively = async () => { throw new Error('402 no credit'); };
+    h.mocoCueKey = 'k'; h.generateWithMocoCue = async () => { throw new Error('402 no credit'); };
     assert.equal(await h.generateContentStructured('extract'), '{"ok":"agentrouter"}');
     assert.equal(a.calls.length, 1);
   });

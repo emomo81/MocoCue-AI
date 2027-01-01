@@ -6,7 +6,7 @@
 // else is ON.
 //
 // SettingsManager is reached through its process-wide singleton slot
-// (globalThis.__nativelySettingsManagerV1__), the same seam the services tests
+// (globalThis.__mocoCueSettingsManagerV1__), the same seam the services tests
 // use, so no Electron app is needed. Env vars and that slot are saved and
 // restored around every case.
 //
@@ -23,9 +23,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 const { isKillSwitchFlagEnabled } = require(path.join(repoRoot, 'dist-electron', 'electron', 'llm', 'runtimeKillSwitch.js'));
 
-const ENV = 'NATIVELY_TEST_KILL_SWITCH_FLAG_UNIT';
+const ENV = 'MOCOCUE_TEST_KILL_SWITCH_FLAG_UNIT';
 const KEY = 'testKillSwitchFlagUnit';
-const SLOT = '__nativelySettingsManagerV1__';
+const SLOT = '__mocoCueSettingsManagerV1__';
 
 /**
  * Run `fn` with the env var set to `envValue` (undefined = unset) and the
@@ -121,7 +121,7 @@ describe('isKillSwitchFlagEnabled: settings', () => {
 
 describe('isKillSwitchFlagEnabled: independent flags', () => {
   test('one env var being off does not affect a different flag', () => {
-    const other = 'NATIVELY_TEST_KILL_SWITCH_OTHER_UNIT';
+    const other = 'MOCOCUE_TEST_KILL_SWITCH_OTHER_UNIT';
     const hadOther = Object.prototype.hasOwnProperty.call(process.env, other);
     const prevOther = process.env[other];
     try {

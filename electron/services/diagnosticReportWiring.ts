@@ -10,8 +10,8 @@
  */
 import { app } from 'electron';
 import fs from 'node:fs';
-import { nativelyApiBase } from './nativelyApiBase';
-import { nativelyIdentityHeaders } from './nativelyIdentity';
+import { mocoCueApiBase } from './mocoCueApiBase';
+import { mocoCueIdentityHeaders } from './mocoCueIdentity';
 import { buildDiagnosticReport, sendDiagnosticReport, createReportSession, type SendOutcome } from './diagnosticReport';
 import { getLastDiagnosis } from './connectivityWiring';
 import { connectivityState } from './connectivityState';
@@ -27,7 +27,7 @@ function readLogTail(): string {
   try {
     const file = resolveDebugLogPath({
       isPackaged: app.isPackaged,
-      agentUserData: process.env.NATIVELY_AGENT_USER_DATA,
+      agentUserData: process.env.MOCOCUE_AGENT_USER_DATA,
       documentsDir: () => app.getPath('documents'),
     });
     const fd = fs.openSync(file, 'r');
@@ -75,7 +75,7 @@ export function buildCurrentDiagnosticReport() {
  * One session shared by every bundle (esbuild inlines this module into each
  * entry point): the preview a person read is the report a later click sends.
  */
-const SESSION_KEY = '__nativelyDiagReportSessionV1__';
+const SESSION_KEY = '__mocoCueDiagReportSessionV1__';
 function reportSession() {
   const g = globalThis as unknown as Record<string, ReturnType<typeof createReportSession<ReturnType<typeof buildCurrentDiagnosticReport>>> | undefined>;
   return (g[SESSION_KEY] ??= createReportSession({
@@ -84,11 +84,11 @@ function reportSession() {
       if (!payload.install_id) return { ok: false, error: 'rejected' };
       return sendDiagnosticReport({
         payload,
-        endpoint: `${nativelyApiBase()}/v1/diagnostics/report`,
+        endpoint: `${mocoCueApiBase()}/v1/diagnostics/report`,
         // The install token first: a revoked or mistyped key must not stop someone reporting exactly that.
         headers: async () => {
           const token = await funnelTelemetry.installToken(payload.install_id);
-          return { ...nativelyIdentityHeaders(), 'x-install-id': payload.install_id, ...(token ? { 'x-install-token': token } : {}) };
+          return { ...mocoCueIdentityHeaders(), 'x-install-id': payload.install_id, ...(token ? { 'x-install-token': token } : {}) };
         },
       });
     },

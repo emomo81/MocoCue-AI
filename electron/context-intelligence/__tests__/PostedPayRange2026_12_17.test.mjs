@@ -13,7 +13,7 @@
 // still wins, and a file they wrote about themselves is never read as a posting.
 //
 // Only the two job modes carry the section, so Recruiting (where the posted range is the user's own side) and every
-// other mode get the request they had. NATIVELY_JOB_POSTING_READ=0 turns both parts off.
+// other mode get the request they had. MOCOCUE_JOB_POSTING_READ=0 turns both parts off.
 //
 // String work only, no platform branch: the same on macOS and Windows.
 //
@@ -101,8 +101,8 @@ describe('a posting\'s pay line is not the user\'s own word on pay', () => {
     assert.ok(!settledOwnTopics({ evidenceBlock: `${RESUME}\n${posting}`, env: {} }).includes('pay'));
   });
   test('it was, and with the switch off it still is', () => {
-    assert.ok(settledOwnTopics({ evidenceBlock: `${RESUME}\n${posting}`, env: { NATIVELY_JOB_POSTING_READ: '0' } }).includes('pay'));
-    assert.equal(jobPostingReadOn({ NATIVELY_JOB_POSTING_READ: '0' }), false);
+    assert.ok(settledOwnTopics({ evidenceBlock: `${RESUME}\n${posting}`, env: { MOCOCUE_JOB_POSTING_READ: '0' } }).includes('pay'));
+    assert.equal(jobPostingReadOn({ MOCOCUE_JOB_POSTING_READ: '0' }), false);
     assert.equal(jobPostingReadOn({}), true);
   });
   test('what the user wrote about their own pay settles it, beside a posting too', () => {
@@ -114,7 +114,7 @@ describe('a posting\'s pay line is not the user\'s own word on pay', () => {
   test('nor is any other topic: the posting\'s office days and start date are the employer\'s', () => {
     const more = item('REFERENCE_FILE', `${JD}\n- Location: Leeds, hybrid, three days in the office.\n- Start date: 1 April.`, 'ostler-bikes-job.md');
     assert.deepEqual(settledOwnTopics({ evidenceBlock: more, env: {} }), []);
-    assert.ok(settledOwnTopics({ evidenceBlock: more, env: { NATIVELY_JOB_POSTING_READ: '0' } }).length >= 2);
+    assert.ok(settledOwnTopics({ evidenceBlock: more, env: { MOCOCUE_JOB_POSTING_READ: '0' } }).length >= 2);
   });
   test('the same lines in a file the user wrote about themselves still settle them', () => {
     const own = item('REFERENCE_FILE', '# My notes\n- I can do three days in the office.\n- My notice is one month.\n- Salary: 80,000.', 'my-notes.md');
@@ -157,14 +157,14 @@ describe('the line in the section', () => {
     assert.ok(!section(`${RESUME}\n${posting}`, { conversation: "[ME]: I'm looking for 82,000 base." }).includes('already posted'));
   });
   test('the switch gives the section it had', () => {
-    const off = section(`${RESUME}\n${posting}`, { env: { NATIVELY_JOB_POSTING_READ: '0' } });
+    const off = section(`${RESUME}\n${posting}`, { env: { MOCOCUE_JOB_POSTING_READ: '0' } });
     assert.ok(!off.includes('already posted') && off.includes('already speak to: pay'), off);
-    const offJd = section(`${RESUME}\n${item('JOB_DESCRIPTION', JD)}`, { env: { NATIVELY_JOB_POSTING_READ: '0' } });
+    const offJd = section(`${RESUME}\n${item('JOB_DESCRIPTION', JD)}`, { env: { MOCOCUE_JOB_POSTING_READ: '0' } });
     assert.ok(!offJd.includes('already posted') && offJd.includes('This question was read in code'), offJd);
   });
   test('a turn with no posting is the same with the switch on and off', () => {
     for (const block of ['', RESUME, `${RESUME}\n${item('REFERENCE_FILE', '# My notes\n- Salary: 80,000.', 'my-notes.md')}`]) {
-      assert.equal(section(block), section(block, { env: { NATIVELY_JOB_POSTING_READ: '0' } }), block);
+      assert.equal(section(block), section(block, { env: { MOCOCUE_JOB_POSTING_READ: '0' } }), block);
     }
   });
 });
@@ -177,9 +177,9 @@ describe('the composed request', () => {
     policy: MODE_POLICIES[modeId], evidence, heardQuestion: true, conversationSummary: `[INTERVIEWER]: ${question}`,
   });
   const withSwitch = (value, fn) => {
-    const before = process.env.NATIVELY_JOB_POSTING_READ;
-    if (value === undefined) delete process.env.NATIVELY_JOB_POSTING_READ; else process.env.NATIVELY_JOB_POSTING_READ = value;
-    try { return fn(); } finally { if (before === undefined) delete process.env.NATIVELY_JOB_POSTING_READ; else process.env.NATIVELY_JOB_POSTING_READ = before; }
+    const before = process.env.MOCOCUE_JOB_POSTING_READ;
+    if (value === undefined) delete process.env.MOCOCUE_JOB_POSTING_READ; else process.env.MOCOCUE_JOB_POSTING_READ = value;
+    try { return fn(); } finally { if (before === undefined) delete process.env.MOCOCUE_JOB_POSTING_READ; else process.env.MOCOCUE_JOB_POSTING_READ = before; }
   };
   const evidence = [mk({ evidenceId: 'jd', sourceType: 'JOB_DESCRIPTION', content: JD, metadata: { sourceName: 'ostler-bikes-job.md' } })];
 

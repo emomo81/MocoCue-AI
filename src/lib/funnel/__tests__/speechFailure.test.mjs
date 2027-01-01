@@ -4,9 +4,9 @@ import { speechRoute, speechFailureCause, isSpeechFailureCause } from '../speech
 import { FUNNEL_CATALOG, SPEECH_FAILURE_CAUSES, SPEECH_ROUTES } from '../funnelCatalog.mjs';
 
 test('every speech provider id maps to a route the catalogue accepts', () => {
-  const ids = ['none', 'google', 'groq', 'openai', 'deepgram', 'elevenlabs', 'azure', 'ibmwatson', 'soniox', 'qwen', 'nvidia_nim', 'natively', 'local-whisper', 'apple-speech'];
+  const ids = ['none', 'google', 'groq', 'openai', 'deepgram', 'elevenlabs', 'azure', 'ibmwatson', 'soniox', 'qwen', 'nvidia_nim', 'mococue', 'local-whisper', 'apple-speech'];
   for (const id of ids) assert.ok(SPEECH_ROUTES.includes(speechRoute(id)), id);
-  assert.equal(speechRoute('natively'), 'natively');
+  assert.equal(speechRoute('mococue'), 'mococue');
   assert.equal(speechRoute('deepgram'), 'own');
   assert.equal(speechRoute('local-whisper'), 'local');
   assert.equal(speechRoute('apple-speech'), 'local');

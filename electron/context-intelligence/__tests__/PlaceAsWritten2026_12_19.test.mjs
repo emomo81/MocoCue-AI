@@ -6,7 +6,7 @@
 // that question: the school given a town 12 of 12 without the line, 0 of 12 with it; the places the résumé does give
 // ("Hotel Quilla Mar in Lima", "Hotel Tres Ventanas in Cusco") are still said.
 //
-// NATIVELY_PLACE_AS_WRITTEN=0 turns it off. Run: npm run build:electron, then node --test this file.
+// MOCOCUE_PLACE_AS_WRITTEN=0 turns it off. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,8 +20,8 @@ const { decide } = await load('context-intelligence/orchestration/orchestrator.j
 const { composePrompt, placeAsWrittenNote, PLACE_AS_WRITTEN_NOTE } = await load('context-intelligence/generation/prompt-composer.js');
 
 const withEnv = (env, fn) => { const before = {}; for (const k of Object.keys(env)) { before[k] = process.env[k]; if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } try { return fn(); } finally { for (const k of Object.keys(env)) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; } } };
-const ON = { NATIVELY_PLACE_AS_WRITTEN: undefined };
-const OFF = { NATIVELY_PLACE_AS_WRITTEN: '0' };
+const ON = { MOCOCUE_PLACE_AS_WRITTEN: undefined };
+const OFF = { MOCOCUE_PLACE_AS_WRITTEN: '0' };
 const ALL_MODES = ['general', 'call-center', 'sales', 'recruiting', 'team-meet', 'looking-for-work', 'technical-interview', 'lecture', 'seminar'];
 
 describe('the note', () => {
@@ -90,7 +90,7 @@ describe('in the composed prompt', () => {
 describe('the source', () => {
   const src = fs.readFileSync(path.resolve(process.cwd(), 'electron/context-intelligence/generation/prompt-composer.ts'), 'utf8');
   test('one switch, one call site', () => {
-    assert.equal(src.split("process.env.NATIVELY_PLACE_AS_WRITTEN === '0'").length, 2);
+    assert.equal(src.split("process.env.MOCOCUE_PLACE_AS_WRITTEN === '0'").length, 2);
     assert.equal(src.split('placeAsWrittenNote({').length, 2);
     assert.ok(!src.includes('\x08'));
   });

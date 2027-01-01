@@ -114,7 +114,7 @@ test('the trying shimmer sweeps over a readable base, not the muted token', () =
   // is the notice's own quietest text: the primary token at 76%.
   assert.match(
     css,
-    /\.ov-notice \.natively-thinking-label \{\s*--natively-thinking-base: color-mix\(in srgb, var\(--overlay-text-primary\) 76%, transparent\);/,
+    /\.ov-notice \.mococue-thinking-label \{\s*--mococue-thinking-base: color-mix\(in srgb, var\(--overlay-text-primary\) 76%, transparent\);/,
   );
 });
 
@@ -124,7 +124,7 @@ test('the component wires the motion the stylesheet defines', () => {
   assert.match(tsx, /<SwapText swapKey=\{view\.headline\}>/);
   // While the next provider is tried the headline carries the overlay's own
   // "Thinking..." shimmer, and only then.
-  assert.match(tsx, /view\.tone === 'trying' \? 'natively-thinking-label'/);
+  assert.match(tsx, /view\.tone === 'trying' \? 'mococue-thinking-label'/);
   // The mark swaps instead of popping when the tone changes under it (#09).
   assert.match(tsx, /className="t-icon-swap\b/);
   assert.match(tsx, /data-state=\{/);

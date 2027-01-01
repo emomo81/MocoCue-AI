@@ -4,7 +4,7 @@
 // network or Electron.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,8 +95,8 @@ describe('sharePayload', () => {
 });
 
 describe('ShareLinkStore', () => {
-    const dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'natively-shares-'));
-    const REC = { id: 'AbCdEfGhIjKl', url: 'https://heynatively.com/s/AbCdEfGhIjKl', revokeToken: 'tok-123', createdAt: 1700000000000, includeTranscript: true };
+    const dir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-shares-'));
+    const REC = { id: 'AbCdEfGhIjKl', url: 'https://mococue-ai.vercel.app/s/AbCdEfGhIjKl', revokeToken: 'tok-123', createdAt: 1700000000000, includeTranscript: true };
     test('round-trips a record through the file, keeps the token out of the renderer view, and forgets on remove', () => {
         const d = dir();
         const s = new share.ShareLinkStore(d);
@@ -141,9 +141,9 @@ describe('ShareLinkStore', () => {
 describe('createShareLink', () => {
     const payload = share.sharePayload(doc(), { includeTranscript: false });
     test('posts the notes with the install id and hands back the id, link and token', async () => {
-        const { fetchImpl, calls } = fakeFetch([{ status: 200, body: { ok: true, id: 'AbCdEfGhIjKl', url: 'https://heynatively.com/s/AbCdEfGhIjKl', revokeToken: 'tok' } }]);
+        const { fetchImpl, calls } = fakeFetch([{ status: 200, body: { ok: true, id: 'AbCdEfGhIjKl', url: 'https://mococue-ai.vercel.app/s/AbCdEfGhIjKl', revokeToken: 'tok' } }]);
         const res = await share.createShareLink(payload, OPTS(fetchImpl, { installId: 'uuid-1' }));
-        assert.deepEqual(res, { ok: true, id: 'AbCdEfGhIjKl', url: 'https://heynatively.com/s/AbCdEfGhIjKl', revokeToken: 'tok' });
+        assert.deepEqual(res, { ok: true, id: 'AbCdEfGhIjKl', url: 'https://mococue-ai.vercel.app/s/AbCdEfGhIjKl', revokeToken: 'tok' });
         assert.equal(calls.length, 1);
         assert.equal(calls[0].url, 'https://api.example.test/v1/share');
         assert.equal(calls[0].init.method, 'POST');
@@ -151,16 +151,16 @@ describe('createShareLink', () => {
         assert.deepEqual(JSON.parse(calls[0].init.body), { notes: payload });
     });
     test('the caller is named: the API key wins, else the trial token, never both (server needs one since 2026-10-17)', async () => {
-        const ok = { status: 200, body: { ok: true, id: 'AbCdEfGhIjKl', url: 'https://heynatively.com/s/AbCdEfGhIjKl', revokeToken: 'tok' } };
+        const ok = { status: 200, body: { ok: true, id: 'AbCdEfGhIjKl', url: 'https://mococue-ai.vercel.app/s/AbCdEfGhIjKl', revokeToken: 'tok' } };
         let f = fakeFetch([ok]);
-        await share.createShareLink(payload, OPTS(f.fetchImpl, { installId: 'uuid-1', apiKey: 'natively_sk_abc', trialToken: 'trial_xyz' }));
-        assert.equal(f.calls[0].init.headers['x-natively-key'], 'natively_sk_abc');
+        await share.createShareLink(payload, OPTS(f.fetchImpl, { installId: 'uuid-1', apiKey: 'mococue_sk_abc', trialToken: 'trial_xyz' }));
+        assert.equal(f.calls[0].init.headers['x-mococue-key'], 'mococue_sk_abc');
         assert.equal(f.calls[0].init.headers['x-trial-token'], undefined);
         assert.equal(f.calls[0].init.headers['x-install-id'], 'uuid-1');
         f = fakeFetch([ok]);
         await share.createShareLink(payload, OPTS(f.fetchImpl, { trialToken: 'trial_xyz' }));
         assert.equal(f.calls[0].init.headers['x-trial-token'], 'trial_xyz');
-        assert.equal(f.calls[0].init.headers['x-natively-key'], undefined);
+        assert.equal(f.calls[0].init.headers['x-mococue-key'], undefined);
         assert.equal(f.calls[0].init.headers['x-install-id'], undefined);
         assert.deepEqual(share.callerHeaders({}), {});
     });
@@ -168,7 +168,7 @@ describe('createShareLink', () => {
         const r = await share.createShareLink(payload, OPTS(fakeFetch([{ status: 401, body: { ok: false, error: 'share_auth_required' } }]).fetchImpl));
         assert.equal(r.ok, false);
         assert.equal(r.kind, 'auth');
-        assert.match(r.message, /(?:MocoCue AI|Natively) plan or trial/);
+        assert.match(r.message, /(?:MocoCue AI|MocoCue AI) plan or trial/);
         assert.doesNotMatch(r.message, /401|share_auth_required/);
     });
     test('each failure is a plain sentence: too long, rate limited, offline, server trouble, odd answer', async () => {
@@ -217,7 +217,7 @@ describe('revokeShareLink', () => {
 // app never loses the token of a link that may still be public.
 const atomic = dist('atomicFile.js');
 const observersMod = require(path.join(REPO, 'dist-electron/electron/db/meetingDeleteObservers.js'));
-const apiBaseMod = require(path.join(REPO, 'dist-electron/electron/services/nativelyApiBase.js'));
+const apiBaseMod = require(path.join(REPO, 'dist-electron/electron/services/mocoCueApiBase.js'));
 
 // A fake server that can go offline and can be held mid-request.
 function fakeServer() {
@@ -228,14 +228,14 @@ function fakeServer() {
         if (!state.online) throw new TypeError('fetch failed');
         if (init.method === 'POST') {
             const id = `Link${String(++state.created).padStart(8, '0')}`;
-            return { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ ok: true, id, url: `https://heynatively.com/s/${id}`, revokeToken: `tok-${id}` }) };
+            return { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ ok: true, id, url: `https://mococue-ai.vercel.app/s/${id}`, revokeToken: `tok-${id}` }) };
         }
         state.revoked.add(url.split('/').pop());
         return { ok: true, status: 200, headers: { get: () => null }, text: async () => '{"ok":true}' };
     };
     return { state, api: () => ({ apiBase: 'https://api.example.test', fetchImpl, timeoutMs: 1000 }) };
 }
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'natively-shares-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-shares-'));
 const unwritable = () => { const d = tmp(); fs.writeFileSync(path.join(d, 'file'), 'x'); return path.join(d, 'file', 'inside'); };
 const PAYLOAD = () => share.sharePayload(doc(), { includeTranscript: false });
 const locked = (code = 'EBUSY') => Object.assign(new Error(`${code}: resource busy or locked`), { code });
@@ -297,7 +297,7 @@ describe('ShareLinks', () => {
         const srv = fakeServer();
         const links = new share.ShareLinks(new share.ShareLinkStore(tmp()), srv.api, () => 42);
         const res = await links.create('m1', PAYLOAD(), true);
-        assert.deepEqual(res, { ok: true, link: { url: 'https://heynatively.com/s/Link00000001', createdAt: 42, includeTranscript: true } });
+        assert.deepEqual(res, { ok: true, link: { url: 'https://mococue-ai.vercel.app/s/Link00000001', createdAt: 42, includeTranscript: true } });
         assert.deepEqual(links.info('m1'), res.link);
         assert.deepEqual((await links.create('m1', PAYLOAD(), false)).link, res.link);
         assert.equal(srv.state.created, 1);
@@ -305,7 +305,7 @@ describe('ShareLinks', () => {
     test('a store with more than 5,000 links keeps every one after a restart', () => {
         const d = tmp();
         const many = {};
-        for (let i = 0; i < 5003; i++) many[`m${i}`] = { id: `Abc${String(i).padStart(9, '0')}`, url: `https://heynatively.com/s/x${i}`, revokeToken: `t${i}` };
+        for (let i = 0; i < 5003; i++) many[`m${i}`] = { id: `Abc${String(i).padStart(9, '0')}`, url: `https://mococue-ai.vercel.app/s/x${i}`, revokeToken: `t${i}` };
         fs.writeFileSync(path.join(d, share.SHARE_LINKS_FILE), JSON.stringify(many));
         const s = new share.ShareLinkStore(d);
         assert.equal(s.entries().length, 5003);
@@ -355,7 +355,7 @@ describe('ShareLinks', () => {
         assert.equal(srv.state.created, 1, 'no second link while the first is still public');
         srv.state.online = true;
         res = await links.create('m1', PAYLOAD(), false);
-        assert.equal(res.link.url, 'https://heynatively.com/s/Link00000002');
+        assert.equal(res.link.url, 'https://mococue-ai.vercel.app/s/Link00000002');
         assert.ok(srv.state.revoked.has('Link00000001'));
     });
     test('a link marked pending during a retry run is picked up by a queued second run', async () => {
@@ -475,7 +475,7 @@ describe('items 4, 7, 9: deletes, through meetingDeleteObservers', () => {
 });
 
 describe('items 5 and 6: the links file on a busy or broken disk', () => {
-    const REC = { id: 'AbCdEfGhIjKl', url: 'https://heynatively.com/s/AbCdEfGhIjKl', revokeToken: 'tok', createdAt: 1, includeTranscript: false };
+    const REC = { id: 'AbCdEfGhIjKl', url: 'https://mococue-ai.vercel.app/s/AbCdEfGhIjKl', revokeToken: 'tok', createdAt: 1, includeTranscript: false };
     test('item 5: a file that cannot be read is never overwritten, and is read again once it can be', async () => {
         const d = tmp();
         fs.writeFileSync(path.join(d, share.SHARE_LINKS_FILE), JSON.stringify({ old: REC }));
@@ -533,9 +533,9 @@ describe('items 5 and 6: the links file on a busy or broken disk', () => {
 });
 
 describe('item 10: one API address for the whole app', () => {
-    test('NATIVELY_API_URL wins, trailing slashes go, production otherwise', () => {
-        assert.equal(apiBaseMod.nativelyApiBase({}), 'https://api.natively.software');
-        assert.equal(apiBaseMod.nativelyApiBase({ NATIVELY_API_URL: 'http://localhost:3000//' }), 'http://localhost:3000');
+    test('MOCOCUE_API_URL wins, trailing slashes go, production otherwise', () => {
+        assert.equal(apiBaseMod.mocoCueApiBase({}), 'https://api.mococue-ai.vercel.app');
+        assert.equal(apiBaseMod.mocoCueApiBase({ MOCOCUE_API_URL: 'http://localhost:3000//' }), 'http://localhost:3000');
     });
     test('no module keeps its own copy of the lookup', () => {
         const hits = [];
@@ -543,10 +543,10 @@ describe('item 10: one API address for the whole app', () => {
             for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
                 const p = path.join(dir, e.name);
                 if (e.isDirectory()) { if (e.name !== '__tests__' && e.name !== 'node_modules') walk(p); }
-                else if (p.endsWith('.ts') && /process\.env\.NATIVELY_API_URL\s*\|\|/.test(fs.readFileSync(p, 'utf8'))) hits.push(path.relative(REPO, p));
+                else if (p.endsWith('.ts') && /process\.env\.MOCOCUE_API_URL\s*\|\|/.test(fs.readFileSync(p, 'utf8'))) hits.push(path.relative(REPO, p));
             }
         };
         walk(path.join(REPO, 'electron'));
-        assert.deepEqual(hits, [], 'only services/nativelyApiBase.ts reads NATIVELY_API_URL');
+        assert.deepEqual(hits, [], 'only services/mocoCueApiBase.ts reads MOCOCUE_API_URL');
     });
 });

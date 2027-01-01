@@ -7,7 +7,7 @@
  *
  * In a source-available build (no premium/ folder), the premium loader
  * has no Modes Manager, so this shows ModesCoreGate: the Modes paywall,
- * pointing to the official build on heynatively.com.
+ * pointing to the official build on mococue-ai.vercel.app.
  */
 import type { ComponentType } from 'react';
 import { ModesSettings as PremiumModesSettings, MODES_SETTINGS_AVAILABLE } from '../../premium';

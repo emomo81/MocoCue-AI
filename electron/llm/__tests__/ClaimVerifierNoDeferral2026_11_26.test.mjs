@@ -1,6 +1,6 @@
 // The claim verifier never turns an answer into "I'll confirm and come back to you" (2026-11-26).
 //
-// Live in General with a résumé and GitHub repositories loaded (deepseek-flash via the Natively key), every deferral
+// Live in General with a résumé and GitHub repositories loaded (deepseek-flash via the MocoCue AI key), every deferral
 // in 180 answers came from this pass, none from the answer: "Are you familiar with Kubernetes?" became "I'd want to
 // confirm where I actually stand on hands-on Kubernetes before I give you a straight answer", and "Where do you see
 // yourself in five years?" gained "I'll confirm my answer on that and come back to you" ahead of an answer that stood.

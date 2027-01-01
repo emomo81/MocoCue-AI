@@ -13,7 +13,7 @@
  *  - a line of the user's documents (never a spoken line, never a job posting) that opens with "Not decided",
  *    "Not decided yet", "Undecided", "Still open" or "To be decided", and shares a word with the question;
  *  - exactly one such line.
- * NATIVELY_NOT_DECIDED_YET=0 turns it off. Text only: the same on macOS and Windows.
+ * MOCOCUE_NOT_DECIDED_YET=0 turns it off. Text only: the same on macOS and Windows.
  */
 const JOB_MODES = new Set(['looking-for-work', 'technical-interview']);
 const OPEN_RE = /^\s*(?:[-*•]\s*)?((?:not\s+(?:yet\s+)?decided(?:\s+yet)?|undecided|still\s+(?:open|undecided)|to\s+be\s+decided)\b\s*[:,–-]?\s*(\S.{3,200}))$/i;
@@ -31,14 +31,14 @@ const stems = (text: string): Set<string> => new Set((text.toLowerCase().match(/
  * Four-letter words too (2026-12-21): "Would your family move to Doha with you?" shares only "move" and "Doha" with "Not
  * decided: whether my husband and our son move to Doha with me at the start", so the line never reached the question
  * and both recordings offered two options, one a yes. Two shared four-letter words now count like one longer one (one
- * alone, "Doha" in "Here in Doha it's lovely", does not). NATIVELY_NOT_DECIDED_SHORT_WORDS=0 keeps five letters.
+ * alone, "Doha" in "Here in Doha it's lovely", does not). MOCOCUE_NOT_DECIDED_SHORT_WORDS=0 keeps five letters.
  */
 const SHORT_COMMON = new Set(['that', 'this', 'with', 'from', 'have', 'will', 'when', 'what', 'your', 'they', 'them', 'then', 'than', 'been', 'were', 'into', 'just', 'like', 'some', 'more',
   'also', 'only', 'over', 'here', 'such', 'each', 'very', 'does', 'make', 'take', 'time', 'year', 'next', 'last', 'much', 'many', 'sure', 'well', 'good', 'need', 'want', 'know', 'said', 'yet',
   'mine', 'ours', 'work', 'days', 'week', 'whet', 'deci', 'stil', 'star', 'begi', 'firs', 'thin', 'goin', 'thes', 'thos', 'ever', 'neve', 'agai', 'othe', 'unde', 'unti', 'whil', 'bein', 'real',
   'mayb', 'whol', 'some', 'anyt', 'peop', 'mont', 'woul', 'coul', 'shou', 'ther', 'thei', 'abou', 'whic', 'wher', 'earl', 'late']);
 const shortStems = (text: string): Set<string> => new Set((text.toLowerCase().match(/[\p{L}]{4,}/gu) ?? []).map((w) => w.slice(0, 4)).filter((w) => !SHORT_COMMON.has(w)));
-const sharesWord = (question: string, line: string): boolean => (process.env.NATIVELY_NOT_DECIDED_SHORT_WORDS === '0'
+const sharesWord = (question: string, line: string): boolean => (process.env.MOCOCUE_NOT_DECIDED_SHORT_WORDS === '0'
   ? [...stems(line)].some((w) => stems(question).has(w))
   : [...stems(line)].some((w) => stems(question).has(w)) || [...shortStems(line)].filter((w) => shortStems(question).has(w)).length >= 2);
 
@@ -57,7 +57,7 @@ export function notDecidedLine(question: string | undefined, material: string | 
 }
 
 export function notDecidedNote(input: { question: string | undefined; heard: boolean; modeId: string | undefined; material?: string }): string {
-  if (process.env.NATIVELY_NOT_DECIDED_YET === '0' || !input.heard || !input.modeId || !JOB_MODES.has(input.modeId)) return '';
+  if (process.env.MOCOCUE_NOT_DECIDED_YET === '0' || !input.heard || !input.modeId || !JOB_MODES.has(input.modeId)) return '';
   const line = notDecidedLine(input.question, input.material);
   if (!line) return '';
   return `\n(The user's own record says of this: "${line.replace(/"/g, "'")}" So the answer is that it is not decided yet, said in a plain sentence with no label in front: no guess, and no options to choose from.)`;

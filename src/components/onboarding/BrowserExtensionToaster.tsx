@@ -1,7 +1,7 @@
 // src/components/onboarding/BrowserExtensionToaster.tsx
 //
 // "Install the browser extension" invitation.
-// Shown ONCE per install/update to v2.8.0+ when the Natively browser
+// Shown ONCE per install/update to v2.8.0+ when the MocoCue AI browser
 // extension is not yet connected.
 //
 // Presentational: the onboarding orchestrator decides when it opens

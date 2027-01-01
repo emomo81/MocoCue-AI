@@ -1,6 +1,6 @@
 // scripts/dev-agent.mjs
 //
-// Launches an ISOLATED Natively instance for agent UI testing over CDP
+// Launches an ISOLATED MocoCue AI instance for agent UI testing over CDP
 // (CLAUDE.md, "Agent UI testing via CDP"). It exists so an agent can drive the
 // renderer without colliding with the developer's own running app — which is
 // exactly what went wrong before it existed: a second agent attached to a
@@ -59,7 +59,7 @@ function reservePort() {
  * anything depends on.
  */
 function sessionId() {
-  const r = spawnSync('agent-browser', ['session', 'id', '--scope', 'worktree', '--prefix', 'natively'], {
+  const r = spawnSync('agent-browser', ['session', 'id', '--scope', 'worktree', '--prefix', 'mococue'], {
     encoding: 'utf8',
     shell: false,
   });
@@ -67,7 +67,7 @@ function sessionId() {
   if (out) return out;
   const hash = createHash('sha256').update(ROOT).digest('hex').slice(0, 8);
   console.warn('[dev:agent] agent-browser not found; derived session id from the worktree path');
-  return `natively-${hash}`;
+  return `mococue-${hash}`;
 }
 
 /** Resolve a package's bin through Node, never a platform .cmd shim. */
@@ -183,7 +183,7 @@ async function main() {
 
   await waitForPort(rendererPort);
 
-  // electronArgs adds --user-data-dir: NATIVELY_AGENT_USER_DATA alone left the
+  // electronArgs adds --user-data-dir: MOCOCUE_AGENT_USER_DATA alone left the
   // credentials file pointing at the real profile (see devAgentSupport.mjs).
   const app = spawn(electronPath, electronArgs(ROOT, cdpPort, USER_DATA), {
     cwd: ROOT,
@@ -192,8 +192,8 @@ async function main() {
     env: {
       ...process.env,
       NODE_ENV: 'development',
-      NATIVELY_RENDERER_PORT: String(rendererPort),
-      NATIVELY_AGENT_USER_DATA: USER_DATA,
+      MOCOCUE_RENDERER_PORT: String(rendererPort),
+      MOCOCUE_AGENT_USER_DATA: USER_DATA,
     },
   });
   children.push(app);

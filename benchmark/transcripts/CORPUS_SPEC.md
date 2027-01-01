@@ -82,7 +82,7 @@ Write `benchmark/references/<ID>.json`, valid JSON, this schema:
 {
   "id": "<ID>",
   "category": "<category>",
-  "natively_mode": "<mode templateType>",
+  "mococue_mode": "<mode templateType>",
   "length_bucket": "short|medium|long|very_long",
   "speakers": [{"label": "S0", "shown_to_model_as": "Me", "name": "...", "role": "...", "org": "..."}],
   "context": "2-3 sentence neutral description of what this conversation is",

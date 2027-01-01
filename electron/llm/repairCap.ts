@@ -22,7 +22,7 @@ export const REPAIR_BLOCK_ALLOWANCE_CHARS = 8000;
 export const REPAIR_CODE_ALLOWANCE_CHARS = 3000;
 
 const OPEN_RE = /^( *(?:(?:[-*+]|\d{1,9}[.)]) +)?)(`{3,}|~{3,})([^\n]*)$/;
-const VISUAL_TAG_RE = /^(?:mermaid|natively-chart|natively-diagram)$/i;
+const VISUAL_TAG_RE = /^(?:mermaid|mococue-chart|mococue-diagram)$/i;
 
 interface OpenFence { char: string; len: number; indent: number; visual: boolean }
 

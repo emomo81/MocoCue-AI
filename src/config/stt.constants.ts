@@ -3,7 +3,7 @@
  * Configuration for STT providers (Google gRPC, REST, WebSocket)
  */
 
-export type SttProviderId = 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'natively';
+export type SttProviderId = 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'mococue';
 
 export interface SttProviderConfig {
     id: SttProviderId;
@@ -113,9 +113,9 @@ export const STT_PROVIDERS: Record<SttProviderId, SttProviderConfig> = {
         }),
         responseContentPath: 'results[0].alternatives[0].transcript',
     },
-    natively: {
-        id: 'natively',
-        // Comes with a Natively API plan, not the Pro licence: a Pro licence
+    mococue: {
+        id: 'mococue',
+        // Comes with a MocoCue API plan, not the Pro licence: a Pro licence
         // alone has no managed transcription.
         name: 'MocoCue AI API',
         description: 'Managed transcription with a MocoCue AI API plan',

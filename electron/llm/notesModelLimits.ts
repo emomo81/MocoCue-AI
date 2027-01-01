@@ -1,10 +1,10 @@
 // electron/llm/notesModelLimits.ts
 //
-// Which models may write meeting notes ahead of Natively AI (Evin, 2026-12-09):
+// Which models may write meeting notes ahead of MocoCue AI (Evin, 2026-12-09):
 // a user's own model qualifies only with at least 64k tokens of INPUT and 64k
 // tokens of OUTPUT, so a long meeting never overflows it. Anything smaller, or
 // anything whose limits are not known, stays in the chain as a LAST RESORT
-// after Natively, so nobody who gets notes today stops getting them.
+// after MocoCue AI, so nobody who gets notes today stops getting them.
 //
 // Limits come from, in order:
 //   1. what a gateway reported for the model (LiteLLM /model/info, 9Router
@@ -100,24 +100,24 @@ export function qualifiesForNotes(limits: ModelLimits | null): boolean {
 
 /**
  * The order the notes chain runs in. Each group keeps the chain's own order.
- * A qualifying rung marked `demoted` (it failed recently) moves behind Natively,
+ * A qualifying rung marked `demoted` (it failed recently) moves behind MocoCue AI,
  * still ahead of the smaller models.
- *   Natively is the Active Model: Natively, qualifying own models, the rest.
- *   Otherwise:                    qualifying own models, Natively, the rest.
+ *   MocoCue AI is the Active Model: MocoCue AI, qualifying own models, the rest.
+ *   Otherwise:                    qualifying own models, MocoCue AI, the rest.
  */
 export function orderNotesRungs<T extends { limits: ModelLimits | null; demoted?: boolean }>(
   own: readonly T[],
-  natively: T | null,
-  nativelyIsActiveModel: boolean,
+  mococue: T | null,
+  mocoCueIsActiveModel: boolean,
 ): T[] {
-  // `demoted`: a qualifying rung that failed recently waits behind Natively,
-  // but still ahead of the small models; with no Natively rung it just moves
+  // `demoted`: a qualifying rung that failed recently waits behind MocoCue AI,
+  // but still ahead of the small models; with no MocoCue AI rung it just moves
   // to the end of the qualifying group.
   const capable = own.filter((r) => qualifiesForNotes(r.limits) && !r.demoted);
   const capableDemoted = own.filter((r) => qualifiesForNotes(r.limits) && r.demoted);
   const small = own.filter((r) => !qualifiesForNotes(r.limits));
-  if (!natively) return [...capable, ...capableDemoted, ...small];
-  return nativelyIsActiveModel
-    ? [natively, ...capable, ...capableDemoted, ...small]
-    : [...capable, natively, ...capableDemoted, ...small];
+  if (!mococue) return [...capable, ...capableDemoted, ...small];
+  return mocoCueIsActiveModel
+    ? [mococue, ...capable, ...capableDemoted, ...small]
+    : [...capable, mococue, ...capableDemoted, ...small];
 }

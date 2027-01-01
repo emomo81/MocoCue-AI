@@ -18,7 +18,7 @@ const err = (message, extra = {}) => Object.assign(new Error(message), extra)
 
 test('which AIs the user runs', () => {
   for (const id of ['custom', 'curl', 'litellm', 'nvidia_nim', 'ninerouter', 'ollama', UNKNOWN_AI]) assert.equal(userRunAi(id), id)
-  for (const id of ['natively', 'gemini', 'openai', 'claude', 'groq', 'deepseek', 'openrouter', 'opencode', 'fluxion', 'agentrouter', 'codex-cli', 'antigravity', '', undefined, null]) assert.equal(userRunAi(id), undefined, String(id))
+  for (const id of ['mococue', 'gemini', 'openai', 'claude', 'groq', 'deepseek', 'openrouter', 'opencode', 'fluxion', 'agentrouter', 'codex-cli', 'antigravity', '', undefined, null]) assert.equal(userRunAi(id), undefined, String(id))
   // Fails safe (final fix wave F5): anything that is not a built-in id counts as theirs (UserRunAiBuiltIn2026_12_18).
   for (const id of [7, {}, 'brand_new_ai']) assert.equal(userRunAi(id), UNKNOWN_AI, String(id))
   // By the app's id for the model, where the provider is only known coarsely.
@@ -106,12 +106,12 @@ test('the speech-to-text an event names: the app\'s own ids, "custom" for a serv
   assert.equal(speechProviderToSend('deepgram', { ownServer: true }), 'deepgram')
   for (const id of ['stt.acme.example', 'my-whisper', '', null, undefined, 7, {}]) assert.equal(speechProviderToSend(id), UNKNOWN_AI, String(id))
   for (const id of ['local-whisper', 'apple-speech', 'custom', 'nvidia_nim', UNKNOWN_AI]) assert.equal(userRunAi(id), id)
-  for (const id of ['natively', 'deepgram', 'soniox', 'none']) assert.equal(userRunAi(id), undefined, id)
+  for (const id of ['mococue', 'deepgram', 'soniox', 'none']) assert.equal(userRunAi(id), undefined, id)
 })
 
 test('the code of a speech error: any for a hosted provider, a fixed one for speech the user runs', () => {
   assert.equal(speechCodeToSend('deepgram', 'NET-0001'), 'NET-0001')
-  assert.equal(speechCodeToSend('natively', 1006), '1006')
+  assert.equal(speechCodeToSend('mococue', 1006), '1006')
   assert.equal(speechCodeToSend('deepgram', 'x'.repeat(100)).length, 40)
   for (const p of ['custom', 'local-whisper', 'nvidia_nim', UNKNOWN_AI]) {
     assert.equal(speechCodeToSend(p, 'acme-whisper-large'), '')

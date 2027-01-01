@@ -1,5 +1,5 @@
 // Whether the review card should ask for an email: the main process says whether
-// this install has a Natively API key, a Pro licence, or neither
+// this install has a MocoCue API key, a Pro licence, or neither
 // (review:get-identity-kind). Asked each time the card opens, so a key added
 // since is seen. `null` while the answer is on its way and when it failed or
 // came back as something unknown: the card shows nothing extra for `null`, so a

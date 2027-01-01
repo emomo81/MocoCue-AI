@@ -12,7 +12,7 @@
  *                   no new description is worth paying for.
  *
  * Pure (typed arrays only), so the tests feed it synthetic frames. The
- * thresholds are Natively's own, set coarser than "any pixel moved" so a
+ * thresholds are MocoCue AI's own, set coarser than "any pixel moved" so a
  * long share does not cost a vision call every 10 s. Not tuned against a
  * real share yet.
  */

@@ -17,7 +17,7 @@ const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { listFormLine, TYPED_LIST_FORM_LINE, TYPED_BULLETS_FORM_LINE, TYPED_REQUEST_OPENER_RE, TYPED_LIST_TURNED_DOWN_RE } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
 const { ENUMERABLE_FORM_LINE } = await import(pathToFileURL(path.join(dist, 'llm/answerStyle.js')).href);
 
-const SWITCH = 'NATIVELY_TYPED_LIST_FORM';
+const SWITCH = 'MOCOCUE_TYPED_LIST_FORM';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 const line = (q, typed, types = []) => listFormLine({ questionTypes: types, resolvedQuestion: q }, typed);
 

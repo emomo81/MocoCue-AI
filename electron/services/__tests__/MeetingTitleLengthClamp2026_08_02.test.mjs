@@ -5,7 +5,7 @@
 // are advisory: a model that answers the transcript instead of naming it lands
 // verbatim in the DB. Two real rows observed on 2026-08-02:
 //
-//   197 chars  "I'm Natively, an AI assistant developed by Evin John. I help you ..."
+//   197 chars  "I'm MocoCue AI, an AI assistant developed by Evin John. I help you ..."
 //    60 chars  "A third-party GraphQL client is a separate tool, service, or"
 //
 // cleanMeetingTitle is the deterministic shape guard. It is prompt-agnostic on

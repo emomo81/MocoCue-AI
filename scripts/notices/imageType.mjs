@@ -1,6 +1,6 @@
 // The picture type of a notice image, from its bytes (never its file name).
 // One sniffer for the tools: sign.mjs names the stored file by it and
-// notice.mjs upload-image sends it as the content type. natively-api decides
+// notice.mjs upload-image sends it as the content type. mococue-api decides
 // the same three types for an upload (routes.js sniffImageType) and stores
 // the file as `<sha256>.<png|jpg|webp>`.
 

@@ -7,7 +7,7 @@
 // draft says something "isn't covered" or "doesn't cover". Replayed on the 37 distinct recorded drafts that say so,
 // three times each way: the food reply says they will check, 9 of 12 against 2 of 12; the denials the sheet does state
 // (a dent, surge damage without a protector) stay as written, 36 of 36 both ways.
-// NATIVELY_CLAIM_PASS_COVER_DENIAL=0 turns the pattern off. String work only: the same on macOS and Windows.
+// MOCOCUE_CLAIM_PASS_COVER_DENIAL=0 turns the pattern off. String work only: the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/llm/__tests__/ClaimPassCoverDenial2026_12_20.test.mjs
 import assert from 'node:assert/strict';
@@ -65,13 +65,13 @@ describe('which drafts get the sentence', () => {
     }
   });
   test('the switch turns this pattern off and leaves the older one on', () => {
-    const env = { NATIVELY_CLAIM_PASS_COVER_DENIAL: '0' };
+    const env = { MOCOCUE_CLAIM_PASS_COVER_DENIAL: '0' };
     for (const d of FOOD) {
       assert.equal(draftDeniesAnOffering('call-center', d, env), false, d);
       assert.equal(forDraft('call-center', 'spoken', d, env), claimVerifierSystemPrompt('call-center', 'spoken', {}), d);
     }
     assert.equal(draftDeniesAnOffering('sales', 'We don\'t have a free trial to offer.', env), true);
-    assert.equal(draftDeniesAnOffering('sales', FOOD[0], { NATIVELY_CLAIM_PASS_OFFER_CHECK: '0' }), false);
+    assert.equal(draftDeniesAnOffering('sales', FOOD[0], { MOCOCUE_CLAIM_PASS_OFFER_CHECK: '0' }), false);
   });
   test('the pass text is the same as for the older trigger: no second sentence, nothing else changed', () => {
     for (const mode of ['sales', 'call-center']) for (const surface of ['spoken', 'typed']) {
@@ -149,8 +149,8 @@ describe('an edit that says "I can\'t confirm" on a denied offering', () => {
     assert.equal(editMayDropNotKnownAside('sales', 'We don\'t have a free trial to offer.', {}), true);
     assert.equal(editMayDropNotKnownAside('call-center', 'The call-out fee is R350 on Basic.', {}), false);
     for (const mode of ['general', 'recruiting', 'team-meet', 'looking-for-work', 'technical-interview', 'lecture', 'seminar']) assert.equal(editMayDropNotKnownAside(mode, d, {}), false, mode);
-    assert.equal(editMayDropNotKnownAside('call-center', d, { NATIVELY_CLAIM_PASS_DROP_ASIDE: '0' }), false);
-    assert.equal(editMayDropNotKnownAside('call-center', d, { NATIVELY_CLAIM_PASS_OFFER_CHECK: '0' }), false);
+    assert.equal(editMayDropNotKnownAside('call-center', d, { MOCOCUE_CLAIM_PASS_DROP_ASIDE: '0' }), false);
+    assert.equal(editMayDropNotKnownAside('call-center', d, { MOCOCUE_CLAIM_PASS_OFFER_CHECK: '0' }), false);
     assert.ok(ASIDE_CHECK_RE.test('so I\'ll check that and come back to you') && !ASIDE_CHECK_RE.test('so I can\'t confirm that either way'));
   });
   test('both callers pass it; one switch', () => {
@@ -158,14 +158,14 @@ describe('an edit that says "I can\'t confirm" on a denied offering', () => {
     const IPC = fs.readFileSync(path.join(HERE, '..', '..', 'ipcHandlers.ts'), 'utf8');
     assert.equal(ENGINE.split('dropNotKnownAside: cv.editMayDropNotKnownAside(opts.modeId, opts.answer)').length, 2);
     assert.equal(IPC.split('dropNotKnownAside: cv.editMayDropNotKnownAside(cvMode, finalText)').length, 2);
-    assert.equal(SRC.split("env.NATIVELY_CLAIM_PASS_DROP_ASIDE !== '0'").length, 2);
+    assert.equal(SRC.split("env.MOCOCUE_CLAIM_PASS_DROP_ASIDE !== '0'").length, 2);
   });
 });
 
 describe('the source', () => {
   test('one pattern, one switch, read in one place', () => {
     assert.equal(SRC.split('export const COVER_DENIAL_RE').length, 2);
-    assert.equal(SRC.split("env.NATIVELY_CLAIM_PASS_COVER_DENIAL !== '0'").length, 2);
+    assert.equal(SRC.split("env.MOCOCUE_CLAIM_PASS_COVER_DENIAL !== '0'").length, 2);
     assert.equal(SRC.split('COVER_DENIAL_RE.test(').length, 2);
     assert.ok(!SRC.includes('\x08'));
     assert.ok(COVER_DENIAL_RE instanceof RegExp);

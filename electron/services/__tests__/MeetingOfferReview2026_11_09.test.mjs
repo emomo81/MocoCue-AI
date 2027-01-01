@@ -21,8 +21,8 @@ const { MeetingOffers, SAME_CALL_GAP_MS } = require(dist('meetingDetection/meeti
 const { MeetingDetector } = require(dist('meetingDetection/MeetingDetector.js'));
 
 const ZOOM = {
-    darwin: { mic: { pid: 99, path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us', bundleId: 'us.zoom.xos' }, self: { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' } },
-    win32: { mic: { path: 'C:\\Program Files\\Zoom\\bin\\Zoom.exe' }, self: { pid: 1, execPath: 'C:\\Program Files\\Natively\\Natively.exe' } },
+    darwin: { mic: { pid: 99, path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us', bundleId: 'us.zoom.xos' }, self: { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' } },
+    win32: { mic: { path: 'C:\\Program Files\\Zoom\\bin\\Zoom.exe' }, self: { pid: 1, execPath: 'C:\\Program Files\\MocoCue AI\\MocoCue AI.exe' } },
 };
 
 function rig(platform, { auto = false } = {}) {

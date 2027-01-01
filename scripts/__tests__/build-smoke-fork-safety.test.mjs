@@ -33,17 +33,17 @@ test('trusted runs cannot silently downgrade when the premium credential is miss
   assert.match(workflow, /Run intelligence unit tests\s+if: \$\{\{ !cancelled\(\) && steps\.smoke_scope\.outputs\.mode == 'full' \}\}/);
 });
 
-test('a copy of the repository runs the core scope; only Natively\'s own must have the credential', () => {
-  assert.match(workflow, /IS_UPSTREAM_REPO: \$\{\{ github\.repository == 'Natively-AI-assistant\/natively-cluely-ai-assistant' \}\}/);
+test('a copy of the repository runs the core scope; only MocoCue AI\'s own must have the credential', () => {
+  assert.match(workflow, /IS_UPSTREAM_REPO: \$\{\{ github\.repository == 'MocoCue-AI-assistant\/mococue-cluely-ai-assistant' \}\}/);
   // Order matters: a token always means the full run, and invalid is the last resort.
   assert.match(workflow, /mode=full[\s\S]*?"\$IS_FORK_PR" = "true"[\s\S]*?mode=core[\s\S]*?"\$IS_UPSTREAM_REPO" != "true"[\s\S]*?mode=core[\s\S]*?else\s+echo "mode=invalid"/);
 });
 
 test('a missing premium/ builds the core for development but can never be packaged', () => {
   assert.equal(packageJson.scripts['build:electron'], 'node scripts/build-electron.js');
-  assert.match(packageJson.scripts['build:electron:core-smoke'], /NATIVELY_CORE_SMOKE=1/);
+  assert.match(packageJson.scripts['build:electron:core-smoke'], /MOCOCUE_CORE_SMOKE=1/);
   // CI's explicit opt-in is unchanged.
-  assert.match(buildScript, /^const CORE_SMOKE = process\.env\.NATIVELY_CORE_SMOKE === '1';$/m);
+  assert.match(buildScript, /^const CORE_SMOKE = process\.env\.MOCOCUE_CORE_SMOKE === '1';$/m);
   // Since 2026-12-19 (Evin) a plain clone of the public repository, with an
   // empty premium/, runs `npm start` without any flag: premium/ present = the
   // full build, missing = the core build. PR #533's version of this was refused

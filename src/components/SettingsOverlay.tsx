@@ -86,7 +86,7 @@ const DISGUISE_TILE_SHAPE = {
 // tile takes the onboarding CTA's tokens below.
 const SELECTED_PERIWINKLE = 'var(--accent-primary)';
 const SELECTED_PERIWINKLE_LIGHT = 'color-mix(in srgb, var(--periwinkle-200) 50%, var(--periwinkle-300))';
-// The selected tile is the onboarding "Start using Natively" button: variant
+// The selected tile is the onboarding "Start using MocoCue AI" button: variant
 // `lavender` on that button's own per-theme tokens (a pale periwinkle glass with
 // a deep label in light, the toggle's #6688F5 in dark), imported from the one
 // module both read so the two cannot drift apart.
@@ -119,15 +119,15 @@ import { clickThroughRefusedCopy } from './overlay/clickThroughRefusedCopy.mjs';
 
 
 // ---------------------------------------------------------------------------
-// MockupNativelyInterface — the meeting overlay floated over the app for the
+// MockupMocoCueInterface — the meeting overlay floated over the app for the
 // opacity preview (OverlayMockup, which Settings › Overlay shows on its page).
 // ---------------------------------------------------------------------------
-const MockupNativelyInterface = ({ opacity, theme }: { opacity: number; theme: MeetingInterfaceTheme }) => (
+const MockupMocoCueInterface = ({ opacity, theme }: { opacity: number; theme: MeetingInterfaceTheme }) => (
     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none bg-transparent">
         {/* Shifted up enough to clear the opacity-slider-card, which stays
             visible (and in its normal in-flow position) during the preview —
             see #opacity-slider-card's z-index override in startPreviewingOpacity(). */}
-        <OverlayMockup id="mockup-natively-interface" className="pointer-events-none -mt-96" opacity={opacity} theme={theme} />
+        <OverlayMockup id="mockup-mococue-interface" className="pointer-events-none -mt-96" opacity={opacity} theme={theme} />
     </div>
 );
 
@@ -503,7 +503,7 @@ interface SettingsOverlayProps {
      */
     initialTabSeq?: number;
     initialIsPremium?: boolean | null;
-    initialHasNativelyKey?: boolean;
+    initialHasMocoCueKey?: boolean;
     /** Close without the genie: the Modes / Profile manager is taking over. */
     closeInstantly?: boolean;
     /** Setup & Help's "Pick a mode" / "Add your résumé": hand over to that manager. */
@@ -543,7 +543,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     initialTab = 'general',
     initialTabSeq = 0,
     initialIsPremium = null,
-    initialHasNativelyKey = false,
+    initialHasMocoCueKey = false,
     closeInstantly = false,
     onOpenModes,
     onOpenProfile,
@@ -562,7 +562,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     /* ---------------------------------------------------------------- */
     const reduceMotion = useReducedMotion() ?? false;
 
-    /* 'plans' / 'natively-api' / 'natively-pro' all render the SAME
+    /* 'plans' / 'mococue-api' / 'mococue-pro' all render the SAME
        <PlansSettings/>. Keying the panel on activeTab would remount it (and
        drop its internal state) when moving between them, so they collapse to
        one key — no remount, no transition, which is correct: the content
@@ -572,7 +572,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
        not read as a section change. Keying on activeTab would play a full panel
        transition for a deep link that only moves the inner pill — and would put
        'embedding'/'reranker' outside SETTINGS_NAV_ORDER, losing the direction. */
-    const panelKey = (activeTab === 'natively-api' || activeTab === 'natively-pro')
+    const panelKey = (activeTab === 'mococue-api' || activeTab === 'mococue-pro')
         ? 'plans'
         : isRetrievalTab(activeTab)
             ? 'retrieval'
@@ -789,7 +789,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     const [autoAnswerDialog, setAutoAnswerDialog] = useState<null | 'free' | 'pro' | 'intro'>(null);
     /** The first turn-on shows the conditions, then opens Intelligence › Auto Answer (Evin 2026-11-15).
      *  A per-install flag in this renderer's storage: losing it only shows the card again. */
-    const AUTO_ANSWER_INTRO_KEY = 'natively.autoAnswer.introSeen.v1';
+    const AUTO_ANSWER_INTRO_KEY = 'mococue.autoAnswer.introSeen.v1';
     const autoAnswerIntroSeen = () => { try { return localStorage.getItem(AUTO_ANSWER_INTRO_KEY) === '1'; } catch { return false; } };
     const markAutoAnswerIntroSeen = () => { try { localStorage.setItem(AUTO_ANSWER_INTRO_KEY, '1'); } catch { /* shows again next time */ } };
     const openAutoAnswerSection = () => { setActiveTab('intelligence'); setAutoAnswerFocus((n) => n + 1); };
@@ -942,7 +942,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     }, [isThemeDropdownOpen, isAiLangDropdownOpen, isLangDropdownOpen]);
 
     const [showTranscript, setShowTranscript] = useState(() => {
-        const stored = localStorage.getItem('natively_interviewer_transcript');
+        const stored = localStorage.getItem('mococue_interviewer_transcript');
         return stored !== 'false';
     });
 
@@ -955,7 +955,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     // Active STT provider — declared here (not with the rest of the STT
     // settings below) because the local-model language-capability effect and
     // memo that follow depend on it.
-    const [sttProvider, setSttProvider] = useState<'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech'>('none');
+    const [sttProvider, setSttProvider] = useState<'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'mococue' | 'local-whisper' | 'apple-speech'>('none');
 
     // Declared here for the same reason sttProvider is: the NVIDIA
     // language-capability memo below reads it, and which languages that model
@@ -981,7 +981,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     const [localWhisperConfig, setLocalWhisperConfig] = useState<LocalWhisperChannelConfig | null>(null);
 
     // Apple Speech locale availability (macOS 26+). Apple transcribes 45
-    // locales, but only 14 of Natively's 30 language entries map to one — the
+    // locales, but only 14 of MocoCue AI's 30 language entries map to one — the
     // other 20 fail at meeting start with "does not support language X". This
     // restricts the list to what Apple can actually do and marks the rest as a
     // first-use download, so the wait is visible before a meeting rather than
@@ -1002,7 +1002,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
 
     // Overlay Opacity state
     const [overlayOpacity, setOverlayOpacity] = useState<number>(() => {
-        const stored = localStorage.getItem('natively_overlay_opacity');
+        const stored = localStorage.getItem('mococue_overlay_opacity');
         const parsed = stored ? parseFloat(stored) : NaN;
         // Treat missing value or the old default (0.65) as "not user-set"
         const isUserSet = Number.isFinite(parsed) && parsed !== OVERLAY_OPACITY_DEFAULT;
@@ -1011,7 +1011,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
 
     // When the theme changes and the user hasn't saved a custom value, reset to theme-aware default
     useEffect(() => {
-        const stored = localStorage.getItem('natively_overlay_opacity');
+        const stored = localStorage.getItem('mococue_overlay_opacity');
         const parsed = stored ? parseFloat(stored) : NaN;
         const isUserSet = Number.isFinite(parsed) && parsed !== OVERLAY_OPACITY_DEFAULT;
         if (!isUserSet) {
@@ -1186,7 +1186,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
         // Only persist to localStorage here. IPC is handled real-time in handleOpacityChange
         // to avoid a redundant extra call 150ms after every drag ends.
         const timeoutId = setTimeout(() => {
-            localStorage.setItem('natively_overlay_opacity', String(overlayOpacity));
+            localStorage.setItem('mococue_overlay_opacity', String(overlayOpacity));
         }, 150);
         return () => clearTimeout(timeoutId);
     }, [overlayOpacity]);
@@ -1537,7 +1537,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     // A multilingual Deepgram model sends `multi` for a stored language it has
     // no model for (DeepgramStreamingSTT.connectLanguage), so that is shown as
     // the Auto Detect it gets rather than a value missing from the list.
-    // Soniox does the same for a language it refuses (Nepali), and the Natively
+    // Soniox does the same for a language it refuses (Nepali), and the MocoCue AI
     // API relay turns that refusal into auto-detect.
     const showsAutoFallback = !showsEnglishFallback && (
         (sttProvider === 'deepgram' && storedLanguageUnsupported)
@@ -1581,7 +1581,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     // Sync transcript setting
     useEffect(() => {
         const handleStorage = () => {
-            const stored = localStorage.getItem('natively_interviewer_transcript');
+            const stored = localStorage.getItem('mococue_interviewer_transcript');
             setShowTranscript(stored !== 'false');
         };
         window.addEventListener('storage', handleStorage);
@@ -1676,7 +1676,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     // Why the picker rejected the last pick. Without this a rejected file is
     // indistinguishable from a cancelled dialog — the field just stays empty.
     const [googleServiceAccountError, setGoogleServiceAccountError] = useState('');
-    const [hasNativelyKey, setHasNativelyKey] = useState(initialHasNativelyKey);
+    const [hasMocoCueKey, setHasMocoCueKey] = useState(initialHasMocoCueKey);
     const [hasStoredSttGroqKey, setHasStoredSttGroqKey] = useState(false);
     const [hasStoredNvidiaNimKey, setHasStoredNvidiaNimKey] = useState(false);
     const [hasStoredSttOpenaiKey, setHasStoredSttOpenaiKey] = useState(false);
@@ -1727,7 +1727,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                     setHasStoredSonioxKey(creds.hasSonioxKey || false);
                     setHasStoredQwenAsrKey(creds.hasQwenAsrKey || false);
 
-                    setHasNativelyKey(creds.hasNativelyKey || false);
+                    setHasMocoCueKey(creds.hasMocoCueKey || false);
                     // Do NOT pre-populate STT key fields from stored credentials.
                     // The backend returns masked values ("sk-...XXXX") for security; pre-populating
                     // them into the input state causes the masked string to be submitted on re-test,
@@ -1745,7 +1745,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
 
     // PR #173: Live-reload settings whenever the backend broadcasts a credentials change
     // (e.g., when the user saves an STT key in a different window, or main fires it after
-    // a provider auto-reconfigure like Natively key clear).
+    // a provider auto-reconfigure like MocoCue AI key clear).
     useEffect(() => {
         if (!window.electronAPI?.onCredentialsChanged) return;
         const unsubscribe = window.electronAPI.onCredentialsChanged(() => {
@@ -1757,7 +1757,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                     if (creds.groqSttModel) setGroqSttModel(creds.groqSttModel);
                     if (creds.nvidiaNimSttModel) setNvidiaNimSttModel(creds.nvidiaNimSttModel);
                     if (creds.sttModels) setSttModels((cur) => ({ ...cur, ...creds.sttModels }));
-                    setHasNativelyKey(creds.hasNativelyKey || false);
+                    setHasMocoCueKey(creds.hasMocoCueKey || false);
                     setHasStoredSttGroqKey(creds.hasSttGroqKey);
                     setHasStoredSttOpenaiKey(creds.hasSttOpenaiKey);
                     setHasStoredDeepgramKey(creds.hasDeepgramKey);
@@ -1772,7 +1772,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
         return () => unsubscribe();
     }, []); // mount-once: isOpen is checked inside the callback
 
-    const handleSttProviderChange = async (provider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech') => {
+    const handleSttProviderChange = async (provider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'mococue' | 'local-whisper' | 'apple-speech') => {
         setSttProvider(provider);
         setIsSttDropdownOpen(false);
         setSttTestStatus('idle');
@@ -1993,7 +1993,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     };
 
     const handleTestSttConnection = async () => {
-        if (sttProvider === 'none' || sttProvider === 'google' || sttProvider === 'natively' || sttProvider === 'local-whisper' || sttProvider === 'apple-speech') return;
+        if (sttProvider === 'none' || sttProvider === 'google' || sttProvider === 'mococue' || sttProvider === 'local-whisper' || sttProvider === 'apple-speech') return;
         const keyMap: Record<string, string> = {
             groq: sttGroqKey, openai: sttOpenaiKey, deepgram: sttDeepgramKey,
             elevenlabs: sttElevenLabsKey, azure: sttAzureKey, ibmwatson: sttIbmKey,
@@ -2502,9 +2502,9 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     <button
                                         data-guide="nav-plans"
                                         onClick={() => setActiveTab('plans')}
-                                        className={navItemClass(activeTab === 'plans' || activeTab === 'natively-api' || activeTab === 'natively-pro')}
+                                        className={navItemClass(activeTab === 'plans' || activeTab === 'mococue-api' || activeTab === 'mococue-pro')}
                                     >
-                                        {(activeTab === 'plans' || activeTab === 'natively-api' || activeTab === 'natively-pro') && navActivePill}
+                                        {(activeTab === 'plans' || activeTab === 'mococue-api' || activeTab === 'mococue-pro') && navActivePill}
                                         <HiCreditCard size={16} />
                                         <span>{t('License & Usage')}</span>
                                     </button>
@@ -3277,7 +3277,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                             onChange={() => {
                                                                 const newState = !showTranscript;
                                                                 setShowTranscript(newState);
-                                                                localStorage.setItem('natively_interviewer_transcript', String(newState));
+                                                                localStorage.setItem('mococue_interviewer_transcript', String(newState));
                                                                 window.dispatchEvent(new Event('storage'));
                                                             }}
                                                             className={showTranscript ? 'bg-accent-primary border border-transparent' : 'bg-bg-toggle-switch border border-border-muted'}
@@ -3362,7 +3362,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                                         <div className="flex items-center gap-2.5 min-w-0">
                                                                             <Terminal size={14} className={`${isLight ? 'text-amber-700' : 'text-amber-400'} shrink-0`} />
                                                                             <p className={`text-xs ${isLight ? 'text-amber-800' : 'text-amber-200/80'} leading-snug truncate`}>
-                                                                                Logs → <span className={`font-mono ${isLight ? 'text-amber-900' : 'text-amber-300'}`}>~/Documents/natively_debug.log</span>
+                                                                                Logs → <span className={`font-mono ${isLight ? 'text-amber-900' : 'text-amber-300'}`}>~/Documents/mococue_debug.log</span>
                                                                             </p>
                                                                         </div>
                                                                         <button
@@ -3523,8 +3523,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     aiLangDropdownRef={aiLangDropdownRef}
                                 />
                             )}
-                            {(activeTab === 'plans' || activeTab === 'natively-api' || activeTab === 'natively-pro') && (
-                                <PlansSettings initialIsPremium={initialIsPremium} initialHasNativelyKey={hasNativelyKey} />
+                            {(activeTab === 'plans' || activeTab === 'mococue-api' || activeTab === 'mococue-pro') && (
+                                <PlansSettings initialIsPremium={initialIsPremium} initialHasMocoCueKey={hasMocoCueKey} />
                             )}
                             {activeTab === 'keybinds' && (
                                 <div className="space-y-5 animated fadeIn select-text pb-4">
@@ -3542,7 +3542,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                         </button>
                                     </div>
 
-                                    {/* Issue #517: one switch to stop Natively claiming keys OS-wide.
+                                    {/* Issue #517: one switch to stop MocoCue AI claiming keys OS-wide.
                                         The card fill is what makes it a card in dark, where
                                         --border-subtle is transparent. */}
                                     <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl border border-border-subtle bg-bg-card">
@@ -3566,7 +3566,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
 
                                     {/* Surfaces globalShortcut.register() failures in bulk — e.g. on
                                         Windows, another running app (screenshot tool, clipboard
-                                        manager, IME) can silently claim a combo Natively wants,
+                                        manager, IME) can silently claim a combo MocoCue AI wants,
                                         which otherwise looks like "the hotkey just doesn't work". */}
                                     {conflicts.size > 0 && (
                                         <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 settings-swap-in">
@@ -3803,10 +3803,10 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                             /* Icons are each provider's official monochrome brand mark, inlined so it
                                                                inherits the tile's per-provider tint (see src/components/ui/BrandMark.tsx).
                                                                Soniox is a monogram because it publishes no licence-compatible mark;
-                                                               Natively is our own logo component. Every option used to share one
+                                                               MocoCue AI is our own logo component. Every option used to share one
                                                                generic <Mic>, which made the list unreadable at a glance. */
-                                                            ...(hasNativelyKey ? [{ id: 'natively', label: 'MocoCue AI API', badge: 'Saved' as const, desc: t('Managed transcription via MocoCue AI backend'), color: 'blue', icon: <BrandMark provider="natively" />, neutralTile: true }] : []),
-                                                            /* Directly under Natively API: both are turnkey — no key to paste,
+                                                            ...(hasMocoCueKey ? [{ id: 'mococue', label: 'MocoCue AI API', badge: 'Saved' as const, desc: t('Managed transcription via MocoCue AI backend'), color: 'blue', icon: <BrandMark provider="mococue" />, neutralTile: true }] : []),
+                                                            /* Directly under MocoCue API: both are turnkey — no key to paste,
                                                                nothing to configure — so they belong together at the top, ahead
                                                                of the bring-your-own-key providers. macOS only; the mark is
                                                                Apple's because the model runs on this machine. */
@@ -3890,7 +3890,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                 exactly like a model key does in AI Providers. Keyed on the
                                                 provider: every key-backed provider shares this card, so
                                                 without a key it would never remount — and never swap. */}
-                                            {sttProvider !== 'google' && sttProvider !== 'local-whisper' && sttProvider !== 'apple-speech' && sttProvider !== 'natively' && sttProvider !== 'none' && (() => {
+                                            {sttProvider !== 'google' && sttProvider !== 'local-whisper' && sttProvider !== 'apple-speech' && sttProvider !== 'mococue' && sttProvider !== 'none' && (() => {
                                                 const providerName = sttProvider === 'nvidia_nim' ? 'Nvidia Nim' : sttProvider === 'groq' ? 'Groq' : sttProvider === 'openai' ? 'OpenAI STT' : sttProvider === 'elevenlabs' ? 'ElevenLabs' : sttProvider === 'azure' ? 'Azure' : sttProvider === 'ibmwatson' ? 'IBM Watson' : sttProvider === 'soniox' ? 'Soniox' : sttProvider === 'qwen' ? 'Qwen ASR' : 'Deepgram';
                                                 const keyValue = sttProvider === 'nvidia_nim' ? sttNvidiaNimKey
                                                     : sttProvider === 'groq' ? sttGroqKey
@@ -4313,7 +4313,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                 </div>
                                             )}
                                             {/* Apple Speech: the stored language may be one of the 20
-                                                Natively offers that Apple cannot transcribe. It is filtered
+                                                MocoCue AI offers that Apple cannot transcribe. It is filtered
                                                 out of the selects above, so without this the control would
                                                 just sit on its placeholder with no explanation. */}
                                             {appleLanguageCapability && storedLanguageUnsupported && !storedLanguageParakeetOnly && (
@@ -4662,7 +4662,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                             <SpeechDictionarySettings sttProvider={sttProvider} />
 
                                             {/* Follow the meeting app's mute: while Zoom, Teams or Meet shows
-                                                you muted, your mic is transcribed as silence. Natively only
+                                                you muted, your mic is transcribed as silence. MocoCue AI only
                                                 reads the app; it never changes its mute. */}
                                             <div className="rounded-xl border border-border-subtle bg-bg-card">
                                                 <div className="flex items-center justify-between px-4 py-3">
@@ -4692,7 +4692,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                 </div>
                                             </div>
 
-                                            {/* Dictation: a shortcut that copies what you say. Natively
+                                            {/* Dictation: a shortcut that copies what you say. MocoCue AI
                                                 never pastes or types into another app; you paste. */}
                                             <div className="rounded-xl border border-border-subtle bg-bg-card">
                                                 <div className="flex items-center justify-between px-4 py-3">
@@ -4838,7 +4838,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                 className="fixed inset-0 z-[49] pointer-events-none transition-opacity duration-150"
                 style={{ opacity: isPreviewingOpacity ? 1 : 0 }}
             >
-                <MockupNativelyInterface opacity={previewOverlayOpacity} theme={resolveMeetingInterfaceTheme(meetingInterfaceTheme, resolvedTheme)} />
+                <MockupMocoCueInterface opacity={previewOverlayOpacity} theme={resolveMeetingInterfaceTheme(meetingInterfaceTheme, resolvedTheme)} />
             </div>
         </>
     );

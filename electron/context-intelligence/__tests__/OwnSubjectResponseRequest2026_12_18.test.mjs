@@ -17,7 +17,7 @@ const compose = (modeId, question, over = {}) => composePrompt({
   policy: MODE_POLICIES[modeId], evidence: [], heardQuestion: false, typedByUser: true, conversationSummary: '', ...over,
 });
 
-const SWITCH = 'NATIVELY_OWN_SUBJECT_RESPONSE_REQUEST';
+const SWITCH = 'MOCOCUE_OWN_SUBJECT_RESPONSE_REQUEST';
 const withSwitch = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;
@@ -162,7 +162,7 @@ describe('a "what do I say" request that names its subject', () => {
 });
 
 describe('an "it" that stands for nothing is not a pointer back (2026-12-18)', () => {
-  const IT = 'NATIVELY_EXPLETIVE_IT';
+  const IT = 'MOCOCUE_EXPLETIVE_IT';
   const withIt = (value, fn) => {
     const before = process.env[IT];
     if (value === undefined) delete process.env[IT]; else process.env[IT] = value;

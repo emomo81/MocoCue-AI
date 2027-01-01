@@ -1,8 +1,8 @@
 // Meetings left in the old profile folder come across (2026-10-10).
 //
-// 2.9.2 moved the packaged profile from `Natively` to the disguise name and
+// 2.9.2 moved the packaged profile from `MocoCue AI` to the disguise name and
 // changed the app id in the same release, so the update installs next to the
-// old app. The old app, opened afterwards, starts an empty `Natively` folder
+// old app. The old app, opened afterwards, starts an empty `MocoCue AI` folder
 // and records there. Users reported "old meetings are not showing up".
 // db/legacyMeetingImport copies what the old folder's database has and this
 // one lacks. Behavioural tests against real SQLite files.
@@ -41,7 +41,7 @@ let dest;
 function openDest() {
   const userData = path.join(appData, 'corespeechd');
   fs.mkdirSync(userData, { recursive: true });
-  process.env.NATIVELY_TEST_USERDATA = userData;
+  process.env.MOCOCUE_TEST_USERDATA = userData;
   try { delete require.cache[DB_PATH]; } catch {}
   dbMgr = require(DB_PATH).DatabaseManager.getInstance();
   dest = dbMgr.getDb();
@@ -51,7 +51,7 @@ function openDest() {
 /** An old profile database with the columns 2.8.x shipped (schema 25). */
 function makeLegacy(dir, { wal = false } = {}) {
   fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, 'natively.db');
+  const file = path.join(dir, 'mococue.db');
   const db = new Sqlite(file);
   if (wal) db.pragma('journal_mode = WAL');
   db.exec(`
@@ -113,13 +113,13 @@ describe('meetings in the old profile folder', () => {
   afterEach(() => {
     try { dbMgr?.close?.(); } catch {}
     try { delete require.cache[DB_PATH]; } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(appData, { recursive: true, force: true }); } catch {}
   });
 
   test('every meeting this profile lacks arrives with its transcript and answers', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE); // native binding not loadable in this env
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'old-1', { lines: 3, answers: 2 });
     addLegacyMeeting(db, 'old-2', { lines: 1, answers: 0, createdAt: '2026-09-02T10:00:00.000Z' });
     db.close();
@@ -146,7 +146,7 @@ describe('meetings in the old profile folder', () => {
       transcript: [{ speaker: 'user', text: 'the line this profile has', timestamp: 1000, origin: 'stt' }],
       usage: [], isProcessed: true,
     }, 1000, 5000);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'both', { title: 'Old title', lines: 4 });
     addLegacyMeeting(db, 'only-old');
     db.close();
@@ -160,7 +160,7 @@ describe('meetings in the old profile folder', () => {
 
   test('a meeting that appears here while the import is running is not overwritten either', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'first');
     addLegacyMeeting(db, 'raced', { title: 'Old title', lines: 4 });
     db.close();
@@ -185,7 +185,7 @@ describe('meetings in the old profile folder', () => {
 
   test('the demo meeting and the live placeholder are never copied', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'demo-meeting', { title: 'Old demo' });
     addLegacyMeeting(db, 'live-meeting-current', { title: 'Live' });
     addLegacyMeeting(db, 'real');
@@ -199,7 +199,7 @@ describe('meetings in the old profile folder', () => {
 
   test('running again copies nothing twice', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'old-1', { lines: 3, answers: 2 });
     db.close();
 
@@ -214,7 +214,7 @@ describe('meetings in the old profile folder', () => {
 
   test('an old database that has not changed is not opened again', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'old-1');
     db.close();
     let opens = 0;
@@ -229,7 +229,7 @@ describe('meetings in the old profile folder', () => {
 
   test('a copied meeting deleted here stays deleted, and a later one still arrives', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'old-1');
     await importLegacyMeetings(deps(file));
     dbMgr.deleteMeeting('old-1');
@@ -254,7 +254,7 @@ describe('meetings in the old profile folder', () => {
       transcript: [{ speaker: 'user', text: 'a line', timestamp: 1000, origin: 'stt' }],
       usage: [], isProcessed: true,
     }, 1000, 5000);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'both');
     db.close();
 
@@ -269,7 +269,7 @@ describe('meetings in the old profile folder', () => {
 
   test('clearing all data here does not bring the old meetings back', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'old-1');
     addLegacyMeeting(db, 'old-2');
     db.close();
@@ -286,7 +286,7 @@ describe('meetings in the old profile folder', () => {
   test('a meeting the old app is still writing notes for waits until it is finished', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
     const now = Date.parse('2026-10-10T12:00:00.000Z');
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'in-progress', { title: 'Processing...', createdAt: '2026-10-10T11:30:00.000Z', processed: 0 });
     addLegacyMeeting(db, 'finished', { createdAt: '2026-10-10T09:00:00.000Z' });
 
@@ -308,7 +308,7 @@ describe('meetings in the old profile folder', () => {
   test('a meeting the old app never finished comes across as it is after a day', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
     const created = Date.parse('2026-10-08T11:30:00.000Z');
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'stuck', { createdAt: '2026-10-08T11:30:00.000Z', processed: 0, lines: 3 });
     db.close();
 
@@ -323,7 +323,7 @@ describe('meetings in the old profile folder', () => {
 
   test('an unfinished meeting dated in the future is a wrong clock, not a meeting in progress', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'future', { createdAt: '2030-01-01T00:00:00.000Z', processed: 0 });
     db.close();
 
@@ -334,7 +334,7 @@ describe('meetings in the old profile folder', () => {
 
   test('the request to index the copied meetings is saved with them', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     db.close();
     await importLegacyMeetings(deps(file));
     for (const key of REARM_KEYS) assert.equal(dbMgr.getAppState(key), null, 'nothing copied, nothing asked for');
@@ -351,7 +351,7 @@ describe('meetings in the old profile folder', () => {
 
   test('a later batch does not move the request past the earlier one', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     for (const id of ['a', 'b', 'c']) addLegacyMeeting(db, id);
     db.close();
 
@@ -364,7 +364,7 @@ describe('meetings in the old profile folder', () => {
   // between this app reading the row and reading the lines.
   test('a meeting the old app saves during the copy arrives as one version, not a mix of two', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'), { wal: true });
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'), { wal: true });
     addLegacyMeeting(db, 'm', { title: 'First title', lines: 2 });
     let saves = 0;
     dest.function('old_app_saves', () => {
@@ -398,7 +398,7 @@ describe('meetings in the old profile folder', () => {
       detailedSummary: { actionItems: [], keyPoints: [] }, transcript: [], usage: [], isProcessed: true,
     }, 1000, 5000);
     dest.exec('CREATE UNIQUE INDEX one_title ON meetings(title)');
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'refused', { title: 'Same title' });
     addLegacyMeeting(db, 'fine');
     db.close();
@@ -413,7 +413,7 @@ describe('meetings in the old profile folder', () => {
 
   test('a full disk stops the run at once instead of failing every meeting in turn', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     const big = 'x'.repeat(40_000);
     for (let i = 0; i < 6; i++) {
       addLegacyMeeting(db, `m${i}`, { lines: 0 });
@@ -438,15 +438,15 @@ describe('meetings in the old profile folder', () => {
 
   test('a quit in the middle keeps what was copied and writes nothing more', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     for (const id of ['a', 'b', 'c']) addLegacyMeeting(db, id);
     db.close();
-    const userData = process.env.NATIVELY_TEST_USERDATA;
+    const userData = process.env.MOCOCUE_TEST_USERDATA;
 
     const result = await importLegacyMeetings(deps(file, { batchSize: 1, pause: async () => { dbMgr.close(); } }));
 
     assert.deepEqual({ status: result.status, imported: result.imported }, { status: 'interrupted', imported: 1 });
-    const reopened = new Sqlite(path.join(userData, 'natively.db'), { readonly: true });
+    const reopened = new Sqlite(path.join(userData, 'mococue.db'), { readonly: true });
     try {
       assert.deepEqual(reopened.prepare('SELECT id FROM meetings ORDER BY id').all().map((r) => r.id), ['a']);
       assert.equal(reopened.prepare('SELECT COUNT(*) AS n FROM app_state WHERE key = ?').get(LEGACY_IMPORT_SOURCES_KEY).n, 0, 'the old file is read again next launch');
@@ -457,7 +457,7 @@ describe('meetings in the old profile folder', () => {
 
   test('a meeting deleted in the old app before it could be copied asks for nothing', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'gone');
     // The clock is read after the old database's list and before the copy.
     const now = () => { db.prepare(`DELETE FROM meetings WHERE id = 'gone'`).run(); return Date.now(); };
@@ -472,7 +472,7 @@ describe('meetings in the old profile folder', () => {
 
   test('one meeting that cannot be copied leaves no half meeting and does not hold up the others', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'good-1');
     addLegacyMeeting(db, 'bad', { lines: 3 });
     addLegacyMeeting(db, 'good-2');
@@ -506,9 +506,9 @@ describe('meetings in the old profile folder', () => {
 
   test('a file that is not a database is reported, not thrown, and tried again later', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const dir = path.join(appData, 'Natively');
+    const dir = path.join(appData, 'MocoCue AI');
     fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, 'natively.db');
+    const file = path.join(dir, 'mococue.db');
     fs.writeFileSync(file, 'this is not sqlite');
 
     const result = await importLegacyMeetings(deps(file));
@@ -520,7 +520,7 @@ describe('meetings in the old profile folder', () => {
 
   test('each batch is announced so the open list can refresh', async (t) => {
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     for (const id of ['a', 'b', 'c', 'd', 'e']) addLegacyMeeting(db, id);
     db.close();
     const batches = [];
@@ -538,7 +538,7 @@ describe('the old folder as the app finds it on disk', () => {
   afterEach(() => {
     try { dbMgr?.close?.(); } catch {}
     try { delete require.cache[DB_PATH]; } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(appData, { recursive: true, force: true }); } catch {}
   });
 
@@ -546,10 +546,10 @@ describe('the old folder as the app finds it on disk', () => {
     platform: process.platform, appDataDir: appData, userDataDir: userData, dest, ...over,
   });
 
-  test('the old app re-created "Natively" after the move: its meetings come across and its database is untouched', async (t) => {
+  test('the old app re-created "MocoCue AI" after the move: its meetings come across and its database is untouched', async (t) => {
     const userData = openDest();
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'));
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'));
     addLegacyMeeting(db, 'stranded', { lines: 2, answers: 1 });
     db.close();
     const before = sha(file);
@@ -570,7 +570,7 @@ describe('the old folder as the app finds it on disk', () => {
   test('the old app is running and has not checkpointed: what it wrote is still read', async (t) => {
     const userData = openDest();
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'), { wal: true });
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'), { wal: true });
     db.pragma('wal_autocheckpoint = 0');
     addLegacyMeeting(db, 'in-the-wal', { lines: 2 });
     assert.ok(fs.statSync(`${file}-wal`).size > 0, 'the meeting is only in the WAL');
@@ -593,7 +593,7 @@ describe('the old folder as the app finds it on disk', () => {
   test('reading a WAL database that nobody has open does not make it look changed', async (t) => {
     const userData = openDest();
     if (!usable()) return t.skip(NO_SQLITE);
-    const { file, db } = makeLegacy(path.join(appData, 'Natively'), { wal: true });
+    const { file, db } = makeLegacy(path.join(appData, 'MocoCue AI'), { wal: true });
     addLegacyMeeting(db, 'old-1');
     db.close();
     assert.equal(fs.existsSync(`${file}-wal`), false, 'closed cleanly: no WAL on disk');
@@ -609,9 +609,9 @@ describe('the old folder as the app finds it on disk', () => {
 
   test('this app running in the old folder itself imports nothing from itself', async (t) => {
     if (Sqlite === null) return t.skip(NO_SQLITE);
-    const userData = path.join(appData, 'Natively');
+    const userData = path.join(appData, 'MocoCue AI');
     fs.mkdirSync(userData, { recursive: true });
-    process.env.NATIVELY_TEST_USERDATA = userData;
+    process.env.MOCOCUE_TEST_USERDATA = userData;
     try { delete require.cache[DB_PATH]; } catch {}
     dbMgr = require(DB_PATH).DatabaseManager.getInstance();
     dest = dbMgr.getDb();
@@ -624,7 +624,7 @@ describe('the old folder as the app finds it on disk', () => {
     const userData = openDest();
     if (!usable()) return t.skip(NO_SQLITE);
     assert.deepEqual(await run(userData), []);
-    fs.mkdirSync(path.join(appData, 'Natively'));
+    fs.mkdirSync(path.join(appData, 'MocoCue AI'));
     assert.deepEqual(await run(userData), []);
   });
 
@@ -646,78 +646,78 @@ describe('which folders count as the old profile', () => {
     realpath: (p) => { if (!(p in disk)) throw new Error('ENOENT'); return disk[p]; },
   });
 
-  test('macOS: "Natively" and "natively" are one folder and it is read once', () => {
+  test('macOS: "MocoCue AI" and "mococue ai" are one folder and it is read once', () => {
     const disk = {
       '/appdata/corespeechd': '/appdata/corespeechd',
-      '/appdata/Natively': '/appdata/Natively',
-      '/appdata/natively': '/appdata/Natively',
-      '/appdata/Natively/natively.db': '/appdata/Natively/natively.db',
+      '/appdata/MocoCue AI': '/appdata/MocoCue AI',
+      '/appdata/mococue ai': '/appdata/MocoCue AI',
+      '/appdata/MocoCue AI/mococue.db': '/appdata/MocoCue AI/mococue.db',
     };
-    assert.deepEqual(lookup('darwin', disk, '/appdata/corespeechd'), ['/appdata/Natively/natively.db']);
+    assert.deepEqual(lookup('darwin', disk, '/appdata/corespeechd'), ['/appdata/MocoCue AI/mococue.db']);
   });
 
   test('Windows: the same folder spelled in another case is the folder in use', () => {
     const disk = {
-      '/appdata/Natively': 'C:/Users/u/AppData/Roaming/natively',
-      '/appdata/natively': 'C:/Users/u/AppData/Roaming/natively',
-      'C:/Users/u/AppData/Roaming/Natively': 'C:/Users/u/AppData/Roaming/Natively',
-      'C:/Users/u/AppData/Roaming/natively/natively.db': 'x',
+      '/appdata/MocoCue AI': 'C:/Users/u/AppData/Roaming/mococue ai',
+      '/appdata/mococue ai': 'C:/Users/u/AppData/Roaming/mococue ai',
+      'C:/Users/u/AppData/Roaming/MocoCue AI': 'C:/Users/u/AppData/Roaming/MocoCue AI',
+      'C:/Users/u/AppData/Roaming/mococue ai/mococue.db': 'x',
     };
-    assert.deepEqual(lookup('win32', disk, 'C:/Users/u/AppData/Roaming/Natively'), []);
+    assert.deepEqual(lookup('win32', disk, 'C:/Users/u/AppData/Roaming/MocoCue AI'), []);
   });
 
-  test('Windows: the profile is in "audiodg" and the old app left "Natively"', () => {
+  test('Windows: the profile is in "audiodg" and the old app left "MocoCue AI"', () => {
     const disk = {
       '/appdata/audiodg': '/appdata/audiodg',
-      '/appdata/Natively': '/appdata/Natively',
-      '/appdata/natively': '/appdata/Natively',
-      '/appdata/Natively/natively.db': 'x',
+      '/appdata/MocoCue AI': '/appdata/MocoCue AI',
+      '/appdata/mococue ai': '/appdata/MocoCue AI',
+      '/appdata/MocoCue AI/mococue.db': 'x',
     };
-    assert.deepEqual(lookup('win32', disk, '/appdata/audiodg'), ['/appdata/Natively/natively.db']);
+    assert.deepEqual(lookup('win32', disk, '/appdata/audiodg'), ['/appdata/MocoCue AI/mococue.db']);
   });
 
-  test('a case-sensitive disk: the pinned "Natively" still reads the lower-case folder older builds used', () => {
+  test('a case-sensitive disk: the pinned "MocoCue AI" still reads the lower-case folder older builds used', () => {
     const disk = {
-      '/appdata/Natively': '/appdata/Natively',
-      '/appdata/natively': '/appdata/natively',
-      '/appdata/natively/natively.db': 'x',
+      '/appdata/MocoCue AI': '/appdata/MocoCue AI',
+      '/appdata/mococue ai': '/appdata/mococue ai',
+      '/appdata/mococue ai/mococue.db': 'x',
     };
-    assert.deepEqual(lookup('linux', disk, '/appdata/Natively'), ['/appdata/natively/natively.db']);
+    assert.deepEqual(lookup('linux', disk, '/appdata/MocoCue AI'), ['/appdata/mococue ai/mococue.db']);
   });
 
   test('a folder with no database in it is not a source', () => {
-    const disk = { '/appdata/corespeechd': '/appdata/corespeechd', '/appdata/Natively': '/appdata/Natively', '/appdata/natively': '/appdata/Natively' };
+    const disk = { '/appdata/corespeechd': '/appdata/corespeechd', '/appdata/MocoCue AI': '/appdata/MocoCue AI', '/appdata/mococue ai': '/appdata/MocoCue AI' };
     assert.deepEqual(lookup('darwin', disk, '/appdata/corespeechd'), []);
   });
 
   test('after the stealth revert: the brand profile sweeps a leftover disguise folder', () => {
-    // Reverted build runs from `…/Natively`; a 2.9.x disguise folder lingers
+    // Reverted build runs from `…/MocoCue AI`; a 2.9.x disguise folder lingers
     // because utils/migrateUserData deferred the rename (populated brand husk or
     // a live old instance). The sweeper pulls its meetings into the brand dir.
     const disk = {
-      '/appdata/Natively': '/appdata/Natively',
-      '/appdata/natively': '/appdata/Natively',
+      '/appdata/MocoCue AI': '/appdata/MocoCue AI',
+      '/appdata/mococue ai': '/appdata/MocoCue AI',
       '/appdata/corespeechd': '/appdata/corespeechd',
-      '/appdata/corespeechd/natively.db': 'x',
+      '/appdata/corespeechd/mococue.db': 'x',
     };
-    assert.deepEqual(lookup('darwin', disk, '/appdata/Natively'), ['/appdata/corespeechd/natively.db']);
+    assert.deepEqual(lookup('darwin', disk, '/appdata/MocoCue AI'), ['/appdata/corespeechd/mococue.db']);
   });
 
   test('Windows after the revert: the brand profile sweeps a leftover audiodg folder', () => {
     const disk = {
-      '/appdata/Natively': '/appdata/Natively',
-      '/appdata/natively': '/appdata/Natively',
+      '/appdata/MocoCue AI': '/appdata/MocoCue AI',
+      '/appdata/mococue ai': '/appdata/MocoCue AI',
       '/appdata/audiodg': '/appdata/audiodg',
-      '/appdata/audiodg/natively.db': 'x',
+      '/appdata/audiodg/mococue.db': 'x',
     };
-    assert.deepEqual(lookup('win32', disk, '/appdata/Natively'), ['/appdata/audiodg/natively.db']);
+    assert.deepEqual(lookup('win32', disk, '/appdata/MocoCue AI'), ['/appdata/audiodg/mococue.db']);
   });
 });
 
 describe('where the import is started', () => {
   const main = fs.readFileSync(path.join(repoRoot, 'electron/main.ts'), 'utf8');
 
-  test('MocoCue AI fork: nothing reads or moves an installed Natively\'s meetings', () => {
+  test('MocoCue AI fork: nothing reads or moves an installed MocoCue AI\'s meetings', () => {
     assert.ok(!main.includes("require('./db/legacyMeetingImport')"), 'main.ts must not start the import');
     const pin = fs.readFileSync(path.join(repoRoot, 'electron/utils/pinUserData.ts'), 'utf8');
     assert.ok(!/runProfileMigration/.test(pin + main), 'nor the profile move');

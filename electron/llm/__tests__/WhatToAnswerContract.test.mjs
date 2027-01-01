@@ -3,7 +3,7 @@
 // Issue 2 (P0): the what-to-answer candidate-voice contract. For source
 // 'what_to_answer', every profile/identity/JD-fit/behavioral/negotiation answer
 // type must route to first_person_candidate voice, and the ProfileOutputValidator
-// must FLAG (so the live path repairs) a Natively-identity leak, a false refusal
+// must FLAG (so the live path repairs) a MocoCue AI-identity leak, a false refusal
 // when the profile is loaded, and second/third-person voice for a candidate answer.
 
 import { test, describe } from 'node:test';

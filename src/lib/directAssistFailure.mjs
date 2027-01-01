@@ -45,7 +45,7 @@ const CUT_OFF = 'Answer cut off';
 const APP_FAULT = 'MocoCue AI lost track of this answer. Ask again.';
 const NOT_COMPLETED = "The request couldn't be completed.";
 const NO_PROVIDER = 'No AI provider is set up yet';
-// An answer Natively itself stopped (2026-10-04): the output reached the
+// An answer MocoCue AI itself stopped (2026-10-04): the output reached the
 // length limit, or the model began repeating one passage over and over.
 // Not a provider failure — nothing in AI Providers fixes it. Since #644 also
 // the stall guard: no more text arrived mid-answer, so the stream was ended.
@@ -57,7 +57,7 @@ const OWN_STOP_BY_CODE = { OUTPUT_LIMIT: LENGTH_LIMIT, OUTPUT_REPETITION: REPEAT
 // sentence is the whole explanation. Used by the overlay's other answer paths
 // (src/lib/chatFailure.mjs), which get a raw error string, not a reason code.
 const TRIAL_ENDED = 'Your free trial has ended';
-// Natively's own plan, when the request went through Natively: not a
+// MocoCue AI's own plan, when the request went through MocoCue AI: not a
 // provider's credits, and nothing in AI Providers fixes it.
 const PLAN_LIMIT = "You've reached your MocoCue AI plan's limit";
 const PLAN_EXPIRED = 'Your MocoCue AI plan has expired';
@@ -94,7 +94,7 @@ export function chatNoteText(note, t = identity) {
 }
 
 /**
- * The notice data for an answer Natively stopped itself, from the stream's
+ * The notice data for an answer MocoCue AI stopped itself, from the stream's
  * stop reason (main's StreamOutcome.reason). Null for any other reason: a
  * provider breaking off is not reported through this path.
  *
@@ -110,7 +110,7 @@ export function ownStopFailure(reason) {
 
 /**
  * The notice data for a live (What to Answer / Auto Answer) answer that ended
- * early, from its stop reason. Natively's own stops as ownStopFailure; and a
+ * early, from its stop reason. MocoCue AI's own stops as ownStopFailure; and a
  * provider that broke off after the answer had started, which that path
  * cannot name (the final carries no provider), says what the user saw: the
  * rest stopped arriving. Without it such an answer read as finished
@@ -225,7 +225,7 @@ export function directAssistFailureReason(failure, t = identity) {
 }
 
 function rowFor(failure, t) {
-  // Natively's own trial or plan (2026-11-03): one rung of a longer ladder
+  // MocoCue AI's own trial or plan (2026-11-03): one rung of a longer ladder
   // still says that, not "rate limiting" from the refusal's 429.
   const own = OWN_SENTENCE_BY_CODE[failure.code];
   return {

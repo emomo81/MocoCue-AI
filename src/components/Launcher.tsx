@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useT } from '../i18n';
 import { ToggleLeft, ToggleRight, Search, Calendar, Globe, Clock, ChevronRight, LayoutGrid, RefreshCw, Eye, EyeOff, Ghost, MonitorOff, Plus, Mail, Link as LinkIcon, ChevronDown, Bell, DownloadCloud, CheckCircle, AlertCircle, User, Sparkles, ArrowUpRight } from 'lucide-react';
 import { ProfileIntelligenceIcon } from './ProfileIntelligenceIcon';
-import { NativelyWordmark } from './NativelyWordmark';
+import { MocoCueWordmark } from './MocoCueWordmark';
 import mainui from "../UI_comp/mainui.png";
 import UpcomingCalendarCard from './ui/UpcomingCalendarCard';
 import AssistToday from './assist/AssistToday';
@@ -57,7 +57,7 @@ interface Meeting {
  */
 export type LauncherRequest =
     | { kind: 'search'; seq: number }
-    // The first-run guide's step 8 (Start Natively again): back to Home.
+    // The first-run guide's step 8 (Start MocoCue AI again): back to Home.
     | { kind: 'home'; seq: number }
     | { kind: 'meeting'; id: string; seq: number }
     // The calendar reminder's "Running late" (main: assist/reminderDraftWindow):
@@ -129,7 +129,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
     const [isRefreshing, setIsRefreshing] = useState(false);
     // The corner toast: the calendar refresh, or #630's mirror notices:
     // "hidden while your screen was mirrored", told once the mirror ends, and
-    // "your screen is mirrored", when the user shows Natively during one.
+    // "your screen is mirrored", when the user shows MocoCue AI during one.
     const [notification, setNotification] = useState<'refreshed' | 'shown-after-mirror' | 'shown-while-mirrored' | null>(null);
     useEffect(() => {
         let timer: ReturnType<typeof setTimeout> | null = null;
@@ -206,10 +206,10 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
             mountedOnceRef.current = true;
 
             // Track launch count for showing the "What's New" pill
-            const storedCount = localStorage.getItem('natively_launch_count_v2.7');
+            const storedCount = localStorage.getItem('mococue_launch_count_v2.7');
             const currentCount = storedCount ? parseInt(storedCount, 10) : 0;
             const newCount = currentCount + 1;
-            localStorage.setItem('natively_launch_count_v2.7', newCount.toString());
+            localStorage.setItem('mococue_launch_count_v2.7', newCount.toString());
             if (mounted) {
                 setLaunchCount(newCount);
             }
@@ -220,8 +220,8 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
 
             // Onboarding state — push to orchestrator. The orchestrator handles
             // sequencing and timing; Launcher no longer auto-shows popovers.
-            const hasSeenModesOnboarding = localStorage.getItem('natively_seen_modes_onboarding_v5');
-            const hasSeenProfileOnboarding = localStorage.getItem('natively_seen_profile_onboarding_v1');
+            const hasSeenModesOnboarding = localStorage.getItem('mococue_seen_modes_onboarding_v5');
+            const hasSeenProfileOnboarding = localStorage.getItem('mococue_seen_profile_onboarding_v1');
             setOrchestratorUserState({
                 seenModesOnboarding: hasSeenModesOnboarding === 'true',
                 seenProfileOnboarding: hasSeenProfileOnboarding === 'true',
@@ -730,7 +730,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                             data-testid="open-profile-intelligence"
                             onClick={() => {
                                 setShowProfileOnboarding(false);
-                                localStorage.setItem('natively_seen_profile_onboarding_v1', 'true');
+                                localStorage.setItem('mococue_seen_profile_onboarding_v1', 'true');
                                 window.electronAPI?.onboardingSetFlag?.('seenProfileOnboarding', true).catch(() => {});
                                 onOpenProfile?.();
                             }}
@@ -783,7 +783,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                                     onClick={(e) => { 
                                                         e.stopPropagation(); 
                                                         setShowProfileOnboarding(false); 
-                                                        localStorage.setItem('natively_seen_profile_onboarding_v1', 'true'); 
+                                                        localStorage.setItem('mococue_seen_profile_onboarding_v1', 'true'); 
                                                         window.electronAPI?.onboardingSetFlag?.('seenProfileOnboarding', true).catch(() => {});
                                                     }}
                                                     className={`text-[12px] font-medium px-3.5 py-[6px] rounded-full transition-all active:scale-95 ${
@@ -799,7 +799,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                                         e.stopPropagation();
                                                         onOpenProfile?.();
                                                         setShowProfileOnboarding(false);
-                                                        localStorage.setItem('natively_seen_profile_onboarding_v1', 'true');
+                                                        localStorage.setItem('mococue_seen_profile_onboarding_v1', 'true');
                                                         window.electronAPI?.onboardingSetFlag?.('seenProfileOnboarding', true).catch(() => {});
                                                     }}
                                                     className={`text-[12px] font-medium px-4 py-[6px] rounded-full transition-all active:scale-95 shadow-sm ${
@@ -822,7 +822,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                             data-testid="open-modes-manager"
                             onClick={() => {
                                 setShowModesOnboarding(false);
-                                localStorage.setItem('natively_seen_modes_onboarding_v5', 'true');
+                                localStorage.setItem('mococue_seen_modes_onboarding_v5', 'true');
                                 window.electronAPI?.onboardingSetFlag?.('seenModesOnboarding', true).catch(() => {});
                                 onOpenModes?.();
                             }}
@@ -886,7 +886,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                                     onClick={(e) => { 
                                                         e.stopPropagation(); 
                                                         setShowModesOnboarding(false); 
-                                                        localStorage.setItem('natively_seen_modes_onboarding_v5', 'true'); 
+                                                        localStorage.setItem('mococue_seen_modes_onboarding_v5', 'true'); 
                                                         window.electronAPI?.onboardingSetFlag?.('seenModesOnboarding', true).catch(() => {});
                                                     }}
                                                     className={`text-[12px] font-medium px-3.5 py-[6px] rounded-full transition-all active:scale-95 ${
@@ -902,7 +902,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                                         e.stopPropagation();
                                                         onOpenModes?.();
                                                         setShowModesOnboarding(false); 
-                                                        localStorage.setItem('natively_seen_modes_onboarding_v5', 'true'); 
+                                                        localStorage.setItem('mococue_seen_modes_onboarding_v5', 'true'); 
                                                         window.electronAPI?.onboardingSetFlag?.('seenModesOnboarding', true).catch(() => {});
                                                     }}
                                                     className={`text-[12px] font-medium px-4 py-[6px] rounded-full transition-all active:scale-95 shadow-sm ${
@@ -1021,10 +1021,10 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                     {/* 1.5. Hero Header (Title + Controls + CTA) */}
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
-                                            {/* The website's and the extension's "natively" wordmark, at the
+                                            {/* The website's and the extension's "mococue" wordmark, at the
                                                 navbar's 27px; currentColor, so it follows the theme. */}
                                             <h1 className="m-0 shrink-0 text-text-primary">
-                                                <NativelyWordmark height={27} className="block" />
+                                                <MocoCueWordmark height={27} className="block" />
                                             </h1>
 
                                             {/* Refresh Button */}
@@ -1139,7 +1139,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                             onClick={() => {
                                                 if (isMeetingActive) {
                                                     // inactive=true: overlay appears on top but doesn't activate
-                                                    // the Natively app or steal OS focus — preserves stealth.
+                                                    // the MocoCue AI app or steal OS focus — preserves stealth.
                                                     // setWindowMode (not showWindow) is required because
                                                     // logo-click set currentWindowMode='launcher', so showWindow()
                                                     // would re-show the launcher rather than switch to overlay.
@@ -1148,7 +1148,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                                 } else {
                                                     emitOrchestratorEvent({ type: 'turn:done', surface: 'meeting' });
                                                     onStartMeeting();
-                                                    analytics.trackCommandExecuted('start_natively_cta');
+                                                    analytics.trackCommandExecuted('start_mococue_cta');
                                                 }
                                             }}
                                             data-guide="start"
@@ -1212,7 +1212,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                                             transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
                                                             className="flex items-center gap-3"
                                                         >
-                                                            {/* The brand mark (brand/natively-mark-white.svg) drawn
+                                                            {/* The brand mark (brand/mococue-mark-white.svg) drawn
                                                                 inline: its ring and strokes are heavier than icon.png's,
                                                                 which read thin at 18px on this button. Strokes are 80
                                                                 units here (the mark file has 75), a touch heavier again
@@ -1236,7 +1236,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
 
                                     {/* 2. Hero Section Cards */}
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 h-[198px]">
-                                        {/* Default Intro — natively support & upcoming features.
+                                        {/* Default Intro — MocoCue AI support & upcoming features.
                                             Calendar "Up Next" lives in Settings → Calendar, not here. */}
                                         <div className="md:col-span-2 h-full">
                                             <FeatureSpotlight />

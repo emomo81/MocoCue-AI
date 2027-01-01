@@ -49,7 +49,7 @@ test('catalog order and card links', () => {
 });
 
 test('removed pricing/purchase stages stay out of the catalog; plans is an invisible guide gate', () => {
-  for (const id of ['natively_api_new', 'natively_api_existing', 'max_ultra', 'purchase_reason']) {
+  for (const id of ['mococue_api_new', 'mococue_api_existing', 'max_ultra', 'purchase_reason']) {
     assert.equal(byId[id], undefined, id);
   }
   assert.equal(byId.plans.isGateOnly, true);
@@ -86,7 +86,7 @@ table('plans', [
   ['free, no keys', {}, {}, true],
   ['free, own AI key', { hasOwnAiKey: true }, {}, true],
   ['free, trial used', { trialClaimed: true }, {}, true],
-  ['has a MocoCue AI key', { hasNativelyKey: true }, {}, false],
+  ['has a MocoCue AI key', { hasMocoCueKey: true }, {}, false],
   ['paying', { isPremium: true }, {}, false],
   ['trial running', { hasTrialToken: true }, {}, false],
   ['Max subscriber', { planTier: 'max' }, {}, false],
@@ -100,7 +100,7 @@ table('demo_video', [
   ['free, no keys', {}, {}, true],
   ['trial running', { hasTrialToken: true }, {}, true],
   ['own AI key', { hasOwnAiKey: true }, {}, true],
-  ['MocoCue AI key', { hasNativelyKey: true }, {}, true],
+  ['MocoCue AI key', { hasMocoCueKey: true }, {}, true],
   ['paying', { isPremium: true }, {}, true],
   ['Ultra subscriber', { planTier: 'ultra' }, {}, true],
   ['no premium module', { adsAvailable: false }, {}, true],

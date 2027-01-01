@@ -19,7 +19,7 @@ let DatabaseManager, ModesManager, dbMgr, mgr, buildCustomModeExecutionContract,
 describe('E2E: Technical Interview template-switch scenario reproduces user-reported failure PRE-fix; passes POST-fix', () => {
   beforeEach(() => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-ti-template-switch-'));
-    process.env.NATIVELY_TEST_USERDATA = tmpDir;
+    process.env.MOCOCUE_TEST_USERDATA = tmpDir;
     try { delete require.cache[DB_PATH]; } catch {}
     try { delete require.cache[MODES_PATH]; } catch {}
     try { delete require.cache[CMEC_PATH]; } catch {}
@@ -37,7 +37,7 @@ describe('E2E: Technical Interview template-switch scenario reproduces user-repo
     try { delete require.cache[MODES_PATH]; } catch {}
     try { delete require.cache[CMEC_PATH]; } catch {}
     try { delete require.cache[CTXOS_PATH]; } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
   });
 
   test('user-reported flow: create General, switch to Technical Interview, ask about most recent project', () => {

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { NATIVELY_FUSES, flipFusesForAfterPack } = require('../electron-fuses.cjs');
+const { MOCOCUE_FUSES, flipFusesForAfterPack } = require('../electron-fuses.cjs');
 
 const quiet = { log() {}, warn() {} };
 
@@ -28,21 +28,21 @@ function fakeContext(platform) {
 }
 
 test('the fuses that close the main-process doors', () => {
-  assert.deepEqual({ ...NATIVELY_FUSES }, {
+  assert.deepEqual({ ...MOCOCUE_FUSES }, {
     runAsNode: false,
     enableNodeOptionsEnvironmentVariable: false,
     enableNodeCliInspectArguments: false,
     enableEmbeddedAsarIntegrityValidation: true,
     onlyLoadAppFromAsar: true,
   });
-  assert.ok(Object.isFrozen(NATIVELY_FUSES));
+  assert.ok(Object.isFrozen(MOCOCUE_FUSES));
 });
 
 for (const platform of ['darwin', 'win32']) {
   test(`flipped for ${platform} through electron-builder's packager`, async () => {
     const { calls, context } = fakeContext(platform);
     assert.equal(await flipFusesForAfterPack(context, { env: {}, log: quiet }), true);
-    assert.deepEqual(calls[0], ['generate', NATIVELY_FUSES]);
+    assert.deepEqual(calls[0], ['generate', MOCOCUE_FUSES]);
     assert.equal(calls[1][0], 'flip');
     assert.equal(calls[1][1], platform);
     assert.equal(calls[1][2].runAsNode, false);
@@ -53,10 +53,10 @@ test('a packager that cannot flip them fails the build rather than ship without'
   await assert.rejects(flipFusesForAfterPack({ electronPlatformName: 'win32' }, { env: {}, log: quiet }), /cannot flip Electron fuses/);
 });
 
-test('NATIVELY_NO_FUSES=1 skips them, loudly', async () => {
+test('MOCOCUE_NO_FUSES=1 skips them, loudly', async () => {
   const { calls, context } = fakeContext('darwin');
   const warned = [];
-  assert.equal(await flipFusesForAfterPack(context, { env: { NATIVELY_NO_FUSES: '1' }, log: { log() {}, warn: (m) => warned.push(m) } }), false);
+  assert.equal(await flipFusesForAfterPack(context, { env: { MOCOCUE_NO_FUSES: '1' }, log: { log() {}, warn: (m) => warned.push(m) } }), false);
   assert.equal(calls.length, 0);
   assert.match(warned[0], /Never ship/);
 });

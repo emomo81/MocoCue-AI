@@ -1,11 +1,11 @@
 // The meeting page's Ask reads a meeting that fits whole, and keeps general advice
-// for general questions (2026-10-31, Natively vs Granola benchmark issues N2/N3):
+// for general questions (2026-10-31, MocoCue AI vs Granola benchmark issues N2/N3):
 // "What does Gareth need?" got "That didn't come up. Generally, ..." because
 // retrieval sent only chunks that never say Gareth's name, while the notes named
 // him eight times.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test <this file>
 //
 // Pure logic plus an in-memory SQLite database; no platform branch.

@@ -3,9 +3,9 @@
  *
  * Background: 2.9.2 disguised the on-disk identity (productName sourced from
  * scripts/disguise-name.cjs) and, with it, moved the profile dir off the brand
- * — `…/Natively` → `…/corespeechd` (macOS) / `…/audiodg` (Windows). That stealth
- * is being reverted: the app is `Natively` again on both platforms, so the
- * profile has to come home. This module moves `…/<alias>` back to `…/Natively`,
+ * — `…/MocoCue AI` → `…/corespeechd` (macOS) / `…/audiodg` (Windows). That stealth
+ * is being reverted: the app is `MocoCue AI` again on both platforms, so the
+ * profile has to come home. This module moves `…/<alias>` back to `…/MocoCue AI`,
  * once, safely, carrying every meeting/setting/credential with it.
  *
  * SAFETY CONTRACT (read before touching):
@@ -41,7 +41,7 @@
  *    this revert), and CredentialsManager's key-canary detects any surprise.
  *    Dev builds and the agent override never migrate (dev already uses the npm
  *    name profile).
- *  - Pre-2.9.2 users whose data never left `…/Natively` need no move: the alias
+ *  - Pre-2.9.2 users whose data never left `…/MocoCue AI` need no move: the alias
  *    dir simply does not exist, so they resolve straight to the brand dir.
  *
  * Pure decision core (decideProfileRestore) + thin side-effect runner
@@ -63,7 +63,7 @@ export type ProfileMigrationKind =
 
 export interface ProfileMigrationDecision {
   kind: ProfileMigrationKind;
-  /** 'brand' → …/Natively, 'alias' → …/<alias>, null → do not setPath. */
+  /** 'brand' → …/MocoCue AI, 'alias' → …/<alias>, null → do not setPath. */
   target: 'brand' | 'alias' | null;
   /** Runner must setPath(resolved target) when true (false only in dev). */
   setPath: boolean;
@@ -88,10 +88,10 @@ export interface ProfileMigrationState {
 }
 
 /** The on-disk brand name the profile is being restored to. */
-export const BRAND_PROFILE_DIR_NAME = 'Natively';
+export const BRAND_PROFILE_DIR_NAME = 'MocoCue AI';
 
 /** Receipt file proving the restore (alias → brand) already happened. */
-export const PROFILE_RESTORE_RECEIPT = '.natively-profile-restored.json';
+export const PROFILE_RESTORE_RECEIPT = '.mococue-profile-restored.json';
 
 /**
  * The disguise alias the 2.9.2 build pinned the profile to, per platform. MUST

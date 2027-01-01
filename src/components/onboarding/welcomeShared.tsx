@@ -137,7 +137,7 @@ export const WelcomeFrame: React.FC<React.HTMLAttributes<HTMLDivElement> & { t: 
 );
 
 /**
- * The CTA. Kept as ONE button across Next → Start using Natively, and it fits its
+ * The CTA. Kept as ONE button across Next → Start using MocoCue AI, and it fits its
  * label: with no `width` it measures the label (a hidden copy, same font) and
  * tweens to that width plus padding, so it grows and shrinks with the text
  * (transitions.dev #01 card resize: 250ms --duration-fast, --ease-smooth-out, the

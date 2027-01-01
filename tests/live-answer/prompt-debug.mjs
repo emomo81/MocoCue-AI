@@ -16,7 +16,7 @@ const file = arg('file', path.join(process.cwd(), '.agent', 'userdata', 'prompt-
 const last = Number(arg('last', '3'));
 const full = process.argv.includes('--full');
 const all = process.argv.includes('--all');
-if (!fs.existsSync(file)) { console.error(`no recorder log at ${file} — start the app with NATIVELY_PROMPT_DEBUG=1`); process.exit(1); }
+if (!fs.existsSync(file)) { console.error(`no recorder log at ${file} — start the app with MOCOCUE_PROMPT_DEBUG=1`); process.exit(1); }
 
 const lines = fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l));
 const wire = lines.filter((l) => l.kind === 'wire' && (all || l.note));

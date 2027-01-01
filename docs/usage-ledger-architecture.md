@@ -29,7 +29,7 @@ provider API keys are stored anywhere in it. See §9.
 
 ## 2. What already existed (and why the design bends around it)
 
-The original plan assumed a greenfield ledger. It is not greenfield. `natively-api`
+The original plan assumed a greenfield ledger. It is not greenfield. `mococue-api`
 already ships a **billable-operation ledger**, merged and flag-gated:
 
 | Artefact | What it is |
@@ -168,7 +168,7 @@ the **Dodo HMAC signature** verified before any processing, plus the existing
 
 ```
                     ┌─────────────────────────────────────────────┐
-  Natively-routed   │  billAI / billSearch / billSTTSeconds       │
+  MocoCue AI-routed   │  billAI / billSearch / billSTTSeconds       │
   AI / search / STT │      ↓ (after the deduction actually lands) │
                     │  recordUsage → buffer → 5s batch → PG       │──▶ usage_events
                     └─────────────────────────────────────────────┘        │  metered
@@ -301,7 +301,7 @@ switches. A test asserts a telemetry event can never appear in the evidence ledg
 
 ## 14. The client outbox, as built (Campaign 2)
 
-`usage_outbox` in the app's existing SQLite database (`natively.db`, `user_version` 27) —
+`usage_outbox` in the app's existing SQLite database (`mococue.db`, `user_version` 27) —
 not a new persistence engine. The event is written to disk **before** any network attempt, so
 it survives network loss, restart, sleep/wake, OS restart and a crash mid-flush.
 

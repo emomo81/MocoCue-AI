@@ -2,8 +2,8 @@
 //
 // From a 2026-08-27 win32 user report: the log read
 //   [LicenseManager] activateWithApiKey: plan has no Pro — undefined
-//   [IPC] set-natively-api-key: Pro not activated — Your plan does not include Natively Pro.
-// The user was NOT on a free plan. natively-api's /v1/pro/verify (server.js:5716)
+//   [IPC] set-mococue-api-key: Pro not activated — Your plan does not include MocoCue Pro.
+// The user was NOT on a free plan. mococue-api's /v1/pro/verify (server.js:5716)
 // always emits `plan` on its success path (`auth.user.plan || 'standard'`), so a
 // genuine standard-plan user logs "— standard". `undefined` can only come from
 // the !auth.ok branch, which returns {ok:false, error} with NO plan field. The
@@ -26,8 +26,8 @@ import path from 'node:path';
 import Module, { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-license-verdict-'));
-process.env.NATIVELY_TEST_USERDATA = USER_DATA;
+const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-license-verdict-'));
+process.env.MOCOCUE_TEST_USERDATA = USER_DATA;
 const LICENSE_PATH = path.join(USER_DATA, 'license.enc');
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -53,7 +53,7 @@ after(() => {
 });
 
 function freshManager() {
-  delete globalThis.__nativelyLicenseManagerV1__;
+  delete globalThis.__mocoCueLicenseManagerV1__;
   LicenseManager.instance = undefined;
   return LicenseManager.getInstance();
 }
@@ -87,9 +87,9 @@ before(() => {
 
 describe('4xx — the server refused the key', () => {
   test('an inactive subscription surfaces the SERVER\'s own next step', async () => {
-    reply(403, { ok: false, error: 'subscription_inactive', message: 'Renew at heynatively.com/pricing' });
+    reply(403, { ok: false, error: 'subscription_inactive', message: 'Renew at mococue-ai.vercel.app/pricing' });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_lapsed');
+    const r = await freshManager().activateWithApiKey('mococue_sk_lapsed');
 
     assert.equal(r.success, false);
     assert.equal(r.keyRejected, true, 'a 4xx refusal must be distinguishable from a plan verdict');
@@ -97,7 +97,7 @@ describe('4xx — the server refused the key', () => {
     assert.equal(r.status, 403);
     assert.equal(
       r.error,
-      'Renew at heynatively.com/pricing',
+      'Renew at mococue-ai.vercel.app/pricing',
       "the server's account-specific message is the only source that knows the next step — it must not be replaced",
     );
     assert.notEqual(
@@ -110,35 +110,35 @@ describe('4xx — the server refused the key', () => {
   test('a refusal with no server message still names an actionable cause', async () => {
     reply(401, { ok: false, error: 'key_not_found' });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_ghost');
+    const r = await freshManager().activateWithApiKey('mococue_sk_ghost');
 
     assert.equal(r.keyRejected, true);
     assert.equal(r.code, 'key_not_found');
     assert.match(r.error, /not recognised/i, 'the user must learn the KEY was rejected, not their plan');
   });
 
-  // natively.software/api redirects to heynatively.com/api, a 404 (2026-12-03).
+  // mococue-ai.vercel.app/api redirects to mococue-ai.vercel.app/api, a 404 (2026-12-03).
   // Until then /v1/pro/verify dropped the server's message, so a lapsed key
   // pressing Activate always read this fallback and its dead link.
   for (const [status, code, page] of [
-    [403, 'subscription_inactive', 'heynatively.com/pricing'],
-    [401, 'key_not_found', 'heynatively.com/get-key'],
+    [403, 'subscription_inactive', 'mococue-ai.vercel.app/pricing'],
+    [401, 'key_not_found', 'mococue-ai.vercel.app/get-key'],
   ]) {
     test(`${code} with no server message links a page that exists (${page})`, async () => {
       reply(status, { ok: false, error: code });
 
-      const r = await freshManager().activateWithApiKey('natively_sk_nomessage');
+      const r = await freshManager().activateWithApiKey('mococue_sk_nomessage');
 
       assert.equal(r.code, code);
       assert.ok(r.error.includes(page), r.error);
-      assert.ok(!r.error.includes('natively.software/api'), r.error);
+      assert.ok(!r.error.includes('mococue-ai.vercel.app/api'), r.error);
     });
   }
 
   test('a rate-limited refusal reports the retry window', async () => {
     reply(429, { ok: false, error: 'identity_blocked', retry_after: 42 });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_blocked');
+    const r = await freshManager().activateWithApiKey('mococue_sk_blocked');
 
     assert.equal(r.keyRejected, true);
     assert.match(r.error, /42/, 'retry_after is the only actionable detail on a 429');
@@ -149,7 +149,7 @@ describe('200 — the key authenticates, the plan simply has no Pro', () => {
   test('a standard plan is NOT a rejected key', async () => {
     reply(200, { ok: true, has_pro: false, plan: 'standard' });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_standard');
+    const r = await freshManager().activateWithApiKey('mococue_sk_standard');
 
     assert.equal(r.success, false);
     assert.ok(
@@ -164,7 +164,7 @@ describe('no verdict — nothing may be torn down', () => {
   test('a 5xx is transient, not a statement about the key', async () => {
     reply(503, { error: 'upstream_unavailable' });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_valid');
+    const r = await freshManager().activateWithApiKey('mococue_sk_valid');
 
     assert.equal(r.success, false);
     assert.ok(!r.keyRejected, 'an outage must never be reported as a bad key');
@@ -177,7 +177,7 @@ describe('no verdict — nothing may be torn down', () => {
     // answered, and it hid the status.
     reply(502, null, { jsonThrows: true });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_valid');
+    const r = await freshManager().activateWithApiKey('mococue_sk_valid');
 
     assert.ok(!r.keyRejected);
     assert.equal(r.status, 502, 'the status must survive a body that will not parse');
@@ -186,7 +186,7 @@ describe('no verdict — nothing may be torn down', () => {
   test('a 2xx with an unexpected body is not read as a plan verdict', async () => {
     reply(200, { unexpected: true });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_valid');
+    const r = await freshManager().activateWithApiKey('mococue_sk_valid');
 
     assert.equal(r.success, false);
     assert.ok(!r.keyRejected, 'refuse to guess in either direction on a malformed body');
@@ -207,7 +207,7 @@ describe('robustness of the success test itself', () => {
       json: async () => ({ ok: true, has_pro: true, plan: 'ultra' }),
     });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_pro');
+    const r = await freshManager().activateWithApiKey('mococue_sk_pro');
 
     assert.ok(!r.keyRejected, 'a 200 with no `ok` field on the Response must never read as a refused key');
     assert.equal(r.success, true);
@@ -218,7 +218,7 @@ describe('positive control', () => {
   test('a pro plan still activates (the happy path is not collateral damage)', async () => {
     reply(200, { ok: true, has_pro: true, plan: 'pro' });
 
-    const r = await freshManager().activateWithApiKey('natively_sk_pro');
+    const r = await freshManager().activateWithApiKey('mococue_sk_pro');
 
     assert.equal(r.success, true, 'a genuine pro key must still activate');
     assert.ok(!r.keyRejected);

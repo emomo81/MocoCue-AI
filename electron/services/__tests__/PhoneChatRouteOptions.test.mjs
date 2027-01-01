@@ -50,7 +50,7 @@ const cjsRequire = createRequire(import.meta.url);
 // Electron stub
 const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'phonechat-ro-userdata-'));
 const electronStub = {
-  app: { isReady: () => true, getPath: n => (n === 'userData' ? tmpUserData : os.tmpdir()), getName: () => 'natively-test', getVersion: () => '0.0.0-test' },
+  app: { isReady: () => true, getPath: n => (n === 'userData' ? tmpUserData : os.tmpdir()), getName: () => 'mococue-test', getVersion: () => '0.0.0-test' },
   shell: { openPath: async () => '' },
   ipcMain: { on: () => {}, handle: () => {}, removeAllListeners: () => {} },
   BrowserWindow: { getAllWindows: () => [] },

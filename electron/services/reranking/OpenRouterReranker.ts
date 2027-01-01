@@ -37,7 +37,7 @@
  */
 
 import { e2eLocalTestHeaderFor } from '../../rag/e2eLocalTest';
-import { nativelyIdentityHeaders } from '../nativelyIdentity';
+import { mocoCueIdentityHeaders } from '../mocoCueIdentity';
 import { userRunAi } from '../telemetry/userRunAi.mjs';
 import type { RerankSeamPort } from './RerankerRegistry';
 
@@ -239,12 +239,12 @@ export class OpenRouterReranker implements RerankSeamPort {
             ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
             // OpenRouter attributes traffic with these. Other providers ignore
             // them, so they are harmless to send unconditionally.
-            'HTTP-Referer': 'https://natively.software',
+            'HTTP-Referer': 'https://mococue-ai.vercel.app',
             'X-Title': 'MocoCue AI',
-            // Only when `base` IS the natively API, and only under the E2E gate.
+            // Only when `base` IS the mococue API, and only under the E2E gate.
             ...e2eLocalTestHeaderFor(base),
             // Our server only: empty for OpenRouter, Jina, Voyage or a custom one.
-            ...nativelyIdentityHeaders(base),
+            ...mocoCueIdentityHeaders(base),
           },
           // ONLY the query and the candidate text. No file paths, no chunk ids,
           // no metadata — the mapping back to candidates is done locally, by index.
@@ -264,13 +264,13 @@ export class OpenRouterReranker implements RerankSeamPort {
 
       if (!res.ok) {
         const kind = classifyStatus(res.status);
-        // Natively's own reranker refusing: the plan's knowledge allowance may
-        // be used up, and a held pack can take over (nativelyPackFallback.ts).
+        // MocoCue AI's own reranker refusing: the plan's knowledge allowance may
+        // be used up, and a held pack can take over (mocoCuePackFallback.ts).
         // Bring-your-own-key providers never touch the pack.
-        if (res.status === 429 && this.options.providerId === 'natively' && attempt === 0) {
+        if (res.status === 429 && this.options.providerId === 'mococue' && attempt === 0) {
           try {
-            (require('../packs/nativelyPackFallback') as typeof import('../packs/nativelyPackFallback'))
-              .nudgeNativelyPackFallback('reranker_quota_exceeded');
+            (require('../packs/mocoCuePackFallback') as typeof import('../packs/mocoCuePackFallback'))
+              .nudgeMocoCuePackFallback('reranker_quota_exceeded');
           } catch { /* not wired */ }
         }
         const retryable = kind === 'rate-limited' || kind === 'server-error';

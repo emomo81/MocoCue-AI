@@ -3,7 +3,7 @@
 // packaged, app.getAppPath() in dev), and whether macOS should paint it at all.
 // Pure module, platform injectable.
 //
-// The macOS app icon is the Icon Composer document assets/Natively.icon:
+// The macOS app icon is the Icon Composer document assets/MocoCue AI.icon:
 // electron-builder compiles it (actool) into Assets.car + CFBundleIconName, and
 // the system renders it as a Liquid Glass icon — Apple's continuous-corner
 // shape, specular rim, icon-grid margin, and the Default/Dark/Clear/Tinted

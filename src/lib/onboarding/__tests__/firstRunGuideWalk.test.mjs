@@ -8,12 +8,12 @@ import assert from 'node:assert/strict';
 import { GUIDE_EVENT_TYPES, GUIDE_STEP_NUMBER, reconcileGuide, reduceGuide } from '../firstRunGuide.mjs';
 
 const NOW = 1_800_000_000_000;
-const FACTS = { hasOwnAiKey: false, hasNativelyKey: false, isPremium: false, launchCount: 1 };
+const FACTS = { hasOwnAiKey: false, hasMocoCueKey: false, isPremium: false, launchCount: 1 };
 const EVENTS = [
   ...GUIDE_EVENT_TYPES.filter((t) => !['skip', 'restart', 'plans_closed', 'trial_out', 'trial_unavailable', 'plan_changed'].includes(t)).map((type) => ({ type })),
   { type: 'trial_out', facts: FACTS },
   { type: 'trial_unavailable', facts: FACTS },
-  { type: 'plan_changed', facts: { ...FACTS, hasNativelyKey: true } },
+  { type: 'plan_changed', facts: { ...FACTS, hasMocoCueKey: true } },
   { type: 'plan_changed', facts: { ...FACTS, isPremium: true } },
   { type: 'meeting_started', surface: 'overlay' },
   { type: 'meeting_started', surface: 'notepad' },
@@ -79,7 +79,7 @@ test('the happy path visits all 14 numbered steps in order', () => {
     { type: 'meeting_stopped' }, { type: 'meeting_saved', meetingId: 'm-1' }, { type: 'notes_next' },
     { type: 'surface_notepad' }, { type: 'meeting_started' }, { type: 'note_typed' }, { type: 'ask_opened' },
     { type: 'recipe_run' }, { type: 'meeting_stopped' }, { type: 'meeting_saved', meetingId: 'm-2' }, { type: 'notes_next' },
-    { type: 'plan_changed', facts: { ...FACTS, hasNativelyKey: true } },
+    { type: 'plan_changed', facts: { ...FACTS, hasMocoCueKey: true } },
   ]) go(e);
   assert.deepEqual(order, ['start', 'overlay', 'answer', 'screenshot', 'stop', 'notes', 'surface', 'start2', 'notepad', 'ask', 'recipe', 'stop2', 'notes2', 'plans']);
   assert.equal(s.status, 'finished');
@@ -178,7 +178,7 @@ test('8 s of silence in the first meeting asks the user to press play, with a wa
 import { isGuideEligible, guideFactsFromSources } from '../firstRunGuide.mjs';
 
 test('the guide starts by itself only for a brand-new user; Setup & Help restarts it for anyone', () => {
-  const fresh = { hasOwnAiKey: false, hasNativelyKey: false, isPremium: false, launchCount: 1, hasMeetings: false };
+  const fresh = { hasOwnAiKey: false, hasMocoCueKey: false, isPremium: false, launchCount: 1, hasMeetings: false };
   assert.equal(isGuideEligible(fresh), true);
   assert.equal(isGuideEligible({ ...fresh, hasMeetings: true }), false, 'a meeting of their own: not new, whatever the launch count says');
   assert.equal(isGuideEligible({ ...fresh, launchCount: 4 }), false);

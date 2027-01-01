@@ -4,7 +4,7 @@
 // given, and the answer listed the three pay items and stopped ("I'll confirm the exact monthly figure with
 // payroll"): 2 of 2 recordings, and 0 of 24 replays gave the total (7 gave a wrong one, such as 840,800). With the
 // instruction 22 of 24 give NOK 71,280. "what would I earn / save / owe", "before tax", "take-home" now count.
-// NATIVELY_CALC_EARN_ASK=0 turns it off.
+// MOCOCUE_CALC_EARN_ASK=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,8 +27,8 @@ describe('an earnings question is a sum', () => {
       assert.equal(calculationNotice(q, '', NOTES), '', q);
   });
   test('switched off: as before', () => {
-    process.env.NATIVELY_CALC_EARN_ASK = '0';
-    try { assert.equal(calculationNotice('And in a month with fourteen nights, what would I earn before tax?', '', NOTES), ''); assert.equal(calculationNotice('How much is that a month?', '', NOTES), CALCULATION_NOTICE); } finally { delete process.env.NATIVELY_CALC_EARN_ASK; }
+    process.env.MOCOCUE_CALC_EARN_ASK = '0';
+    try { assert.equal(calculationNotice('And in a month with fourteen nights, what would I earn before tax?', '', NOTES), ''); assert.equal(calculationNotice('How much is that a month?', '', NOTES), CALCULATION_NOTICE); } finally { delete process.env.MOCOCUE_CALC_EARN_ASK; }
   });
   test('still nothing without figures to work from', () => {
     assert.equal(calculationNotice('What would I earn before tax?', '', 'The role is on nights.'), '');

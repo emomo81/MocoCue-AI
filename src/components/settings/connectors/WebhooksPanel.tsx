@@ -1,4 +1,4 @@
-// Webhooks and Zapier: addresses Natively sends a meeting's notes to once they
+// Webhooks and Zapier: addresses MocoCue AI sends a meeting's notes to once they
 // are ready (and, for webhooks, when they are edited). Zapier is the same thing
 // with a Catch Hook address from Zapier's own Webhooks trigger. Each request is
 // signed (Standard Webhooks: webhook-id, webhook-timestamp, webhook-signature);
@@ -106,7 +106,7 @@ const AddEndpointForm: React.FC<{ kind: 'webhook' | 'zapier'; folders: FolderOpt
                     autoComplete="off"
                     spellCheck={false}
                     className={`${SETTINGS_INPUT} mt-1`}
-                    placeholder={kind === 'zapier' ? 'https://hooks.zapier.com/hooks/catch/…' : 'https://example.com/natively'}
+                    placeholder={kind === 'zapier' ? 'https://hooks.zapier.com/hooks/catch/…' : 'https://example.com/mococue'}
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                 />

@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const REPO = '/tmp/natively-land-wt';
+const REPO = '/tmp/mococue-land-wt';
 const CC = fs.readFileSync(path.join(REPO, 'electron/llm/codingContract.ts'), 'utf8');
 const env = fs.readFileSync(path.join(REPO, '.env'), 'utf8');
 const k = (n) => env.split('\n').find((l) => l.startsWith(n + '=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g, '');

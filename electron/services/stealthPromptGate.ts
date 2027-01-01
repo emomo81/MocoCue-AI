@@ -1,7 +1,7 @@
 // Native prompts vs Undetectable mode.
 //
 // A native dialog, file picker or system notification is its own OS window,
-// outside the content protection Natively's windows carry in Undetectable
+// outside the content protection MocoCue AI's windows carry in Undetectable
 // mode, so it shows up in a screen share (recorded 2026-09-27 on macOS: a
 // confirm dialog and a <select> popup floated over an otherwise empty desktop
 // while the launcher itself stayed hidden).

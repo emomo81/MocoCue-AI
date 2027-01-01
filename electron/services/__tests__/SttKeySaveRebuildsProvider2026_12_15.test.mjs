@@ -42,7 +42,7 @@ test('every speech key createSTTProvider reads has a save handler listed here', 
   const body = main.slice(start, main.indexOf('\n  }\n', start));
   const read = new Set([...body.matchAll(/getInstance\(\)\.(get[A-Za-z]+ApiKey)\(\)/g)].map((m) => m[1]));
   for (const getter of read) {
-    if (getter === 'getNativelyApiKey') continue; // covered by SttRebuildOnKeyChange2026_12_15
+    if (getter === 'getMocoCueApiKey') continue; // covered by SttRebuildOnKeyChange2026_12_15
     assert.ok(KEY_HANDLERS[getter], `${getter} is read when building speech; add its save handler to this test`);
   }
 });

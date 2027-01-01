@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renders packaging/homebrew/Casks/natively.rb from a published GitHub Release.
+// Renders packaging/homebrew/Casks/mococue.rb from a published GitHub Release.
 //
 //   node scripts/render-homebrew-cask.mjs                    # latest release
 //   node scripts/render-homebrew-cask.mjs --tag V2.9.0       # a specific tag
@@ -7,7 +7,7 @@
 //
 // The cask pins a sha256 per architecture, so it MUST be regenerated from the
 // real release assets every time a version ships — a stale hash makes
-// `brew install --cask natively` fail with a checksum mismatch. The DMGs are
+// `brew install --cask mococue` fail with a checksum mismatch. The DMGs are
 // ~1 GB each and are streamed through the hash, never written to disk.
 //
 // WHY A SCRIPT AND NOT A HAND-EDITED .rb: the checked-in cask is this script's
@@ -28,14 +28,14 @@ import path from 'node:path';
 import { fileURLToPath, createRequire } from 'node:url';
 
 // The on-disk app identity + DMG file name come from productName (sourced from
-// scripts/disguise-name.cjs — now the brand, "Natively", stealth reverted). The
+// scripts/disguise-name.cjs — now the brand, "MocoCue AI", stealth reverted). The
 // cask's `app` bundle and DMG asset name must match that on-disk identity.
 const require = createRequire(import.meta.url);
 const APP_NAME = require('./disguise-name.cjs').darwin;
 
-const REPO = 'Natively-AI-assistant/natively-cluely-ai-assistant';
+const REPO = 'MocoCue AI-AI-assistant/mococue-cluely-ai-assistant';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CASK_PATH = path.join(REPO_ROOT, 'packaging', 'homebrew', 'Casks', 'natively.rb');
+const CASK_PATH = path.join(REPO_ROOT, 'packaging', 'homebrew', 'Casks', 'mococue.rb');
 
 // Minimum macOS the shipped app supports. Kept in step with the README's
 // "Requires macOS 12+" line; Apple Speech needs macOS 26 but is optional, so it
@@ -49,7 +49,7 @@ function arg(flag) {
 const CHECK_ONLY = process.argv.includes('--check');
 
 function ghHeaders() {
-  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'natively-cask-renderer' };
+  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'mococue-cask-renderer' };
   // Optional: lifts the 60/hr unauthenticated rate limit in CI.
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
   if (token) headers.authorization = `Bearer ${token}`;
@@ -79,8 +79,8 @@ async function sha256OfUrl(url) {
 }
 
 // The release ships two DMGs whose names differ only by the arm64 infix:
-//   Natively-<version>-arm64.dmg   (Apple Silicon)
-//   Natively-<version>.dmg         (Intel)
+//   MocoCue AI-<version>-arm64.dmg   (Apple Silicon)
+//   MocoCue AI-<version>.dmg         (Intel)
 // That is exactly the shape a cask `arch` stanza interpolates. The cask declares
 // only `arch arm: "-arm64"` — an unset intel arch interpolates to the empty
 // string, which is the Intel asset's name, and rubocop's
@@ -91,7 +91,7 @@ const ARCHES = [
 ];
 
 function renderCask({ tag, version, sha }) {
-  return `cask "natively" do
+  return `cask "mococue" do
   arch arm: "-arm64"
 
   version "${version}"
@@ -100,9 +100,9 @@ function renderCask({ tag, version, sha }) {
 
   url "https://github.com/${REPO}/releases/download/${tag.replace(version, '#{version}')}/${APP_NAME}-#{version}#{arch}.dmg",
       verified: "github.com/${REPO}/"
-  name "Natively"
+  name "MocoCue AI"
   desc "AI meeting assistant, interview copilot, and note taker"
-  homepage "https://natively.software/"
+  homepage "https://mococue-ai.vercel.app/"
 
   livecheck do
     url :url
@@ -114,22 +114,22 @@ function renderCask({ tag, version, sha }) {
 
   app "${APP_NAME}.app"
 
-  # Paths are derived from package.json "name" (natively), NOT the "Natively"
+  # Paths are derived from package.json "name" (mococue), NOT the "MocoCue AI"
   # product name, because that is what Electron's app.getName() returns and
   # therefore what app.getPath('userData'|'logs'|'cache') resolves to — EXCEPT
-  # userData, which the packaged app pins to "Natively" and migrates back from
+  # userData, which the packaged app pins to "MocoCue AI" and migrates back from
   # the 2.9.x disguise name (see electron/utils/migrateUserData.ts). Both the
-  # "Natively" profile dir and the 2.9.x "corespeechd" dir are zapped so
+  # "MocoCue AI" profile dir and the 2.9.x "corespeechd" dir are zapped so
   # uninstall is clean on either side of the revert (and on case-sensitive
   # volumes, where the two casings are distinct dirs). The preference domain
   # uses build.appId (still com.apple.corespeechd). Verified against a real install.
   zap trash: [
     "~/Library/Application Support/corespeechd",
-    "~/Library/Application Support/Natively",
-    "~/Library/Application Support/natively",
-    "~/Library/Caches/natively",
-    "~/Library/Caches/natively-updater",
-    "~/Library/Logs/natively",
+    "~/Library/Application Support/MocoCue AI",
+    "~/Library/Application Support/mococue",
+    "~/Library/Caches/mococue",
+    "~/Library/Caches/mococue-updater",
+    "~/Library/Logs/mococue",
     "~/Library/Preferences/com.apple.corespeechd.plist",
     "~/Library/Saved Application State/com.apple.corespeechd.savedState",
     # Legacy bundle id (pre-corespeechd rename) — clean up upgrades from old releases.

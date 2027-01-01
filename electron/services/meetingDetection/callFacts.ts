@@ -21,7 +21,7 @@
  * Pure: platform-free; the tests replay trees.
  *
  * UNVERIFIED (2026-10-15): label wording from the apps' published UI, not a
- * recorded tree. Check on a real call per app and OS (NATIVELY_DUMP_CALL_TREE=1).
+ * recorded tree. Check on a real call per app and OS (MOCOCUE_DUMP_CALL_TREE=1).
  */
 import { meetingRefOf } from './meetingLinks';
 import type { CallTree, CallTreeNode, DesktopCallApp, SolvedCall } from './callTreeSolvers';
@@ -36,7 +36,7 @@ export interface CallFacts {
      * Whether the app itself is recording the call (Zoom's "Recording…" /
      * "Computer recording" indicator, Teams' "Recording has started" banner),
      * read from the window like every other fact. null when the tree shows
-     * nothing either way. Read-only; Natively never starts or stops it.
+     * nothing either way. Read-only; MocoCue AI never starts or stops it.
      */
     recording: boolean | null;
 }

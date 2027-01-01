@@ -1,7 +1,7 @@
 // The overlay's model selector chip shows the model's own name, in every
 // meeting style: no routing prefix, no provider, no slug punctuation (owner,
 // 2026-10-30, on a chip reading "claude-haiku-5-5"). modelChipName is the one
-// function the chip runs its label through; NativelyInterface is checked to
+// function the chip runs its label through; MocoCueInterface is checked to
 // call it so a new label branch cannot skip it.
 //
 // Run via: node --test electron/services/__tests__/ModelChipName2026_10_30.test.mjs
@@ -68,8 +68,8 @@ describe('modelChipName', () => {
 });
 
 describe('the overlay chip uses it', () => {
-  test('NativelyInterface runs the chip label through modelChipName', () => {
-    const src = fs.readFileSync(path.join(root, 'src/components/NativelyInterface.tsx'), 'utf8');
+  test('MocoCueInterface runs the chip label through modelChipName', () => {
+    const src = fs.readFileSync(path.join(root, 'src/components/MocoCueInterface.tsx'), 'utf8');
     assert.match(src, /<ModelSelectorLabel>[\s\S]{0,200}?\{modelChipName\(\(\(\) => \{/);
   });
 });

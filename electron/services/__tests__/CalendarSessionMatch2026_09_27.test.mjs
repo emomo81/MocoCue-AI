@@ -1,4 +1,4 @@
-// Which calendar event a Natively session belongs to (calendarSessionMatch.ts).
+// Which calendar event a MocoCue AI session belongs to (calendarSessionMatch.ts).
 // A wrong link names the meeting, its speakers and its follow-up recipients
 // wrongly, so these pin both halves: a clear winner links, a genuine tie does not.
 import test from 'node:test';

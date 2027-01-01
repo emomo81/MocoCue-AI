@@ -8,19 +8,19 @@
 const VERSION = '1.0';
 
 const KEYS = {
-  state:         'natively_onboarding_state_v1',
-  version:       'natively_onboarding_version',
-  legacySweepAt: 'natively_onboarding_legacy_sweep_at',
+  state:         'mococue_onboarding_state_v1',
+  version:       'mococue_onboarding_version',
+  legacySweepAt: 'mococue_onboarding_legacy_sweep_at',
 };
 
 const LEGACY = {
-  permsShown:           'natively_perms_shown_v1',
-  seenModesOnboarding:  'natively_seen_modes_onboarding_v5',
-  seenProfileOnboarding:'natively_seen_profile_onboarding_v1',
-  launchCount:          'natively_launch_count_v2.7',
-  appOpensCount:        'natively_app_opens_count',
-  trialPromoTs:         'natively_trial_promo_ts',
-  adsHistory:           'natively_ads_shown_history',
+  permsShown:           'mococue_perms_shown_v1',
+  seenModesOnboarding:  'mococue_seen_modes_onboarding_v5',
+  seenProfileOnboarding:'mococue_seen_profile_onboarding_v1',
+  launchCount:          'mococue_launch_count_v2.7',
+  appOpensCount:        'mococue_app_opens_count',
+  trialPromoTs:         'mococue_trial_promo_ts',
+  adsHistory:           'mococue_ads_shown_history',
 };
 
 const LEGACY_SWEEP_INTERVAL_MS = 60 * 24 * 60 * 60 * 1000;

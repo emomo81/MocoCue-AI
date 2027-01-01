@@ -21,7 +21,7 @@ const require = createRequire(import.meta.url);
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { collectV3ProfileSources, collectProfileSourcesForIndex } = require(path.join(dist, 'services/knowledge/v3ProfileSources.js'));
 
-const PRO_KEY = '__nativelyKnowledgeProAccessV1__';
+const PRO_KEY = '__mocoCueKnowledgeProAccessV1__';
 const RESUME = { identity: { name: 'Jordan Rivera' }, experience: [{ role: 'Engineer', company: 'Northwind Freight' }] };
 const JD = { title: 'Staff Engineer', company: 'Kestrel Labs' };
 

@@ -1,5 +1,5 @@
 // The 2026-10-15 re-check of "the answer is replaced after it streams" (Looking for work and Technical Interview,
-// 140 benchmark questions on the Natively API, claim pass off). Nothing was rewritten by a model any more, but four
+// 140 benchmark questions on the MocoCue API, claim pass off). Nothing was rewritten by a model any more, but four
 // shown answers still differed from what streamed, all from deterministic edits of the FINAL text only:
 //
 //   * the perspective repair flipped a "you" that was the interviewer or the user being coached:
@@ -124,14 +124,14 @@ describe('the store records whether the words are the user\'s (needs the Electro
   let dbMgr; let store; let tmp;
   before(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'own-answers-origin-'));
-    process.env.NATIVELY_TEST_USERDATA = tmp;
+    process.env.MOCOCUE_TEST_USERDATA = tmp;
     try { delete require.cache[DB_PATH]; } catch {}
     dbMgr = require(DB_PATH).DatabaseManager.getInstance();
     store = require(dist('services/knowledge/OwnAnswersStore.js'));
   });
   after(() => {
     try { dbMgr?.close?.(); } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
   });
   beforeEach(() => { if (dbMgr.isAvailable()) store.wipeOwnAnswers(); });

@@ -5,7 +5,7 @@
  * calling the control-plane endpoint `POST {controlPlaneBaseUrl}/v1/stt/session`
  * (contract: docs/03-relay-session-token.md §2). It NEVER opens a WebSocket and
  * NEVER touches Electron windows — it returns a plain config object (or null)
- * that NativelyProSTT consumes to build its connection fallback chain.
+ * that MocoCueProSTT consumes to build its connection fallback chain.
  *
  * Design contract (docs/01 §5, §1.3 fallback ladder):
  *   1. Client POSTs /v1/stt/session with key|trial_token + channel + hints.
@@ -27,7 +27,7 @@
  *     never logged here.
  */
 
-import { nativelyIdentityHeaders } from '../services/nativelyIdentity';
+import { mocoCueIdentityHeaders } from '../services/mocoCueIdentity';
 
 // ── Public types ──────────────────────────────────────────────────────────
 
@@ -75,7 +75,7 @@ export interface ResolveRelaySessionOpts {
     audioChannels: number;
     appVersion: string;
     platform: string;
-    /** Base URL of the Railway control plane, e.g. https://api.natively.software */
+    /** Base URL of the Railway control plane, e.g. https://api.mococue-ai.vercel.app */
     controlPlaneBaseUrl: string;
     /** Optional forced/coarse region hint ('us' | 'asia') or ISO-3166 alpha-2. */
     regionHint?: string | null;
@@ -90,7 +90,7 @@ export interface ResolveRelaySessionOpts {
 }
 
 const DEFAULT_TIMEOUT_MS = 4000;
-const HARDCODED_RAILWAY_URL = 'wss://api.natively.software/v1/transcribe';
+const HARDCODED_RAILWAY_URL = 'wss://api.mococue-ai.vercel.app/v1/transcribe';
 
 // ── Resolver ───────────────────────────────────────────────────────────────
 
@@ -140,7 +140,7 @@ export async function resolveRelaySession(
     try {
         res = await fetchImpl(url, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', ...nativelyIdentityHeaders(url) },
+            headers: { 'content-type': 'application/json', ...mocoCueIdentityHeaders(url) },
             body: JSON.stringify(body),
             signal: controller.signal,
         });
@@ -332,8 +332,8 @@ export function clearAllCachedSessions(): void {
 /** Known relay health endpoints. Derived from the production relay hostnames; the
  *  control plane remains authoritative for routing — these are only hints. */
 const RELAY_HEALTH_URLS: Record<'us' | 'asia', string> = {
-    us: 'https://us-relay.natively.software/healthz',
-    asia: 'https://asia-relay.natively.software/healthz',
+    us: 'https://us-relay.mococue-ai.vercel.app/healthz',
+    asia: 'https://asia-relay.mococue-ai.vercel.app/healthz',
 };
 
 const PROBE_TTL_MS = 5 * 60_000;       // re-measure at most every 5 min

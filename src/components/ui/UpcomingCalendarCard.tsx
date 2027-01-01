@@ -707,7 +707,7 @@ const UpcomingCalendarCard: React.FC<UpcomingCalendarCardProps> = ({
 
     // A sign-in that just completed. The consent screen is in the browser, so
     // when it finishes the user is still there: the card holds "Link your
-    // calendar to" until the Natively window has focus again, gives the eye a
+    // calendar to" until the MocoCue AI window has focus again, gives the eye a
     // beat, fades the heading (200ms), and only then shows the linked card,
     // where "Calendar linked" reveals. The host is told at once, so it
     // connects and fetches the meetings while the user is away. The launch

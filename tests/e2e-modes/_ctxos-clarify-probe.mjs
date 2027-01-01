@@ -8,11 +8,11 @@ import { _electron as electron } from '@playwright/test';
 const THESIS = `The project described here is AgenticVLA. The work consists of four main phases: data preparation, model fine-tuning, agent integration, and evaluation.`;
 
 const env = {
-  ...process.env, NATIVELY_E2E: '1', NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1', NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
-  NATIVELY_CONTEXT_OS: '1', NATIVELY_CONTEXT_OS_WTA: '1', NATIVELY_CONTEXT_OS_MANUAL_CHAT: '1',
-  NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION: '1', // arm the clarify short-circuit
-  NATIVELY_INTELLIGENCE_TRACE: '1', OLLAMA_URL: 'http://127.0.0.1:1',
+  ...process.env, MOCOCUE_E2E: '1', NODE_ENV: 'development',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1', MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
+  MOCOCUE_CONTEXT_OS: '1', MOCOCUE_CONTEXT_OS_WTA: '1', MOCOCUE_CONTEXT_OS_MANUAL_CHAT: '1',
+  MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION: '1', // arm the clarify short-circuit
+  MOCOCUE_INTELLIGENCE_TRACE: '1', OLLAMA_URL: 'http://127.0.0.1:1',
 };
 
 const traces = [];

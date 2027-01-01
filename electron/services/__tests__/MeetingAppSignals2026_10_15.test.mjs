@@ -9,8 +9,8 @@
 // shaped tree (AX roles) and a Windows shaped one (UIA control types) through
 // the same code, and the poller runs with platform 'darwin' and 'win32'. None
 // of it replaces a recorded tree from a real call per app and OS.
-// Run after `NATIVELY_CORE_SMOKE=1 npm run build:electron`:
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+// Run after `MOCOCUE_CORE_SMOKE=1 npm run build:electron`:
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 // (the last test loads MeetingPersistence, whose database module is built for Electron).
 import { test } from 'node:test';
@@ -594,7 +594,7 @@ test('notes: shared screens become their own bounded block with rules; malformed
 });
 
 test('recovery: the app\'s own name and the shared screens survive a quit', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-app-signals-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-app-signals-'));
     const stub = {
         app: { getPath: () => tmp, isPackaged: false, isReady: () => true, getVersion: () => '0.0.0', on: () => {}, whenReady: () => Promise.resolve() },
         BrowserWindow: { getAllWindows: () => [] }, safeStorage: { isEncryptionAvailable: () => false },

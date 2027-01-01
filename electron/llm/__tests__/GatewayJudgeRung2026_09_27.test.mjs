@@ -25,7 +25,7 @@ function helper(over = {}) {
     _client: null, _openaiClient: null, _claudeClient: null, _groqClient: null, _deepseekClient: null,
     _openrouterClient: null, _ninerouterClient: null, _fluxionOpenAIClient: null, _fluxionAnthropicClient: null,
     _nvidiaNimClient: null, _litellmClient: null,
-    nativelyKey: null, isLocalOnlyMode: false,
+    mocoCueKey: null, isLocalOnlyMode: false,
     getDisabledProviderFamilies: () => [],
     assertOutboundScopes: () => {},
     rateLimiters: {},
@@ -60,7 +60,7 @@ test('a 9Router-only user judges on the model they chose to answer with', async 
 
 test('without a gateway selected the ladder is unchanged (the structured ladder still ends it)', async () => {
   const calls = [];
-  const h = helper({ currentModelId: 'natively' });
+  const h = helper({ currentModelId: 'mococue' });
   h.openrouterClient = fakeOpenAIClient(calls);      // a key, but not the selected provider
   await assert.rejects(() => h.generateJudgeVerdict('judge prompt'), /No reasoning model/);
   assert.equal(calls.length, 0);

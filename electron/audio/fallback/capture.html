@@ -15,11 +15,11 @@
 // Audio tap on macOS 14.2+). No processing (echo cancellation, noise
 // suppression, gain) runs, matching the native capture.
 'use strict';
-const bridge = window.nativelyCapture;
+const bridge = window.mocoCueCapture;
 const sessions = new Map();
 
 const WORKLET = `
-class NativelyPcm extends AudioWorkletProcessor {
+class MocoCuePcm extends AudioWorkletProcessor {
   constructor() { super(); this.block = new Int16Array(1600); this.n = 0; }
   process(inputs) {
     const channel = inputs[0] && inputs[0][0];
@@ -37,7 +37,7 @@ class NativelyPcm extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('natively-pcm', NativelyPcm);
+registerProcessor('mococue-pcm', MocoCuePcm);
 `;
 const workletUrl = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }));
 
@@ -79,7 +79,7 @@ async function start({ id, kind, deviceLabel }) {
     await context.audioWorklet.addModule(workletUrl);
     if (context.state !== 'running') await context.resume();
     const source = context.createMediaStreamSource(stream);
-    const node = new AudioWorkletNode(context, 'natively-pcm', { channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
+    const node = new AudioWorkletNode(context, 'mococue-pcm', { channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
     const mute = context.createGain();
     mute.gain.value = 0;
     source.connect(node).connect(mute).connect(context.destination);

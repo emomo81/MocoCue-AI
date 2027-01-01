@@ -29,7 +29,7 @@ import {
 import { audioWarningAction } from '../../../lib/audioWarningAction.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const overlay = fs.readFileSync(path.resolve(here, '../../NativelyInterface.tsx'), 'utf8');
+const overlay = fs.readFileSync(path.resolve(here, '../../MocoCueInterface.tsx'), 'utf8');
 const notes = fs.readFileSync(path.resolve(here, '../../NotesWindow.tsx'), 'utf8');
 
 const W = (o) => ({ kind: 'audio-capture-failure', message: 'm', ...o });
@@ -90,7 +90,7 @@ test('advice opens Settings › Audio on both platforms, never a privacy pane', 
   assert.equal(audioWarningAction({ platform: 'win32', kind: 'audio-capture-failure', channel: 'mic', titleKey: 'Microphone Is Silent', message: 'x' }).type, 'mic-privacy');
 });
 
-// ── NativelyInterface wiring ────────────────────────────────────────────────
+// ── MocoCueInterface wiring ────────────────────────────────────────────────
 
 const handler = (() => {
   const at = overlay.indexOf('window.electronAPI?.onAudioCaptureFailed?.((payload) => {');
@@ -118,7 +118,7 @@ test('overlay: the warnings end with the meeting, not on the start-side session 
   assert.match(overlay, /onMeetingStateChanged\?\.\(\(data\) => \{\s*if \(!data\?\.isActive\) setAudioWarnings\(resetAudioWarnings\(\)\);/);
   // main checks permissions BEFORE the start-side reset; clearing there would
   // wipe this meeting's "Screen Recording Blocked" as it arrives.
-  const reset = overlay.slice(overlay.indexOf("console.log('[NativelyInterface] Resetting session state...');"));
+  const reset = overlay.slice(overlay.indexOf("console.log('[MocoCueInterface] Resetting session state...');"));
   assert.doesNotMatch(reset.slice(0, 9000), /setAudioWarnings/);
 });
 

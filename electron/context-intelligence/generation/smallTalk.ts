@@ -11,14 +11,14 @@
  *  - the question names a weather, journey, day or season topic, asks or hopes something, and is put as small talk
  *    (here and now, the journey in, the season: "here it's", "this morning", "did anyone", "how was the drive");
  *  - or it is a social remark: a pet, a sports result, a greeting passed on, a compliment on the place ("Élodie says
- *    hello!", "Did you catch the race on Sunday?"; NATIVELY_SMALL_TALK_SOCIAL=0 leaves these out);
+ *    hello!", "Did you catch the race on Sunday?"; MOCOCUE_SMALL_TALK_SOCIAL=0 leaves these out);
  *  - it is not a taught or worked question about weather ("what is that in Celsius?", "cold start", "winter tariff");
  *  - it asks nothing of the meeting's business: no cost, booking, permit, distance or what happens if.
  * The note gives a shape and quotes no sentence to copy. Replayed on all 27 recorded small-talk questions, two answers
  * each way, judged blind: no note 9 of 54 fine; advice ("a sentence or two that stays true whatever their day was")
  * 33 of 54, and 20 of 54 in a second round; the shape (a reaction to what they said, then the same question back)
  * 42 of 54 in that round.
- * NATIVELY_SMALL_TALK_NOTE=0 turns it off. Text only: the same on macOS and Windows.
+ * MOCOCUE_SMALL_TALK_NOTE=0 turns it off. Text only: the same on macOS and Windows.
  */
 
 const TOPIC_RE = new RegExp([
@@ -65,11 +65,11 @@ export const SMALL_TALK_NOTE = '\n(This is small talk. Write one or two short se
 export function isSmallTalk(question: string | undefined): boolean {
   const q = String(question ?? '').replace(/\s*\((?:referring to|follow-up to|rephrasing request):[\s\S]*\)\s*$/, '');
   if (!(q.length > 0 && q.length <= 220) || BUSINESS_RE.test(q) || SUBJECT_RE.test(q)) return false;
-  return (TOPIC_RE.test(q) && ASKS_RE.test(q) && FRAME_RE.test(q)) || (process.env.NATIVELY_SMALL_TALK_SOCIAL !== '0' && SOCIAL_RE.test(q))
-    || (process.env.NATIVELY_SMALL_TALK_ASIDE !== '0' && ASIDE_OPENER_RE.test(q.trim()) && OWN_LIFE_RE.test(q));
+  return (TOPIC_RE.test(q) && ASKS_RE.test(q) && FRAME_RE.test(q)) || (process.env.MOCOCUE_SMALL_TALK_SOCIAL !== '0' && SOCIAL_RE.test(q))
+    || (process.env.MOCOCUE_SMALL_TALK_ASIDE !== '0' && ASIDE_OPENER_RE.test(q.trim()) && OWN_LIFE_RE.test(q));
 }
 
 export function smallTalkNote(input: { question: string | undefined; heard: boolean }): string {
-  if (process.env.NATIVELY_SMALL_TALK_NOTE === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_SMALL_TALK_NOTE === '0' || !input.heard) return '';
   return isSmallTalk(input.question) ? SMALL_TALK_NOTE : '';
 }

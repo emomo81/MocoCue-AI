@@ -22,8 +22,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 const { isSameDocumentNavigation } = require(path.join(repoRoot, 'dist-electron/electron/utils/windowOpenPolicy.js'));
 
-const MAC_APP = 'file:///Applications/Natively.app/Contents/Resources/app.asar/dist/index.html';
-const WIN_APP = 'file:///C:/Users/Sai%20K/AppData/Local/Programs/Natively/resources/app.asar/dist/index.html';
+const MAC_APP = 'file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/index.html';
+const WIN_APP = 'file:///C:/Users/Sai%20K/AppData/Local/Programs/MocoCue AI/resources/app.asar/dist/index.html';
 const DEV = 'http://127.0.0.1:5180/?window=launcher';
 
 test('darwin packaged: the same document with another ?window= or #hash stays', () => {
@@ -55,7 +55,7 @@ test('an outside website is refused from every platform shape', () => {
 });
 
 test('another local file is refused (another html, or the user\'s files)', () => {
-  assert.equal(isSameDocumentNavigation(MAC_APP, 'file:///Applications/Natively.app/Contents/Resources/app.asar/dist/other.html'), false);
+  assert.equal(isSameDocumentNavigation(MAC_APP, 'file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/other.html'), false);
   assert.equal(isSameDocumentNavigation(MAC_APP, 'file:///etc/passwd'), false);
   assert.equal(isSameDocumentNavigation(WIN_APP, 'file:///C:/Windows/System32/drivers/etc/hosts'), false);
   assert.equal(isSameDocumentNavigation(WIN_APP, 'file://attacker-share/dist/index.html'), false);

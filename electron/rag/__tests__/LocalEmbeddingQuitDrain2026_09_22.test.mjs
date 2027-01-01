@@ -47,7 +47,7 @@ function providerWithFakeWorker({ busy = false } = {}) {
     if (!busy) setTimeout(() => w.emit('exit', 0), 5);
   };
   p.worker = w;
-  globalThis.__nativelyLiveLocalEmbeddingProviders?.add(p) ?? (globalThis.__nativelyLiveLocalEmbeddingProviders = new Set([p]));
+  globalThis.__mocoCueLiveLocalEmbeddingProviders?.add(p) ?? (globalThis.__mocoCueLiveLocalEmbeddingProviders = new Set([p]));
   return { p, events };
 }
 const owe = (p, id) => p.pendingRequests.set(id, { resolve: () => {}, reject: () => {}, timer: setTimeout(() => {}, 0) });
@@ -92,7 +92,7 @@ describe('LocalEmbeddingProvider.shutdownForQuit', () => {
   });
 
   test('hasInFlightWorkForQuit sees only providers that still owe a reply', async () => {
-    globalThis.__nativelyLiveLocalEmbeddingProviders?.clear();
+    globalThis.__mocoCueLiveLocalEmbeddingProviders?.clear();
     const { p } = providerWithFakeWorker();
     assert.equal(LocalEmbeddingProvider.hasInFlightWorkForQuit(), false);
     owe(p, 3);

@@ -30,11 +30,11 @@ function rig(opts = {}) {
   const tracer = createAnswerTracer({ now: () => clock.t, emit: (name, properties) => events.push({ name, properties }), ...opts })
   return { clock, events, tracer, finished: () => events.filter((e) => e.name === 'answer_finished').map((e) => e.properties), waiting: () => events.filter((e) => e.name === 'answer_waiting').map((e) => e.properties) }
 }
-const NATIVELY = { route: 'natively', provider: 'natively', model: 'natively' }
+const MOCOCUE = { route: 'mococue', provider: 'mococue', model: 'mococue' }
 const GEMINI = { route: 'own', provider: 'gemini', model: 'gemini-3.1-flash-lite' }
 
 /** Press at 1000, sent at +200, first word at +900, then `ending` at +2500. */
-function run(r, ending, { who = NATIVELY, firstText = true, id = 'r1' } = {}) {
+function run(r, ending, { who = MOCOCUE, firstText = true, id = 'r1' } = {}) {
   r.tracer.submitted(id, { trigger: 'press', mode: 'looking-for-work' })
   r.clock.t += 200
   r.tracer.providerStarted(id, who)
@@ -49,7 +49,7 @@ describe('one answer_finished per request', () => {
     const r = rig()
     run(r, { outcome: 'answered' })
     assert.deepEqual(r.events, [{ name: 'answer_finished', properties: {
-      request_id: 'r1', trigger: 'press', route: 'natively', provider: 'natively', model: 'natively',
+      request_id: 'r1', trigger: 'press', route: 'mococue', provider: 'mococue', model: 'mococue',
       first_word_ms: 900, total_ms: 2500, outcome: 'answered', mode: 'looking-for-work',
     } }])
     assert.equal(r.tracer.open(), 0)
@@ -128,12 +128,12 @@ describe('one answer_finished per request', () => {
     const r = rig()
     r.tracer.submitted('r1', { trigger: 'typed' })
     r.tracer.providerStarted('r1', GEMINI)
-    r.tracer.providerStarted('r1', NATIVELY)
+    r.tracer.providerStarted('r1', MOCOCUE)
     r.tracer.providerStarted('r1', null) // "started" again, saying nothing new
     r.tracer.firstText('r1')
     r.tracer.finished('r1', { outcome: 'answered' })
     const [e] = r.finished()
-    assert.deepEqual([e.route, e.provider, e.model], ['natively', 'natively', 'natively'])
+    assert.deepEqual([e.route, e.provider, e.model], ['mococue', 'mococue', 'mococue'])
   })
 
   test('an error followed by a fallback that answers is one answered event, with no error on it', () => {
@@ -141,21 +141,21 @@ describe('one answer_finished per request', () => {
     r.tracer.submitted('r1', { trigger: 'typed' })
     r.tracer.providerStarted('r1', GEMINI)
     r.tracer.ending('r1', { outcome: 'failed', errorKind: 'overloaded', error: new Error('503') })
-    r.tracer.providerStarted('r1', NATIVELY)
+    r.tracer.providerStarted('r1', MOCOCUE)
     r.tracer.firstText('r1')
     r.tracer.ending('r1', { outcome: 'answered' })
     r.tracer.finished('r1')
     const all = r.finished()
     assert.equal(all.length, 1)
     assert.equal(all[0].outcome, 'answered')
-    assert.equal(all[0].provider, 'natively')
+    assert.equal(all[0].provider, 'mococue')
     for (const k of ['error_kind', 'error_type', 'error_message']) assert.ok(!(k in all[0]), k)
   })
 
   test('the end is when it was said, not when the clean-up ran', () => {
     const r = rig()
     r.tracer.submitted('r1', { trigger: 'press' })
-    r.tracer.providerStarted('r1', NATIVELY)
+    r.tracer.providerStarted('r1', MOCOCUE)
     r.clock.t += 500
     r.tracer.firstText('r1')
     r.clock.t += 500
@@ -169,7 +169,7 @@ describe('one answer_finished per request', () => {
     const r = rig()
     r.tracer.submitted('r1', { trigger: 'press', at: 400 })
     r.tracer.submitted('r1', { trigger: 'typed', at: 900 }) // a restart of the same press keeps the first
-    r.tracer.providerStarted('r1', NATIVELY)
+    r.tracer.providerStarted('r1', MOCOCUE)
     r.tracer.firstText('r1')
     r.tracer.finished('r1', { outcome: 'answered' })
     assert.equal(r.finished()[0].first_word_ms, 600)
@@ -179,7 +179,7 @@ describe('one answer_finished per request', () => {
   test('what the code said when the answer ended beats the clean-up\'s guess', () => {
     const r = rig()
     r.tracer.submitted('r1', { trigger: 'typed' })
-    r.tracer.providerStarted('r1', NATIVELY)
+    r.tracer.providerStarted('r1', MOCOCUE)
     r.tracer.firstText('r1')
     r.tracer.ending('r1', { outcome: 'answered' })
     r.tracer.finished('r1', { errorKind: 'superseded' }) // the next question came while this one was being saved
@@ -190,11 +190,11 @@ describe('one answer_finished per request', () => {
     const r = rig()
     r.tracer.submitted('a', { trigger: 'auto_answer' })
     r.tracer.submitted('b', { trigger: 'press' })
-    r.tracer.providerStarted('a', NATIVELY)
+    r.tracer.providerStarted('a', MOCOCUE)
     r.tracer.providerStarted('b', GEMINI)
     r.tracer.finished('b', { outcome: 'empty', errorKind: 'no_text' })
     r.tracer.finished('a', { outcome: 'answered' })
-    assert.deepEqual(r.finished().map((e) => [e.request_id, e.trigger, e.provider]), [['b', 'press', 'gemini'], ['a', 'auto_answer', 'natively']])
+    assert.deepEqual(r.finished().map((e) => [e.request_id, e.trigger, e.provider]), [['b', 'press', 'gemini'], ['a', 'auto_answer', 'mococue']])
   })
 })
 
@@ -272,15 +272,15 @@ describe('what may be in it', () => {
     assert.equal(who({ route: 'own', provider: 'openai', model: 'sk-abcdefghijklmnopqrstuvwxyz123456' }).model, 'custom')
     assert.equal(who({ route: 'own', provider: 'http://x/y', model: 'gpt-5' }).provider, 'other')
     assert.ok(!('route' in who({ route: 'elsewhere', provider: 'openai', model: 'gpt-5' })))
-    for (const model of ['gpt-5.4-mini', 'gemini-3.1-flash-lite', 'claude-opus-5-5', 'meta-llama/llama-4-scout-17b-16e-instruct', 'openrouter/anthropic/claude-sonnet-4.5:beta', 'qwen2.5vl:7b', 'natively', 'codex-cli', 'deepseek-chat']) {
+    for (const model of ['gpt-5.4-mini', 'gemini-3.1-flash-lite', 'claude-opus-5-5', 'meta-llama/llama-4-scout-17b-16e-instruct', 'openrouter/anthropic/claude-sonnet-4.5:beta', 'qwen2.5vl:7b', 'mococue', 'codex-cli', 'deepseek-chat']) {
       assert.equal(who({ route: 'own', provider: 'openrouter', model }).model, model)
     }
   })
 
   test('every rung of the dispatch chain reads as its provider, model and route', () => {
     for (const [rung, about, route, provider, model] of [
-      ['natively', {}, 'natively', 'natively', 'natively'],
-      ['natively#hedge', { model: 'gemini-3.1-flash-lite' }, 'natively', 'natively', 'natively'],
+      ['mococue', {}, 'mococue', 'mococue', 'mococue'],
+      ['mococue#hedge', { model: 'gemini-3.1-flash-lite' }, 'mococue', 'mococue', 'mococue'],
       ['gemini_flash_lite', { model: 'gemini-3.1-flash-lite' }, 'own', 'gemini', 'gemini-3.1-flash-lite'],
       ['gemini_selected:gemini-3.5-flash-lite', {}, 'own', 'gemini', 'gemini-3.5-flash-lite'],
       ['gemini_selected', { model: 'gemini-3.5-pro' }, 'own', 'gemini', 'gemini-3.5-pro'],
@@ -298,7 +298,7 @@ describe('what may be in it', () => {
 
   test('a mode is a built-in id or custom, never a name; no mode is no field', () => {
     const r = rig()
-    const modeOf = (mode, id) => { r.tracer.submitted(id, { trigger: 'press', mode }); r.tracer.providerStarted(id, NATIVELY); r.tracer.finished(id); return r.finished().at(-1).mode }
+    const modeOf = (mode, id) => { r.tracer.submitted(id, { trigger: 'press', mode }); r.tracer.providerStarted(id, MOCOCUE); r.tracer.finished(id); return r.finished().at(-1).mode }
     assert.equal(modeOf('technical-interview', 'a'), 'technical-interview')
     assert.equal(modeOf('My interview at Acme', 'b'), 'custom')
     assert.equal(modeOf(undefined, 'c'), undefined)
@@ -314,7 +314,7 @@ describe('what may be in it', () => {
     r.tracer.inMode('r1', 'sales')
     r.tracer.inMode('r1', 'lecture')
     r.tracer.inMode('unknown', 'lecture')
-    r.tracer.providerStarted('r1', NATIVELY)
+    r.tracer.providerStarted('r1', MOCOCUE)
     r.tracer.finished('r1', { outcome: 'answered' })
     assert.equal(r.finished()[0].mode, 'sales')
   })
@@ -359,7 +359,7 @@ describe('answer_waiting', () => {
   test('once, after 15 s with no word', () => withTimers(() => {
     const r = rig()
     r.tracer.submitted('r1', { trigger: 'press' })
-    r.tracer.providerStarted('r1', NATIVELY)
+    r.tracer.providerStarted('r1', MOCOCUE)
     r.clock.t += 14_999; mock.timers.tick(14_999)
     assert.deepEqual(r.waiting(), [])
     r.clock.t += 1; mock.timers.tick(1)
@@ -382,7 +382,7 @@ describe('answer_waiting', () => {
   test('not after a first word, a finish, a cancel, or a request that never reached an AI', () => withTimers(() => {
     const r = rig()
     for (const id of ['word', 'done', 'cancelled', 'unsent', 'abandoned']) r.tracer.submitted(id, { trigger: 'press' })
-    for (const id of ['word', 'done', 'cancelled']) r.tracer.providerStarted(id, NATIVELY)
+    for (const id of ['word', 'done', 'cancelled']) r.tracer.providerStarted(id, MOCOCUE)
     r.tracer.firstText('word')
     r.tracer.finished('done', { outcome: 'answered' })
     r.tracer.finished('cancelled', { errorKind: 'user_stopped' })

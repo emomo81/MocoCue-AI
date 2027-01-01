@@ -21,7 +21,7 @@
  * build, so it can never write into the next build's release/ folder.
  *
  * The job reports through a status file in the output dir. Every record carries
- * the run id that scripts/package-app.js sets (NATIVELY_PACKAGE_RUN_ID), so a
+ * the run id that scripts/package-app.js sets (MOCOCUE_PACKAGE_RUN_ID), so a
  * status file left behind by an earlier build is never read as this build's
  * result. No run id (electron-builder invoked directly, e.g. CI) → no early job,
  * and afterAllArtifactBuild builds every DMG itself exactly as before.
@@ -29,7 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const RUN_ID_ENV = 'NATIVELY_PACKAGE_RUN_ID';
+const RUN_ID_ENV = 'MOCOCUE_PACKAGE_RUN_ID';
 const EARLY_ARCH = Object.freeze({ archDir: 'mac-arm64', suffix: '-arm64' });
 
 function jobFilePath(outDir, archDir) {

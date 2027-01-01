@@ -63,9 +63,9 @@ test('every one-time link is a Dodo buy link for one of the six products', () =>
 });
 
 test('pricing UI no longer reads one-time checkouts; the retained UnlockProPlans island still has them', () => {
-  const api = read('components/settings/NativelyApiSettings.tsx');
+  const api = read('components/settings/MocoCueApiSettings.tsx');
   assert.doesNotMatch(api, /useWeChatBuyer|ONE_TIME_URLS\[plan\.planKey\]/);
-  const pro = read('components/settings/NativelyProSettings.tsx');
+  const pro = read('components/settings/MocoCueProSettings.tsx');
   assert.doesNotMatch(pro, /CHECKOUT_URLS|proYearOnce/);
   const unlock = read('components/upgrade/UnlockProPlans.tsx');
   assert.match(unlock, /onceUrl/);
@@ -96,8 +96,8 @@ test('parseIpCountry takes only a two-letter country', () => {
   }
 });
 
-test('the lookup asks heynatively.com/geo once, keeps a country, retries after a failure, never throws', async () => {
-  assert.equal(IP_COUNTRY_URL, 'https://heynatively.com/geo');
+test('the lookup asks mococue-ai.vercel.app/geo once, keeps a country, retries after a failure, never throws', async () => {
+  assert.equal(IP_COUNTRY_URL, 'https://mococue-ai.vercel.app/geo');
   const answers = [new Error('offline'), { ok: false }, { ok: true, json: async () => ({ country: 'CN' }) }];
   const urls = [];
   const lookup = createIpCountryLookup({
@@ -108,7 +108,7 @@ test('the lookup asks heynatively.com/geo once, keeps a country, retries after a
   assert.equal(await lookup(), 'CN');
   assert.equal(await lookup(), 'CN');
   assert.equal(urls.length, 3);
-  assert.ok(urls.every((u) => u === 'https://heynatively.com/geo'));
+  assert.ok(urls.every((u) => u === 'https://mococue-ai.vercel.app/geo'));
 });
 
 test('a lookup that hangs gives up after the timeout', async () => {
@@ -131,7 +131,7 @@ test('the main process answers ip-country and the preload exposes it', () => {
   assert.match(handlers, /safeHandle\('ip-country', async \(\): Promise<string \| null> => lookupIpCountry\(\)\)/);
   assert.match(handlers, /createIpCountryLookup\(devUrl \? \{ url: devUrl \} : \{\}\)/);
   // The address override is for development builds only.
-  assert.match(handlers, /const devGeoUrl = \(\): string \| undefined => \(!app\.isPackaged \? process\.env\.NATIVELY_IP_COUNTRY_URL : undefined\);/);
+  assert.match(handlers, /const devGeoUrl = \(\): string \| undefined => \(!app\.isPackaged \? process\.env\.MOCOCUE_IP_COUNTRY_URL : undefined\);/);
   const preload = readFileSync(path.join(here, '..', '..', '..', 'electron', 'preload.ts'), 'utf8');
   assert.match(preload, /getIpCountry: \(\): Promise<string \| null> => ipcRenderer\.invoke\('ip-country'\)/);
   const hook = read('hooks/useWeChatBuyer.ts');

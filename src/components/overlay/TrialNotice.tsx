@@ -20,7 +20,7 @@ import './TrialNotice.css';
  *    ways to keep going. No close: it stays until the trial ends.
  *  - ended:   it ran out in this meeting. No close: nothing answers until one
  *    of the two is chosen.
- *  - failed:  the automatic start could not reach Natively. The only place a
+ *  - failed:  the automatic start could not reach MocoCue AI. The only place a
  *    "Start free trial" button is left. No close, as for ended: closed, it
  *    would uncover "Transcription Not Configured" and its wrong advice.
  *

@@ -53,7 +53,7 @@ function resolveLocation(provider: { name: string; space?: string }): 'cloud' | 
 // is the opposite: the binary is local, the inference never is — it forwards
 // every request to Gemini, OpenAI, Anthropic and 40+ others. Host-gating it
 // would print "on-device" for text being sent to Google.
-const CLOUD_PROVIDERS = new Set(['natively', 'openai', 'gemini', 'voyage', 'openrouter', 'ninerouter']);
+const CLOUD_PROVIDERS = new Set(['mococue', 'openai', 'gemini', 'voyage', 'openrouter', 'ninerouter']);
 
 /**
  * Whether an embedding space is a lightweight/compatibility-tier model.
@@ -130,7 +130,7 @@ export function shouldWarnAboutLightweightEmbeddings(input: {
   /** Single provider, when one is known. */
   generationProvider?: string | null;
   /**
-   * All configured providers. Natively is key-based rather than having one
+   * All configured providers. MocoCue AI is key-based rather than having one
    * "current provider" setting, so the real question is whether ANY third-party
    * AI provider is configured while embeddings stayed lightweight.
    */
@@ -158,7 +158,7 @@ export interface EmbeddingRecommendation {
  * it is an advert.
  *
  * Carries NO comparative performance claim. Any "N% better than MiniLM" number
- * would be unmeasured until the embedding benchmark runs against Natively's own
+ * would be unmeasured until the embedding benchmark runs against MocoCue AI's own
  * retrieval workload, and an invented one is worse than silence.
  */
 export function recommendEmbeddingModels(

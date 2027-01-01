@@ -2,7 +2,7 @@
 // Technical Interview a loaded résumé is the full record, so a tool it does not show is answered "I haven't worked
 // with it" plus the general idea (owner's decision 2026-11-27, replacing the 2026-11-26 "never say I haven't").
 //
-// Live in Looking for work and Technical Interview with a résumé loaded (deepseek-flash via the Natively key), tools the
+// Live in Looking for work and Technical Interview with a résumé loaded (deepseek-flash via the MocoCue AI key), tools the
 // résumé does not name came back denied: "Have you used Django?" -> "I haven't built with Django", "Do you know
 // Airflow?" -> "No, I haven't used Airflow", 25 of 26 in one run. The experience notice said "do not say they have or
 // have not", but its "not a full list" line was only for the user's own notes, and it never fired on "what's your

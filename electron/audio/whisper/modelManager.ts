@@ -450,7 +450,7 @@ function isParakeetModelCached(modelDir: string, modelId: string, repo: string):
  * `cacheDir` is injectable so this is testable against a temp dir without an
  * Electron `app`. The file is a plain marker — same on macOS and Windows.
  */
-export const DOWNLOAD_INCOMPLETE_MARKER = '.natively-download-incomplete';
+export const DOWNLOAD_INCOMPLETE_MARKER = '.mococue-download-incomplete';
 
 function downloadMarkerPath(modelId: string, cacheDir: string): string {
   return path.join(repoDir(cacheDir, getModelDownloadRepo(modelId)), DOWNLOAD_INCOMPLETE_MARKER);

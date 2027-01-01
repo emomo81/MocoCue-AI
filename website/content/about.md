@@ -1,10 +1,8 @@
 # About MocoCue AI
 
-What MocoCue AI is, what it is based on, and how you may use it.
+What MocoCue AI is and how you may use it.
 
-> This project is based on Natively, originally developed by Natively AI Private Limited.
-
-MocoCue AI is not an official Natively product. Natively AI Private Limited doesn't endorse it or provide support for it.
+MocoCue AI is a personal fork. It is not an official build, and the original authors don't endorse it or provide support for it.
 
 ## What is different
 
@@ -19,4 +17,4 @@ The code, most of the design, and some online services the app uses, including i
 
 ## License
 
-MocoCue AI uses the same license as Natively: the [Natively Personal Use Source License](./license.md). You may use, study and change it for personal, educational, research and other non-commercial purposes. Selling it, offering it as a service, or using it in a business needs written permission from Natively AI Private Limited.
+MocoCue AI is released under the [MocoCue Personal Use Source License](./license.md). You may use, study and change it for personal, educational, research and other non-commercial purposes. Selling it, offering it as a service, or using it in a business needs written permission from the licensor.

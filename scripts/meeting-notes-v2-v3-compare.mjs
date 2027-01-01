@@ -1,4 +1,4 @@
-// Opt-in comparison harness: runs the SAME transcript through both of Natively's
+// Opt-in comparison harness: runs the SAME transcript through both of MocoCue AI's
 // meeting-notes pipelines (V2 legacy single-pass, V3 chunked map-reduce) in one
 // process and dumps both results side by side for manual quality comparison.
 //
@@ -39,7 +39,7 @@
 // would produce for a stock built-in mode with no custom instructions.
 //
 // generateMeetingSummary(...) itself (the provider fallback ladder: custom provider ->
-// Natively API -> Codex CLI -> Groq -> Gemini Flash-Lite -> Flash -> Pro -> Ollama) is
+// MocoCue API -> Codex CLI -> Groq -> Gemini Flash-Lite -> Flash -> Pro -> Ollama) is
 // called directly on the real, compiled LLMHelper — nothing about that ladder is
 // reimplemented here.
 //
@@ -65,7 +65,7 @@ const probeUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-v2v3-compare-
 const fakeElectron = {
   app: {
     getPath: () => probeUserData,
-    getName: () => 'Natively',
+    getName: () => 'MocoCue AI',
     getVersion: () => '0.0.0-probe',
     isPackaged: false,
     on: () => {},

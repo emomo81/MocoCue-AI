@@ -80,7 +80,7 @@ function renderEvidence(e: EvidenceItem): string {
   // prompt refers to them and no code reads them back out of the prompt text; on a pack of twenty passages they were
   // about 4,000 characters the model was billed for and could not use. What tells passages apart for the model is
   // below: the kind of source, its name, its section, where the text came from and what it may be cited for.
-  const ids = process.env.NATIVELY_EVIDENCE_IDS === '1';
+  const ids = process.env.MOCOCUE_EVIDENCE_IDS === '1';
   const attrs = [
     ids ? `evidence_id="${esc(e.evidenceId)}"` : '',
     `source_type="${e.sourceType}"`,

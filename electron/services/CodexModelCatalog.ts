@@ -14,7 +14,7 @@
  * readCodexModelCatalog reads the MODEL LIST only. The CLI's login in the same
  * directory (`auth.json`) is CodexCliAuth's business — read-only, never
  * refreshed. The live fetch sends that login only when the user has enabled
- * Codex in Natively (allowCodexCliCredential); Natively's own sign-in always.
+ * Codex in MocoCue AI (allowCodexCliCredential); MocoCue AI's own sign-in always.
  *
  * The catalogue is NOT proof a model works with a ChatGPT sign-in: live on
  * 2026-09-11 it listed gpt-5.4-mini, which the backend rejects for a ChatGPT
@@ -64,12 +64,12 @@ function compareClientVersions(a: string, b: string): number {
 }
 
 /**
- * The client_version to send: NATIVELY_CODEX_CLIENT_VERSION when set, else the
+ * The client_version to send: MOCOCUE_CODEX_CLIENT_VERSION when set, else the
  * newer of the default and the installed CLI's version (from its models cache),
  * so a current Codex install never sees fewer models live than in its cache.
  */
 export function resolveCodexClientVersion(env: NodeJS.ProcessEnv = process.env, installedVersion?: string): string {
-  const override = env.NATIVELY_CODEX_CLIENT_VERSION?.trim();
+  const override = env.MOCOCUE_CODEX_CLIENT_VERSION?.trim();
   if (override && CLIENT_VERSION_RE.test(override)) return override;
   const installed = installedVersion?.trim();
   if (installed && CLIENT_VERSION_RE.test(installed) && compareClientVersions(installed, DEFAULT_CODEX_CLIENT_VERSION) > 0) return installed;
@@ -82,7 +82,7 @@ export function buildCodexModelsUrl(clientVersion: string = resolveCodexClientVe
 
 /**
  * Models the ChatGPT Codex backend rejects for a ChatGPT account — the only
- * auth Natively has — each with the backend's own answer, "The '<id>' model is
+ * auth MocoCue AI has — each with the backend's own answer, "The '<id>' model is
  * not supported when using Codex with a ChatGPT account." spark from a captured
  * CLI error (CodexCliService.test.mjs); the next three from live requests on
  * 2026-09-11 (issue #558). gpt-5.4 / gpt-5.3-codex were the shipped defaults and
@@ -195,7 +195,7 @@ export async function readCodexModelCatalog(opts: {
 }
 
 export interface CodexCatalogCredential {
-  source: 'natively' | 'codex-cli';
+  source: 'mococue' | 'codex-cli';
   accessToken: string;
   accountId?: string;
 }
@@ -219,7 +219,7 @@ export interface DiscoverCodexModelCatalogOptions {
   readCliAuth?: () => import('./CodexCliAuth').CodexCliAuthState;
 }
 
-/** Natively's own ChatGPT sign-in first; the CLI session only when allowed. */
+/** MocoCue AI's own ChatGPT sign-in first; the CLI session only when allowed. */
 export async function resolveCodexCatalogCredential(
   opts: Pick<DiscoverCodexModelCatalogOptions, 'allowCodexCliCredential' | 'readCliAuth'> = {},
 ): Promise<CodexCatalogCredential | null> {
@@ -230,7 +230,7 @@ export async function resolveCodexCatalogCredential(
       const accessToken = await oauth.getAccessToken();
       if (accessToken) {
         return {
-          source: 'natively',
+          source: 'mococue',
           accessToken,
           accountId: oauth.getCachedTokens()?.accountId,
         };
@@ -260,7 +260,7 @@ async function defaultRefreshCodexCatalogCredential(): Promise<CodexCatalogCrede
     const refreshed = await CodexOAuthService.getInstance().refreshTokens();
     if (refreshed?.accessToken) {
       return {
-        source: 'natively',
+        source: 'mococue',
         accessToken: refreshed.accessToken,
         accountId: refreshed.accountId,
       };
@@ -283,7 +283,7 @@ function buildCodexModelsHeaders(credential: CodexCatalogCredential): Record<str
 
 /**
  * Fetch the live model list from ChatGPT's Codex backend using the signed-in
- * OAuth session (Natively's own sign-in first, then read-only CLI auth).
+ * OAuth session (MocoCue AI's own sign-in first, then read-only CLI auth).
  * Returns null on sign-out, network failure, or empty response so callers can
  * fall back to `$CODEX_HOME/models_cache.json` and built-in presets.
  */
@@ -328,7 +328,7 @@ export async function fetchCodexModelCatalog(
   const request = (async (): Promise<CodexModelCatalog | null> => {
     try {
       let response = await requestOnce(firstCredential);
-      if (response.status === 401 && firstCredential.source === 'natively') {
+      if (response.status === 401 && firstCredential.source === 'mococue') {
         try { await response.body?.cancel(); } catch { /* noop */ }
         const refreshed = await refreshCredential();
         if (!refreshed?.accessToken) return null;

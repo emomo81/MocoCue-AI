@@ -485,7 +485,7 @@ function renderJdSections(sd: Record<string, unknown>): ProfileSection[] {
  */
 export const OWN_ANSWERS_BOOST_KEY = 'own_answer';
 const OWN_ANSWERS_INTRO = 'What the user wrote about themselves, in their own words. Each entry is the user\'s own statement and may be said as theirs.';
-// An entry the user accepted from Natively's draft without changing a word (ownAnswers.ts `origin`). It was written
+// An entry the user accepted from MocoCue AI's draft without changing a word (ownAnswers.ts `origin`). It was written
 // from the résumé alone, so where the user's own notes or files answer the same question, those are what they said.
 // 2026-10-15 benchmark: served as "the user's own answer", an accepted draft replaced the reasons for leaving and the
 // weakness the user's notes give, on 3 of 30 Looking for work questions.
@@ -591,7 +591,7 @@ const INTENT_RULES: IntentRule[] = [
 /** A raw chunk in a fired intent's vocabulary earns this share of the rule's largest boost… */
 /** Same weight the mode path uses (ModeHybridRetriever.ANCHOR_BOOST). */
 // `Number(env) || 0.25` made "=0" mean 0.25 — the switch could not switch off (review finding).
-const PROFILE_ANCHOR_BOOST = ((v) => (Number.isFinite(v) && v >= 0 ? v : 0.25))(parseFloat(process.env.NATIVELY_RETRIEVAL_ANCHOR_BOOST ?? ''));
+const PROFILE_ANCHOR_BOOST = ((v) => (Number.isFinite(v) && v >= 0 ? v : 0.25))(parseFloat(process.env.MOCOCUE_RETRIEVAL_ANCHOR_BOOST ?? ''));
 /** The boost applies only when at most this share of the chunks earns it. */
 const PROFILE_ANCHOR_MAX_SHARE = 0.1;
 /** Semantic-arm lift (see the interleave): minimum own score, share of the arm's best, floor and how many rows get it. */

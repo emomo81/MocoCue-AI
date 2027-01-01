@@ -38,13 +38,13 @@ const MODEL = process.env.LIVE_MODEL || 'default';
 const WHISPER_MODEL = process.env.WHISPER_MODEL || 'Xenova/whisper-tiny';
 const QUERY_COUNT = Number(process.env.QUERY_COUNT || 120);
 const PORT = Number(process.env.CDP_PORT || 9811);
-const USERDATA = path.join(os.tmpdir(), `natively-live-meeting-${MODEL}-${Date.now()}`);
-const CACHE = path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
-const REAL_WHISPER = path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'whisper-models');
+const USERDATA = path.join(os.tmpdir(), `mococue-live-meeting-${MODEL}-${Date.now()}`);
+const CACHE = path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
+const REAL_WHISPER = path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'whisper-models');
 
 const MODELS = {
   default: { env: {}, expectLoad: 'Xenova/multilingual-e5-small' },
-  minilm: { env: { NATIVELY_EMBEDDING_EXPERIMENT: 'minilm-baseline', NATIVELY_LOCAL_MODELS_PATH: path.join(CACHE, 'minilm-baseline') }, expectLoad: 'Xenova/all-MiniLM-L6-v2' },
+  minilm: { env: { MOCOCUE_EMBEDDING_EXPERIMENT: 'minilm-baseline', MOCOCUE_LOCAL_MODELS_PATH: path.join(CACHE, 'minilm-baseline') }, expectLoad: 'Xenova/all-MiniLM-L6-v2' },
 };
 const cfg = MODELS[MODEL];
 if (!cfg) throw new Error(`unknown LIVE_MODEL ${MODEL}`);
@@ -92,20 +92,20 @@ fs.mkdirSync(path.join(USERDATA, 'whisper-models', WHISPER_MODEL.split('/')[0]),
 execFileSync('cp', ['-c', '-R', whisperSrc, path.join(USERDATA, 'whisper-models', ...WHISPER_MODEL.split('/'))]);
 
 // ── debug log backup (a launch truncates it) ─────────────────────────────────
-const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'natively_debug.log');
+const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'mococue_debug.log');
 const DEBUG_BAK = `${DEBUG_LOG}.livemeeting-${process.pid}.bak`;
 const hadLog = fs.existsSync(DEBUG_LOG);
 if (hadLog) fs.copyFileSync(DEBUG_LOG, DEBUG_BAK);
 const restoreLog = () => { try { if (hadLog) { fs.copyFileSync(DEBUG_BAK, DEBUG_LOG); fs.rmSync(DEBUG_BAK, { force: true }); } } catch { /* */ } };
 
 // ── launch: production mode, clean CWD (no dotenv cloud keys), keys stripped ─
-const env = { ...process.env, NODE_ENV: 'production', NATIVELY_E2E: '1', NATIVELY_E2E_REFERENCE_ROOT: CORPUS, NATIVELY_TEST_USERDATA: USERDATA, NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0', ...cfg.env };
+const env = { ...process.env, NODE_ENV: 'production', MOCOCUE_E2E: '1', MOCOCUE_E2E_REFERENCE_ROOT: CORPUS, MOCOCUE_TEST_USERDATA: USERDATA, MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0', ...cfg.env };
 delete env.ELECTRON_RUN_AS_NODE;
-if (MODEL === 'default') { delete env.NATIVELY_EMBEDDING_EXPERIMENT; delete env.NATIVELY_LOCAL_MODELS_PATH; }
+if (MODEL === 'default') { delete env.MOCOCUE_EMBEDDING_EXPERIMENT; delete env.MOCOCUE_LOCAL_MODELS_PATH; }
 for (const k of Object.keys(env)) {
-  if (/(_API_KEY|_API_TOKEN|_AUTH_TOKEN|_SECRET)$/i.test(k) || /^(OPENAI|GEMINI|GOOGLE|VOYAGE|OPENROUTER|ANTHROPIC|GROQ|DEEPSEEK|NVIDIA|NATIVELY_API)/i.test(k)) delete env[k];
+  if (/(_API_KEY|_API_TOKEN|_AUTH_TOKEN|_SECRET)$/i.test(k) || /^(OPENAI|GEMINI|GOOGLE|VOYAGE|OPENROUTER|ANTHROPIC|GROQ|DEEPSEEK|NVIDIA|MOCOCUE_API)/i.test(k)) delete env[k];
 }
-const CLEAN_CWD = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-clean-cwd-'));
+const CLEAN_CWD = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-clean-cwd-'));
 const child = spawn(path.join(REPO, 'node_modules/.bin/electron'), [REPO, `--remote-debugging-port=${PORT}`, `--user-data-dir=${USERDATA}`], { cwd: CLEAN_CWD, env, stdio: ['ignore', 'pipe', 'pipe'] });
 // The app log is STREAMED to disk: the first Parakeet run aborted the app
 // (SIGABRT in an ONNX worker) and an in-memory log died with the hung harness.

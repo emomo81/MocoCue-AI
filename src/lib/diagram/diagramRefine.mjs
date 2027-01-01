@@ -63,7 +63,7 @@ export const REFINE_DIAGRAM_RULE =
  * numbers and the notation are exactly what a rewording must not touch.
  */
 export const REFINE_VISUAL_RULE =
-  'The answer being revised contains a chart or diagram: a fenced `natively-chart`, `natively-diagram` or `mermaid` block. The request is about the WORDING. Apply it to the prose only, and reproduce every such block exactly as it is, character for character, in the same place. Do not change, round, rename, reorder or drop anything inside it.';
+  'The answer being revised contains a chart or diagram: a fenced `mococue-chart`, `mococue-diagram` or `mermaid` block. The request is about the WORDING. Apply it to the prose only, and reproduce every such block exactly as it is, character for character, in the same place. Do not change, round, rename, reorder or drop anything inside it.';
 
 /** The refine rule for a previous answer: the Mermaid wording when that is all it holds. */
 export function refineRuleFor(previousAnswer) {

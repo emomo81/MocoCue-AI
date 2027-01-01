@@ -4,7 +4,7 @@
 // something else aloud, and three questions later the answer read "your claim is already open for the rug". Replayed
 // 12 times on that recording: the claim stated as under way in 5 answers; with the unsaid sentence cut from the
 // history, in 0. The history given to the model no longer carries such a step once the user has answered aloud in
-// other words. NATIVELY_UNSAID_COMMITMENTS=0 turns it off. Text only: the same on macOS and Windows.
+// other words. MOCOCUE_UNSAID_COMMITMENTS=0 turns it off. Text only: the same on macOS and Windows.
 // Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ const { withoutUnsaidCommitments, stepVerb } = require(path.join(dist, 'context-
 const { composePrompt } = require(path.join(dist, 'context-intelligence/generation/prompt-composer.js'));
 const { decide } = require(path.join(dist, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(dist, 'context-intelligence/policies/mode-policy-registry.js'));
-const off = (fn) => { process.env.NATIVELY_UNSAID_COMMITMENTS = '0'; try { return fn(); } finally { delete process.env.NATIVELY_UNSAID_COMMITMENTS; } };
+const off = (fn) => { process.env.MOCOCUE_UNSAID_COMMITMENTS = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_UNSAID_COMMITMENTS; } };
 
 const CALL = [
   '[INTERVIEWER]: Is it too late to make a claim? It has been ten days.',

@@ -5,7 +5,7 @@
 // percent." Every question since the user's last line went into the bracket of that line, so a typed "did i answer
 // the water question" came back as "when you were asked how many moles of water ..., you said seventy eight percent".
 // A question that opens with a name that is not the user's, and is followed by a line that asks nothing before the
-// user speaks, is now left out with everything up to that line. NATIVELY_SAID_ALOUD_OTHERS_EXCHANGE=0 turns it off.
+// user speaks, is now left out with everything up to that line. MOCOCUE_SAID_ALOUD_OTHERS_EXCHANGE=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,7 +56,7 @@ describe('left alone', () => {
     const lines = ['Bilal, how many moles of water are there?', 'Correct. Well done.', 'What is the yield?'];
     assert.deepEqual(linesTheUserAnswered(lines, undefined), lines);
     assert.deepEqual(linesTheUserAnswered(lines, ''), lines);
-    process.env.NATIVELY_SAID_ALOUD_OTHERS_EXCHANGE = '0';
-    try { assert.deepEqual(linesTheUserAnswered(lines, 'Amira'), lines); assert.ok(note().includes('moles of water')); } finally { delete process.env.NATIVELY_SAID_ALOUD_OTHERS_EXCHANGE; }
+    process.env.MOCOCUE_SAID_ALOUD_OTHERS_EXCHANGE = '0';
+    try { assert.deepEqual(linesTheUserAnswered(lines, 'Amira'), lines); assert.ok(note().includes('moles of water')); } finally { delete process.env.MOCOCUE_SAID_ALOUD_OTHERS_EXCHANGE; }
   });
 });

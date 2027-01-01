@@ -1,4 +1,4 @@
-// The `natively-chart` payload: what is accepted, what is refused, what is
+// The `mococue-chart` payload: what is accepted, what is refused, what is
 // corrected, and what the drawing keeps true.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';

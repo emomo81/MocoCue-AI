@@ -166,10 +166,10 @@ test('cleanup after an interrupted download keeps the resume points and drops th
   const files = {
     'onnx/encoder_model.onnx': true,
     'onnx/encoder_model.onnx_data': true,
-    'onnx/decoder_model_merged_quantized.onnx.natively-part': true,
+    'onnx/decoder_model_merged_quantized.onnx.mococue-part': true,
     'config.json': false,
     'tokenizer.json': false,
-    '.natively-download-incomplete': false,
+    '.mococue-download-incomplete': false,
   };
   for (const rel of Object.keys(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });

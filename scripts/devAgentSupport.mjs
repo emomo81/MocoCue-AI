@@ -83,7 +83,7 @@ export function resolveDevPort(raw, fallback = 5180) {
  * The Electron command line for an agent instance.
  *
  * `--user-data-dir` is what actually isolates the profile. main.ts also moves
- * userData with app.setPath() from NATIVELY_AGENT_USER_DATA, but that line runs
+ * userData with app.setPath() from MOCOCUE_AGENT_USER_DATA, but that line runs
  * AFTER the bundle's module initialisers, and CredentialsManager captures the
  * credentials.enc path in one of them. Without the switch an agent instance
  * read the developer's real keys, and a key saved from it overwrote them.

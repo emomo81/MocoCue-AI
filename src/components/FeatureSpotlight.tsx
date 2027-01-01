@@ -45,7 +45,7 @@ const FEATURES: FeatureSlide[] = [
         footer: 'Designed to work silently during live interviews.',
         type: 'premium',
     },
-    // Natively's creator, affiliate and advertising programs are not MocoCue AI's
+    // MocoCue AI's creator, affiliate and advertising programs are not MocoCue AI's
     // to offer, so their cards are gone. These open MocoCue AI's own pages.
     {
         id: 'companion',
@@ -60,7 +60,7 @@ const FEATURES: FeatureSlide[] = [
         url: pageUrl('companion'),
     },
     {
-        id: 'support_natively',
+        id: 'support_mococue',
         headline: 'Support the project',
         subtitle: 'Report a bug, or help improve a guide',
         bullets: [
@@ -146,7 +146,7 @@ export const FeatureSpotlight: React.FC = () => {
     // Interest state: map of feature ID -> boolean
     const [interestState, setInterestState] = useState<Record<string, boolean>>(() => {
         try {
-            const saved = localStorage.getItem('natively_feature_interest');
+            const saved = localStorage.getItem('mococue_feature_interest');
             return saved ? JSON.parse(saved) : {};
         } catch (e) {
             return {};
@@ -223,7 +223,7 @@ export const FeatureSpotlight: React.FC = () => {
 
         const newState = { ...interestState, [currentFeature.id]: !isInterested };
         setInterestState(newState);
-        localStorage.setItem('natively_feature_interest', JSON.stringify(newState));
+        localStorage.setItem('mococue_feature_interest', JSON.stringify(newState));
 
         // Interaction triggers "Anonymous one-time ping"
         if (!isInterested) {

@@ -1,7 +1,7 @@
 // src/i18n.ambientChat.ts
 //
 // The banner shown from the start of a meeting that captures no audio because
-// Ambient AI Chat is on (NativelyInterface.tsx, fold-ambient-mic). English
+// Ambient AI Chat is on (MocoCueInterface.tsx, fold-ambient-mic). English
 // source → [ru, zh, ja, es, pt], one row per sentence, so a language can never miss
 // a row the others have. Same shape as src/i18n.trial.ts.
 //

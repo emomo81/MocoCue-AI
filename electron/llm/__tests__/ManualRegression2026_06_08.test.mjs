@@ -1,7 +1,7 @@
 // electron/llm/__tests__/ManualRegression2026_06_08.test.mjs
 //
 // Release 2026-06-08 — the REAL manual-send regression the user hit:
-//   "who are you?" / "what is your name?" → "I'm Natively, an AI assistant." (WRONG)
+//   "who are you?" / "what is your name?" → "I'm MocoCue AI, an AI assistant." (WRONG)
 //   skill questions → "Yes, X is one of the skills I work with." (too weak)
 //   non-fast-path candidate questions → the generic self-intro (collapse)
 // These tests pin the fixed deterministic manual fast-path behavior (profile-loaded).

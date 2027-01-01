@@ -1,6 +1,6 @@
-// LIVE-SESSION probe, HOSTED path: real app + real Natively API key from .env.
+// LIVE-SESSION probe, HOSTED path: real app + real MocoCue API key from .env.
 // Verifies (1) managed cloud embeddings actually index reference files,
-// (2) hybrid vector retrieval answers the questions, (3) the hosted Natively
+// (2) hybrid vector retrieval answers the questions, (3) the hosted MocoCue AI
 // reranker runs unconditionally once selected in settings.
 import { _electron as electron } from '@playwright/test';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const envFile = Object.fromEntries(
     .filter((l) => l.includes('=') && !l.trim().startsWith('#'))
     .map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]),
 );
-if (!envFile.NATIVELY_API_KEY) throw new Error('NATIVELY_API_KEY missing from .env');
+if (!envFile.MOCOCUE_API_KEY) throw new Error('MOCOCUE_API_KEY missing from .env');
 
 const FILES = [
   ['voyager-launch-plan.md', `# Project Voyager Launch Plan\n\n## Launch date and venue\nThe public launch happens on March 14, 2027 at a press event in Lisbon. The venue holds four hundred guests and the keynote runs ninety minutes.\n\n## Budget\nThe marketing budget for the launch is $2.4 million, split across digital campaigns, the launch event itself, and a retail end-cap program. Finance reviews spending monthly.\n\n## Staffing\nThe launch team consists of nineteen people led by the director of product marketing. Two contractors handle localization for six languages.\n\n## Risks\nSupply chain lead times for the optical assembly remain the largest risk. The backup date is April 9, 2027.`],
@@ -37,12 +37,12 @@ const app = await electron.launch({
   cwd: repoRoot,
   env: {
     ...process.env,
-    NATIVELY_API_KEY: envFile.NATIVELY_API_KEY,
-    NATIVELY_E2E: '1',
-    NATIVELY_H4_STAGE_TRACE: '1',
-    NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
+    MOCOCUE_API_KEY: envFile.MOCOCUE_API_KEY,
+    MOCOCUE_E2E: '1',
+    MOCOCUE_H4_STAGE_TRACE: '1',
+    MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
     ELECTRON_IS_DEV: '0',
-    NATIVELY_TEST_USERDATA: userData,
+    MOCOCUE_TEST_USERDATA: userData,
     NODE_ENV: 'production',
   },
   timeout: 90_000,
@@ -58,11 +58,11 @@ try {
 
   console.log('enable-pro:', JSON.stringify(await R('__e2e__:enable-pro')));
 
-  // The embedding resolver reads the Natively key ONLY from CredentialsManager
+  // The embedding resolver reads the MocoCue AI key ONLY from CredentialsManager
   // (embeddingConfigIdentity.ts:139 — no env fallback), so store it like the
   // settings UI would.
-  const keySet = await w().evaluate((k) => (window.electronAPI || window.api).setNativelyApiKey(k), envFile.NATIVELY_API_KEY);
-  console.log('setNativelyApiKey:', JSON.stringify(keySet));
+  const keySet = await w().evaluate((k) => (window.electronAPI || window.api).setMocoCueApiKey(k), envFile.MOCOCUE_API_KEY);
+  console.log('setMocoCueApiKey:', JSON.stringify(keySet));
   await new Promise((r) => setTimeout(r, 4000)); // let the pipeline re-resolve
 
   const embStatus = await w().evaluate(() => (window.electronAPI || window.api).getEmbeddingStatus?.() ?? 'no api');
@@ -104,9 +104,9 @@ try {
     console.log(`${ok ? 'PASS' : 'FAIL'} "${q}" contains "${want}": ${ok}`);
   }
 
-  // Select the hosted Natively reranker, confirm eligibility, re-ask.
-  console.log('\n--- hosted Natively reranker selected ---');
-  const setCfg = await w().evaluate(() => (window.electronAPI || window.api).setRerankerConfig({ provider: 'natively' }));
+  // Select the hosted MocoCue AI reranker, confirm eligibility, re-ask.
+  console.log('\n--- hosted MocoCue AI reranker selected ---');
+  const setCfg = await w().evaluate(() => (window.electronAPI || window.api).setRerankerConfig({ provider: 'mococue' }));
   console.log('setRerankerConfig:', JSON.stringify(setCfg));
   const rrStatus = await w().evaluate(() => (window.electronAPI || window.api).getRerankerStatus());
   console.log('reranker status:', JSON.stringify(rrStatus));

@@ -3,8 +3,8 @@
 // node tests/live-answer/runtime.mjs <label> <set> [--models=a,b] [--surfaces=hotkey,typed,wta] [--only=ids]
 //   set: base | extra | followups | context | smoke
 //
-// Needs the isolated instance started with NATIVELY_E2E=1 and
-// NATIVELY_PROMPT_DEBUG=1 (see README). Every answer row carries the wire
+// Needs the isolated instance started with MOCOCUE_E2E=1 and
+// MOCOCUE_PROMPT_DEBUG=1 (see README). Every answer row carries the wire
 // record of the request that produced it (provider, model, params, system
 // prompt hash, messages, raw response) and the composition note it links to
 // (persona action, chatSurface, prompt source). System prompts are stored once

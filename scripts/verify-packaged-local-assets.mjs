@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fail-loud validation that Natively's REQUIRED packaged assets are present so a
+// Fail-loud validation that MocoCue AI's REQUIRED packaged assets are present so a
 // clean machine with no Ollama, no API keys, no internet, and no dev repo can:
 //   - launch the app
 //   - run local diagnostics

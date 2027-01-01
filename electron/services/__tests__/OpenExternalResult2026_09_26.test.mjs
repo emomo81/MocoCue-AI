@@ -29,7 +29,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -60,7 +60,7 @@ before(() => {
   globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: 'not_stubbed' }) });
   const mod = require(path.join(ROOT, 'dist-electron/electron/ipcHandlers.js'));
   const appState = {
-    processingHelper: { getLLMHelper: () => ({ setModel: noop, setNativelyKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
+    processingHelper: { getLLMHelper: () => ({ setModel: noop, setMocoCueKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
     sendModelChanged: noop, reconfigureSttProvider: async () => {}, getKnowledgeOrchestrator: () => null,
   };
   try { mod.initializeIpcHandlers(appState); } catch { /* lifecycle wiring only */ }

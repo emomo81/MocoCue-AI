@@ -1,5 +1,5 @@
 // Auto-generated RU translations produced by parallel translation agents
-// (HelpSettings, NativelyInterface, MeetingDetails, SettingsOverlay).
+// (HelpSettings, MocoCueInterface, MeetingDetails, SettingsOverlay).
 // Merged via spread in i18n.tsx; the hand-authored RU map there overrides any
 // key that also appears here. HTML entities (&amp;, &gt;) are decoded so the
 // English fallback renders correctly too. Cross-agent duplicate keys are kept
@@ -52,7 +52,7 @@ export const RU_GENERATED: Record<string, string> = {
     'No usage history.': 'История отсутствует.',
     'Ask about this meeting...': 'Спросите об этой встрече...',
 
-    // ── NativelyInterface (meeting overlay) ──
+    // ── MocoCueInterface (meeting overlay) ──
     'Interviewer': 'Интервьюер',
     'Corrected answer': 'Исправленный ответ',
     'verified by running the code': 'проверено запуском кода',

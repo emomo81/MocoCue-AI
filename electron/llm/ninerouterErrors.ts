@@ -40,7 +40,7 @@ function redact(text: string): string {
  * The bare model name, as the rest of the UI already shows it.
  *
  * Two prefixes stack on these ids and neither means anything to the person
- * reading the message: Natively's `ninerouter/` routing prefix, and 9Router's
+ * reading the message: MocoCue AI's `ninerouter/` routing prefix, and 9Router's
  * own upstream alias (`cc/`, `cx/`, `alicode/`). The user picked a row labelled
  * "claude-opus-5", so that is what a failure should call it.
  *
@@ -74,7 +74,7 @@ export function describeNinerouterFailure(error: unknown, model: string): string
   if (status === 401 || status === 403) {
     // The commonest failure by a wide margin, and the one most likely to be
     // misread: the expired credential belongs to the account behind this model,
-    // not to the user's own Natively key.
+    // not to the user's own MocoCue AI key.
     return `${lead} Its account is no longer authorised — the sign-in or API key has expired. `
       + `Reconnect it in the 9Router dashboard, or pick another model.`;
   }

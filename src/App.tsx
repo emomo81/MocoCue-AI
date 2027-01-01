@@ -12,10 +12,10 @@ import { EXIT_MS, launcherLanding } from "./components/startup/splashTimeline"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import UpdateBanner from "./components/UpdateBanner"
 import MeetingOfferToast from "./components/MeetingOfferToast"
-import { NativelyQuotaBanner } from "./components/NativelyQuotaBanner"
+import { MocoCueQuotaBanner } from "./components/MocoCueQuotaBanner"
 import { useTrialExpiry }       from "./components/trial/useTrialExpiry"
 import { TrialMeterToaster }    from "./components/trial/TrialMeterToaster"
-import type { TrialUsage, TrialLimits } from './types/nativelyUsage';
+import type { TrialUsage, TrialLimits } from './types/mocoCueUsage';
 import { FreeTrialModal }       from "./components/trial/FreeTrialModal"
 import { usageForEndedCard }    from "./lib/trial/endedTrialUsage.mjs"
 import { OrchestratorProvider, OrchestratedToasterHost, setUserState as setOrchestratorUserState, emitOrchestratorEvent } from "./components/onboarding/OrchestratedToasterHost"
@@ -80,10 +80,10 @@ const CropperWindow = React.lazy(() => import('./components/Cropper'))
 // mounts a moment later would miss that replay. The settings popup and model
 // selector are left static as well; they are sized on first open and that has
 // not been checked against a later mount.
-const loadNativelyInterface = () => import('./components/NativelyInterface')
-const NativelyInterface = React.lazy(loadNativelyInterface)
+const loadMocoCueInterface = () => import('./components/MocoCueInterface')
+const MocoCueInterface = React.lazy(loadMocoCueInterface)
 if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('window') === 'overlay') {
-  void loadNativelyInterface().catch(() => { /* surfaced by the lazy boundary on render */ })
+  void loadMocoCueInterface().catch(() => { /* surfaced by the lazy boundary on render */ })
 }
 
 type LauncherIsolation = 'onboarding' | 'global-surfaces' | 'permissions-toaster' | 'no-modals' | null
@@ -452,7 +452,7 @@ const App: React.FC = () => {
   // Overlay opacity — only meaningful when isOverlayWindow, but stored centrally
   // so it can be initialized once from localStorage and updated via IPC.
   const [overlayOpacity, setOverlayOpacity] = useState<number>(() => {
-    const stored = localStorage.getItem('natively_overlay_opacity');
+    const stored = localStorage.getItem('mococue_overlay_opacity');
     const parsed = stored ? parseFloat(stored) : NaN;
     // Treat missing value or the old default (0.65) as "not user-set"
     const isUserSet = Number.isFinite(parsed) && parsed !== OVERLAY_OPACITY_DEFAULT;
@@ -488,7 +488,7 @@ const App: React.FC = () => {
   const [embeddingNotice, setEmbeddingNotice] = useState<EmbeddingDegradedNotice | null>(null);
 
   // API check
-  const [hasNativelyApi, setHasNativelyApi] = useState<boolean>(false);
+  const [hasMocoCueApi, setHasMocoCueApi] = useState<boolean>(false);
 
   // ── Onboarding toasters now handled by OnboardingOrchestrator ──
   // (No local state for permissions / trial promo toasters.)
@@ -607,7 +607,7 @@ const App: React.FC = () => {
       // The Auto Answer offer card (2026-12-13): main decides which card waits; read with the rest,
       // so a licence or key change (still being confirmed, or moot now) is seen here too.
       const autoAnswerOffer = await api?.getAutoAnswerOffer?.().catch(() => null);
-      const usage = creds?.hasNativelyKey ? await api?.getNativelyUsage?.().catch(() => undefined) : undefined;
+      const usage = creds?.hasMocoCueKey ? await api?.getMocoCueUsage?.().catch(() => undefined) : undefined;
       if (disposed || mine !== refreshSeq) return;
       setOrchestratorUserState({
         ...cardInputsFromSources({ creds, licence, profile, trialLocal, extension, usage, lastCheckout, funnelEnabled }),
@@ -637,7 +637,7 @@ const App: React.FC = () => {
       api?.onCardsChanged?.(applyLedger),
       api?.onCredentialsChanged?.(() => { void refresh(); }),
       // Trial start, end and expiry all broadcast credentials-changed too
-      // (syncNativelyModelRuntime), so they need no subscription of their own.
+      // (syncMocoCueModelRuntime), so they need no subscription of their own.
       api?.onLicenseStatusChanged?.(() => { void refresh(); }),
       api?.onPhoneMirrorStatus?.(() => { void refresh(); }),
       api?.onAutoAnswerOfferChanged?.(() => { void refresh(); }),
@@ -725,7 +725,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!isLauncherWindow && !isDefault) return;
     // A/B KILL-SWITCH (2026-07-10): ?noorch=1 (set by WindowHelper when
-    // NATIVELY_DISABLE_ONBOARDING_ORCH=1) skips the onboarding orchestrator
+    // MOCOCUE_DISABLE_ONBOARDING_ORCH=1) skips the onboarding orchestrator
     // entirely — no drain loop, no toasters. Lets the same build A/B the
     // orchestrator ON vs OFF to confirm/deny the 2026-07-04 native-leak
     // regression in the field. Remove once the leak fix is field-verified.
@@ -767,10 +767,10 @@ const App: React.FC = () => {
     setOrchestratorUserState({
       isPremium: isPremiumActive,
       hasProfile,
-      hasNativelyKey: hasNativelyApi,
+      hasMocoCueKey: hasMocoCueApi,
       hasTrialToken: !!activeTrial,
     });
-  }, [isPremiumActive, hasProfile, hasNativelyApi, activeTrial]);
+  }, [isPremiumActive, hasProfile, hasMocoCueApi, activeTrial]);
 
   // Pause the orchestrator while a foreground settings surface is open so
   // toasters never appear over the user's settings interaction. On the way
@@ -833,10 +833,10 @@ const App: React.FC = () => {
 
             // 2. seenModesOnboarding
             if (flags.seenModesOnboarding) {
-              try { localStorage.setItem('natively_seen_modes_onboarding_v5', 'true'); } catch {}
+              try { localStorage.setItem('mococue_seen_modes_onboarding_v5', 'true'); } catch {}
             } else {
               try {
-                const localSeen = localStorage.getItem('natively_seen_modes_onboarding_v5') === 'true';
+                const localSeen = localStorage.getItem('mococue_seen_modes_onboarding_v5') === 'true';
                 if (localSeen) {
                   window.electronAPI?.onboardingSetFlag?.('seenModesOnboarding', true).catch(() => {});
                 }
@@ -845,10 +845,10 @@ const App: React.FC = () => {
 
             // 3. seenProfileOnboarding
             if (flags.seenProfileOnboarding) {
-              try { localStorage.setItem('natively_seen_profile_onboarding_v1', 'true'); } catch {}
+              try { localStorage.setItem('mococue_seen_profile_onboarding_v1', 'true'); } catch {}
             } else {
               try {
-                const localSeen = localStorage.getItem('natively_seen_profile_onboarding_v1') === 'true';
+                const localSeen = localStorage.getItem('mococue_seen_profile_onboarding_v1') === 'true';
                 if (localSeen) {
                   window.electronAPI?.onboardingSetFlag?.('seenProfileOnboarding', true).catch(() => {});
                 }
@@ -857,7 +857,7 @@ const App: React.FC = () => {
 
             // 4. permsShown
             if (flags.permsShown) {
-              try { localStorage.setItem('natively_perms_shown_v1', '1'); } catch {}
+              try { localStorage.setItem('mococue_perms_shown_v1', '1'); } catch {}
               // The orchestrator was told what localStorage said, before this
               // read landed. localStorage is per origin, so it can be empty
               // while the profile knows better: `npm run dev:agent` serves the
@@ -866,7 +866,7 @@ const App: React.FC = () => {
               setOrchestratorUserState({ permsShown: true });
             } else {
               try {
-                const localSeen = localStorage.getItem('natively_perms_shown_v1') === '1';
+                const localSeen = localStorage.getItem('mococue_perms_shown_v1') === '1';
                 if (localSeen) {
                   window.electronAPI?.onboardingSetFlag?.('permsShown', true).catch(() => {});
                 }
@@ -906,9 +906,9 @@ const App: React.FC = () => {
         }
       });
 
-    // Also check for Natively API key
+    // Also check for MocoCue API key
     window.electronAPI?.getStoredCredentials?.()
-      .then((creds) => setHasNativelyApi(!!creds?.hasNativelyKey))
+      .then((creds) => setHasMocoCueApi(!!creds?.hasMocoCueKey))
       .catch(() => {});
 
     // ── Trial: check stored token and start polling if active ──
@@ -1021,9 +1021,9 @@ const App: React.FC = () => {
     if (isLauncherWindow || isDefault) {
       // Permissions state — first launch, then only when a required permission
       // needs attention (mac: mic/screen; Windows: mic). See permissionAttentionPolicy.mjs.
-      const permsShown = localStorage.getItem('natively_perms_shown_v1') === '1';
-      const seenModes = localStorage.getItem('natively_seen_modes_onboarding_v5') === 'true';
-      const seenProfile = localStorage.getItem('natively_seen_profile_onboarding_v1') === 'true';
+      const permsShown = localStorage.getItem('mococue_perms_shown_v1') === '1';
+      const seenModes = localStorage.getItem('mococue_seen_modes_onboarding_v5') === 'true';
+      const seenProfile = localStorage.getItem('mococue_seen_profile_onboarding_v1') === 'true';
 
       // Pushed now, not after the check: on macOS the check can take seconds
       // (the Screen Recording probe races a 5 s deadline) and the card fires
@@ -1138,7 +1138,7 @@ const App: React.FC = () => {
     // a failed space persist silently degrades semantic search. Surfaced in
     // the corner notice beside the re-index progress, not the launcher's
     // centre pill: that pill never wraps, so this long a line pushed the
-    // Start Natively button aside. Fallback fires once per meeting, so a burst
+    // Start MocoCue AI button aside. Fallback fires once per meeting, so a burst
     // re-arms one timer rather than stacking notices.
     let embeddingNoticeTimer: ReturnType<typeof setTimeout> | undefined;
     let removeEmbeddingDegraded: (() => void) | undefined;
@@ -1212,7 +1212,7 @@ const App: React.FC = () => {
   useEffect(() => {
     if (!isOverlayWindow || !window.electronAPI?.onThemeChanged) return;
     return window.electronAPI.onThemeChanged(() => {
-      const stored = localStorage.getItem('natively_overlay_opacity');
+      const stored = localStorage.getItem('mococue_overlay_opacity');
       if (!stored) {
         setOverlayOpacity(getDefaultOverlayOpacity());
       }
@@ -1259,14 +1259,14 @@ const App: React.FC = () => {
   };
 
   // `calendar`: a start asked for from a calendar event (Settings › Calendar's
-  // Start Natively), so the session is linked to that event from the first
+  // Start MocoCue AI), so the session is linked to that event from the first
   // second rather than matched by time. Guarded because a click handler could
   // hand this an event object.
   const handleStartMeeting = async (calendar?: { title: string; calendarEventId: string }) => {
     const linked = calendar && typeof calendar === 'object' && typeof calendar.calendarEventId === 'string' ? calendar : undefined;
     try {
       // The saved microphone and speaker, as Resume asks for them too
-      // (lib/startMeetingRequest.ts: drops Natively's own tap aggregate saved
+      // (lib/startMeetingRequest.ts: drops MocoCue AI's own tap aggregate saved
       // as a microphone, and 'sck' only on macOS with the experimental switch).
       const { inputDeviceId, outputDeviceId } = savedMeetingAudio();
 
@@ -1288,7 +1288,7 @@ const App: React.FC = () => {
         // left on the launcher with nothing actionable. Re-open the permissions
         // card, which checks live mic/screen status, re-requests the mic, and
         // deep-links to System Settings. This is the recoverable surface for
-        // the "I press Start Natively and nothing happens" report.
+        // the "I press Start MocoCue AI and nothing happens" report.
         if (result.code === 'mic-permission-denied') {
           // Route through the orchestrator: mark permissions as needing
           // attention so the permissions stage becomes re-eligible. The user
@@ -1310,7 +1310,7 @@ const App: React.FC = () => {
     }
   };
 
-  // Settings › Calendar's "Start Natively" on a meeting: close Settings and
+  // Settings › Calendar's "Start MocoCue AI" on a meeting: close Settings and
   // start through the same path as the Launcher's button (saved devices,
   // retention, the mic-permission recovery), linked to that event. Settings
   // lives in this renderer, so a DOM event carries it; a running meeting is
@@ -1331,14 +1331,14 @@ const App: React.FC = () => {
     const onStartForEvent = (e: Event) => {
       const detail = (e as CustomEvent<{ title?: string; calendarEventId?: string }>).detail;
       if (!detail || typeof detail.calendarEventId !== 'string') return;
-      void start(detail, 'start_natively_from_calendar');
+      void start(detail, 'start_mococue_from_calendar');
     };
-    window.addEventListener('natively:start-meeting-for-event', onStartForEvent);
+    window.addEventListener('mococue:start-meeting-for-event', onStartForEvent);
     const offRequest = window.electronAPI?.onMeetingStartRequest?.((req) => {
-      void start(req, req.via === 'reminder' ? 'start_natively_from_reminder' : 'start_natively_from_detection');
+      void start(req, req.via === 'reminder' ? 'start_mococue_from_reminder' : 'start_mococue_from_detection');
     });
     return () => {
-      window.removeEventListener('natively:start-meeting-for-event', onStartForEvent);
+      window.removeEventListener('mococue:start-meeting-for-event', onStartForEvent);
       offRequest?.();
     };
   }, []);
@@ -1434,7 +1434,7 @@ const App: React.FC = () => {
                 {/* fallback={null}: the overlay window is transparent, so
                     anything painted while the chunk loads would flash. */}
                 <React.Suspense fallback={null}>
-                  <NativelyInterface
+                  <MocoCueInterface
                     onMeetingEnded={handleMeetingEnded}
                     overlayOpacity={overlayOpacity}
                     interfaceTheme={paintedInterfaceTheme}
@@ -1570,7 +1570,7 @@ const App: React.FC = () => {
                   initialTab={settingsNav.tab}
                   initialTabSeq={settingsNav.seq}
                   initialIsPremium={hasLoadedLicense ? isPremiumActive : null}
-                  initialHasNativelyKey={hasNativelyApi}
+                  initialHasMocoCueKey={hasMocoCueApi}
                   closeInstantly={isManagerOpen}
                   onOpenModes={openModesExclusive}
                   onOpenProfile={openProfileExclusive}
@@ -1627,13 +1627,13 @@ const App: React.FC = () => {
                           isPremium={isPremiumActive}
                           isLoaded={hasLoadedLicense}
                           isTrialActive={!!activeTrial}
-                          onOpenNativelyAPI={() => openSettingsExclusive('plans')}
+                          onOpenMocoCueAPI={() => openSettingsExclusive('plans')}
                         />
                       ) : (
                         <ProfileIntelligenceSettings
                           onClose={closeManagerPanel}
                           isTrialActive={!!activeTrial}
-                          onOpenNativelyAPI={() => openSettingsExclusive('plans')}
+                          onOpenMocoCueAPI={() => openSettingsExclusive('plans')}
                         />
                       )}
                     </motion.div>
@@ -1660,7 +1660,7 @@ const App: React.FC = () => {
 
       <div data-opacity-preview-surface="">
         {!isolateGlobalSurfaces && <UpdateBanner canOpen={updateCardMayOpen} claimSlot={claimUpdateSlot} releaseSlot={releaseUpdateSlot} />}
-        {!isolateGlobalSurfaces && <NativelyQuotaBanner />}
+        {!isolateGlobalSurfaces && <MocoCueQuotaBanner />}
         {/* A call was detected: Start / Not now, and the countdown when Start automatically is on. */}
         {!isolateGlobalSurfaces && (isLauncherWindow || isDefault) && <MeetingOfferToast />}
         {/* The running trial's clock and its two allowances, on Home only. */}

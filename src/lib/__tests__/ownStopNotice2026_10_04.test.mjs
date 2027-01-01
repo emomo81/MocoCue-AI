@@ -1,4 +1,4 @@
-// An answer Natively stopped itself says so (2026-10-04, owner's decision).
+// An answer MocoCue AI stopped itself says so (2026-10-04, owner's decision).
 // Measured in the real app: a long typed answer stopped at the output cap,
 // mid-line, and the overlay showed nothing — main sent `incomplete: true` with
 // the reason and the renderer ignored it. The answer now carries the existing

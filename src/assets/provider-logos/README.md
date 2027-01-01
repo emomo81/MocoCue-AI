@@ -74,7 +74,7 @@ reads better than two at the 16px the tile actually renders.
 
 Fluxion AI renamed itself Sidrune AI in October 2026; the provider id, stored
 key and API host stay `fluxion`. `sidrune.svg` is the **logomark** from the
-logo pack Sidrune sent Natively (`Sidrune_logo_black_logomark.svg`): one path,
+logo pack Sidrune sent MocoCue AI (`Sidrune_logo_black_logomark.svg`): one path,
 its black fill swapped for `currentColor` like the lobehub marks, so it is an
 inlined SVG in `AI_PROVIDER_MARKS` rather than a raster. The brand ships in
 black and white only, so the tile wash is a neutral grey.
@@ -260,7 +260,7 @@ against the dark theme.
 Raster marks have no `currentColor` to resolve, so they are imported as URLs and
 rendered with `<img>`. Both consumers split their registries along that line:
 `AI_PROVIDER_MARKS` / `AI_PROVIDER_MARK_IMAGES` in `ui/aiProviderMarks.ts` (for
-`litellm.png` and the Natively app icon), and `BRAND_MARKS` /
+`litellm.png` and the MocoCue AI app icon), and `BRAND_MARKS` /
 `BRAND_MARK_IMAGES` in `BrandMark.tsx`. Both renderers resolve the vector
 registry first, so an id must not appear in both — the coverage test enforces
 that.
@@ -305,10 +305,10 @@ inventing a brand colour.
 - **Soniox** — publishes no mark in either source package, and no other
   licence-compatible vector exists. Renders the `SO` monogram. Recorded in
   `BRAND_MARK_EXEMPT` so the coverage test can tell this apart from an oversight.
-- **Natively** — our own brand, so nothing is vendored here. The speech selector
+- **MocoCue AI** — our own brand, so nothing is vendored here. The speech selector
   uses the app icon at the repo root (`assets/icon-512.png`) via
   `BRAND_MARK_IMAGES`, the raster registry in `BrandMark.tsx`. There is also
-  `src/components/NativelyLogoMark.tsx`, a `currentColor` vector logomark, if a
+  `src/components/MocoCueLogoMark.tsx`, a `currentColor` vector logomark, if a
   surface needs one that tints.
 - **Local Models** — not a brand. It is a set of on-device engines (Moonshine,
   Distil-Whisper, Whisper), so it renders the HOST OS mark instead: `apple` on

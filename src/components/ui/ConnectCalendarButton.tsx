@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useT } from '../../i18n';
 import { ArrowRight, Loader, Check } from 'lucide-react';
 // Static import keeps Vite from warning about a "mixed" dynamic+static import
-// graph for analytics.service (App.tsx, Launcher.tsx, NativelyInterface.tsx,
+// graph for analytics.service (App.tsx, Launcher.tsx, MocoCueInterface.tsx,
 // and SettingsOverlay.tsx all import it statically). The previous
 // `import('../../lib/analytics/analytics.service')` was a tiny "split off
 // the analytics chunk" gesture, but it triggered Vite's dynamic-import

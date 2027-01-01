@@ -83,7 +83,7 @@ test('macOS: the rebuilt modules pass with the real otool and nm (when present o
   const { resolveCargoTargetDir } = require('../lib/external-build-storage.cjs');
   const targetDir = resolveCargoTargetDir({ repoRoot: root }) || path.join(root, 'native-module', 'target');
   const built = ['aarch64-apple-darwin', 'x86_64-apple-darwin']
-    .map((triple) => path.join(targetDir, triple, 'release', 'libnatively_audio.dylib'))
+    .map((triple) => path.join(targetDir, triple, 'release', 'libmococue_audio.dylib'))
     .filter((f) => fs.existsSync(f));
   if (built.length === 0) return t.skip(`no native-module build in ${targetDir}`);
   for (const file of built) assert.doesNotThrow(() => assertMacWeakLinks(file), file);

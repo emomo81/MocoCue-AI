@@ -35,7 +35,7 @@ const dist = (f) => path.resolve(repoRoot, 'dist-electron/electron/services', f)
 const serviceBundle = process.env.PHONE_MIRROR_SERVICE_BUNDLE ? path.resolve(process.env.PHONE_MIRROR_SERVICE_BUNDLE) : dist('PhoneMirrorService.js');
 const markdownBundle = process.env.PHONE_MIRROR_MARKDOWN_BUNDLE ? path.resolve(process.env.PHONE_MIRROR_MARKDOWN_BUNDLE) : dist('phoneMirrorMarkdown.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-render-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-render-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {

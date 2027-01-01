@@ -7,7 +7,7 @@
  * the on-screen app windows, front to back, with their bounds. These helpers are
  * pure, with the platform passed in, so both platforms' rules are tested on any
  * machine. The capture itself is the region capture's (ScreenshotHelper
- * takeSelectiveScreenshot), which runs with Natively's windows hidden, so the
+ * takeSelectiveScreenshot), which runs with MocoCue AI's windows hidden, so the
  * overlay is never in the picture.
  */
 
@@ -41,7 +41,7 @@ const MIN_DISPLAY_PART = 16;
 
 /**
  * The window the user is working in, from the native front-to-back list, or
- * null when there is none to capture. Natively's own windows (by pid) are
+ * null when there is none to capture. MocoCue AI's own windows (by pid) are
  * skipped: the launcher or Settings can have focus when the shortcut is
  * pressed, and then the window behind them is the one meant.
  *
@@ -49,11 +49,11 @@ const MIN_DISPLAY_PART = 16;
  *            getFrontmostAppPid, read before the capture). When that app has no
  *            window on screen (Finder after a click on the desktop, every
  *            window minimised) there is nothing to capture: null, never a
- *            background app's window. When Natively is the frontmost app, or
+ *            background app's window. When MocoCue AI is the frontmost app, or
  *            the pid is unknown (a native module without the call), the front
  *            window of any other app: the list holds only normal-layer
  *            windows, front to back.
- *   win32  — the foreground window when it is not Natively's; otherwise the
+ *   win32  — the foreground window when it is not MocoCue AI's; otherwise the
  *            next window down the z-order. The native list already leaves out
  *            the taskbar and the desktop, and below the foreground window
  *            always-on-top, no-activate and click-through windows

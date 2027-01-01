@@ -1,6 +1,6 @@
 //! Is this machine's screen being mirrored to another display right now?
 //!
-//! Undetectable mode keeps Natively out of screen CAPTURE (setContentProtection,
+//! Undetectable mode keeps MocoCue AI out of screen CAPTURE (setContentProtection,
 //! capture_exclusion.rs). A mirrored display is not a capture: the GPU scans the
 //! same picture out to the laptop panel and the projector, so a protected window
 //! shows on both. There is no way to show a window on one output of a mirror set

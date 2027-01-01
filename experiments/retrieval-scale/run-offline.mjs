@@ -93,7 +93,7 @@ async function rerank(query, passages) {
 }
 
 function makePipeline() {
-  const name = STACK === 'local' ? 'local' : 'natively';
+  const name = STACK === 'local' ? 'local' : 'mococue';
   const space = `${name}:all-minilm-l6-v2:384`;
   const ready = STACK !== 'lexical';
   return {

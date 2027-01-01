@@ -1,6 +1,6 @@
 // The review card's optional email (2026-12-17): the note box's own markup and
 // classes, in one line. No style of its own. It is drawn only for a person with
-// neither a Natively API key nor a Pro licence (identityKind 'none'); for
+// neither a MocoCue API key nor a Pro licence (identityKind 'none'); for
 // anyone else, and until the answer is known, it is not drawn at all.
 //
 // A wrong-looking address gets one short line once the person has left the box.

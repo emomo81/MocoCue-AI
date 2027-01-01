@@ -9,7 +9,7 @@
 // process phoning home to analytics hosts — a dead giveaway. They are therefore
 // dropped entirely when undetectable is on; only local-jsonl remains.
 //
-// The 'natively' sink (2026-12-15) is the one installed copies use: records go
+// The 'mococue' sink (2026-12-15) is the one installed copies use: records go
 // to our own server, which forwards them with its keys; the app holds none.
 // It is added when deps.relay is set (packaged builds), undetectable or not.
 //
@@ -31,7 +31,7 @@ export interface TelemetrySinkDeps {
   /** Process env. Defaults to process.env. */
   env?: NodeJS.ProcessEnv;
   /**
-   * Send records to our own server (the 'natively' sink, desktopRelayCore.mjs),
+   * Send records to our own server (the 'mococue' sink, desktopRelayCore.mjs),
    * which forwards them with its keys. main.ts sets it in packaged builds.
    */
   relay?: boolean;
@@ -45,7 +45,7 @@ export function buildTelemetrySinks(
   const sinks: Array<Record<string, unknown>> = [{ name: 'local-jsonl', enabled: true }];
   // Our own server stays on in undetectable mode: it is the host the app
   // already talks to for AI, licences and the funnel, not an analytics host.
-  if (deps.relay) sinks.push({ name: 'natively', enabled: true });
+  if (deps.relay) sinks.push({ name: 'mococue', enabled: true });
   if (isUndetectable) return sinks;
 
   const release = (deps.getVersion ? deps.getVersion() : undefined) || env.APP_VERSION || 'unknown';

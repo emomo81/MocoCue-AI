@@ -95,7 +95,7 @@ const CustomEndpointMark: React.FC = () => (
     </span>
 );
 
-type RerankerProvider = 'local' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom';
+type RerankerProvider = 'local' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom';
 type ModelGroup = 'recommended' | 'quality' | 'fast' | 'multimodal' | 'other';
 
 interface CatalogModel {
@@ -115,7 +115,7 @@ interface RerankerStatus {
     openrouterModel: string | null;
     jinaModel: string | null;
     voyageModel?: string | null;
-    nativelyModel: string | null;
+    mocoCueModel: string | null;
     customModel: string | null;
     customEndpoint: string | null;
     hasCustomKey: boolean;
@@ -132,7 +132,7 @@ interface RerankerStatus {
     ineligibleMessage: string | null;
     builtIn: { id: string; name: string; bundled: boolean; cached?: boolean; available?: boolean };
     selectedLocal: { id: string; name: string } | null;
-    effective: { kind: 'local' | 'extension' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom'; id: string | null };
+    effective: { kind: 'local' | 'extension' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom'; id: string | null };
     lastTest: { at: string; model: string; latencyMs: number; ok: boolean; failure?: string } | null;
 }
 
@@ -501,7 +501,7 @@ const INITIAL_STATUS: RerankerStatus = {
     provider: 'local',
     openrouterModel: null,
     jinaModel: null,
-    nativelyModel: null,
+    mocoCueModel: null,
     customModel: null,
     customEndpoint: null,
     hasCustomKey: false,
@@ -606,7 +606,7 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
        the row that was clicked. */
     const [catalogListError, setCatalogListError] = useState<string | null>(null);
     const [hostedProviders, setHostedProviders] = useState<Array<{
-        id: 'natively' | 'openrouter' | 'jina' | 'voyage'; name: string; keyUrl: string; keyPlaceholder: string;
+        id: 'mococue' | 'openrouter' | 'jina' | 'voyage'; name: string; keyUrl: string; keyPlaceholder: string;
         staticCatalogue: boolean; hasApiKey: boolean;
         models: Array<{ id: string; label: string; note?: string; recommended?: boolean }>;
     }>>([]);
@@ -689,12 +689,12 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
         // switch that governs both. Models stay empty on this path — a name and
         // a key field is the useful degradation; the catalogue is not.
         setHostedProviders(cur => (cur.length ? cur : [{
-            // Natively is listed here for the same reason Jina is: leaving a
+            // MocoCue AI is listed here for the same reason Jina is: leaving a
             // provider out of THIS list is what makes its card vanish when
             // discovery degrades, and the managed reranker is the one a customer
             // can use without going and getting a second account.
-            id: 'natively', name: 'MocoCue AI',
-            keyUrl: 'https://natively.software', keyPlaceholder: 'natively_sk_…',
+            id: 'mococue', name: 'MocoCue AI',
+            keyUrl: 'https://mococue-ai.vercel.app', keyPlaceholder: 'mococue_sk_…',
             staticCatalogue: true, hasApiKey: false, models: [],
         }, {
             id: 'openrouter', name: 'OpenRouter',
@@ -773,7 +773,7 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
         switch (providerId) {
             case 'jina': return { provider: 'jina', jinaModel: model };
             case 'voyage': return { provider: 'voyage', voyageModel: model };
-            case 'natively': return { provider: 'natively', nativelyModel: model };
+            case 'mococue': return { provider: 'mococue', mocoCueModel: model };
             default: return { provider: 'openrouter', openrouterModel: model };
         }
     };
@@ -844,7 +844,7 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
 
     const activeOptionId = useMemo(() => {
         if (!status?.effective) return 'local::built-in';
-        if (status.effective.kind === 'natively'
+        if (status.effective.kind === 'mococue'
             || status.effective.kind === 'openrouter'
             || status.effective.kind === 'jina'
             || status.effective.kind === 'voyage') {
@@ -876,12 +876,12 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
         setCatalogError(null);
         setCatalogListError(null);
         try {
-            if (kind === 'natively') {
+            if (kind === 'mococue') {
                 // Its own arm, not the trailing `else`. Without one, picking the
                 // managed reranker fell through to the local branch and silently
                 // set provider:'local' — the picker would show a selection the
                 // app was not using.
-                await window.electronAPI.setRerankerConfig?.({ provider: 'natively', nativelyModel: id });
+                await window.electronAPI.setRerankerConfig?.({ provider: 'mococue', mocoCueModel: id });
             } else if (kind === 'openrouter') {
                 await window.electronAPI.setRerankerConfig?.({ provider: 'openrouter', openrouterModel: id });
             } else if (kind === 'jina') {
@@ -919,10 +919,10 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
         if (!status) return '';
         const parts: string[] = [];
 
-        if (status.effective.kind === 'natively') {
+        if (status.effective.kind === 'mococue') {
             // Says where the text goes, the question this option raises. The
             // billing half ("Uses your plan's Knowledge allowance") is NOT
-            // repeated here — the Natively provider card below already states
+            // repeated here — the MocoCue AI provider card below already states
             // it, and on the combined Retrieval page this line sits directly
             // above that card.
             parts.push(t('Hosted'), t('Document text is sent to MocoCue AI'));
@@ -1473,7 +1473,7 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
                         {/* One line (404px of 472 in the 574px column). The switch
                             is wired to RerankerRegistry.resolveHostedPort, which
                             wraps WHICHEVER hosted provider is selected, so "a hosted
-                            reranker" covers them all. Naming each one ("If Natively,
+                            reranker" covers them all. Naming each one ("If MocoCue AI,
                             OpenRouter, Jina AI or Voyage AI fails…") wrapped to two
                             lines and grew with every provider added. */}
                         <p className="text-xs aip-muted">
@@ -1516,10 +1516,10 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
                 listwise protocol and the catalogue entry downloads the projector
                 — so the hosted card is the no-download, no-warm-up route to the
                 same model, not the only one.
-                Natively gets no card (owner decision, 2026-09-22): the server
-                pins its model and the key comes from the Natively plan, so there
+                MocoCue AI gets no card (owner decision, 2026-09-22): the server
+                pins its model and the key comes from the MocoCue AI plan, so there
                 is nothing to configure. It stays selectable in Active Reranker. */}
-            {hostedProviders.filter(p => p.id !== 'natively').map(p => {
+            {hostedProviders.filter(p => p.id !== 'mococue').map(p => {
                 const isActive = status.effective.kind === p.id;
                 const isSelected = status.provider === p.id;
                 // status.hasApiKey is the presence flag for the SELECTED
@@ -1529,16 +1529,16 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
                 const draft = keyDrafts[p.id] ?? '';
                 const saving = savingKeyFor === p.id;
                 const saved = savedKeyFor === p.id;
-                const selectedModel = p.id === 'natively'
-                    ? status.nativelyModel
+                const selectedModel = p.id === 'mococue'
+                    ? status.mocoCueModel
                     : p.id === 'jina' ? status.jinaModel
                     : p.id === 'voyage' ? (status.voyageModel ?? null)
                     : status.openrouterModel;
-                // Natively runs on the API key the user already configured, so
+                // MocoCue AI runs on the API key the user already configured, so
                 // this card must not offer a key field. Rendering one would
                 // invite a paste that reranker:set-hosted-key now refuses
                 // ('not_byok'), and a Remove button that would delete nothing.
-                const byok = p.id !== 'natively';
+                const byok = p.id !== 'mococue';
                 // A live catalogue arrives from OpenRouter; a static one ships
                 // with the app and is listed even before a key exists, so the
                 // user can see what a key would buy them.
@@ -2040,7 +2040,7 @@ export const RerankerSettings: React.FC<RerankerSettingsProps> = ({ renderParts 
             {/* Provider Card 4: Community Extensions — High-End Minimalist Design */}
             <div className="aip-card aip-provider space-y-3">
                 <div className="aip-provider-head">
-                    <AipProviderMark provider="natively" name={t('Reranker Extensions')} />
+                    <AipProviderMark provider="mococue" name={t('Reranker Extensions')} />
                     <h4 className="aip-card-title truncate min-w-0">{t('Reranker Extensions')}</h4>
                     <div className="ml-auto flex items-center gap-2 shrink-0">
                         {/* Opens the repository these are published from, so the

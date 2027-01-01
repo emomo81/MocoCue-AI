@@ -17,7 +17,7 @@
 // The model (Xenova/whisper-tiny, about 120 MB) is downloaded once into the
 // cache directory unless it is already there.
 //
-// Options: --cache <dir> (default: <os tmpdir>/natively-transformers-verify)
+// Options: --cache <dir> (default: <os tmpdir>/mococue-transformers-verify)
 //          --model <id>  (default: Xenova/whisper-tiny; must be multilingual)
 //          --skip-build  (dist-electron is already current)
 //          --dry-run     (check only, do not record the version)
@@ -104,7 +104,7 @@ parentPort.postMessage = (m, t) => post(m && m.type === 'result' ? { ...m, encod
 `;
 
 async function runWorker({ model, cache }) {
-  const counter = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'natively-verify-')), 'count-encoder.cjs');
+  const counter = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-verify-')), 'count-encoder.cjs');
   fs.writeFileSync(counter, COUNTER);
   const workerFile = path.join(repo, 'dist-electron', 'electron', 'audio', 'whisper', 'whisperWorker.js');
   if (!fs.existsSync(workerFile)) fail(`${workerFile} is missing; run without --skip-build.`);
@@ -170,7 +170,7 @@ async function main() {
   if (unknown.length) fail(`unknown option ${unknown.join(' ')}\n${USAGE}`);
   const version = checkPin();
   const model = arg('--model', 'Xenova/whisper-tiny');
-  const cache = path.resolve(arg('--cache', path.join(os.tmpdir(), 'natively-transformers-verify')));
+  const cache = path.resolve(arg('--cache', path.join(os.tmpdir(), 'mococue-transformers-verify')));
   fs.mkdirSync(cache, { recursive: true });
   console.log(`Verifying ${PKG} ${version} with ${model} (cache ${cache})`);
 
@@ -178,7 +178,7 @@ async function main() {
 
   console.log('\n1/2 Contract test on the installed copy');
   const test = path.join('electron', 'audio', 'whisper', '__tests__', 'WhisperInternalsContract2026_10_21.test.mjs');
-  if (!run(process.execPath, ['--test', test], { NATIVELY_TRANSFORMERS_VERIFYING: version })) {
+  if (!run(process.execPath, ['--test', test], { MOCOCUE_TRANSFORMERS_VERIFYING: version })) {
     fail(`the contract test failed: ${PKG} ${version} changed an internal whisperWorker.ts uses. Adapt the worker before recording it.`);
   }
 

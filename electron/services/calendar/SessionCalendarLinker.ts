@@ -1,5 +1,5 @@
 /**
- * Links a starting Natively session to its calendar event (calendarSessionMatch.ts
+ * Links a starting MocoCue AI session to its calendar event (calendarSessionMatch.ts
  * decides which), by filling in the session's meeting metadata in place: the
  * session keeps this same object, and the meeting is saved from it at stop.
  *
@@ -163,7 +163,7 @@ export function linkSessionToCalendar(
         }, Math.max(0, at - Date.now()) + 1_000);
     };
 
-    // A meeting tab that turns up during the session (Natively started first,
+    // A meeting tab that turns up during the session (MocoCue AI started first,
     // then the call joined) or changes links it exactly. Only over a link this
     // linker made by time or by an earlier tab.
     if (live) {

@@ -1,4 +1,4 @@
-export const THEME_CACHE_KEY: 'natively_resolved_theme';
+export const THEME_CACHE_KEY: 'mococue_resolved_theme';
 export const THEME_SWITCHING_ATTR: 'data-theme-switching';
 
 export function applyResolvedTheme(

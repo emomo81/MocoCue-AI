@@ -53,7 +53,7 @@ test('the stand-in for a missing key sends no audio anywhere and says which key 
 });
 
 test('the message names each provider', () => {
-    assert.match(missingSttKeyMessage('natively'), /^No (?:MocoCue AI|Natively) key is saved/);
+    assert.match(missingSttKeyMessage('mococue'), /^No (?:MocoCue AI|MocoCue AI) key is saved/);
     assert.match(missingSttKeyMessage('groq'), /^No Groq API key is saved/);
     assert.match(missingSttKeyMessage('nvidia_nim'), /^No NVIDIA NIM API key is saved/);
 });

@@ -96,7 +96,7 @@ test('LLMHelper.prototype.hasAnyConfiguredProvider reports availability accurate
   helper._litellmClient = null;
   helper._ninerouterClient = null;
   helper.hasFluxionCredential = () => false;
-  helper.hasNatively = () => false;
+  helper.hasMocoCue = () => false;
   helper.isCodexAvailable = () => false;
   helper.antigravityFallbackModel = () => null;
   helper.useOllama = false;
@@ -111,7 +111,7 @@ test('LLMHelper.prototype.hasAnyConfiguredProvider reports availability accurate
   assert.equal(helper.hasAnyConfiguredProvider(), true, 'Expected true when gemini client is set');
 
   helper._client = null;
-  helper.hasNatively = () => true;
+  helper.hasMocoCue = () => true;
   assert.equal(helper.hasAnyConfiguredProvider(), true, 'Expected true when MocoCue AI is configured');
 });
 
@@ -124,7 +124,7 @@ test('LLMHelper.generateMeetingSummary skips Gemini cascade without retries when
   helper.isProviderDisabled = () => false;
   helper.getProviderScopePolicy = () => ({});
   helper.logScopeFallback = () => {};
-  helper.hasNatively = () => false;
+  helper.hasMocoCue = () => false;
   helper.isCodexAvailable = () => false;
   helper.antigravityFallbackModel = () => null;
   helper.customProvider = null;

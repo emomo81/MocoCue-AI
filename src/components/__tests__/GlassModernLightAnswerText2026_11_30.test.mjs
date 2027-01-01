@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const overlay = readFileSync(join(here, '..', 'NativelyInterface.tsx'), 'utf8');
+const overlay = readFileSync(join(here, '..', 'MocoCueInterface.tsx'), 'utf8');
 const css = readFileSync(join(here, '..', '..', 'index.css'), 'utf8');
 
 /** Every `selector { body }` rule in the sheet, comments stripped, at-rules flattened. */

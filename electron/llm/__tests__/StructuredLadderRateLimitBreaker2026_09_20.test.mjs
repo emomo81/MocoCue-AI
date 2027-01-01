@@ -16,7 +16,7 @@ function bareHelper() {
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
     rateLimitCircuit: new Map(), isLocalOnlyMode: false, client: null, openaiClient: null, claudeClient: null,
-    currentModelId: 'gemini-test', useOllama: false, customProvider: null, activeCurlProvider: null, nativelyKey: null,
+    currentModelId: 'gemini-test', useOllama: false, customProvider: null, activeCurlProvider: null, mocoCueKey: null,
     rateLimiters: { openai: { acquire: async () => {} }, claude: { acquire: async () => {} }, gemini: { acquire: async () => {} } },
   });
   h.assertOutboundScopes = () => {}; h.isCodexAvailable = () => false; h.isProviderDisabled = () => false;

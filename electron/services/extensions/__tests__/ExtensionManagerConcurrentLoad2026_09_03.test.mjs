@@ -53,7 +53,7 @@ const manifest = {
   author: 'test',
   main: 'index.js',
   permissions: [],
-  natively: { minVersion: '0.0.1' },
+  mococue: { minVersion: '0.0.1' },
 };
 
 const record = { id: 'test-ext', manifest, config: {}, enabled: true, installedAt: 0 };

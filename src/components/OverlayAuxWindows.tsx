@@ -23,7 +23,7 @@ import './guide/guide.css';
 // electron/utils/overlayUiActionRouter.ts.
 
 export interface OverlayUiState {
-  /** Vertical show/hide (Cmd+B) — mirrors NativelyInterface's isExpanded. */
+  /** Vertical show/hide (Cmd+B) — mirrors MocoCueInterface's isExpanded. */
   expanded?: boolean;
   /** Whether the shell is at its wide width — drives the toggle's icon. */
   shellWide?: boolean;
@@ -142,7 +142,7 @@ function useNoTransitionsOnShow(rootRef: React.RefObject<HTMLDivElement | null>)
 // The pill does NOT use an OS drag region on either desktop platform. Pointer
 // deltas go to main, which moves the whole group. Same mechanism, two reasons:
 //   • macOS: the pill is an AppKit CHILD of the shell. Propagation is
-//     parent→child only, so a natively-dragged child moves ALONE and tears the
+//     parent→child only, so a mococue-dragged child moves ALONE and tears the
 //     group apart — the exact artifact welding exists to remove. Dragging the
 //     PARENT makes AppKit carry pill and toggle in the same transaction.
 //   • Windows: there is no weld, but `-webkit-app-region: drag` enters the

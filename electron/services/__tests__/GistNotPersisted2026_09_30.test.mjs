@@ -29,7 +29,7 @@ const RAW = 'I shard by tenant first, then add read replicas for the hot tables.
 const BODY = 'I shard by tenant first, then add read replicas for the hot tables.';
 const GIST = 'Shard by tenant, then replicate';
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-gist-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-gist-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {}, isPackaged: false },
   BrowserWindow: class {

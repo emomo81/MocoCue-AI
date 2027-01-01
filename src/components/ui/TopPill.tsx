@@ -1,6 +1,6 @@
 import { ChevronUp, ChevronDown } from "lucide-react";
 import icon from "../icon.png";
-import nativelyMark from "../overlay/heroGlass/natively-mark-black.svg";
+import mocoCueMark from "../overlay/heroGlass/mococue-mark-black.svg";
 import type { OverlayAppearance } from "../../lib/overlayAppearance";
 
 interface TopPillProps {
@@ -9,7 +9,7 @@ interface TopPillProps {
     onQuit: () => void;
     appearance: OverlayAppearance;
     onLogoClick?: () => void;
-    /** Lavender draws the website hero's pill (NativelyInterfaceCard) instead. */
+    /** Lavender draws the website hero's pill (MocoCueInterfaceCard) instead. */
     interfaceTheme?: string;
     /** The first-run guide's first meeting: Stop is locked this many more
      *  seconds (main refuses it too). The count shows in place of the square. */
@@ -25,8 +25,8 @@ function StopFace({ seconds, square }: { seconds: number; square: string }) {
 }
 
 const MARK_MASK = {
-    maskImage: `url("${nativelyMark}")`,
-    WebkitMaskImage: `url("${nativelyMark}")`,
+    maskImage: `url("${mocoCueMark}")`,
+    WebkitMaskImage: `url("${mocoCueMark}")`,
     maskSize: "contain",
     WebkitMaskSize: "contain",
     maskRepeat: "no-repeat",

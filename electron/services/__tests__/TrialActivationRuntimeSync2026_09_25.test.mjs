@@ -1,13 +1,13 @@
 // Starting a free trial must move the RUNTIME, not just the credentials file.
 //
 // `trial:start` writes the trial sentinel through CredentialsManager, which
-// auto-promotes the stored default model to 'natively'. That was the whole of
+// auto-promotes the stored default model to 'mococue'. That was the whole of
 // it — and it left two things behind until the next launch:
 //
 //   1. LLMHelper still held the PREVIOUS model id. On a fresh install that is
 //      gemini-3.1-flash-lite, a provider the trial user has no key for, so the
 //      trial's requests kept routing there while the stored default said
-//      'natively'. A routing bug, not a cosmetic one.
+//      'mococue'. A routing bug, not a cosmetic one.
 //   2. Nothing told the renderers. The overlay's model chip reads
 //      'model-changed' and the settings panels read 'credentials-changed', so
 //      the meeting overlay kept naming Gemini for the entire trial, and the
@@ -15,7 +15,7 @@
 //      ON MOUNT — kept showing the Pro gate on the Modes and Profile
 //      Intelligence managers.
 //
-// `set-natively-api-key` has always done this sync. The trial deliberately does
+// `set-mococue-api-key` has always done this sync. The trial deliberately does
 // NOT go through that handler (its Pro auto-activation would send the sentinel
 // to the server, have it refused, and revert the promotion), so it needs its
 // own call — which is what this file pins.
@@ -59,7 +59,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -113,7 +113,7 @@ before(() => {
     processingHelper: {
       getLLMHelper: () => ({
         setModel: (modelId) => llmCalls.push(['setModel', modelId]),
-        setNativelyKey: (key) => llmCalls.push(['setNativelyKey', key]),
+        setMocoCueKey: (key) => llmCalls.push(['setMocoCueKey', key]),
       }),
     },
     sendModelChanged: (modelId) => modelChanged.push(modelId),
@@ -157,7 +157,7 @@ describe('trial:start moves the runtime onto MocoCue AI, not just the credential
     requireStarted();
     assert.equal(
       credentials.getDefaultModel(),
-      'natively',
+      'mococue',
       'precondition: CredentialsManager auto-promotes the stored default when the sentinel is written',
     );
   });
@@ -165,13 +165,13 @@ describe('trial:start moves the runtime onto MocoCue AI, not just the credential
   test('LLMHelper is moved off the old model — otherwise the trial routes to Gemini', () => {
     requireStarted();
     assert.deepEqual(
-      llmCalls.find(([fn]) => fn === 'setNativelyKey'),
-      ['setNativelyKey', '__trial__'],
+      llmCalls.find(([fn]) => fn === 'setMocoCueKey'),
+      ['setMocoCueKey', '__trial__'],
       'the trial sentinel must reach LLMHelper',
     );
     assert.deepEqual(
       llmCalls.find(([fn]) => fn === 'setModel'),
-      ['setModel', 'natively'],
+      ['setModel', 'mococue'],
       'without this LLMHelper keeps routing to the pre-trial model (gemini-3.1-flash-lite on a fresh install)',
     );
   });
@@ -180,7 +180,7 @@ describe('trial:start moves the runtime onto MocoCue AI, not just the credential
     requireStarted();
     assert.deepEqual(
       modelChanged,
-      ['natively'],
+      ['mococue'],
       "sendModelChanged drives the overlay's model chip; without it the chip names the pre-trial model all trial long",
     );
   });

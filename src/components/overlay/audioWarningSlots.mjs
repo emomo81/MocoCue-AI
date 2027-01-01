@@ -21,7 +21,7 @@
 //  - an advisory is shown once per meeting: the same one again, after a ✕ or a
 //    recovery, stays quiet until the meeting ends (resetAudioWarnings).
 //
-// Pure (no React): NativelyInterface keeps the state and draws `shownAudioWarning`.
+// Pure (no React): MocoCueInterface keeps the state and draws `shownAudioWarning`.
 // The same on macOS and Windows.
 
 /** @typedef {{ kind: string, message: string, channel?: 'mic' | 'system', titleKey?: string, terminal?: boolean, stuck?: boolean, permission?: boolean, clearsOnRecovery?: boolean }} AudioWarning */

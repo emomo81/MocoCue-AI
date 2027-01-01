@@ -2,7 +2,7 @@
 //
 // The answer fell through every provider to main's last line, "No AI provider
 // configured. Please add at least one API key in Settings.", and "API key" in
-// that sentence read as AUTH_FAILED: "Natively rejected your key or sign-in"
+// that sentence read as AUTH_FAILED: "MocoCue AI rejected your key or sign-in"
 // in the overlay, `answer_failed { cause: 'auth' }` in the funnel. That
 // sentence means nothing is set up, which is its own cause.
 import { test } from 'node:test';

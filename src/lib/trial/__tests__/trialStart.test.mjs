@@ -1,7 +1,7 @@
 // What a trial:start reply means for the Free-trial promo (toaster policy
 // Phase 3, docs/superpowers/specs/2026-09-26-toaster-policy-design.md §6 rows
 // 7-8). Replies are main's trial:start shapes (electron/ipcHandlers.ts) and
-// the server codes the Settings card already handles (NativelyApiSettings).
+// the server codes the Settings card already handles (MocoCueApiSettings).
 //
 // Run: node --experimental-strip-types --test src/lib/trial/__tests__/trialStart.test.mjs
 import { test } from 'node:test';

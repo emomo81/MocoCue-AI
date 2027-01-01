@@ -70,7 +70,7 @@ test('every reason code main can send is a word in the catalogue, or deliberatel
 
 test("the overlay's other answer paths: a raw error becomes a word, never its text", () => {
   const cases = [
-    ['MocoCue AI API HTTP 403 requestId=nat_json_0d7b endpoint=https://api.natively.software/v1/chat: trial_expired', 'trial_ended'],
+    ['MocoCue AI API HTTP 403 requestId=nat_json_0d7b endpoint=https://api.mococue-ai.vercel.app/v1/chat: trial_expired', 'trial_ended'],
     ['Error: 401 Incorrect API key provided: sk-abc123. You can find your API key at https://platform.openai.com', 'auth'],
     ['429 Too Many Requests', 'rate'],
     ['Error: fetch failed: connect ECONNREFUSED 127.0.0.1:11434', 'unreachable'],
@@ -118,7 +118,7 @@ test('the analytics helper reports the cause and nothing else', () => {
   assert.ok(started.length > 60 && started.length < 600, 'the method body was found');
   assert.doesNotMatch(started, /reportFeatureUsed/);
   assert.match(src, /public trackChatQuestionSent\(\): void \{\s*reportFeatureUsed\('chat'\);/);
-  const ui = read('../../../components/NativelyInterface.tsx');
+  const ui = read('../../../components/MocoCueInterface.tsx');
   assert.match(ui, /lastManualSubmitRef\.current = \{ text: userText, atMs: nowMs \};\s*analytics\.trackChatQuestionSent\(\);/);
   assert.match(ui, /const failure = chatFailureFromError\(raw, \{ provider: chatProviderLabelRef\.current \}\);\s*reportAnswerFailed\(failure, raw\);/);
   assert.match(ui, /failure: DirectAssistAnswerFailure,\s*\) => \{\s*reportAnswerFailed\(failure\);/);

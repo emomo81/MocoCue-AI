@@ -55,7 +55,7 @@ test('typed turns become Direct history, the last 12 pairs', () => {
 });
 
 test('the overlay fills its chat from the start\'s session-reset', () => {
-  const src = fs.readFileSync(path.join(REPO, 'src/components/NativelyInterface.tsx'), 'utf8');
+  const src = fs.readFileSync(path.join(REPO, 'src/components/MocoCueInterface.tsx'), 'utf8');
   const start = src.indexOf('window.electronAPI.onSessionReset((payload)');
   assert.ok(start > 0);
   const body = src.slice(start, src.indexOf('return () => unsubscribe();', start));

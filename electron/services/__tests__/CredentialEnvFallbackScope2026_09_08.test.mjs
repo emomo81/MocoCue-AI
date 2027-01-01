@@ -7,7 +7,7 @@
 // returning process.env.GEMINI_API_KEY — invisible in the UI and unremovable,
 // with anyVisionProviderConfigured() still reporting true. On Windows,
 // user-level env vars reach GUI-launched apps, so another tool's OPENAI_API_KEY
-// would silently become an active Natively credential.
+// would silently become an active MocoCue AI credential.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

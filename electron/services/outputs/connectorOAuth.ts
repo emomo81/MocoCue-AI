@@ -1,17 +1,17 @@
 // Settings › Connectors › Connect, signed in with the service's own account
 // instead of a pasted token: Slack, Notion, HubSpot, Salesforce and Attio.
 //
-// The client secrets cannot ship in an open-source app, so natively-api holds
-// them (connectorOAuth.js there). The browser goes to natively-api, on to the
-// provider's consent screen, back to natively-api, and from there to a loopback
+// The client secrets cannot ship in an open-source app, so mococue-api holds
+// them (connectorOAuth.js there). The browser goes to mococue-api, on to the
+// provider's consent screen, back to mococue-api, and from there to a loopback
 // port this process opened (runLoopbackAuth, the helper Outlook Calendar uses).
 // What reaches the loopback is a sealed blob, not the provider's code; it is
 // redeemed with the PKCE verifier only this process holds, so a blob read off
 // the URL is useless to anyone else.
 //
 // Tokens that expire (HubSpot, Salesforce, Notion when it issues a refresh
-// token) are renewed through natively-api before use, and once more after an
-// `auth` failure. A service natively-api has no client for reports
+// token) are renewed through mococue-api before use, and once more after an
+// `auth` failure. A service mococue-api has no client for reports
 // not-configured, and Settings keeps the pasted-token form for it.
 
 import { ConnectionError, describeConnectionError, errorKindOf, httpRequest, type FetchLike } from './httpRequest';
@@ -43,7 +43,7 @@ export interface ConnectorOAuthDeps {
 let servicesCache: { at: number; base: string; services: Record<OAuthConnectorService, boolean> } | null = null;
 const NONE: Record<OAuthConnectorService, boolean> = { slack: false, notion: false, hubspot: false, salesforce: false, pipedrive: false, attio: false };
 
-/** natively-api's answer, cached for five minutes. Unreachable means none: Settings shows the token forms. */
+/** mococue-api's answer, cached for five minutes. Unreachable means none: Settings shows the token forms. */
 export async function oauthServices(deps: Pick<ConnectorOAuthDeps, 'apiBase' | 'fetchImpl' | 'now'>): Promise<Record<OAuthConnectorService, boolean>> {
     const now = deps.now?.() ?? Date.now();
     if (servicesCache && servicesCache.base === deps.apiBase && now - servicesCache.at < SERVICES_CACHE_MS) return servicesCache.services;
@@ -194,7 +194,7 @@ export async function connectWithBrowser(service: OAuthConnectorService, deps: B
 const inFlight = new Map<OAuthTokenService, Promise<string | null>>();
 
 /**
- * Renews through natively-api. Resolves to the new token, or null when it could
+ * Renews through mococue-api. Resolves to the new token, or null when it could
  * not (no refresh token, revoked, offline): the caller then uses what it has and
  * the provider's answer decides.
  */

@@ -35,7 +35,7 @@
 .cal-pane[data-theme='light'] {
   --cp-border: rgba(0, 0, 0, 0.08);
   /* The white plaque every other Settings card uses in light
-     (.natively-key-card in index.css); a 1.5% black tint read as grey. */
+     (.mococue-key-card in index.css); a 1.5% black tint read as grey. */
   --cp-card-bg: linear-gradient(180deg, #FFFFFF 0%, #F8F8FA 100%);
   --cp-hero: #111827;
   --cp-primary: #374151;
@@ -176,7 +176,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Rows ("Founding Engineer · Natively ........ 2024-01 – Present") ── */
+/* ── Rows ("Founding Engineer · MocoCue AI ........ 2024-01 – Present") ── */
 /* Rows and day cards are CollapseItems, so each carries its gap as bottom
    padding INSIDE the part that folds (a flex gap would stay behind when a row
    folds away, and jump); the list gives the last one's back. */
@@ -260,7 +260,7 @@
 .cp-pill:active:not(:disabled) { transform: scale(0.97); }
 .cp-pill:disabled { opacity: 0.4; cursor: not-allowed; }
 .cp-pill:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 2px; }
-/* Start Natively: the Modes Manager's primary pill, which wears its Active
+/* Start MocoCue AI: the Modes Manager's primary pill, which wears its Active
    pill's colours (the accent on the stronger tint), as the countdown it
    replaces did. */
 .cp-pill--start { background: var(--cp-btn-bg-hover); border-color: transparent; color: var(--cp-accent); font-weight: 600; }

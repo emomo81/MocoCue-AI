@@ -31,7 +31,7 @@
 import { randomUUID } from 'node:crypto';
 import { usageOutbox, type UsageEventInput } from './UsageOutbox';
 
-/** Normalized product features. Must match FEATURES in natively-api/lib/licenseLedger.js. */
+/** Normalized product features. Must match FEATURES in mococue-api/lib/licenseLedger.js. */
 export const FEATURE = {
     MEETING_COPILOT: 'meeting_copilot',
     TECHNICAL_INTERVIEW: 'technical_interview',
@@ -108,11 +108,11 @@ export function classifyFailure(err: unknown): { failure_origin: string; failure
     if (msg.includes('permission') || msg.includes('denied')) {
         return { failure_origin: 'permission', failure_code: 'PERMISSION_DENIED' };
     }
-    // The default is `natively` + RUNTIME_ERROR, not `unknown`. An error we
+    // The default is `mococue` + RUNTIME_ERROR, not `unknown`. An error we
     // failed to categorise happened inside our own code until proven otherwise,
     // and a dispute report must never imply a provider was at fault when the
     // truth is that we could not tell.
-    return { failure_origin: 'natively', failure_code: 'RUNTIME_ERROR' };
+    return { failure_origin: 'mococue', failure_code: 'RUNTIME_ERROR' };
 }
 
 export interface FeatureTracker {

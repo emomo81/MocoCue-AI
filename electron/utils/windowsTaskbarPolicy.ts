@@ -6,7 +6,7 @@
 // app-builder-lib/templates/nsis/include/installer.nsh). The taskbar groups a
 // window with a pinned shortcut only when the two IDs match. The app used to
 // set com.mococue.assistant.none even when undisguised, so a user who pinned
-// Natively saw the pin AND a second button for the running window.
+// MocoCue AI saw the pin AND a second button for the running window.
 //
 // Undisguised → build.appId (the shortcut's ID). Disguise modes keep their own
 // IDs on purpose: a disguised window must not merge into the real app's pin.

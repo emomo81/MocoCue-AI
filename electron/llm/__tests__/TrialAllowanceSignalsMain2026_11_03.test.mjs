@@ -19,29 +19,29 @@ test('a refusal marked as a MocoCue AI limit is TRIAL_ENDED or PLAN_LIMIT, read 
   assert.ok(DIRECT_ASSIST_ERROR_CODES.includes('TRIAL_ENDED'));
   assert.ok(DIRECT_ASSIST_ERROR_CODES.includes('PLAN_LIMIT'));
 
-  const onTrial = Object.assign(new Error('MocoCue AI API stream HTTP 429'), { status: 429, nativelyLimit: { code: 'ai_quota_exceeded', onTrial: true } });
+  const onTrial = Object.assign(new Error('MocoCue AI API stream HTTP 429'), { status: 429, mocoCueLimit: { code: 'ai_quota_exceeded', onTrial: true } });
   const trial = normalizeDirectAssistError(onTrial);
   assert.equal(trial.code, 'TRIAL_ENDED');
   assert.equal(trial.retryable, false, 'asking again cannot help');
 
-  const paid = Object.assign(new Error('MocoCue AI API stream HTTP 429'), { status: 429, nativelyLimit: { code: 'ai_quota_exceeded', onTrial: false } });
+  const paid = Object.assign(new Error('MocoCue AI API stream HTTP 429'), { status: 429, mocoCueLimit: { code: 'ai_quota_exceeded', onTrial: false } });
   assert.equal(normalizeDirectAssistError(paid).code, 'PLAN_LIMIT');
 
   // An ordinary 429 (a provider's rate limit) is unchanged.
   const rate = Object.assign(new Error('HTTP 429'), { status: 429 });
   assert.equal(normalizeDirectAssistError(rate).code, 'RATE_LIMITED');
-  // A nativelyLimit that is not an object is ignored.
-  assert.equal(normalizeDirectAssistError(Object.assign(new Error('x'), { status: 429, nativelyLimit: 'trial' })).code, 'RATE_LIMITED');
+  // A mocoCueLimit that is not an object is ignored.
+  assert.equal(normalizeDirectAssistError(Object.assign(new Error('x'), { status: 429, mocoCueLimit: 'trial' })).code, 'RATE_LIMITED');
 });
 
 test('LLMHelper marks the Direct Assist refusal, and the held-back requests after it', () => {
   const src = read('electron/LLMHelper.ts');
-  assert.match(src, /const planLimit = this\.noteNativelyPlanLimit\(response\.status, response\.headers, errData, nativelyKey === TRIAL_SENTINEL_KEY\);/);
-  assert.match(src, /throw planLimit \? this\.withNativelyLimit\(error\) : error;/);
-  const guard = src.slice(src.indexOf('private assertNativelyNotBlocked('), src.indexOf('private static readonly CIRCUIT_429_THRESHOLD'));
-  assert.match(guard, /throw this\.withNativelyLimit\(new Error\(/);
+  assert.match(src, /const planLimit = this\.noteMocoCuePlanLimit\(response\.status, response\.headers, errData, mocoCueKey === TRIAL_SENTINEL_KEY\);/);
+  assert.match(src, /throw planLimit \? this\.withMocoCueLimit\(error\) : error;/);
+  const guard = src.slice(src.indexOf('private assertMocoCueNotBlocked('), src.indexOf('private static readonly CIRCUIT_429_THRESHOLD'));
+  assert.match(guard, /throw this\.withMocoCueLimit\(new Error\(/);
   // The Direct Assist message stays content-free: the status line only.
-  assert.match(src, /new Error\(`(?:MocoCue AI|Natively) API stream HTTP \$\{response\.status\}`\)/);
+  assert.match(src, /new Error\(`(?:MocoCue AI|MocoCue AI) API stream HTTP \$\{response\.status\}`\)/);
 });
 
 // ── (b) the warning before the answers stop ────────────────────────────────
@@ -52,7 +52,7 @@ test('the status poll tells every window when the allowance is in its last quart
   const at = src.indexOf("isTrialAllowanceLow({ used: data?.usage?.ai_tokens, limit: data?.limits?.ai_tokens })");
   assert.ok(at > 0, 'reads the server\'s own usage and limit');
   const near = src.slice(at - 400, at + 400);
-  assert.match(near, /cm\.getNativelyApiKey\(\) === TRIAL_SENTINEL_KEY/, 'only while the app runs on the trial');
+  assert.match(near, /cm\.getMocoCueApiKey\(\) === TRIAL_SENTINEL_KEY/, 'only while the app runs on the trial');
   assert.match(near, /webContents\.send\('trial-allowance-low'/);
 
   const preload = read('electron/preload.ts');

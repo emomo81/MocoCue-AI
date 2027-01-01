@@ -1,15 +1,15 @@
 // "Transcription Reconnecting" only for an outage that lasts, cleared on
 // reconnect, and never for a local model that is only slow (2026-11-09).
 //
-//  O3  main sent `reconnecting` on the first retryable error, and NativelyPro
+//  O3  main sent `reconnecting` on the first retryable error, and MocoCuePro
 //      raises one per WebSocket error: a socket back a second later flashed the
 //      banner over a live call. Now it waits 5 s (sttReconnectNotice.mjs), or
-//      shows at once on NativelyPro's persistent-reconnect.
+//      shows at once on MocoCuePro's persistent-reconnect.
 //  O4  LocalWhisperSTT's `local_stt_behind` (at most every 30 s) was counted as
 //      a reconnect: the banner flapped, and five of them read "Transcription
 //      Stopped" over a transcript still arriving. It is its own notice now.
 //  O5  only a final transcript cleared "reconnecting" for every provider but
-//      NativelyPro. The streaming providers emit 'connected' when their session
+//      MocoCuePro. The streaming providers emit 'connected' when their session
 //      is ready, and main maps it to awaiting-audio.
 //
 // Platform-neutral: the same main-process code runs on macOS and Windows.
@@ -137,7 +137,7 @@ test('main: a local model that is behind is its own notice, once, and never a re
 });
 
 test('main: a provider that reopens maps to awaiting-audio, from reconnecting only, without resetting the count', () => {
-  const at = main.indexOf('if (!(stt instanceof NativelyProSTT)) {');
+  const at = main.indexOf('if (!(stt instanceof MocoCueProSTT)) {');
   assert.ok(at > 0);
   const block = main.slice(at, main.indexOf('\n    }\n', at));
   assert.match(block, /stt\.on\('connected', \(\) => \{\s*reconnectNotice\.settle\(\);\s*if \(failover\.active \|\| _lastState !== 'reconnecting'\) return;\s*_lastState = 'awaiting-audio';/);

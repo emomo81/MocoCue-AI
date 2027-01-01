@@ -59,7 +59,7 @@ const FollowUpEmailModal: React.FC<FollowUpEmailModalProps> = ({ isOpen, onClose
         setSubject(`Follow up - ${cleanTitle}`); // Default subject
 
         // 2. Load Sender Name
-        const storedName = localStorage.getItem('natively_user_name');
+        const storedName = localStorage.getItem('mococue_user_name');
         if (storedName) setSenderName(storedName);
 
         // 3. Load Recipient (Async)
@@ -131,7 +131,7 @@ const FollowUpEmailModal: React.FC<FollowUpEmailModalProps> = ({ isOpen, onClose
         generateEmail();
     };
 
-    // The user's own edit of the draft teaches Natively how they write (kept on this
+    // The user's own edit of the draft teaches MocoCue AI how they write (kept on this
     // computer only, and only when they changed it): Settings › Connectors › Writing.
     const rememberFinalText = () => {
         void window.electronAPI?.meetingOutputs?.recordFollowUpSent({ meetingId: meeting.id, finalText: emailBody, draftText: generatedRef.current }).catch(() => {});

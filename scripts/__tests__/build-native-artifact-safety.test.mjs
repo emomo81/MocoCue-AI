@@ -35,7 +35,7 @@ const LAST_GOOD = 'LAST-GOOD-BINARY';
  * exactly the way execSync does on a non-zero exit.
  */
 function runBuildNative({ buildSucceeds, artifactWritten = ARTIFACT, linkCheck = () => {} }) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-build-native-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-build-native-'));
   const nativeDir = path.join(tmp, 'native-module');
   fs.mkdirSync(nativeDir, { recursive: true });
   fs.writeFileSync(path.join(nativeDir, ARTIFACT), LAST_GOOD);
@@ -175,12 +175,12 @@ test('a build that exits 0 with the WRONG artifact still keeps the previous .nod
 });
 
 test('a rescue copy survives the next run\'s stale sweep', () => {
-  // When the restore rename fails (the DLL is mapped by a running Natively),
+  // When the restore rename fails (the DLL is mapped by a running MocoCue AI),
   // the script prints "the last-good binary is at <path>". The sweep at the top
   // of the NEXT run used to delete every '.node.stale-*' file unconditionally —
   // including that one — so the advice pointed at a file the next build removed
   // before the developer could act on it.
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-rescue-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-rescue-'));
   const nativeDir = path.join(tmp, 'native-module');
   fs.mkdirSync(nativeDir, { recursive: true });
 

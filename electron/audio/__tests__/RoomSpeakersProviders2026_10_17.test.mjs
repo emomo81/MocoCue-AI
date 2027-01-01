@@ -1,5 +1,5 @@
 // People sharing the microphone, on every provider whose live stream labels
-// voices reliably (2026-10-17): Natively (its relay), Deepgram and Soniox.
+// voices reliably (2026-10-17): MocoCue AI (its relay), Deepgram and Soniox.
 // Covers the shared label helpers (sttDiarization.ts), the save-time split
 // across provider connections (roomSpeakers.ts: voice numbers restart on a
 // reconnect, so only the largest window is split), the Settings list pinned to
@@ -8,7 +8,7 @@
 // restarts every 4.5 minutes, so every meeting is short windows.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -140,8 +140,8 @@ describe('switching labels off really switches them off', () => {
     });
 
     test('MocoCue AI: the auth frame asks the relay only while they are on', () => {
-        const { NativelyProSTT } = require(path.join(REPO, 'dist-electron/electron/audio/NativelyProSTT.js'));
-        const stt = new NativelyProSTT('test-key', 'mic');
+        const { MocoCueProSTT } = require(path.join(REPO, 'dist-electron/electron/audio/MocoCueProSTT.js'));
+        const stt = new MocoCueProSTT('test-key', 'mic');
         assert.equal('speaker_labels' in stt.buildLegacyAuthFrame(), false, 'off by default');
         stt.setDiarization(true);
         assert.equal(stt.buildLegacyAuthFrame().speaker_labels, true);
@@ -154,7 +154,7 @@ describe('which providers can label voices', () => {
     const SOURCES = {
         deepgram: 'electron/audio/DeepgramStreamingSTT.ts',
         soniox: 'electron/audio/SonioxStreamingSTT.ts',
-        natively: 'electron/audio/NativelyProSTT.ts',
+        mococue: 'electron/audio/MocoCueProSTT.ts',
     };
     const CANNOT = [
         'electron/audio/ElevenLabsStreamingSTT.ts', 'electron/audio/OpenAIStreamingSTT.ts', 'electron/audio/RestSTT.ts',
@@ -192,7 +192,7 @@ describe('which providers can label voices', () => {
     });
 
     test('MocoCue AI: the flag rides in the auth frame; labels and both connection counts come back', () => {
-        const src = read(SOURCES.natively);
+        const src = read(SOURCES.mococue);
         assert.match(src, /\.\.\.\(this\.diarize \? \{ speaker_labels: true \} : \{\}\)/);
         assert.match(src, /const socketEpoch = nextVoiceEpoch\(\);/, 'each socket its own window');
         assert.match(src, /const speakerId = voiceIdFromLabel\(msg\.speaker\)/);

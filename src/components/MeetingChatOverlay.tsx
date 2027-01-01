@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { chatScrimMotion, chatSheetMotion } from './chatSheetMotion';
 import { genMessageId } from '../utils/messageId';
-import { NativelyWordmark } from './NativelyWordmark';
+import { MocoCueWordmark } from './MocoCueWordmark';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { splitGistLineStreaming } from '../lib/displayMarkup';
 // .lg-bubble.lg-bubble-lavender (your questions), imported here so the chat
@@ -268,7 +268,7 @@ const MeetingChatOverlay: React.FC<MeetingChatOverlayProps> = ({
         // Resolved by the stream's own done/error event. The ipc reply to the query can
         // reach the page before the last chunks and the done event (they travel apart),
         // and tearing the listeners down then left the answer cut mid-sentence ("$7.20 per
-        // employee per month on a"; Natively vs Granola benchmark 2026-10-31).
+        // employee per month on a"; MocoCue AI vs Granola benchmark 2026-10-31).
         let settle: () => void = () => {};
         const settled = new Promise<void>((resolve) => { settle = resolve; });
         const awaitSettled = () => Promise.race([settled, new Promise<void>((r) => setTimeout(r, STREAM_SETTLE_MS))]);
@@ -553,9 +553,9 @@ ${contextString}`;
                             side, and the X's glyph ends on the column's right edge (pr-3
                             plus the button's p-2 and the icon's own 4px inset = 24px). */}
                         <div className="flex items-center justify-between pl-6 pr-3 pt-4 pb-1 shrink-0">
-                            {/* The natively wordmark, as the Usage tab heads its answers
+                            {/* The MocoCue AI wordmark, as the Usage tab heads its answers
                                 (MeetingDetails.tsx), in place of the round app icon: owner
-                                request, "use the new natively branding". currentColor, so
+                                request, "use the new MocoCue AI branding". currentColor, so
                                 it takes text-secondary in both themes. The wordmark stands
                                 alone: the "Search this meeting" label after it was removed,
                                 owner request. Alone it is the sheet's title, so it is sized
@@ -563,7 +563,7 @@ ${contextString}`;
                                 a step under the launcher's 27px page title and well over the
                                 14px label heading the Usage tab's answers. */}
                             <div className="flex items-center text-text-secondary">
-                                <NativelyWordmark height={20} className="block shrink-0" />
+                                <MocoCueWordmark height={20} className="block shrink-0" />
                             </div>
                             <button
                                 onClick={handleClose}

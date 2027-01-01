@@ -8,7 +8,7 @@
  * certificate undo is a Node call.
  */
 import { BrowserWindow, session } from 'electron';
-import { nativelyApiBase } from './nativelyApiBase';
+import { mocoCueApiBase } from './mocoCueApiBase';
 import { diagnoseConnection } from './connectivityDiagnosis';
 import { createRealProbes } from './connectivityProbes';
 import { createConnectivityWatcher, settleRetry, type FailureReason } from './connectivityWatcher';
@@ -41,10 +41,10 @@ export function createAppConnectivityWatcher(retry: () => Promise<string>) {
         resolveProxy: (url) => session.defaultSession.resolveProxy(url),
         certStats: getSystemCertificateStats,
         // With Usage statistics off the check still runs and the person still sees the result, but it
-        // makes no request to anyone but Natively (PRIVACY.md): the control sites are not asked.
+        // makes no request to anyone but MocoCue AI (PRIVACY.md): the control sites are not asked.
         ...(funnelTelemetry.isEnabled() ? {} : { controlUrls: [] }),
       }),
-      new URL(nativelyApiBase()).hostname,
+      new URL(mocoCueApiBase()).hostname,
       { reason },
     ),
     track: (props) => {
@@ -67,7 +67,7 @@ const retryAfterHeal = (): Promise<string> => settleRetry(
     const { getProEntitlementReconciler } = require('./proEntitlementWiring') as typeof import('./proEntitlementWiring');
     return getProEntitlementReconciler().run('retry');
   },
-  async () => { await fetch(`${nativelyApiBase()}/v1/plans`, { signal: AbortSignal.timeout(8000) }); return true; },
+  async () => { await fetch(`${mocoCueApiBase()}/v1/plans`, { signal: AbortSignal.timeout(8000) }); return true; },
   () => connectivityState().lastProError,
 );
 
@@ -77,17 +77,17 @@ export function getAppConnectivityWatcher(): ReturnType<typeof createAppConnecti
   return (state.watcher ??= createAppConnectivityWatcher(retryAfterHeal)) as ReturnType<typeof createAppConnectivityWatcher>;
 }
 
-/** A failed call to Natively, from anywhere in the main process. Never throws. */
+/** A failed call to MocoCue AI, from anywhere in the main process. Never throws. */
 export function reportApiFailure(reason: FailureReason, description: string | undefined): void {
   try { void getAppConnectivityWatcher().onFailure(reason, description).catch(() => { /* best effort */ }); } catch { /* best effort */ }
 }
 
-/** Start the connection check for any failed fetch to the Natively API. Call once, after .env is loaded. */
+/** Start the connection check for any failed fetch to the MocoCue API. Call once, after .env is loaded. */
 export function installApiFailureHook(): void {
   try {
     if (typeof globalThis.fetch !== 'function') return;
     globalThis.fetch = wrapFetchForApiFailures(globalThis.fetch, {
-      apiOrigin: new URL(nativelyApiBase()).origin,
+      apiOrigin: new URL(mocoCueApiBase()).origin,
       onFailure: reportApiFailure,
       describe: describeProbeError,
     });

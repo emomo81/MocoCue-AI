@@ -20,9 +20,9 @@ test('the inline message carries the verifier role, then the draft after the LAS
   assert.equal(m.slice(lastRule + 5), 'DRAFT REPLY:\nI cut latency by 40%.', 'the draft is what follows the last --- line, as the instructions say');
 });
 
-test('switch: on by default, NATIVELY_CLAIM_VERIFIER_SHARED_PREFIX=0 restores the own-system-prompt shape', () => {
+test('switch: on by default, MOCOCUE_CLAIM_VERIFIER_SHARED_PREFIX=0 restores the own-system-prompt shape', () => {
   assert.equal(cv.claimVerifierSharesAnswerPrefix({}), true);
-  assert.equal(cv.claimVerifierSharesAnswerPrefix({ NATIVELY_CLAIM_VERIFIER_SHARED_PREFIX: '0' }), false);
+  assert.equal(cv.claimVerifierSharesAnswerPrefix({ MOCOCUE_CLAIM_VERIFIER_SHARED_PREFIX: '0' }), false);
 });
 
 test('replayed with no system override, the call starts with exactly the answer call', () => {

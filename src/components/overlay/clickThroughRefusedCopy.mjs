@@ -7,7 +7,7 @@
 //  - win32: RegisterHotKey is exclusive, so a refusal almost always means
 //    another app holds the shortcut (with the shortcut guard off).
 //  - darwin: a shortcut another app also registered still registers and still
-//    reaches Natively (both apps get the key; checked live 2026-12-14), so
+//    reaches MocoCue AI (both apps get the key; checked live 2026-12-14), so
 //    "in use by another app" is never the reason here. Say only that the
 //    shortcut could not be set up.
 //  - anything else: the same neutral wording, which claims no cause.

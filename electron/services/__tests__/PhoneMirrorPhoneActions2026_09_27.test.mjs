@@ -46,7 +46,7 @@ const { PHONE_MIRROR_HTML: html } = require(clientBundle);
 const script = (html.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '';
 const pageActions = [...html.matchAll(/data-action="([^"]+)"/g)].map((m) => m[1]);
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-actions-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-actions-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {
@@ -140,7 +140,7 @@ describe('the phone waits for the label the desktop actually publishes', () => {
     brainstorm: { handler: 'handleBrainstorm', method: 'generateBrainstorm', channel: 'generate-brainstorm' },
     recap: { handler: 'handleRecap', method: 'generateRecap', channel: 'generate-recap' },
   };
-  const overlay = read('src/components/NativelyInterface.tsx');
+  const overlay = read('src/components/MocoCueInterface.tsx');
   const preload = read('electron/preload.ts');
   const ipc = read('electron/ipcHandlers.ts');
 

@@ -6,7 +6,7 @@
 //  - A separate shortcut, no key by default, set in Settings › Keybinds.
 //  - It captures the window the user is working in: the native front-to-back
 //    window list (native-module/src/front_windows.rs) picked in
-//    electron/activeWindowCapture.ts, then the region capture with Natively's
+//    electron/activeWindowCapture.ts, then the region capture with MocoCue AI's
 //    windows hidden. Both platforms' rules are run here with the platform
 //    passed in.
 //  - The rest pins the wiring: keybind, main, IPC, preload, types, the
@@ -53,7 +53,7 @@ describe('pickActiveWindow', () => {
 
   test('win32: MocoCue AI in the foreground falls to the next window down', () => {
     const list = [
-      win({ id: 10, pid: OWN_PID, owner: 'Natively.exe', foreground: true }),
+      win({ id: 10, pid: OWN_PID, owner: 'MocoCue AI.exe', foreground: true }),
       win({ id: 11, pid: 700, owner: 'Teams.exe' }),
     ];
     assert.equal(pickActiveWindow(list, 'win32', OWN_PID)?.id, 11);
@@ -101,7 +101,7 @@ describe('pickActiveWindow', () => {
 
   test('win32: the frontmost pid is not used (the native list marks the foreground window)', () => {
     const list = [
-      win({ id: 10, pid: OWN_PID, owner: 'Natively.exe', foreground: true }),
+      win({ id: 10, pid: OWN_PID, owner: 'MocoCue AI.exe', foreground: true }),
       win({ id: 11, pid: 700, owner: 'Teams.exe' }),
     ];
     assert.equal(pickActiveWindow(list, 'win32', OWN_PID, 999)?.id, 11);
@@ -203,7 +203,7 @@ describe('wiring', () => {
   });
 
   test('the overlay handles the key both ways and shows a failure in the capture banner', () => {
-    const ui = read('src/components/NativelyInterface.tsx');
+    const ui = read('src/components/MocoCueInterface.tsx');
     // One handler, used by the initial ref and the per-render update.
     assert.equal((ui.match(/const activeWindowScreenshot = async \(\) =>/g) || []).length, 1);
     assert.equal((ui.match(/^    activeWindowScreenshot,$/gm) || []).length, 2, 'initial ref and per-render update');
@@ -279,7 +279,7 @@ describe('translations', () => {
     'src/components/SettingsOverlay.tsx',
     'src/components/settings/HelpSettings.tsx',
     'src/components/ui/KeyRecorder.tsx',
-    'src/components/NativelyInterface.tsx',
+    'src/components/MocoCueInterface.tsx',
   ]) {
     for (const m of read(rel).matchAll(/\bt\('([^']+)'\)/g)) used.add(m[1]);
   }

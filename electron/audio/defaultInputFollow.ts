@@ -3,7 +3,7 @@
 // cpal binds a capture stream to the device it opened, on macOS and Windows
 // alike. A meeting on the default mic kept that device after the user plugged
 // in a USB headset or picked another mic in system settings, so they spoke
-// into a mic Natively was not listening to. Interview Coder restarts its
+// into a mic MocoCue AI was not listening to. Interview Coder restarts its
 // capture on every device change; this follows the default instead, within the
 // rules reconfigureAudio already applies at meeting start:
 //  - a device the user picked (or that reconfigureAudio switched to, which it
@@ -12,7 +12,7 @@
 //    the headset into call mode (HFP), the reason meeting start avoids it;
 //  - only a device the input list offers is taken: following goes through the
 //    mic recovery, so a default that cannot be opened would replace a working
-//    mic with "gave up", and Natively's own tap device (left out of the list)
+//    mic with "gave up", and MocoCue AI's own tap device (left out of the list)
 //    would transcribe system audio as the user.
 // Losing the old device entirely is not this rule's job: the stream errors and
 // the mic recovery reopens on the default.

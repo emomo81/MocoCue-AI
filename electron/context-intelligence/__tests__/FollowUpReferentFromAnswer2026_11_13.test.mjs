@@ -12,7 +12,7 @@
 // Now: when the previous question named no entity of its own, the entity the
 // previous answer named is the referent, and the question line says so.
 //
-// Run: npm run build:electron && NATIVELY_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/FollowUpReferentFromAnswer2026_11_13.test.mjs
+// Run: npm run build:electron && MOCOCUE_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/FollowUpReferentFromAnswer2026_11_13.test.mjs
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

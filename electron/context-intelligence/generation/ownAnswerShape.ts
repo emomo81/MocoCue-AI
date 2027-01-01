@@ -32,7 +32,7 @@
  * authorization and relocation. A job description never settles anything about the user.
  *
  * Heard turns in the two job modes only, and only when the question is addressed to the candidate. String work only:
- * no platform branches, the same on macOS and Windows. Off: NATIVELY_OWN_ANSWER_SHAPE=0.
+ * no platform branches, the same on macOS and Windows. Off: MOCOCUE_OWN_ANSWER_SHAPE=0.
  */
 
 import { supposedNotice } from './supposedNotice';
@@ -130,7 +130,7 @@ export const OWN_ANSWER_SHAPE = `${OWN_ANSWER_SHAPE_HEADING}\n`
  * prompt of those turns (the same text on every turn of the meeting, so the provider caches it), and the user message
  * keeps the heading, a pointer to it, and the lines that do depend on the turn (what was read in code, what the user's
  * own material settles, what they said aloud). "Nothing above" becomes "nothing in this turn's material": in the system
- * prompt the evidence is below, not above. NATIVELY_OWN_ANSWER_SHAPE_IN_SYSTEM=0 puts the whole section back in the
+ * prompt the evidence is below, not above. MOCOCUE_OWN_ANSWER_SHAPE_IN_SYSTEM=0 puts the whole section back in the
  * user message.
  */
 export const OWN_ANSWER_SHAPE_FOR_SYSTEM = OWN_ANSWER_SHAPE
@@ -139,7 +139,7 @@ export const OWN_ANSWER_SHAPE_POINTER = `${OWN_ANSWER_SHAPE_HEADING}\n`
   + 'The section with this heading in your instructions says when a question is that case and what to write then: two labelled options for a '
   + 'yes-or-no about their situation, or one sentence with no figure or date of theirs. Check this question against it. Otherwise answer normally.';
 export function ownAnswerShapeInSystem(env: Record<string, string | undefined> = process.env): boolean {
-  return env.NATIVELY_OWN_ANSWER_SHAPE_IN_SYSTEM !== '0';
+  return env.MOCOCUE_OWN_ANSWER_SHAPE_IN_SYSTEM !== '0';
 }
 
 /** Added when the user's own material speaks to some of the topics: those are settled, never options. */
@@ -175,8 +175,8 @@ export function ownAnswerDecidedNote(labels: readonly string[], env: Record<stri
     // 2026-12-18: 4 of 12 recorded hours answers ended both options on a promise ("and I'm happy to keep that up here").
     // Replayed at six such questions, with and without the line at the same moment: a promise or a word on what they
     // are comfortable with in 13 of 18 answers without it, 0 of 18 with it; two labelled options 18 of 18 each. A
-    // looser wording ("each option says only that") still left some. NATIVELY_HOURS_OPTION_PAST=0 leaves the line out.
-    + (labels.includes(HOURS_WORKED_LABEL) && env.NATIVELY_HOURS_OPTION_PAST !== '0'
+    // looser wording ("each option says only that") still left some. MOCOCUE_HOURS_OPTION_PAST=0 leaves the line out.
+    + (labels.includes(HOURS_WORKED_LABEL) && env.MOCOCUE_HOURS_OPTION_PAST !== '0'
       ? '\n(It asks what they have done so far. Each option states that one fact and stops: no word on what they are comfortable with, open to or would do in this job.)' : '');
 }
 
@@ -214,13 +214,13 @@ const ADDRESSED_TO_CANDIDATE_RE = /\b(?:you|your|yours|yourself|you're|you'd|you
  * section and its check line were left off, and every recording invented where the user lives ("I'm already based in
  * Bristol... I'm not in Bristol yet": the two options of the system section, run together with no labels).
  * A short "Why X?" in Looking for work is a question to the candidate about their own reasons. The check line still
- * decides whether the answer is theirs alone: "Why us?" is answered as before. NATIVELY_SHORT_WHY_OWN_ANSWER=0 turns it off.
+ * decides whether the answer is theirs alone: "Why us?" is answered as before. MOCOCUE_SHORT_WHY_OWN_ANSWER=0 turns it off.
  */
 const SHORT_WHY_RE = /^(?:(?:and|so|but|okay|ok|right|well)[,\s]+)*why\s+(?!not\b|so\b|is\b|was\b|were\b|are\b|did\b|do\b|does\b|would\b|that\b|it\b|then\b)[^?.!]{1,40}\?\s*$/i;
 export function addressedToCandidate(question: string, modeId: string | undefined, env: NodeJS.ProcessEnv = process.env): boolean {
   const q = String(question ?? '');
   if (ADDRESSED_TO_CANDIDATE_RE.test(q)) return true;
-  if (env.NATIVELY_SHORT_WHY_OWN_ANSWER === '0' || modeId !== 'looking-for-work') return false;
+  if (env.MOCOCUE_SHORT_WHY_OWN_ANSWER === '0' || modeId !== 'looking-for-work') return false;
   const bare = q.replace(/\s*\((?:referring to|follow-up to)\b[^)]*\)\s*$/i, '').trim();
   return bare.split(/\s+/).length <= 4 && SHORT_WHY_RE.test(bare);
 }
@@ -266,7 +266,7 @@ const TRANSCRIPT_OWN_LINE_RE = /^[ \t]*ME:.*$/gm;
  * or its text says so) and has no first-person word in it. A pay line with "my", "current", "target", "minimum" or
  * "expectation" in it is theirs. A file the user wrote about themselves is never read as a posting: wrong that
  * way round, the answer would present their own figure as the employer's.
- * NATIVELY_JOB_POSTING_READ=0 turns both parts off.
+ * MOCOCUE_JOB_POSTING_READ=0 turns both parts off.
  */
 const POSTING_SOURCE_RE = /source_type="JOB_DESCRIPTION"/;
 const POSTING_NAME_RE = /source_name="[^"]*(?:\bjobs?\b|\bjd\b|posting|vacancy|job[-_ ]?(?:description|spec|ad)|\bopening\b)[^"]*"/i;
@@ -281,7 +281,7 @@ const RANGE_START_RE = /(?:(?:up to|from|between|around|circa|about|starting (?:
 const POSTED_RANGE_MAX_CHARS = 60;
 
 export function jobPostingReadOn(env: Record<string, string | undefined> = process.env): boolean {
-  return env.NATIVELY_JOB_POSTING_READ !== '0';
+  return env.MOCOCUE_JOB_POSTING_READ !== '0';
 }
 
 /** A job description, or one of the mode's files that reads as a posting and has no first-person word in it. */
@@ -486,13 +486,13 @@ function hoursUnstated(question: string, input: Pick<OwnAnswerShapeInput, 'evide
  *   shifts", which nothing backs. Only when no document, note or line of theirs uses the question's hours words;
  * - "Why Bristol?" when a posting bases the job in Bristol: every recording invented where the user lives. Not when
  *   their notes settle relocating, nor when Bristol is named anywhere else in their material.
- * NATIVELY_HOURS_NOT_ON_RECORD=0 and NATIVELY_SHORT_WHY_OWN_ANSWER=0 turn them off.
+ * MOCOCUE_HOURS_NOT_ON_RECORD=0 and MOCOCUE_SHORT_WHY_OWN_ANSWER=0 turn them off.
  */
 function alsoDecided(input: OwnAnswerShapeInput, settled: readonly string[]): string[] {
   if (input.modeId !== 'looking-for-work') return [];
   const env = input.env ?? process.env; const q = String(input.question ?? '').replace(RESOLVER_TAIL_RE, ''); const out: string[] = [];
-  if (env.NATIVELY_HOURS_NOT_ON_RECORD !== '0' && asksHoursWorked(q) && hoursUnstated(q, input)) out.push(HOURS_WORKED_LABEL);
-  if (env.NATIVELY_SHORT_WHY_OWN_ANSWER !== '0' && !settled.includes(RELOCATION_LABEL) && asksWhyJobPlace(q, input)) out.push(WHERE_BASED_LABEL);
+  if (env.MOCOCUE_HOURS_NOT_ON_RECORD !== '0' && asksHoursWorked(q) && hoursUnstated(q, input)) out.push(HOURS_WORKED_LABEL);
+  if (env.MOCOCUE_SHORT_WHY_OWN_ANSWER !== '0' && !settled.includes(RELOCATION_LABEL) && asksWhyJobPlace(q, input)) out.push(WHERE_BASED_LABEL);
   return out;
 }
 
@@ -531,7 +531,7 @@ export function ownAnswerDecidedForTurn(input: OwnAnswerShapeInput): string[] {
  * known yet at this point (the evidence is still being gathered); it is applied when the label comes back.
  */
 export function wantsOwnAnswerPrecheck(input: Pick<OwnAnswerShapeInput, 'question' | 'modeId' | 'heard' | 'env' | 'ownWords'>): boolean {
-  if ((input.env ?? process.env).NATIVELY_OWN_ANSWER_SHAPE === '0') return false;
+  if ((input.env ?? process.env).MOCOCUE_OWN_ANSWER_SHAPE === '0') return false;
   if (!input.heard || !input.modeId || !JOB_MODES.has(input.modeId)) return false;
   // Known before the evidence is: with anything of the user's own on the turn the label would not be used, so do not ask.
   if (hasOwnMaterial({ evidenceBlock: '', ownWords: input.ownWords })) return false;
@@ -541,11 +541,11 @@ export function wantsOwnAnswerPrecheck(input: Pick<OwnAnswerShapeInput, 'questio
 
 /** The section for this turn, or '' when the prompt is to be left exactly as it was. */
 export function ownAnswerShapeSection(input: OwnAnswerShapeInput): string {
-  if ((input.env ?? process.env).NATIVELY_OWN_ANSWER_SHAPE === '0') return '';
+  if ((input.env ?? process.env).MOCOCUE_OWN_ANSWER_SHAPE === '0') return '';
   if (!input.heard || !input.modeId || !JOB_MODES.has(input.modeId)) return '';
   if (!addressedToCandidate(input.question, input.modeId, input.env ?? process.env)) return '';
   // The question supplies the length of the notice itself: what is left is a sum, done in code (supposedNotice.ts).
-  if ((input.env ?? process.env).NATIVELY_SUPPOSED_NOTICE !== '0' && supposedNotice(String(input.question ?? '').replace(RESOLVER_TAIL_RE, ''))) return '';
+  if ((input.env ?? process.env).MOCOCUE_SUPPOSED_NOTICE !== '0' && supposedNotice(String(input.question ?? '').replace(RESOLVER_TAIL_RE, ''))) return '';
   const settled = settledOwnTopics(input);
   // Everything is on record: there is nothing left for the section to protect, and the saved answers need no competition.
   if (settled.length === OWN_ANSWER_TOPICS.length) return '';
@@ -561,7 +561,7 @@ export function ownAnswerShapeSection(input: OwnAnswerShapeInput): string {
  */
 export function ownAnswerShapeSystemSection(input: Pick<OwnAnswerShapeInput, 'modeId' | 'heard' | 'env'>): string {
   const env = input.env ?? process.env;
-  if (env.NATIVELY_OWN_ANSWER_SHAPE === '0' || !ownAnswerShapeInSystem(env)) return '';
+  if (env.MOCOCUE_OWN_ANSWER_SHAPE === '0' || !ownAnswerShapeInSystem(env)) return '';
   if (!input.heard || !input.modeId || !JOB_MODES.has(input.modeId)) return '';
   return OWN_ANSWER_SHAPE_FOR_SYSTEM;
 }

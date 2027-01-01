@@ -8,7 +8,7 @@ import {
 } from './SettingsRow';
 
 /**
- * Provider performance — what Natively has learned about each provider on this
+ * Provider performance — what MocoCue AI has learned about each provider on this
  * machine, and what it does with it.
  *
  * DESIGN CONSTRAINT, taken from the spec that produced this feature: "Do not

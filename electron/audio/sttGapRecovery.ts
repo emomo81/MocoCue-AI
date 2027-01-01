@@ -508,7 +508,7 @@ export const LOCAL_STT_PROVIDERS: ReadonlySet<string> = new Set(['local-whisper'
 
 /**
  * Providers a second, separate instance can be opened for, fed the missed
- * audio faster than real time. Not Natively: its server keys a session by
+ * audio faster than real time. Not MocoCue AI: its server keys a session by
  * key and channel, so a second one for the same channel would collide with
  * the live one (concurrent_session_blocked).
  */

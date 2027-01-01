@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.join(dirname, rel), 'utf8');
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'`\\])\/\/[^\n]*/g, '$1');
-const overlay = stripComments(read('../../components/NativelyInterface.tsx'));
+const overlay = stripComments(read('../../components/MocoCueInterface.tsx'));
 const notice = stripComments(read('../../components/ui/DirectAssistNotice.tsx'));
 
 test('no message text is built from a raw error, an emoji mark or a bracketed dump', () => {

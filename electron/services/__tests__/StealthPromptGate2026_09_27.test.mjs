@@ -75,7 +75,7 @@ test('the saved flag is read without SettingsManager (native-arch gate runs firs
 });
 
 test('error boxes are skipped only when settings.json says Undetectable is on', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively gate test '));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue gate test '));
   try {
     assert.equal(savedUndetectableOn(dir), false, 'no settings file: show the box');
     fs.writeFileSync(path.join(dir, 'settings.json'), '{"isUndetectable":true}');

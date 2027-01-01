@@ -230,7 +230,7 @@ describe('RuntimeSignals.contaminatedSince: network switch', () => {
 });
 
 describe('getRuntimeSignals / __setRuntimeSignals', () => {
-  const KEY = '__nativelyRuntimeSignals__';
+  const KEY = '__mocoCueRuntimeSignals__';
 
   /** Run with the process-wide slot saved and restored. */
   function isolated(fn) {

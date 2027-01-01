@@ -4,7 +4,7 @@
  *
  * Stored as `userDictionary` in the settings store (SettingsManager). Read by
  * main into sttContextTerms.ts, which every provider with a vocabulary input
- * turns into its own shape (Deepgram keyterms, Soniox / Natively terms,
+ * turns into its own shape (Deepgram keyterms, Soniox / MocoCue AI terms,
  * Google phrases, a Whisper "Glossary: …" prompt). The notes pipeline can read
  * the same list with getUserDictionary().
  *

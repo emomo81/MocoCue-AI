@@ -7,7 +7,7 @@
 // Now: the best item is trimmed to fit instead of dropped, and the room the
 // conversation section leaves unused flows to the evidence.
 //
-// Run: npm run build:electron && NATIVELY_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/PackerKeepsBestEvidence2026_11_13.test.mjs
+// Run: npm run build:electron && MOCOCUE_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/PackerKeepsBestEvidence2026_11_13.test.mjs
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

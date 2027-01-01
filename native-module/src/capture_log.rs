@@ -1,7 +1,7 @@
 //! Capture lifecycle lines for the app's debug log.
 //!
 //! Native println!/eprintln! output goes to stdout/stderr only. In a packaged
-//! app (always on Windows) nobody reads those, so natively_debug.log, the file
+//! app (always on Windows) nobody reads those, so mococue_debug.log, the file
 //! users send in, never showed which backend started, how long init took,
 //! that the requested device failed and the default was used, or how a
 //! capture thread ended. These lines are kept here as well; the JS wrapper

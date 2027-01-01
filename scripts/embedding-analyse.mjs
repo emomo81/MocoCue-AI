@@ -107,7 +107,7 @@ for (const [id, m] of Object.entries(models)) {
     document_prefix: m.document_prefix,
     load_time_ms: sn.loadTimeMs ?? null,
     indexing_chunks_per_sec: m.indexing.chunksPerSec,
-    // Models that could not complete at Natively's batch 16 and were indexed
+    // Models that could not complete at MocoCue AI's batch 16 and were indexed
     // at 4 instead. nomic-v1.5 SIGTRAPs; the three 335M/1024d models exceed
     // LocalEmbeddingProvider's 30s WORKER_EMBED_TIMEOUT_MS on real chunks.
     // Measured effect of batch size on R@10: 0.0000 (see the batch-size control).
@@ -152,7 +152,7 @@ const out = {
   bootstrapReplicates: B,
   corpus: models[BASE].corpus,
   machine: 'Apple M4, 16 GB, darwin 27.0.0',
-  note: 'Absolute values are NOT comparable to the historical Python-harness numbers: different chunker (Natively semanticChunker v4, no overlap), different relevance rule, different runtime. Only the deltas within this table are head-to-head.',
+  note: 'Absolute values are NOT comparable to the historical Python-harness numbers: different chunker (MocoCue AI semanticChunker v4, no overlap), different relevance rule, different runtime. Only the deltas within this table are head-to-head.',
   models: rows,
 };
 fs.writeFileSync(path.join(REPO, 'results', 'local-embedding-benchmark.json'), JSON.stringify(out, null, 2));

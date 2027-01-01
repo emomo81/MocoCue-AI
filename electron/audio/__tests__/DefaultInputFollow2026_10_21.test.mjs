@@ -1,7 +1,7 @@
 // A meeting on the default mic kept the device cpal opened when the system
 // default changed (USB headset plugged in, mic picked in system settings), on
 // macOS and Windows alike. Interview Coder restarts capture on every device
-// change; Natively now follows the default within the meeting-start rules.
+// change; MocoCue AI now follows the default within the meeting-start rules.
 //
 // Run: node scripts/build-electron.js && ELECTRON_RUN_AS_NODE=1 npx electron --test electron/audio/__tests__/DefaultInputFollow2026_10_21.test.mjs
 
@@ -66,7 +66,7 @@ test('native: the default input is exported on both platforms and declared for J
 
 test('a default the input list does not offer is noted, not followed', () => {
   // Following runs the mic recovery: an unopenable default would replace a
-  // working mic with "gave up", and Natively's own tap device is filtered out
+  // working mic with "gave up", and MocoCue AI's own tap device is filtered out
   // of the list, so it is never taken as the user's mic.
   assert.equal(defaultInputDecision({ ...base, currentSelectable: false }), 'observe');
   const main = read('electron/main.ts');

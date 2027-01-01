@@ -1,6 +1,6 @@
 // electron/llm/__tests__/InterimInjectionGuard2026_08_21.test.mjs
 //
-// RC-1 regression suite from live shadow session C (2026-08-21, NativelyProSTT).
+// RC-1 regression suite from live shadow session C (2026-08-21, MocoCueProSTT).
 //
 // Measured defect: the STT relay sent CUMULATIVE interim results — one interim
 // grew monotonically 21 -> 10,126 chars over 56 minutes, never resetting per

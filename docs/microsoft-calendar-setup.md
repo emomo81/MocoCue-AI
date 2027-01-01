@@ -41,7 +41,7 @@ Leave **Certificates & secrets** empty. The app never sends a client secret. PKC
 
 ## 5. Branding (recommended before release)
 
-Under **Branding & properties**, set the logo, the home page `https://heynatively.com`, and the privacy and terms URLs. For multitenant apps, Microsoft shows unverified apps with a warning on the consent screen. **Publisher verification** (a Microsoft Partner Network ID linked to the app) removes it and is required before users in many work tenants can consent.
+Under **Branding & properties**, set the logo, the home page `https://mococue-ai.vercel.app`, and the privacy and terms URLs. For multitenant apps, Microsoft shows unverified apps with a warning on the consent screen. **Publisher verification** (a Microsoft Partner Network ID linked to the app) removes it and is required before users in many work tenants can consent.
 
 ## 6. Put the ID in the build
 

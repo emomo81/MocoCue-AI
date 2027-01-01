@@ -120,7 +120,7 @@ describe('a refinement says why it has nothing, or says nothing', () => {
 });
 
 describe('the overlay closes a refinement\'s bubble when nothing came back', () => {
-  const src = read('src/components/NativelyInterface.tsx');
+  const src = read('src/components/MocoCueInterface.tsx');
 
   test('nothing came back: the empty bubble goes', () => {
     const at = src.indexOf("const handleFollowUp = async (intent: string = 'rephrase') => {");

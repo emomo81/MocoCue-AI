@@ -117,7 +117,7 @@ const electronStub = {
   app: {
     isReady: () => true,
     getPath: name => (name === 'userData' ? tmpUserData : os.tmpdir()),
-    getName: () => 'natively-test',
+    getName: () => 'mococue-test',
     getVersion: () => '0.0.0-test',
   },
   shell: { openPath: async () => '' },
@@ -132,7 +132,7 @@ try { cjsRequire.cache[cjsRequire.resolve('electron')] = electronStubModule; } c
 
 // --- Force the Context-OS evidence-pack flag ON by env, deterministic
 // regardless of NODE_ENV/dev-context defaults ------------------------------
-process.env.NATIVELY_CONTEXT_OS_EVIDENCE_PACK = '1';
+process.env.MOCOCUE_CONTEXT_OS_EVIDENCE_PACK = '1';
 
 // --- Fake EvidenceResolver module, pre-seeded into the require cache -------
 // Resolved via the SAME on-disk path LLMHelper.ts's

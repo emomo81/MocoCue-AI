@@ -323,7 +323,7 @@ describe('Mode: looking-for-work — five realistic candidate scenarios', () => 
       query: 'tell me about a project you built and scaled to many users',
       transcript: 'Interviewer: walk me through a project you built and scaled — PriceX or MocoCue AI for example.',
     });
-    // Either PriceX or Natively scale sentinel is acceptable here.
+    // Either PriceX or MocoCue AI scale sentinel is acceptable here.
     const haystack = result.formattedContext;
     assert.ok(
       haystack.includes(SENTINELS['looking-for-work'].pricex) ||

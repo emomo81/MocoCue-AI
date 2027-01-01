@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const src = fs.readFileSync(path.join(HERE, '..', 'settings', 'DiagnosticReportActions.tsx'), 'utf8');
-const page = fs.readFileSync(path.join(HERE, '..', 'settings', 'NativelyApiSettings.tsx'), 'utf8');
+const page = fs.readFileSync(path.join(HERE, '..', 'settings', 'MocoCueApiSettings.tsx'), 'utf8');
 
 test('sending is only ever reached from a click handler, never from an effect or on mount', () => {
   assert.equal((src.match(/\.sendDiagnosticReport\?*\.?\(/g) || []).length, 1, 'one call site');

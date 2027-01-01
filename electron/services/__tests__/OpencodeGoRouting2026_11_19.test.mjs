@@ -84,7 +84,7 @@ after(() => server.close());
 function helperWithLocalClients() {
   const h = Object.create(LLMHelper.prototype);
   h.isProviderDisabled = () => false;
-  const headers = { 'x-opencode-session': 'natively-test-session', 'User-Agent': 'Natively/3.2.0' };
+  const headers = { 'x-opencode-session': 'mococue-test-session', 'User-Agent': 'MocoCue AI/3.2.0' };
   h._opencodeOpenAIClient = new OpenAI({
     apiKey: 'oc_sk_test',
     baseURL: `http://127.0.0.1:${port}/paid/openai/v1`,
@@ -148,8 +148,8 @@ describe('the Go session header', () => {
     const goRequests = seen.filter((r) => r.url.startsWith('/go/'));
     assert.ok(goRequests.length >= 2, `expected Go requests, saw ${goRequests.length}`);
     for (const req of goRequests) {
-      assert.equal(req.session, 'natively-test-session', req.url);
-      assert.match(req.ua, /^(?:MocoCue AI|Natively)\//, `${req.url}: generic SDK user agent '${req.ua}'`);
+      assert.equal(req.session, 'mococue-test-session', req.url);
+      assert.match(req.ua, /^(?:MocoCue AI|MocoCue AI)\//, `${req.url}: generic SDK user agent '${req.ua}'`);
     }
   });
 
@@ -157,7 +157,7 @@ describe('the Go session header', () => {
     const h = Object.create(LLMHelper.prototype);
     const a = h.opencodeSessionHeader();
     const b = h.opencodeSessionHeader();
-    assert.match(a, /^natively-[0-9a-f-]{36}$/i);
+    assert.match(a, /^mococue-[0-9a-f-]{36}$/i);
     assert.equal(a, b);
     assert.notEqual(h.opencodeSessionHeader(), Object.create(LLMHelper.prototype).opencodeSessionHeader());
   });

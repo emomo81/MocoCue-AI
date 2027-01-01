@@ -13,7 +13,7 @@
  *   { type: 'external', url, pane }  macOS System Settings privacy pane (unchanged)
  *   { type: 'mic-privacy' }          Windows Settings → Privacy → Microphone (openMicSettings;
  *                                    ms-settings: itself is blocked by openExternal's allowlist)
- *   { type: 'settings-tab', tab }    Natively Settings, launcher, on that tab
+ *   { type: 'settings-tab', tab }    MocoCue AI Settings, launcher, on that tab
  */
 
 const MAC_MIC_PANE = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone';
@@ -60,6 +60,6 @@ export function audioWarningAction(w) {
     // Windows Settings → Privacy → Microphone, so the button goes there.
     return { type: 'mic-privacy' };
   }
-  // Device, capture and watchdog faults: pick or check a device in Natively.
+  // Device, capture and watchdog faults: pick or check a device in MocoCue AI.
   return { type: 'settings-tab', tab: 'audio' };
 }

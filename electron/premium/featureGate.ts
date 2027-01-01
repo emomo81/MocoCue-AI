@@ -15,7 +15,7 @@
  * premium build are unaffected.
  */
 
-const PREMIUM_ABSENT_KEY = '__nativelyPremiumAbsentV1__';
+const PREMIUM_ABSENT_KEY = '__mocoCuePremiumAbsentV1__';
 
 /** main.ts: the premium modules failed to load; this is the source-available build. */
 export function markPremiumAbsent(): void {

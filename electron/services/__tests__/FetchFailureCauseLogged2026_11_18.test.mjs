@@ -17,7 +17,7 @@ import { createProEntitlementReconciler } from '../ProEntitlementReconciler.ts';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = (rel) => pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron', rel)).href;
 const { redactForLog } = await import(dist('utils/redactForLog.js'));
-const { NativelyEmbeddingProvider } = await import(dist('rag/providers/NativelyEmbeddingProvider.js'));
+const { MocoCueEmbeddingProvider } = await import(dist('rag/providers/MocoCueEmbeddingProvider.js'));
 
 function fetchFailed(cause) {
   return new TypeError('fetch failed', { cause });
@@ -32,8 +32,8 @@ describe('redactForLog keeps the cause of an error', () => {
   });
 
   test('a code already in the message is not repeated', () => {
-    const dns = Object.assign(new Error('getaddrinfo ENOTFOUND api.natively.software'), { code: 'ENOTFOUND' });
-    assert.match(redactForLog([fetchFailed(dns)]), /^TypeError: fetch failed \(cause: getaddrinfo ENOTFOUND api\.natively\.software\)/);
+    const dns = Object.assign(new Error('getaddrinfo ENOTFOUND api.mococue-ai.vercel.app'), { code: 'ENOTFOUND' });
+    assert.match(redactForLog([fetchFailed(dns)]), /^TypeError: fetch failed \(cause: getaddrinfo ENOTFOUND api\.mococue\.software\)/);
   });
 
   test('a nested cause chain is followed', () => {
@@ -79,7 +79,7 @@ describe('the MocoCue AI embedding probe keeps the transport cause', () => {
     const realFetch = globalThis.fetch;
     globalThis.fetch = async () => { throw thrown; };
     try {
-      await new NativelyEmbeddingProvider('nk_test_key', { baseUrl: 'https://embed.invalid' }).embed('x');
+      await new MocoCueEmbeddingProvider('nk_test_key', { baseUrl: 'https://embed.invalid' }).embed('x');
       return null;
     } catch (err) {
       return err;
@@ -105,7 +105,7 @@ describe('the Pro reconciler reports why the plan lookup failed', () => {
   test('the cause code reaches the retry status, not just "fetch failed"', async () => {
     const reasons = [];
     const r = createProEntitlementReconciler({
-      getApiKey: () => 'natively_sk_test',
+      getApiKey: () => 'mococue_sk_test',
       isTrialKey: () => false,
       isPremium: () => false,
       fetchPlan: async () => { throw fetchFailed(certExpired); },

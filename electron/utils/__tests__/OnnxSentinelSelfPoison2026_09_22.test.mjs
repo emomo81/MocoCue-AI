@@ -57,7 +57,7 @@ const file = (family) => path.join(userData, `onnx-load-sentinel-${family}.json`
 const MODEL = 'Xenova/multilingual-e5-base';
 
 beforeEach(() => {
-  delete process.env.NATIVELY_ONNX_SENTINEL_DISABLED;
+  delete process.env.MOCOCUE_ONNX_SENTINEL_DISABLED;
   for (const f of fs.readdirSync(userData)) fs.rmSync(path.join(userData, f), { force: true });
   __simulateNewLaunchForTests();
 });

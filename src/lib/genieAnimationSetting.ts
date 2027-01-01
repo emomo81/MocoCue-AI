@@ -5,13 +5,13 @@ import { useSyncExternalStore } from 'react';
  * with the plain fade the reduced-motion preference already uses, and drops the
  * pictures the genie keeps of each popup (decoded, up to 64 MB per window).
  *
- * localStorage, so every Natively window starts from the same value. A change
+ * localStorage, so every MocoCue AI window starts from the same value. A change
  * reaches the other windows two ways: the `storage` event, and an IPC hop
  * through main carrying the new value (the `storage` event does not reliably
  * cross BrowserWindows; see meetingInterfaceTheme.ts). The IPC value is taken
  * as sent, not re-read: this renderer's storage cache can lag behind it.
  */
-export const GENIE_ANIMATION_KEY = 'natively_genie_animation';
+export const GENIE_ANIMATION_KEY = 'mococue_genie_animation';
 
 function read(): boolean {
     try {

@@ -48,7 +48,7 @@ export interface ChannelConfig {
     globalModelId: string;
     /** Cohere Transcribe: one loaded copy of the model for both channels. */
     cohereShared?: boolean;
-    /** The NATIVELY_COHERE_SHARED_WORKER variable decides it; the switch cannot. */
+    /** The MOCOCUE_COHERE_SHARED_WORKER variable decides it; the switch cannot. */
     cohereSharedForced?: boolean;
 }
 
@@ -800,7 +800,7 @@ export function LocalWhisperModelPanel({ onModelConfigChanged }: LocalWhisperMod
                             disabled={config.cohereSharedForced === true}
                             onChange={(next) => toggleCohereShared(next)}
                             label={t('One copy for both channels')}
-                            title={config.cohereSharedForced ? t('Set by the NATIVELY_COHERE_SHARED_WORKER environment variable') : undefined}
+                            title={config.cohereSharedForced ? t('Set by the MOCOCUE_COHERE_SHARED_WORKER environment variable') : undefined}
                         />
                     </div>
                 )}

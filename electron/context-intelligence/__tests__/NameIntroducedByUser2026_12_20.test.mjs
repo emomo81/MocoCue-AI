@@ -5,7 +5,7 @@
 // own, 2 of 2 recordings ("I'll look into how recent groups did on the final exam and get that back to you"), and the
 // note of the interview then listed pass rates as something owed. None of the earlier signs applies: nobody had said
 // the user's name, there was no greeting to a group and no round of questions. The user's own introduction of the
-// person is the proof. NATIVELY_NAME_INTRODUCED_BY_USER=0 turns it off.
+// person is the proof. MOCOCUE_NAME_INTRODUCED_BY_USER=0 turns it off.
 // String work only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { namedAddresseeNote, userIntroducesAnother } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
-const off = (fn) => { process.env.NATIVELY_NAME_INTRODUCED_BY_USER = '0'; try { return fn(); } finally { delete process.env.NATIVELY_NAME_INTRODUCED_BY_USER; } };
+const off = (fn) => { process.env.MOCOCUE_NAME_INTRODUCED_BY_USER = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_NAME_INTRODUCED_BY_USER; } };
 
 const Q = 'Petr, how many people fail the final exam?';
 const NOTES = '# Trainee tram driver, my notes\n- Course: 12 weeks, starts Monday 7 June 2027.\n- Next step: a simulator test with Petr Dvořák, on Thursday 25 or Friday 26 March 2027.';

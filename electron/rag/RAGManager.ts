@@ -95,7 +95,7 @@ export interface RAGManagerConfig extends Partial<AppAPIConfig> {
      * geminiKeys, ollamaUrl, providerDataScopes, explicitKeyManagement — and the
      * constructor re-listed the same six into `embeddingPipeline.initialize()`.
      * `buildEmbeddingConfig()` returns an `AppAPIConfig` with far more than
-     * that (nativelyApiKey, nativelyTrialToken, nativelyApiUrl,
+     * that (mocoCueApiKey, mocoCueTrialToken, mocoCueApiUrl,
      * ollamaEmbeddingModel/Dims, the per-provider model+dims hints, and the
      * embeddingMode/embeddingProvider choice), and `main.ts` spreads it straight
      * in — so every field outside the hand-written six was SILENTLY DROPPED on a
@@ -135,7 +135,7 @@ export class RAGManager {
      * Guards against concurrent reprocessMeeting()/reindex calls for the same
      * target. Process-wide on globalThis, not per-instance: RAGManager is
      * constructor-owned (not a getInstance singleton), so a harness that
-     * constructs two instances over ONE natively.db — or co-loads two esbuild
+     * constructs two instances over ONE mococue.db — or co-loads two esbuild
      * bundles — would otherwise run duplicate embedding jobs for the same
      * documents (duplicate spend; duplicate vectors if inserts aren't
      * idempotent). Same bug class as the 2026-07-31 singleton sweep, LOW
@@ -143,8 +143,8 @@ export class RAGManager {
      */
     private get _jobGuards(): { reprocess: Set<string>; reindexing: boolean } {
         const g = globalThis as unknown as Record<string, { reprocess: Set<string>; reindexing: boolean } | undefined>;
-        if (!g.__nativelyRagJobGuardsV1__) g.__nativelyRagJobGuardsV1__ = { reprocess: new Set(), reindexing: false };
-        return g.__nativelyRagJobGuardsV1__;
+        if (!g.__mocoCueRagJobGuardsV1__) g.__mocoCueRagJobGuardsV1__ = { reprocess: new Set(), reindexing: false };
+        return g.__mocoCueRagJobGuardsV1__;
     }
     private get _reprocessInFlight(): Set<string> { return this._jobGuards.reprocess; }
 
@@ -159,7 +159,7 @@ export class RAGManager {
         this.embeddingPipeline.setPinnedSpaceRestoredHandler(() => this.scheduleAutoReindex());
 
         // Forward the WHOLE embedding config. Hand-listing fields here is what
-        // dropped nativelyApiKey / nativelyTrialToken / nativelyApiUrl /
+        // dropped mocoCueApiKey / mocoCueTrialToken / mocoCueApiUrl /
         // ollamaEmbeddingModel / ollamaEmbeddingDims and the embeddingMode +
         // embeddingProvider choice on every normal app start — see
         // RAGManagerConfig's note. `db`/`dbPath`/`extPath` are this class's own
@@ -574,10 +574,10 @@ export class RAGManager {
     // Process-wide, like _jobGuards: a manager constructed while a meeting is
     // running must still see that meeting.
     private get _meetingLive(): boolean {
-        return (globalThis as unknown as Record<string, unknown>).__nativelyMeetingLiveV1__ === true;
+        return (globalThis as unknown as Record<string, unknown>).__mocoCueMeetingLiveV1__ === true;
     }
     private set _meetingLive(v: boolean) {
-        (globalThis as unknown as Record<string, unknown>).__nativelyMeetingLiveV1__ = v;
+        (globalThis as unknown as Record<string, unknown>).__mocoCueMeetingLiveV1__ = v;
     }
 
     /**
@@ -962,10 +962,10 @@ export class RAGManager {
     // Process-wide, like _jobGuards and for the same reason: two instances over
     // one database must not both re-embed the same meetings.
     private get _chunkBackfillInFlight(): boolean {
-        return (globalThis as unknown as Record<string, unknown>).__nativelyChunkBackfillInFlightV1__ === true;
+        return (globalThis as unknown as Record<string, unknown>).__mocoCueChunkBackfillInFlightV1__ === true;
     }
     private set _chunkBackfillInFlight(v: boolean) {
-        (globalThis as unknown as Record<string, unknown>).__nativelyChunkBackfillInFlightV1__ = v;
+        (globalThis as unknown as Record<string, unknown>).__mocoCueChunkBackfillInFlightV1__ = v;
     }
     private _chunkBackfillLiveWaits = 0;
     private static readonly CHUNK_BACKFILL_DEFER_MS = 20_000;

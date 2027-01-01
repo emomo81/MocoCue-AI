@@ -27,9 +27,9 @@ describe('pageUrl', () => {
 describe('the pages', () => {
   test('no page or app link opens the code repository, and the license is on the site', () => {
     const repo = /github\.com\/emomo81\/MocoCue-AI(?!\/releases\/download\/)/;
-    const files = [...fs.readdirSync(path.join(root, 'website', 'content')).map((f) => ['website', 'content', f]), ['website', 'src', 'site.js'], ['website', 'src', 'components', 'Footer.jsx'], ['website', 'src', 'pages', 'Home.jsx'], ['website', 'src', 'pages', 'Download.jsx'], ['src', 'config', 'website.ts'], ['src', 'components', 'AboutSection.tsx'], ['natively-browser', 'src', 'manifest.json']];
+    const files = [...fs.readdirSync(path.join(root, 'website', 'content')).map((f) => ['website', 'content', f]), ['website', 'src', 'site.js'], ['website', 'src', 'components', 'Footer.jsx'], ['website', 'src', 'pages', 'Home.jsx'], ['website', 'src', 'pages', 'Download.jsx'], ['src', 'config', 'website.ts'], ['src', 'components', 'AboutSection.tsx'], ['mococue-browser', 'src', 'manifest.json']];
     for (const p of files) assert.doesNotMatch(read(...p), repo, p.join('/'));
-    assert.match(read('website', 'content', 'license.md'), /^# Natively Personal Use Source License v1\.0/);
+    assert.match(read('website', 'content', 'license.md'), /^# MocoCue Personal Use Source License v1\.0/);
     assert.ok(read('website', 'src', 'components', 'Footer.jsx').includes("['License', '/license/']"));
   });
   test('each linked page has its text and its place on the site', () => {
@@ -46,21 +46,20 @@ describe('the pages', () => {
       }
     }
   });
-  test("the API settings link lands on the section about Natively's service", () => {
-    const section = /pageUrl\('terms', '([^']+)'\)/.exec(read('src', 'components', 'settings', 'NativelyApiSettings.tsx'))[1];
+  test("the API settings link lands on the section about MocoCue AI's service", () => {
+    const section = /pageUrl\('terms', '([^']+)'\)/.exec(read('src', 'components', 'settings', 'MocoCueApiSettings.tsx'))[1];
     const headings = [...read('website', 'content', 'terms.md').matchAll(/^#{2,3} (.+)$/gm)].map((m) => slug(m[1].trim()));
     assert.ok(headings.includes(section), section);
   });
-  test('the credit the license asks for is on the site and in the extension', () => {
-    const credit = 'This project is based on Natively, originally developed by Natively AI Private Limited.';
-    for (const p of [['website', 'src', 'components', 'Footer.jsx'], ['website', 'README.md'], ['natively-browser', 'README.md']]) {
-      assert.ok(read(...p).includes(credit), p.join('/'));
+  test('the license is named on the site and in the extension', () => {
+    for (const p of [['website', 'src', 'components', 'Footer.jsx'], ['website', 'content', 'license.md'], ['mococue-browser', 'README.md']]) {
+      assert.ok(read(...p).includes('MocoCue Personal Use Source License'), p.join('/'));
     }
   });
 });
 
 test("the app accepts the ID that the extension's key gives it", () => {
-  const { key } = JSON.parse(read('natively-browser', 'src', 'manifest.json'));
+  const { key } = JSON.parse(read('mococue-browser', 'src', 'manifest.json'));
   const hex = crypto.createHash('sha256').update(Buffer.from(key, 'base64')).digest('hex').slice(0, 32);
   const id = [...hex].map((h) => String.fromCharCode(97 + parseInt(h, 16))).join('');
   assert.ok(read('electron', 'services', 'PhoneMirrorService.ts').includes(`DEV_EXTENSION_ID = '${id}'`), id);

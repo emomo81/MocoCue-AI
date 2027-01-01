@@ -20,7 +20,7 @@ import type { EmbeddingCatalogModel } from './embeddingCatalog';
 const LIST_TIMEOUT_MS = 10_000;
 const PROBE_TIMEOUT_MS = 20_000;
 const DEFAULT_BASE_URL = 'http://localhost:20128/v1';
-const DIMENSION_PROBE_TEXT = 'natively embedding dimension probe';
+const DIMENSION_PROBE_TEXT = 'mococue embedding dimension probe';
 
 export interface NinerouterListOptions {
   baseUrl?: string;

@@ -67,7 +67,7 @@ test('per-provider shapes: Deepgram, MocoCue AI, Google, Whisper prompt', () => 
     assert.deepEqual(terms.deepgramHintParams('nova-2-meeting', list), { keywords: list });
     assert.deepEqual(terms.deepgramHintParams('enhanced', list), {});
     assert.deepEqual(terms.deepgramHintParams('nova-3', []), {});
-    assert.deepEqual(terms.nativelyContextTerms(list), ['Evin', 'Priya Raman'], 'natively-api\'s own charset only');
+    assert.deepEqual(terms.mocoCueContextTerms(list), ['Evin', 'Priya Raman'], 'mococue-api\'s own charset only');
     assert.deepEqual(terms.googleSpeechContexts(list), [{ phrases: list }]);
     assert.deepEqual(terms.googleSpeechContexts([]), []);
     assert.equal(terms.whisperGlossaryPrompt(list), 'Glossary: Evin, C++, AT&T, Priya Raman.');
@@ -124,7 +124,7 @@ test('OpenAI: prompt on gpt-4o-transcribe sessions, never on the live model; RES
 });
 
 test('MocoCue AI sends its charset of the terms; Google sends them as phrases; local Whisper gets the prompt', () => {
-    assert.match(read('electron/audio/NativelyProSTT.ts'), /nativelyContextTerms\(getSttContextTerms\(\)\)/);
+    assert.match(read('electron/audio/MocoCueProSTT.ts'), /mocoCueContextTerms\(getSttContextTerms\(\)\)/);
     assert.match(read('electron/audio/GoogleSTT.ts'), /speechContexts: googleSpeechContexts\(getSttContextTerms\(\)\)/);
     const main = read('electron/main.ts');
     assert.match(main, /setSttDictionaryTerms\(getUserDictionary\(\)\)/);

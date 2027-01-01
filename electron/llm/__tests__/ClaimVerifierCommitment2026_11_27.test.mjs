@@ -1,9 +1,9 @@
 // EXPERIMENT (autopilot 2026-11-27, awaiting the owner's decision): in Looking for work, a heard question that asks the
 // candidate to commit (salary, relocation, notice, start date, job-search status, why they left) is checked even with
-// a résumé loaded. Baseline (Natively API, deepseek-flash): "I'd be moving for this role" and an invented interview
+// a résumé loaded. Baseline (MocoCue API, deepseek-flash): "I'd be moving for this role" and an invented interview
 // status came back although the answer prompt's commitment notice sat next to the question. Technical Interview is
 // left out: "remote procedure call", "hybrid search" and "compensating transaction" would open the gate there.
-// OFF BY DEFAULT: NATIVELY_VERIFY_COMMITMENT=1 turns it on (a 500k-file run lost a correct saved answer to it).
+// OFF BY DEFAULT: MOCOCUE_VERIFY_COMMITMENT=1 turns it on (a 500k-file run lost a correct saved answer to it).
 // String work only: no platform branches, same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/llm/__tests__/ClaimVerifierCommitment2026_11_27.test.mjs
@@ -21,27 +21,27 @@ const LIVE = [
 const kind = (modeId, question, surface = 'spoken') => claimVerifierKind({ modeId, question, draft: "I'd be moving for this role.", surface, noDocuments: false });
 
 test('opted in: spoken commitment questions are checked in Looking for work, with documents loaded', () => {
-  process.env.NATIVELY_VERIFY_COMMITMENT = '1';
+  process.env.MOCOCUE_VERIFY_COMMITMENT = '1';
   try {
     for (const q of LIVE) {
       assert.equal(isCommitmentQuestion(q), true, q);
       assert.equal(kind('looking-for-work', q), 'personal', q);
     }
-  } finally { delete process.env.NATIVELY_VERIFY_COMMITMENT; }
+  } finally { delete process.env.MOCOCUE_VERIFY_COMMITMENT; }
 });
 test('by default the one-pass decision stands for commitment questions', () => {
-  delete process.env.NATIVELY_VERIFY_COMMITMENT;
+  delete process.env.MOCOCUE_VERIFY_COMMITMENT;
   for (const q of LIVE) assert.equal(kind('looking-for-work', q), null, q);
 });
 test('typed, Technical Interview, or switched off: unchanged one-pass decision', () => {
-  process.env.NATIVELY_VERIFY_COMMITMENT = '1';
+  process.env.MOCOCUE_VERIFY_COMMITMENT = '1';
   try { for (const q of LIVE) {
     assert.equal(kind('looking-for-work', q, 'typed'), null, `typed: ${q}`);
     assert.equal(kind('technical-interview', q), null, `TI: ${q}`);
-  } } finally { delete process.env.NATIVELY_VERIFY_COMMITMENT; }
-  process.env.NATIVELY_VERIFY_COMMITMENT = '0';
+  } } finally { delete process.env.MOCOCUE_VERIFY_COMMITMENT; }
+  process.env.MOCOCUE_VERIFY_COMMITMENT = '0';
   try { for (const q of LIVE) assert.equal(kind('looking-for-work', q), null, `off: ${q}`); }
-  finally { delete process.env.NATIVELY_VERIFY_COMMITMENT; }
+  finally { delete process.env.MOCOCUE_VERIFY_COMMITMENT; }
 });
 test('ordinary Looking for work questions are not commitment questions', () => {
   for (const q of ['Tell me about the Kafka migration.', 'What does Haulwise do?', 'How would you design a dispatch queue?']) {

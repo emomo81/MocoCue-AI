@@ -50,7 +50,7 @@ export function hashInlineScriptsIntoCsp(html) {
 /** Vite plugin: build only, after every other HTML transform. */
 export function cspInlineScriptHashes() {
     return {
-        name: 'natively-csp-inline-script-hashes',
+        name: 'mococue-csp-inline-script-hashes',
         apply: 'build',
         transformIndexHtml: { order: 'post', handler: (html) => hashInlineScriptsIntoCsp(html) },
     };

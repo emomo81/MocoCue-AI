@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(dirname, '../..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
-const overlay = () => read('components/NativelyInterface.tsx');
+const overlay = () => read('components/MocoCueInterface.tsx');
 
 const rowBlock = () => {
   const src = read('components/settings/OverlaySettings.tsx');

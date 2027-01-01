@@ -32,7 +32,7 @@ const providerLabel = (provider?: string): string => {
         ibmwatson: 'IBM Watson',
         soniox: 'Soniox',
         qwen: 'Qwen ASR',
-        natively: 'MocoCue AI Pro',
+        mococue: 'MocoCue AI Pro',
     };
     return labels[provider.toLowerCase()] || provider;
 };

@@ -28,6 +28,6 @@ test('main forwards the generation id with the discard, and the overlay checks i
   const main = fs.readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
   assert.match(main, /on\('suggested_answer_discard', \(reason: string, generationId\?: number\)/);
   assert.match(main, /'intelligence-suggested-answer-discard', \{ reason, \.\.\.\(typeof generationId === 'number' \? \{ generationId \} : \{\}\) \}/);
-  const ui = fs.readFileSync(path.join(root, 'src/components/NativelyInterface.tsx'), 'utf8');
+  const ui = fs.readFileSync(path.join(root, 'src/components/MocoCueInterface.tsx'), 'utf8');
   assert.match(ui, /shouldApplyLiveAnswerDiscard\(liveAnswerGenIdRef\.current, data\?\.generationId\)/);
 });

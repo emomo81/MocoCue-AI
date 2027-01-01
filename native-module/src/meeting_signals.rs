@@ -34,7 +34,7 @@ pub struct MicUser {
     /// The executable: macOS proc_pidpath; Windows a NonPackaged entry's path.
     pub path: Option<String>,
     /// The input device the process is capturing from, by its CoreAudio name
-    /// (the same name cpal lists it under, so it can be set as Natively's own
+    /// (the same name cpal lists it under, so it can be set as MocoCue AI's own
     /// capture device). macOS 14+ only; None on older macOS and on Windows,
     /// where per-process device is not available.
     pub device_name: Option<String>,

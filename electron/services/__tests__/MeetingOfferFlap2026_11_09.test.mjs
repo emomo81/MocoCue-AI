@@ -1,4 +1,4 @@
-// One call, one "Start Natively?" (2026-11-09). Before, a Zoom call that
+// One call, one "Start MocoCue AI?" (2026-11-09). Before, a Zoom call that
 // released the microphone for one poll (a mute) withdrew its offer and raised a
 // new notification when it was seen again; a failed native read made every
 // call look gone at once; "Not now" held only until the call was gone a
@@ -24,8 +24,8 @@ const { MeetingOffers, notNowHolds, OFFER_NOT_NOW_MS } = require(dist('meetingDe
 const { MeetingDetector } = require(dist('meetingDetection/MeetingDetector.js'));
 
 const PLATFORMS = {
-    darwin: { zoom: { pid: 99, path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us', bundleId: 'us.zoom.xos' }, self: { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' } },
-    win32: { zoom: { path: 'C:\\Program Files\\Zoom\\bin\\Zoom.exe' }, self: { pid: 1, execPath: 'C:\\Program Files\\Natively\\Natively.exe' } },
+    darwin: { zoom: { pid: 99, path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us', bundleId: 'us.zoom.xos' }, self: { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' } },
+    win32: { zoom: { path: 'C:\\Program Files\\Zoom\\bin\\Zoom.exe' }, self: { pid: 1, execPath: 'C:\\Program Files\\MocoCue AI\\MocoCue AI.exe' } },
 };
 
 /** The detector and offer as main wires them, on a fake 2 s poll. `mic`: 'held' | 'free' | 'throws' | 'null'. */

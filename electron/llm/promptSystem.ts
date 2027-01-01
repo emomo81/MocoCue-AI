@@ -1,13 +1,13 @@
 // electron/llm/promptSystem.ts
 //
-// Natively Prompt System v2 — the provider-neutral prompt composer.
+// MocoCue Prompt System v2 — the provider-neutral prompt composer.
 //
 // One stable core contract (cloud or local tier), one active mode contract,
 // one active action contract, and an optional escaped custom-instructions
 // block. Replaces the per-provider prompt constants in prompts.ts
 // (GROQ_* / OPENAI_* / CLAUDE_* / CUSTOM_* / UNIVERSAL_* and the MODE_*
 // templates) with a single composition, behind the `promptSystemV2` flag
-// (env NATIVELY_PROMPT_SYSTEM_V2, setting promptSystemV2Enabled — see
+// (env MOCOCUE_PROMPT_SYSTEM_V2, setting promptSystemV2Enabled — see
 // intelligenceFlags.ts). Flag OFF → callers use the legacy constants,
 // byte-for-byte unchanged.
 //
@@ -747,7 +747,7 @@ function voiceOverlay(mode: PromptSystemMode, action: PromptSystemAction): strin
 // user's own voice… as the moment requires". The live Cmd+Enter turn in
 // General resolves `answer` (IntelligenceEngine personaBase), so the model had
 // to guess whether it was a chatbot. Measured on the wire: coaching, "I don't
-// have your background", "I'm Natively" for "tell me about yourself". The
+// have your background", "I'm MocoCue AI" for "tell me about yourself". The
 // caller knows the surface, so the caller decides it; the model is told.
 const GENERAL_MODE_BY_SURFACE: Record<PromptSurface, string> = {
     live: `<active_mode name="general">
@@ -1496,7 +1496,7 @@ function excerptAround(text: string, needle: string): string {
 
 /**
  * Master switch for the v2 prompt system. Reads the shared flag registry
- * (env NATIVELY_PROMPT_SYSTEM_V2 > setting promptSystemV2Enabled > default
+ * (env MOCOCUE_PROMPT_SYSTEM_V2 > setting promptSystemV2Enabled > default
  * OFF). Lazy-required so this module stays importable from tests and
  * benchmarks without SettingsManager. Never throws.
  */

@@ -61,8 +61,8 @@ export const SettingsGuide: React.FC = () => {
         if (!alive) return;
         setSetup({
           ai: !!creds?.hasOwnAiKey,
-          // 'natively' is the Natively key's own speech-to-text, not one of theirs.
-          stt: !!stt && stt !== 'none' && stt !== 'natively',
+          // 'mococue' is the MocoCue AI key's own speech-to-text, not one of theirs.
+          stt: !!stt && stt !== 'none' && stt !== 'mococue',
           retrieval: !!retrieval?.active?.configured,
         });
       });

@@ -84,7 +84,7 @@ describe('verifyCodingAnswer: an unverifiable run is never grounds for a correct
 // POSIX only: spawn() without a shell cannot launch a .cmd stand-in on Windows.
 const posix = process.platform !== 'win32';
 const withFakeTool = async (name, script, fn) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-fake-tool-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-fake-tool-'));
   fs.writeFileSync(path.join(dir, name), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
   const saved = process.env.PATH;
   process.env.PATH = `${dir}${path.delimiter}${saved}`;
@@ -97,8 +97,8 @@ const withFakeTool = async (name, script, fn) => {
 // Real compiler/linker output, as each toolchain prints it.
 describe('isCodeCompileError: the code\'s fault only when the compiler points into it, or the linker misses a symbol', () => {
   const codes = [
-    ['main.cpp', '/var/folders/x/T/natively-verify-a1/main.cpp:3:28: error: expected \';\' after return statement'],
-    ['main.cpp', 'C:\\Users\\Ana Lee\\AppData\\Local\\Temp\\natively-verify-a1\\main.cpp:3:28: error: expected \';\' before \'}\' token'],
+    ['main.cpp', '/var/folders/x/T/mococue-verify-a1/main.cpp:3:28: error: expected \';\' after return statement'],
+    ['main.cpp', 'C:\\Users\\Ana Lee\\AppData\\Local\\Temp\\mococue-verify-a1\\main.cpp:3:28: error: expected \';\' before \'}\' token'],
     ['main.cpp', 'C:/msys64/ucrt64/bin/../lib/gcc/x86_64-w64-mingw32/14.2.0/../../../../x86_64-w64-mingw32/bin/ld.exe: C:\\Users\\x\\AppData\\Local\\Temp\\ccA1.o:main.cpp:(.text+0x15): undefined reference to `helper(int)\''],
     ['main.cpp', '/usr/bin/ld: /tmp/ccA1.o: in function `Solution::f(int)\':\nmain.cpp:(.text+0x15): undefined reference to `Solution::MOD\''],
     ['main.cpp', 'Undefined symbols for architecture arm64:\n  "Solution::MOD", referenced from:\n      Solution::f(int) in main-268c15.o\nld: symbol(s) not found for architecture arm64'],
@@ -106,13 +106,13 @@ describe('isCodeCompileError: the code\'s fault only when the compiler points in
     ['main.cpp', 'duplicate symbol \'_helper\' in:\n    /tmp/main-1.o'],
     ['main.go', '# command-line-arguments\n./main.go:4:6: undefined: x'],
     ['main.go', '# command-line-arguments\n.\\main.go:4:6: syntax error: unexpected newline'],
-    ['Main.java', '/tmp/natively-verify-a1/Main.java:3: error: \';\' expected'],
+    ['Main.java', '/tmp/mococue-verify-a1/Main.java:3: error: \';\' expected'],
   ];
   const toolchains = [
     ['main.go', 'build cache is required, but could not be located: GOCACHE is not defined and %LocalAppData% is not defined'],
-    ['main.go', 'open C:\\Users\\x\\AppData\\Local\\Temp\\natively-verify-a1\\main.go: The process cannot access the file because it is being used by another process.'],
+    ['main.go', 'open C:\\Users\\x\\AppData\\Local\\Temp\\mococue-verify-a1\\main.go: The process cannot access the file because it is being used by another process.'],
     ['main.cpp', 'g++: fatal error: cannot execute \'cc1plus\': CreateProcess: No such file or directory'],
-    ['main.cpp', 'clang++: error: no such file or directory: \'/tmp/natively-verify-a1/main.cpp\''],
+    ['main.cpp', 'clang++: error: no such file or directory: \'/tmp/mococue-verify-a1/main.cpp\''],
     ['Main.java', 'error: file not found: Main.java'],
     ['main.cpp', ''],
   ];
@@ -138,11 +138,11 @@ describe('runners: a toolchain that fails on its own is unverifiable, not a comp
   });
 
   test('go build is pointed at the shared cache under the temp dir', { skip: posix ? false : 'POSIX stand-in' }, async () => {
-    const out = path.join(os.tmpdir(), `natively-gocache-probe-${process.pid}`);
+    const out = path.join(os.tmpdir(), `mococue-gocache-probe-${process.pid}`);
     try {
       await withFakeTool('go', `printf %s "$GOCACHE" > "${out}"; exit 1`, () =>
         runCase('go', 'func add(a, b int) int { return a+b }', 'add', tc([2, 3], 5)));
-      assert.equal(fs.readFileSync(out, 'utf8'), path.join(os.tmpdir(), 'natively-verify-gocache'));
+      assert.equal(fs.readFileSync(out, 'utf8'), path.join(os.tmpdir(), 'mococue-verify-gocache'));
     } finally { fs.rmSync(out, { force: true }); }
   });
 

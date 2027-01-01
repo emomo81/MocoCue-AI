@@ -1,7 +1,7 @@
 /**
  * CR-05 live verification with REAL DeepSeek API calls.
  *
- * F-301 raised the first-useful deadline on the natively-api route because the
+ * F-301 raised the first-useful deadline on the mococue-api route because the
  * SERVER runs a sequential cascade and only cuts over to the next provider at
  * AI_TTFT_BUDGET_MS (10s) — aborting at the 7s provider cap tears the HTTP
  * request down BEFORE that rescue. F-301 fixed one of two call sites; the
@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const root = '/tmp/natively-land-wt';
+const root = '/tmp/mococue-land-wt';
 const env = Object.fromEntries(
   fs.readFileSync(path.join(root, '.env'), 'utf8').split('\n')
     .filter((l) => /^[A-Z0-9_]+=/.test(l))
@@ -32,7 +32,7 @@ const { raceStreamWithDeadline, firstUsefulDeadlineMs,
         LIVE_TOTAL_HARD_TIMEOUT_MS, LIVE_LOCAL_FIRST_USEFUL_TIMEOUT_MS,
         LIVE_PROVIDER_FIRST_USEFUL_HARD_TIMEOUT_MS } = dl;
 
-const CASCADE_CUTOVER_MS = 10_000;   // natively-api AI_TTFT_BUDGET_MS
+const CASCADE_CUTOVER_MS = 10_000;   // mococue-api AI_TTFT_BUDGET_MS
 
 /** Real streaming call to DeepSeek; yields only assistant CONTENT tokens. */
 async function* deepseekStream(prompt) {

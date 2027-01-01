@@ -3,7 +3,7 @@
 // booting Electron. Both the desktop ReviewService and the renderer-side
 // ReviewPromptHost can call these.
 //
-// The matching backend helper lives in natively-api/reviews.js — keep them
+// The matching backend helper lives in mococue-api/reviews.js — keep them
 // in sync. (Tested via the review test suite — drift would surface as a
 // disagreeing eligibility answer between client and server.)
 
@@ -63,7 +63,7 @@ export const REVIEW_PROMPT_CONSTANTS = {
     PROMPT_REDISPLAY_DELAY_MS,
 }
 
-/** What the review card knows about who is reviewing: a Natively API key, a Pro licence, or neither. */
+/** What the review card knows about who is reviewing: a MocoCue API key, a Pro licence, or neither. */
 export type ReviewIdentityKind = 'key' | 'licence' | 'none'
 
 /**

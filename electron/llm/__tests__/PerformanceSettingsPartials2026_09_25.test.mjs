@@ -22,7 +22,7 @@ const {
   recordSecondaryStream, secondaryStreamTallies, readCapabilityFacts,
 } = M;
 
-const FLAGS = ['NATIVELY_PROVIDER_CALIBRATION', 'NATIVELY_CAPABILITY_PROBE'];
+const FLAGS = ['MOCOCUE_PROVIDER_CALIBRATION', 'MOCOCUE_CAPABILITY_PROBE'];
 
 /** A provider stand-in that counts requests; `reply` may be a function of the prompt. */
 function helper(opts = {}) {
@@ -57,7 +57,7 @@ afterEach(() => {
 
 describe('calibration cooldown', () => {
   test('a run where every request failed does NOT start the 24h cooldown', async () => {
-    process.env.NATIVELY_PROVIDER_CALIBRATION = '1';
+    process.env.MOCOCUE_PROVIDER_CALIBRATION = '1';
     const h = helper({ throwWith: Object.assign(new Error('offline'), { code: 'ENOTFOUND' }) });
     const store = freshStore();
     const first = await runCalibration(h, { store, networkProfileId: 'n' });
@@ -70,7 +70,7 @@ describe('calibration cooldown', () => {
   });
 
   test('a run the provider answered DOES start the cooldown', async () => {
-    process.env.NATIVELY_PROVIDER_CALIBRATION = '1';
+    process.env.MOCOCUE_PROVIDER_CALIBRATION = '1';
     const h = helper({ reply: 'OK' });
     const store = freshStore();
     await runCalibration(h, { store, networkProfileId: 'n' });
@@ -81,7 +81,7 @@ describe('calibration cooldown', () => {
   });
 
   test('a second press while a run is in flight sends nothing', async () => {
-    process.env.NATIVELY_PROVIDER_CALIBRATION = '1';
+    process.env.MOCOCUE_PROVIDER_CALIBRATION = '1';
     const h = helper({ reply: 'OK', delayMs: 40 });
     const store = freshStore();
     const running = runCalibration(h, { store, networkProfileId: 'n' });
@@ -94,7 +94,7 @@ describe('calibration cooldown', () => {
 
 describe('calibration ladder size', () => {
   test('with no helper hook and no seeded profile, the ladder uses the registry window', async () => {
-    process.env.NATIVELY_PROVIDER_CALIBRATION = '1';
+    process.env.MOCOCUE_PROVIDER_CALIBRATION = '1';
     const registryWindow = readCapabilityFacts('gemini-2.5-flash', false).contextWindowTokens;
     assert.ok(registryWindow > 0, 'precondition: the registry knows this model');
     const expectedRungs = laddersFor(registryWindow).length;
@@ -107,7 +107,7 @@ describe('calibration ladder size', () => {
 
 describe('capability probe verdict is kept', () => {
   test('SUPPORTED is written to the vision identity with source "probe"', async () => {
-    process.env.NATIVELY_CAPABILITY_PROBE = '1';
+    process.env.MOCOCUE_CAPABILITY_PROBE = '1';
     const store = freshStore();
     const h = helper({ reply: (_p, images) => (images && images.length ? 'SEEN' : 'OK') });
     const res = await runCalibration(h, { store, networkProfileId: 'n' });
@@ -120,7 +120,7 @@ describe('capability probe verdict is kept', () => {
   });
 
   test('a non-answer (FAILED_TEMPORARILY) writes nothing', async () => {
-    process.env.NATIVELY_CAPABILITY_PROBE = '1';
+    process.env.MOCOCUE_CAPABILITY_PROBE = '1';
     const store = freshStore();
     const h = helper({ reply: 'I cannot help with that.' });
     const res = await runCalibration(h, { store, networkProfileId: 'n' });
@@ -132,7 +132,7 @@ describe('capability probe verdict is kept', () => {
 
 describe('Forget all measurements', () => {
   test('clears the calibration cooldown', async () => {
-    process.env.NATIVELY_PROVIDER_CALIBRATION = '1';
+    process.env.MOCOCUE_PROVIDER_CALIBRATION = '1';
     const store = freshStore();
     __setProviderPerformanceStore(store);
     try {

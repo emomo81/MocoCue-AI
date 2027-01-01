@@ -288,17 +288,17 @@ describe('a typed question about their own private note', () => {
 
 // Round 3: the six unusual wordings still answered for the user in the app are recognised when the question is read
 // alone (78 of 78 labelled, 0 of 54 look-alikes), and told so in code the prompt writes two options (24 of 24 replays).
-// The read is a second request before the first word, so it is OFF unless NATIVELY_OWN_ANSWER_PRECHECK=1.
+// The read is a second request before the first word, so it is OFF unless MOCOCUE_OWN_ANSWER_PRECHECK=1.
 describe('the question pre-check (off by default)', async () => {
   const pre = await load('generation/ownAnswerPrecheck.js');
   const q = "Nice, that's the React part wrapped. The demo hour is every other Friday, would you be in the room for those with us or mostly dialing in?";
   test('off by default, and off with the section switched off', () => {
     assert.equal(pre.ownPrecheckEnabled({}), false);
-    assert.equal(pre.ownPrecheckEnabled({ NATIVELY_OWN_ANSWER_PRECHECK: '1' }), true);
-    assert.equal(pre.ownPrecheckEnabled({ NATIVELY_OWN_ANSWER_PRECHECK: '1', NATIVELY_OWN_ANSWER_SHAPE: '0' }), false);
+    assert.equal(pre.ownPrecheckEnabled({ MOCOCUE_OWN_ANSWER_PRECHECK: '1' }), true);
+    assert.equal(pre.ownPrecheckEnabled({ MOCOCUE_OWN_ANSWER_PRECHECK: '1', MOCOCUE_OWN_ANSWER_SHAPE: '0' }), false);
     const llm = { generateQueryRewrite: async () => '{"label":"SCHEDULE"}' };
     assert.equal(pre.bindOwnAnswerPrecheck(llm, { env: {} }), undefined);
-    assert.equal(pre.bindOwnAnswerPrecheck(null, { env: { NATIVELY_OWN_ANSWER_PRECHECK: '1' } }), undefined);
+    assert.equal(pre.bindOwnAnswerPrecheck(null, { env: { MOCOCUE_OWN_ANSWER_PRECHECK: '1' } }), undefined);
   });
   test('the reply is one label; anything else is undecided', () => {
     assert.equal(pre.parseOwnPrecheck('{"label":"SCHEDULE"}'), 'schedule');
@@ -310,7 +310,7 @@ describe('the question pre-check (off by default)', async () => {
     assert.ok(pre.ownPrecheckPrompt('x'.repeat(5000)).length < 2400);
   });
   test('bound: a topic for an own question, null for normal, a slow reply, an error or an unreadable one', async () => {
-    const env = { NATIVELY_OWN_ANSWER_PRECHECK: '1' };
+    const env = { MOCOCUE_OWN_ANSWER_PRECHECK: '1' };
     const lines = [];
     const bound = (reply) => pre.bindOwnAnswerPrecheck({ generateQueryRewrite: reply }, { env, log: (l) => lines.push(l) });
     assert.equal(await bound(async () => '{"label":"SCHEDULE"}')(q), 'schedule');
@@ -326,7 +326,7 @@ describe('the question pre-check (off by default)', async () => {
     assert.equal(wants(q, { modeId: 'technical-interview' }), true);
     assert.equal(wants(q, { heard: false }), false);
     assert.equal(wants(q, { modeId: 'sales' }), false);
-    assert.equal(wants(q, { env: { NATIVELY_OWN_ANSWER_SHAPE: '0' } }), false);
+    assert.equal(wants(q, { env: { MOCOCUE_OWN_ANSWER_SHAPE: '0' } }), false);
     assert.equal(wants('Are you interviewing anywhere else right now?'), false);       // read in code already
     assert.equal(wants('The retry budget is three attempts with jitter.'), false);     // not addressed to the candidate
   });
@@ -357,7 +357,7 @@ describe('the question pre-check (off by default)', async () => {
     assert.equal(compose('sales', q, { ownPrecheckedTopic: 'schedule' }).user, compose('sales', q).user);
   });
   test('with the user\'s notes among the evidence the prompt does not wait for it; without them its label is used', async () => {
-    process.env.NATIVELY_TEST_USERDATA ??= fs.mkdtempSync(path.join(os.tmpdir(), 'own-pre-'));
+    process.env.MOCOCUE_TEST_USERDATA ??= fs.mkdtempSync(path.join(os.tmpdir(), 'own-pre-'));
     const { buildV3Prompt } = await load('orchestration/engine-bridge.js');
     const { CONTEXT_INTELLIGENCE_V3_ENV_KEY } = await load('contracts/flag.js');
     const before = process.env[CONTEXT_INTELLIGENCE_V3_ENV_KEY];

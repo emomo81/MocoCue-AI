@@ -107,7 +107,7 @@ describe('routing an event to its card (overlay)', () => {
 
 describe('wiring', () => {
   const ipc = src('electron/ipcHandlers.ts');
-  const ui = src('src/components/NativelyInterface.tsx');
+  const ui = src('src/components/MocoCueInterface.tsx');
   test('main: no "newest only" check is left; overlay questions opt in; started carries the card', () => {
     assert.doesNotMatch(ipc, /_chatStreamsBySender\.(get|set|delete)\(/);
     assert.ok((ipc.match(/_chatStreams\.isLive\(senderId, myStreamId\)/g) || []).length >= 19);

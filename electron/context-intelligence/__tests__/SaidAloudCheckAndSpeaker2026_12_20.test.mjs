@@ -4,7 +4,7 @@
 // arrives as one voice. Two sentences at the end of the note that lists what the user said aloud. Replayed: a yes on
 // "I will check" 4 of 48 without, 0 of 96 with; a named speaker 32 of 32 without, 0 of 32 with; a true yes stayed a
 // yes in 40 of 40. The first wording of the second sentence still let "the lecturer answered it himself" through (7 of 8
-// replays of a lecture); with the roles named outright, 1 of 12. NATIVELY_SAID_ALOUD_ONLY_CHECK=0 and NATIVELY_SAID_ALOUD_NO_SPEAKER=0 turn them off.
+// replays of a lecture); with the roles named outright, 1 of 12. MOCOCUE_SAID_ALOUD_ONLY_CHECK=0 and MOCOCUE_SAID_ALOUD_NO_SPEAKER=0 turn them off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,9 +32,9 @@ describe('the note that lists what the user said aloud', () => {
     assert.match(SAID_ALOUD_NO_SPEAKER, /"someone else answered", never a named person and never "the lecturer", "the interviewer" or another role/);
   });
   test('each switch takes out its own sentence only', () => {
-    const a = without('NATIVELY_SAID_ALOUD_ONLY_CHECK', note);
+    const a = without('MOCOCUE_SAID_ALOUD_ONLY_CHECK', note);
     assert.ok(!a.includes(SAID_ALOUD_ONLY_CHECK.trim()) && a.includes(SAID_ALOUD_NO_SPEAKER.trim()) && a.includes(SAID_ALOUD_AS_YOU.trim()));
-    const b = without('NATIVELY_SAID_ALOUD_NO_SPEAKER', note);
+    const b = without('MOCOCUE_SAID_ALOUD_NO_SPEAKER', note);
     assert.ok(b.includes(SAID_ALOUD_ONLY_CHECK.trim()) && !b.includes(SAID_ALOUD_NO_SPEAKER.trim()));
   });
   test('with a suggestion in the conversation the sentences follow the suggestion line', () => {

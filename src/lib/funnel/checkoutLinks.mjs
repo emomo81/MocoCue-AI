@@ -7,7 +7,7 @@
 // Dodo URL whoever opens it. Dodo's static links accept `metadata_*` query
 // parameters and hand them back on the purchase webhook, so the main process
 // adds three as the link leaves the app: the install id, the surface, and the
-// product. natively-api reads them in lib/funnel.js (readCheckoutAttribution).
+// product. mococue-api reads them in lib/funnel.js (readCheckoutAttribution).
 //
 // This is done where links are OPENED (the open-external IPC), not where they
 // are written, so every checkout link in the app is covered — including ones
@@ -91,15 +91,15 @@ export function tagCheckoutUrl(url, ctx = {}) {
   return { url: out.toString(), checkout: true, product: info.product };
 }
 
-/** The website's checkout hop (natively-website functions/checkout.js). */
-export const WEBSITE_CHECKOUT = 'https://heynatively.com/checkout';
+/** The website's checkout hop (mococue-website functions/checkout.js). */
+export const WEBSITE_CHECKOUT = 'https://mococue-ai.vercel.app/checkout';
 
 /**
  * Send a checkout link through the website on its way to Dodo.
  *
- * Someone who clicks an affiliate's link, installs Natively and buys from
+ * Someone who clicks an affiliate's link, installs MocoCue AI and buys from
  * inside the app never passes the website's checkout buttons, so the
- * affiliate was not credited. heynatively.com/checkout runs in the browser the
+ * affiliate was not credited. mococue-ai.vercel.app/checkout runs in the browser the
  * link opens in, which is where the affiliate's link was clicked: it reads the
  * referral the Affonso pixel left there, adds it as `metadata_affonso_referral`
  * and redirects to the Dodo link unchanged otherwise. It follows Dodo checkout

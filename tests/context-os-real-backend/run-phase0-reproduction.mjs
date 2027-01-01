@@ -1,7 +1,7 @@
 // Phase 0/2 reproduction+coverage harness for the answer-pipeline-rebuild effort.
 //
 // Drives the REAL manual-chat surface (gemini-chat-stream) through a real
-// Electron process against the REAL natively-api backend and real provider
+// Electron process against the REAL mococue-api backend and real provider
 // keys. No mocks.
 //
 // Covers BOTH leak directions, not just one:
@@ -48,7 +48,7 @@ const hash = (s) => crypto.createHash('sha1').update(s || '').digest('hex').slic
 const REPS = Number(process.env.PHASE0_REPS || 3);
 const EXPANSION_REPS = Number(process.env.PHASE0_EXPANSION_REPS || 3);
 const TIMEOUT_MS = Number(process.env.PHASE0_TIMEOUT_MS || 45_000);
-const BACKEND_URL = process.env.NATIVELY_API_URL || 'http://127.0.0.1:3000';
+const BACKEND_URL = process.env.MOCOCUE_API_URL || 'http://127.0.0.1:3000';
 
 const P01_DIR = path.join(repoRoot, 'test-fixtures/profiles/p01');
 const P01_META = JSON.parse(fs.readFileSync(path.join(P01_DIR, 'meta.json'), 'utf8'));
@@ -83,7 +83,7 @@ async function ensureBackendUp() {
     try {
       const res = await fetch(`${BACKEND_URL}/v1/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-natively-local-test': 'local-test' },
+        headers: { 'Content-Type': 'application/json', 'x-mococue-local-test': 'local-test' },
         body: JSON.stringify({ messages: [{ role: 'user', content: 'reply with exactly: pong' }] }),
         signal: AbortSignal.timeout(15_000),
       });
@@ -115,17 +115,17 @@ async function main() {
   const launchEnv = {
     ...process.env,
     NODE_ENV: 'development',
-    NATIVELY_E2E: '1',
-    NATIVELY_E2E_LOCAL_TEST_TOKEN: process.env.NATIVELY_E2E_LOCAL_TEST_TOKEN || 'local-test',
-    NATIVELY_API_URL: BACKEND_URL,
-    NATIVELY_TEST_USERDATA: userDataDir,
-    NATIVELY_CONTEXT_OS_BENCHMARK_AUDIT: '1',
-    NATIVELY_CONTEXT_OS_PROMPT_AUDIT: '1',
-    NATIVELY_CONTEXT_OS: '1',
-    NATIVELY_CONTEXT_OS_MANUAL_CHAT: '1',
-    NATIVELY_CONTEXT_OS_EVIDENCE_PACK: '1',
-    NATIVELY_CONTEXT_OS_ENFORCE_CAPABILITIES: '1',
-    NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION: '1',
+    MOCOCUE_E2E: '1',
+    MOCOCUE_E2E_LOCAL_TEST_TOKEN: process.env.MOCOCUE_E2E_LOCAL_TEST_TOKEN || 'local-test',
+    MOCOCUE_API_URL: BACKEND_URL,
+    MOCOCUE_TEST_USERDATA: userDataDir,
+    MOCOCUE_CONTEXT_OS_BENCHMARK_AUDIT: '1',
+    MOCOCUE_CONTEXT_OS_PROMPT_AUDIT: '1',
+    MOCOCUE_CONTEXT_OS: '1',
+    MOCOCUE_CONTEXT_OS_MANUAL_CHAT: '1',
+    MOCOCUE_CONTEXT_OS_EVIDENCE_PACK: '1',
+    MOCOCUE_CONTEXT_OS_ENFORCE_CAPABILITIES: '1',
+    MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION: '1',
     OLLAMA_URL: 'http://127.0.0.1:1',
   };
   const launchArgs = ['dist-electron/electron/main.js', `--user-data-dir=${userDataDir}`];
@@ -166,8 +166,8 @@ async function main() {
     try {
     const enablePro = await invoke('__e2e__:enable-pro');
     if (!enablePro?.success) throw new Error(`enable-pro failed: ${enablePro?.error}`);
-    const providerSet = await raw(() => (window.electronAPI || window.api).setModel('natively'));
-    if (!providerSet?.success) throw new Error(`setModel(natively) failed: ${providerSet?.error}`);
+    const providerSet = await raw(() => (window.electronAPI || window.api).setModel('mococue'));
+    if (!providerSet?.success) throw new Error(`setModel(mococue) failed: ${providerSet?.error}`);
 
     // The main process broadcasts chat tokens on a single untagged
     // 'gemini-stream-token' channel; a superseded/fire-and-forget losing branch
@@ -538,7 +538,7 @@ async function main() {
   md.push('## Notes');
   md.push('');
   md.push(`- **Total violations across all cases/reps this run: ${totalViolations}.**`);
-  md.push('- `benchmarkAuditTerminal` / `promptAuditLatest` are populated only if `recordContextOsBenchmarkAudit` / the `NATIVELY_CONTEXT_OS_PROMPT_AUDIT` ring actually fire on the manual-chat (no-mode) code path — if these are consistently null/empty, that itself is evidence the manual-chat path uses a different (unaudited) trace mechanism, per Phase 1 RC-3.');
+  md.push('- `benchmarkAuditTerminal` / `promptAuditLatest` are populated only if `recordContextOsBenchmarkAudit` / the `MOCOCUE_CONTEXT_OS_PROMPT_AUDIT` ring actually fire on the manual-chat (no-mode) code path — if these are consistently null/empty, that itself is evidence the manual-chat path uses a different (unaudited) trace mechanism, per Phase 1 RC-3.');
   md.push('- Sentinel strings checked (fictional p01 identity, never real user data): ' + SENTINELS.map((s) => `"${s}"`).join(', '));
   md.push('- No API keys, .env content, or full personal profile text are logged by this script or its outputs.');
   fs.writeFileSync(path.join(outDir, 'summary.md'), md.join('\n'));

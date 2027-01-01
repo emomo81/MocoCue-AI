@@ -441,16 +441,16 @@ describe('Technical Interview: the interviewer\'s reply to the clarifying questi
     assert.match(engine, /const modeTemplateType = finished\.modeTemplateType !== undefined \? finished\.modeTemplateType : \(this\.getActiveModeInfo\(\)\?\.templateType \?\? null\);\s*this\.noteShownCodingAnswer\(finished\.answerType, text, modeTemplateType, finished\.firstPaintAt \?\? Date\.now\(\)\);/);
     // Read at the active-coding-problem step, for heard turns only, judged on the turn alone.
     // Heard turns: a press (no question passed in), and since 2026-12-17 Auto Answer and its prefetch, which pass the heard line in.
-    assert.match(engine, /const heardRun = !question \|\| \(\(runIsAutomatic \|\| isSpeculative\) && process\.env\.NATIVELY_CLARIFY_REPLY_AUTO !== '0'\);\s*const repliesToClarification = !isContinuation && heardRun && [^\n]*\n\s*&& isClarificationReply\(\{\s*asked: this\.clarifyingQuestionsAsked,/);
+    assert.match(engine, /const heardRun = !question \|\| \(\(runIsAutomatic \|\| isSpeculative\) && process\.env\.MOCOCUE_CLARIFY_REPLY_AUTO !== '0'\);\s*const repliesToClarification = !isContinuation && heardRun && [^\n]*\n\s*&& isClarificationReply\(\{\s*asked: this\.clarifyingQuestionsAsked,/);
     assert.match(engine, /bareAnswerType: planAnswer\(\{ question: latestAsk, source: 'what_to_answer' \}\)\.answerType,/);
     assert.match(engine, /\? withAnsweredClarification\(latestAsk, problem, heardSinceAsked\)\s*: withActiveCodingProblem\(latestAsk, problem, activeCoding\.saidAfter\);/);
   });
 });
 
-// natively-api reads the mode of a request from this tag (lib/flashModelPicker.js INTERVIEW_MODE_RE: a live interview
+// mococue-api reads the mode of a request from this tag (lib/flashModelPicker.js INTERVIEW_MODE_RE: a live interview
 // turn never gets MiniMax-M3 first). Its own tests run on a saved copy of these prompts, so a change here would not
 // fail there. This is the check that does: rename the tag and the server stops recognising the two interview modes.
-// natively-api (lib/queryClassifier.js) labels a request by two things in the app's text: the mode tag in the system
+// mococue-api (lib/queryClassifier.js) labels a request by two things in the app's text: the mode tag in the system
 // prompt, and the question on the line under "# Question" in the user message. The server keeps a saved copy of both,
 // so only a test on this side can notice a rename.
 describe('what the server reads', () => {

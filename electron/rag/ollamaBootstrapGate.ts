@@ -5,14 +5,14 @@
 // nomic-embed-text (~274 MB) when it is missing.
 //
 // The bootstrap's own guard skipped only when an OpenAI or Gemini key existed.
-// A user on the Natively API alone (embeddings run on the Natively key) still
+// A user on the MocoCue API alone (embeddings run on the MocoCue AI key) still
 // got `ollama serve` started on every launch when Ollama was installed, and the
 // model pulled when it was not there yet (seen 2026-11-21 in a dev launch with
-// only a Natively key).
+// only a MocoCue AI key).
 //
 // Decided from settings alone, never by waiting for the pipeline: a wait reads
 // a brief offline start, or a trial token refreshed mid-wait, as "fell back,
-// start Ollama" (code review 2026-11-21). A Natively key now skips the
+// start Ollama" (code review 2026-11-21). A MocoCue AI key now skips the
 // bootstrap the way an OpenAI or Gemini key always has, so a key that fails at
 // runtime lands on the bundled model, as those keys do.
 
@@ -29,7 +29,7 @@ type BuildCandidates = (config: AppAPIConfig, opts?: { quiet?: boolean }) => IEm
  *    used). This comes before the key check, so a user with an OpenAI key who
  *    chose Ollama still gets it started.
  *  - An OpenAI or Gemini key skips (the existing rule).
- *  - Otherwise the resolver's own order decides: the Natively key or a usable
+ *  - Otherwise the resolver's own order decides: the MocoCue AI key or a usable
  *    trial, a measured custom/Voyage/OpenRouter/9Router provider, after the
  *    privacy scope. Ollama first, or nothing at all, bootstraps.
  */

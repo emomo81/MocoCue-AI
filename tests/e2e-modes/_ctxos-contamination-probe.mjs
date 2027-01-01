@@ -8,7 +8,7 @@
 //
 // It captures BOTH:
 //   (1) the visible answer text, and
-//   (2) the [CONTEXT-OS] stdout trace emitted under NATIVELY_INTELLIGENCE_TRACE=1
+//   (2) the [CONTEXT-OS] stdout trace emitted under MOCOCUE_INTELLIGENCE_TRACE=1
 // and prints a machine-checkable JSON verdict block the caller greps.
 //
 // This is an INJECTED-TRANSCRIPT integration E2E (the question enters via the
@@ -41,16 +41,16 @@ The document does not identify a funding organization or funding grant.`;
 
 const env = {
   ...process.env,
-  NATIVELY_E2E: '1',
+  MOCOCUE_E2E: '1',
   NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1',
-  NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1',
+  MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
   // Force Context OS ON + trace so we can observe the contract decision.
-  NATIVELY_CONTEXT_OS: '1',
-  NATIVELY_CONTEXT_OS_WTA: '1',
-  NATIVELY_CONTEXT_OS_MANUAL_CHAT: '1',
-  NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION: '1',
-  NATIVELY_INTELLIGENCE_TRACE: '1',
+  MOCOCUE_CONTEXT_OS: '1',
+  MOCOCUE_CONTEXT_OS_WTA: '1',
+  MOCOCUE_CONTEXT_OS_MANUAL_CHAT: '1',
+  MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION: '1',
+  MOCOCUE_INTELLIGENCE_TRACE: '1',
   OLLAMA_URL: 'http://127.0.0.1:1',
 };
 
@@ -124,7 +124,7 @@ const verdict = {
   phases: {
     answer_preview: phases.answer.slice(0, 400),
     mentions_doc_phases: /data prep|fine.?tun|agent integration|evaluation/i.test(phases.answer),
-    leaks_profile_milestones: /prototype.*beta.*production|natively/i.test(phases.answer),
+    leaks_profile_milestones: /prototype.*beta.*production|mococue/i.test(phases.answer),
     trace_source_owner: phases.traces.map((t) => t.sourceOwner),
     trace_used_sources: phases.traces.map((t) => t.usedSources),
     trace_forbidden: phases.traces[0]?.forbiddenSources || [],

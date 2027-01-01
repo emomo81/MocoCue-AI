@@ -2,8 +2,8 @@ export interface DiagramExample {
   id: string;
   /** A view from visualCatalog.mjs. */
   view: string;
-  /** 'mermaid' (default) | 'natively-chart' | 'natively-diagram' | 'table'. */
-  fence?: 'mermaid' | 'natively-chart' | 'natively-diagram' | 'table';
+  /** 'mermaid' (default) | 'mococue-chart' | 'mococue-diagram' | 'table'. */
+  fence?: 'mermaid' | 'mococue-chart' | 'mococue-diagram' | 'table';
   /** Built-in modes the example is most at home in. Present on catalog (version 2) entries. */
   modes?: string[];
   chartIntent?: string;

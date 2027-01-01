@@ -1,5 +1,5 @@
 // The overlay chat's follow-the-bottom behaviour is only as good as the least
-// careful scroll path. These pin the wiring in NativelyInterface.tsx so a new
+// careful scroll path. These pin the wiring in MocoCueInterface.tsx so a new
 // path cannot quietly skip the interrupt state machine again:
 //   - every way a user scrolls up detaches the chat synchronously,
 //   - plain-text streaming (which bypasses React) is followed by the reveal
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const src = readFileSync(join(root, 'src/components/NativelyInterface.tsx'), 'utf8');
+const src = readFileSync(join(root, 'src/components/MocoCueInterface.tsx'), 'utf8');
 
 // Drop comments so prose that mentions a call cannot satisfy or trip a check.
 const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

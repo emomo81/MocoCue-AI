@@ -9,15 +9,15 @@ import type { ToasterId } from './orchestrator.ts';
 
 /** The older override names, kept for scripts/audit/toaster-preview.mjs and habits. */
 const FORCE_AD_ALIASES: Record<string, ToasterId> = {
-  natively_api: 'natively_api_existing',
-  natively_api_new: 'natively_api_new',
+  mococue_api: 'mococue_api_existing',
+  mococue_api_new: 'mococue_api_new',
   profile: 'profile_ad',
   jd: 'jd_ad',
   max_ultra_upgrade: 'max_ultra',
 };
 
 /** Cards drawn by the premium submodule; without it they render nothing. */
-const PREMIUM_CARDS = new Set<string>(['natively_api_new', 'natively_api_existing', 'profile_ad', 'jd_ad', 'max_ultra']);
+const PREMIUM_CARDS = new Set<string>(['mococue_api_new', 'mococue_api_existing', 'profile_ad', 'jd_ad', 'max_ultra']);
 
 function requested(params: URLSearchParams): ToasterId | null {
   const card = params.get('forceCard');

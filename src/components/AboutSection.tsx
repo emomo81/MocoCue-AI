@@ -80,9 +80,9 @@ interface AboutItem { title: string; body: string; badge?: string; Icon: AboutIc
 // stt-rt-v6 / ElevenLabs Scribe v3 plus Nepali (a5b063f9, #736; the speech
 // provider and its key live in Settings › Audio).
 // 3.2.1 (2026-11-19), patch rows for the same "What's New in v3.2" heading: the
-// diagnostic report (#759, shown in Natively API settings only when a connection
-// finding appears, sent only when the person chooses), and one Natively key that
-// moves AI, speech and search to Natively API (PR #767, pack-switch-to-natively).
+// diagnostic report (#759, shown in MocoCue API settings only when a connection
+// finding appears, sent only when the person chooses), and one MocoCue AI key that
+// moves AI, speech and search to MocoCue API (PR #767, pack-switch-to-mococue).
 // Answer length, the speech-model row and "Packs keep working" moved out to keep five.
 // 3.3 (2026-12-01), the owner's picks from the commits since v3.2.1: Auto
 // Answer decider student v5 (87bbc0550), GitHub repos as interview sources
@@ -365,8 +365,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
                 <h2 className="mt-2 text-[22px] leading-7 font-bold tracking-[-0.02em] text-text-primary">MocoCue AI</h2>
                 <div className="mt-1 text-xs text-text-secondary select-text">by Emmanuel G. Momo · Mocodex Tech</div>
                 <div className="mt-0.5 text-xs text-text-secondary tabular-nums select-text">{versionLine}</div>
-                {/* Required by LICENSE section 6 in any fork with an interface. */}
-                <div className="mt-1 text-[11px] text-text-tertiary select-text">This project is based on Natively, originally developed by Natively AI Private Limited.</div>
             </header>
 
             <section>

@@ -18,7 +18,7 @@ const src = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 // ── 1-4: overlay answer rows ──────────────────────────────────────────────────
 const q = await import(pathToFileURL(path.join(ROOT, 'src/lib/streamingTokenQueue.mjs')).href);
-const UI = src('src/components/NativelyInterface.tsx');
+const UI = src('src/components/MocoCueInterface.tsx');
 const section = (start, len = 4000) => { const i = UI.indexOf(start); assert.ok(i !== -1, start); return UI.slice(i, i + len); };
 
 describe('1. a spoken question asked again before the first word', () => {

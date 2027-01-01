@@ -8,7 +8,7 @@
 // (getUserMedia + getDisplayMedia with loopback audio).
 // macOS: never in a shipped build: the native tap and ScreenCaptureKit paths
 // stay the only ones there. A development build can force it with
-// NATIVELY_FORCE_RENDERER_AUDIO=1 to exercise the fallback on a Mac (Chromium's
+// MOCOCUE_FORCE_RENDERER_AUDIO=1 to exercise the fallback on a Mac (Chromium's
 // loopback uses the Core Audio tap there from macOS 14.2).
 
 export interface FallbackPolicyInput {
@@ -51,7 +51,7 @@ export function rendererCaptureFallbackHere(nativeAvailable: boolean): RendererC
     platform: process.platform,
     nativeAvailable,
     isPackaged,
-    forceEnv: process.env.NATIVELY_FORCE_RENDERER_AUDIO,
+    forceEnv: process.env.MOCOCUE_FORCE_RENDERER_AUDIO,
   });
 }
 

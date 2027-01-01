@@ -2,7 +2,7 @@
 /**
  * The Auto Answer judge regression check, run nightly on a developer machine
  * (2026-09-27). GitHub Actions cannot run it while pushes are refused, so it
- * runs here, against production, with the Natively key from the main
+ * runs here, against production, with the MocoCue AI key from the main
  * checkout's .env (read at run time, never copied into the schedule).
  *
  *   node scripts/nightly-judge-gate.mjs              # run now
@@ -28,7 +28,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const WT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LABEL = 'software.natively.judge-gate';
+const LABEL = 'software.mococue.judge-gate';
 const RUNS = '3';
 const KEEP_LOGS = 30;
 
@@ -43,18 +43,18 @@ function mainCheckout() {
 
 function logDir() {
   const dir = process.platform === 'darwin'
-    ? path.join(os.homedir(), 'Library', 'Logs', 'Natively', 'judge-gate')
-    : path.join(os.homedir(), '.natively', 'judge-gate');
+    ? path.join(os.homedir(), 'Library', 'Logs', 'MocoCue AI', 'judge-gate')
+    : path.join(os.homedir(), '.mococue', 'judge-gate');
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
 
 /** The key from the main checkout's .env. Values there are double-quoted. */
-function nativelyKey(shared) {
-  if (process.env.NATIVELY_API_KEY) return process.env.NATIVELY_API_KEY;
+function mocoCueKey(shared) {
+  if (process.env.MOCOCUE_API_KEY) return process.env.MOCOCUE_API_KEY;
   const env = path.join(shared, '.env');
   if (!fs.existsSync(env)) return null;
-  const line = fs.readFileSync(env, 'utf8').split(/\r?\n/).find((l) => l.startsWith('NATIVELY_API_KEY='));
+  const line = fs.readFileSync(env, 'utf8').split(/\r?\n/).find((l) => l.startsWith('MOCOCUE_API_KEY='));
   return line ? line.slice(line.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '') || null : null;
 }
 
@@ -100,11 +100,11 @@ function run() {
     const shared = mainCheckout();
     prepareWorktree(shared, log);
     sha = git(['rev-parse', '--short', 'HEAD']);
-    const key = nativelyKey(shared);
-    if (!key) throw new Error(`no NATIVELY_API_KEY in ${path.join(shared, '.env')}`);
+    const key = mocoCueKey(shared);
+    if (!key) throw new Error(`no MOCOCUE_API_KEY in ${path.join(shared, '.env')}`);
     const gate = spawnSync(process.execPath, [path.join(WT, 'electron', 'intelligence', 'autoAnswer', '__tests__', 'judgeEvalGate.mjs')], {
       cwd: WT,
-      env: { ...process.env, NATIVELY_API_KEY: key, JUDGE_EVAL_PROVIDER: 'natively', JUDGE_GATE_RUNS: RUNS },
+      env: { ...process.env, MOCOCUE_API_KEY: key, JUDGE_EVAL_PROVIDER: 'mococue', JUDGE_GATE_RUNS: RUNS },
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
     });

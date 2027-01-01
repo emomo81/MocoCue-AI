@@ -6,7 +6,7 @@
 // The root causes:
 // 1. CropperWindowHelper did not place this.cropperWindow under attachNoActivate().
 //    Unlike the main overlay, settings popover, and model selector, clicking or
-//    dragging the cropper would activate Natively on Windows and steal focus.
+//    dragging the cropper would activate MocoCue AI on Windows and steal focus.
 // 2. applyOpacityShield() on Windows called cropperWindow.show() and then unconditionally
 //    called cropperWindow.focus() after the opacity timeout, causing the foreground
 //    page (e.g. Chrome / Zoom) to receive a blur event.

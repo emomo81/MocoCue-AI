@@ -161,8 +161,8 @@ interface SerializedState {
 // is "the one owner of every model download" only if LocalWhisperSTT, main and
 // the IPC handlers all reach the same object, whichever bundle each was loaded
 // from.
-function singletonHolder(): { __nativelyLocalModelDownloadServiceV1__?: LocalModelDownloadService } {
-  return globalThis as unknown as { __nativelyLocalModelDownloadServiceV1__?: LocalModelDownloadService };
+function singletonHolder(): { __mocoCueLocalModelDownloadServiceV1__?: LocalModelDownloadService } {
+  return globalThis as unknown as { __mocoCueLocalModelDownloadServiceV1__?: LocalModelDownloadService };
 }
 
 export class LocalModelDownloadService {
@@ -189,10 +189,10 @@ export class LocalModelDownloadService {
    */
   static getInstance(): LocalModelDownloadService {
     const g = singletonHolder();
-    if (!g.__nativelyLocalModelDownloadServiceV1__) {
-      g.__nativelyLocalModelDownloadServiceV1__ = new LocalModelDownloadService();
+    if (!g.__mocoCueLocalModelDownloadServiceV1__) {
+      g.__mocoCueLocalModelDownloadServiceV1__ = new LocalModelDownloadService();
     }
-    return g.__nativelyLocalModelDownloadServiceV1__;
+    return g.__mocoCueLocalModelDownloadServiceV1__;
   }
 
   /**
@@ -200,8 +200,8 @@ export class LocalModelDownloadService {
    */
   static __resetForTests(): void {
     const g = singletonHolder();
-    g.__nativelyLocalModelDownloadServiceV1__?.dispose();
-    g.__nativelyLocalModelDownloadServiceV1__ = undefined;
+    g.__mocoCueLocalModelDownloadServiceV1__?.dispose();
+    g.__mocoCueLocalModelDownloadServiceV1__ = undefined;
   }
 
   constructor(opts: LocalModelDownloadServiceOptions = {}) {

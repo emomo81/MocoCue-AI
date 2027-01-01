@@ -4,7 +4,7 @@
 // encode it as JPEG before the upload could start. The bytes for a given file
 // and size are always the same, so they are made here once: right after ⌘/Ctrl+H
 // (prewarm, in the background while the user types) and reused by the send.
-// Natively API and the built-in vision adapters each ask for their own size, so
+// MocoCue API and the built-in vision adapters each ask for their own size, so
 // both are kept.
 //
 // Shared by macOS and Windows: sharp runs off the main thread on both.
@@ -20,8 +20,8 @@ export interface JpegSpec {
   quality: number;
 }
 
-/** What streamWithNatively / generateWithNatively upload (Natively API). */
-export const NATIVELY_API_JPEG: JpegSpec = { edge: 1920, quality: 85 };
+/** What streamWithMocoCue / generateWithMocoCue upload (MocoCue API). */
+export const MOCOCUE_API_JPEG: JpegSpec = { edge: 1920, quality: 85 };
 /** What processImage uploads for a screen capture when not shrinking (built-in adapters). */
 export const SCREEN_CAPTURE_JPEG: JpegSpec = { edge: visionImageEdge({ phoneImage: false, shrink: false }), quality: 80 };
 
@@ -162,7 +162,7 @@ export function preparedJpeg(filePath: string, spec: JpegSpec, encode: JpegEncod
 /** Start the upload JPEGs for a fresh capture. Fire-and-forget; errors surface at send time. */
 export function prewarmPreparedJpeg(
   filePath: string,
-  specs: JpegSpec[] = [NATIVELY_API_JPEG, SCREEN_CAPTURE_JPEG],
+  specs: JpegSpec[] = [MOCOCUE_API_JPEG, SCREEN_CAPTURE_JPEG],
   encode: JpegEncoder = defaultEncoder,
 ): void {
   for (const spec of specs) preparedJpeg(filePath, spec, encode).catch(() => {});

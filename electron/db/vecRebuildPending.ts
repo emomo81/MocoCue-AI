@@ -2,7 +2,7 @@
 // Which vec0 tables are waiting to be rebuilt from the BLOB columns, kept as
 // one row in app_state.
 //
-// A table named here must NOT be searched natively: it is either still the old
+// A table named here must NOT be searched mococue: it is either still the old
 // one (wrong distance metric, or missing vectors) or a new one that is only
 // part filled, and a vec0 query over either returns a confident, wrong top-k
 // with no error. VectorStore reads this before every native search and takes

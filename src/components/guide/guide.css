@@ -128,7 +128,7 @@ svg.guide-done-check :is(path, polyline) {
 }
 
 /* The tip (GuideCard.tsx) and the Continue pill (LauncherGuide.tsx), after
-   Apple's TipKit popover, in Natively's own liquid glass (GlassSurface, the
+   Apple's TipKit popover, in MocoCue AI's own liquid glass (GlassSurface, the
    meeting page's Ask bar lens; the tint per theme is set in the component).
    Inks are the app's own tokens, so dark mode is dark glass with light ink and
    light mode light glass with dark ink. The one accent is periwinkle ice. */

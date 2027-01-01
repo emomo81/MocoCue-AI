@@ -1939,7 +1939,7 @@ export class MeetingPersistence {
             // never wait on it. Same "Speaker labels" switch, same data scope as
             // the notes. See services/meeting/speakerNameSuggestions.ts.
             if (postCallSummaryAllowed && isIntelligenceFlagEnabled('speakerLabelsV1')
-                && (process.env.NATIVELY_SPEAKER_NAME_SUGGESTIONS || '').toLowerCase() !== 'off') {
+                && (process.env.MOCOCUE_SPEAKER_NAME_SUGGESTIONS || '').toLowerCase() !== 'off') {
                 void this.suggestSpeakerNamesAfterSave(meetingId, storedTranscript, summaryData?.speakerLabels, callParticipants, calendarEvent);
             }
 
@@ -2690,7 +2690,7 @@ export class MeetingPersistence {
             const { FollowUpDraftGenerator } = require('./services/meeting/FollowUpDraftGenerator');
             // Tone and voice: "Your style" (the samples of the mode this meeting ran
             // under) unless a preset tone was picked. Off with the template draft
-            // (NATIVELY_FOLLOWUP_DRAFT_V2=0): no model call at all.
+            // (MOCOCUE_FOLLOWUP_DRAFT_V2=0): no model call at all.
             const llmDraft = isIntelligenceFlagEnabled('followUpDraftV2');
             let styleModeId: string | undefined;
             try { styleModeId = require('./services/outputs/outputsIpc').meetingStyleModeId(detailed); } catch { styleModeId = undefined; }
@@ -2716,7 +2716,7 @@ export class MeetingPersistence {
                 senderName: followUpSenderFirstName(),
                 styleGuide: voice.styleGuide,
                 styleSignOff: voice.styleSignOff,
-                // NATIVELY_FOLLOWUP_DRAFT_V2=0 kill switch: the template draft, no LLM call.
+                // MOCOCUE_FOLLOWUP_DRAFT_V2=0 kill switch: the template draft, no LLM call.
                 deterministicOnly: !llmDraft,
             });
             const ok = db.replaceDetailedSummary(meetingId, { ...detailed, followUpDraft: draft });

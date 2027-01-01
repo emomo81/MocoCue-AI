@@ -272,7 +272,7 @@ describe('automatic picks follow the fetched catalogue', () => {
   // fetched catalogue no longer lists it, the gateway has retired it and a
   // listed model is used instead (pickAgentRouterModel), read live from
   // CredentialsManager like the disabled-provider list.
-  const CM = '__nativelyCredentialsManagerV1__';
+  const CM = '__mocoCueCredentialsManagerV1__';
   const withCatalogue = async (ids, fn) => {
     const saved = globalThis[CM];
     globalThis[CM] = { getCloudFetchedModels: (p) => p === 'agentrouter' ? ids.map((id) => ({ id, label: id })) : [], getDisabledProviders: () => [] };
@@ -281,7 +281,7 @@ describe('automatic picks follow the fetched catalogue', () => {
   /** makeHelper plus what the structured ladder reads: no other provider configured. */
   const ladderHelper = (model) => {
     const h = makeHelper(model);
-    Object.assign(h, { rateLimitCircuit: new Map(), client: null, openaiClient: null, claudeClient: null, deepseekClient: null, nativelyKey: null, deepseekPermanentlyDead: false });
+    Object.assign(h, { rateLimitCircuit: new Map(), client: null, openaiClient: null, claudeClient: null, deepseekClient: null, mocoCueKey: null, deepseekPermanentlyDead: false });
     h.isCodexAvailable = () => false; h.isProviderDisabled = () => false; h.delay = async () => {};
     return h;
   };

@@ -21,9 +21,9 @@ const quiet = { log() {}, warn() {} };
 const fakeDitto = (_cmd, [src, dst]) => fs.cpSync(src, dst, { recursive: true });
 
 function sandbox(name) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `natively-ext-build-${name}-`));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `mococue-ext-build-${name}-`));
   const volume = path.join(tmp, 'ExternalSSD');
-  const optIn = path.join(volume, 'natively-build');
+  const optIn = path.join(volume, 'mococue-build');
   const repoRoot = path.join(tmp, 'repo');
   fs.mkdirSync(path.join(repoRoot, '.git'), { recursive: true }); // a main checkout
   fs.mkdirSync(volume, { recursive: true });
@@ -31,11 +31,11 @@ function sandbox(name) {
 }
 
 test('resolveExternalBuildRoot is strictly macOS-only and returns null on win32/linux even with override', () => {
-  assert.equal(resolveExternalBuildRoot({ env: { NATIVELY_EXTERNAL_BUILD_DIR: '/tmp/x' }, platform: 'win32' }), null);
-  assert.equal(resolveExternalBuildRoot({ env: { NATIVELY_EXTERNAL_BUILD_DIR: '/tmp/x' }, platform: 'linux' }), null);
+  assert.equal(resolveExternalBuildRoot({ env: { MOCOCUE_EXTERNAL_BUILD_DIR: '/tmp/x' }, platform: 'win32' }), null);
+  assert.equal(resolveExternalBuildRoot({ env: { MOCOCUE_EXTERNAL_BUILD_DIR: '/tmp/x' }, platform: 'linux' }), null);
   assert.equal(
     resolveExternalBuildRoot({
-      env: { NATIVELY_DISABLE_EXTERNAL_BUILD: '1', NATIVELY_EXTERNAL_BUILD_DIR: '/tmp/x' },
+      env: { MOCOCUE_DISABLE_EXTERNAL_BUILD: '1', MOCOCUE_EXTERNAL_BUILD_DIR: '/tmp/x' },
       platform: 'darwin',
     }),
     null
@@ -43,7 +43,7 @@ test('resolveExternalBuildRoot is strictly macOS-only and returns null on win32/
   assert.equal(resolveExternalBuildRoot({ env: { CI: 'true' }, platform: 'darwin', candidates: ['/tmp'] }), null);
 });
 
-test('opt-in: a drive with the right name but no natively-build folder is never used', () => {
+test('opt-in: a drive with the right name but no mococue-build folder is never used', () => {
   const s = sandbox('optin');
   try {
     const opts = { env: {}, platform: 'darwin', candidates: [s.volume] };
@@ -66,20 +66,20 @@ test('linked worktrees get their own folder; the main checkout keeps the root la
       fs.writeFileSync(path.join(dir, '.git'), 'gitdir: /somewhere/.git/worktrees/x\n');
       return dir;
     };
-    const a = wt(path.join(s.tmp, 'one', 'natively-issue-1'));
-    const b = wt(path.join(s.tmp, 'two', 'natively-issue-1')); // same folder name, other place
+    const a = wt(path.join(s.tmp, 'one', 'mococue-issue-1'));
+    const b = wt(path.join(s.tmp, 'two', 'mococue-issue-1')); // same folder name, other place
     const opts = { env: {}, platform: 'darwin', candidates: [s.volume] };
     const main = resolveExternalBuildRoot({ ...opts, repoRoot: s.repoRoot });
     const rootA = resolveExternalBuildRoot({ ...opts, repoRoot: a });
     const rootB = resolveExternalBuildRoot({ ...opts, repoRoot: b });
     assert.equal(main, path.join(s.optIn, ''));
     assert.equal(checkoutScope(s.repoRoot), '');
-    assert.match(path.relative(s.optIn, rootA), /^worktrees[\\/]natively-issue-1-[0-9a-f]{8}$/);
+    assert.match(path.relative(s.optIn, rootA), /^worktrees[\\/]mococue-issue-1-[0-9a-f]{8}$/);
     assert.notEqual(rootA, rootB);
     assert.equal(resolveExternalBuildRoot({ ...opts, repoRoot: a }), rootA, 'stable');
     // The explicit override is scoped the same way.
     assert.equal(
-      resolveExternalBuildRoot({ env: { NATIVELY_EXTERNAL_BUILD_DIR: s.optIn }, platform: 'darwin', repoRoot: a }),
+      resolveExternalBuildRoot({ env: { MOCOCUE_EXTERNAL_BUILD_DIR: s.optIn }, platform: 'darwin', repoRoot: a }),
       rootA
     );
     // Cargo output follows the checkout too.
@@ -112,7 +112,7 @@ test('prepareExternalBuildStorage moves an existing local release folder and lin
     fs.writeFileSync(path.join(s.repoRoot, 'release', 'artifact.txt'), 'signed-dmg-bytes');
 
     assert.equal(
-      prepareExternalBuildStorage({ repoRoot: s.repoRoot, env: { NATIVELY_EXTERNAL_BUILD_DIR: s.optIn }, platform: 'win32', candidates: [s.volume], log: quiet }),
+      prepareExternalBuildStorage({ repoRoot: s.repoRoot, env: { MOCOCUE_EXTERNAL_BUILD_DIR: s.optIn }, platform: 'win32', candidates: [s.volume], log: quiet }),
       null,
       'non-darwin is a strict no-op'
     );
@@ -141,23 +141,23 @@ test('moving a local release over an older external one replaces each entry: no 
   const s = sandbox('replace');
   try {
     const ext = path.join(s.optIn, 'release');
-    fs.mkdirSync(path.join(ext, 'mac-arm64', 'Natively.app', 'Contents'), { recursive: true });
-    fs.writeFileSync(path.join(ext, 'mac-arm64', 'Natively.app', 'Contents', 'old-framework'), 'stale');
+    fs.mkdirSync(path.join(ext, 'mac-arm64', 'MocoCue AI.app', 'Contents'), { recursive: true });
+    fs.writeFileSync(path.join(ext, 'mac-arm64', 'MocoCue AI.app', 'Contents', 'old-framework'), 'stale');
     fs.writeFileSync(path.join(ext, 'latest-mac.yml'), 'version: 1.0.0');
-    fs.writeFileSync(path.join(ext, 'Natively-1.0.0.dmg'), 'old dmg');
+    fs.writeFileSync(path.join(ext, 'MocoCue AI-1.0.0.dmg'), 'old dmg');
     const local = path.join(s.repoRoot, 'release');
-    fs.mkdirSync(path.join(local, 'mac-arm64', 'Natively.app', 'Contents'), { recursive: true });
-    fs.writeFileSync(path.join(local, 'mac-arm64', 'Natively.app', 'Contents', 'new-framework'), 'fresh');
+    fs.mkdirSync(path.join(local, 'mac-arm64', 'MocoCue AI.app', 'Contents'), { recursive: true });
+    fs.writeFileSync(path.join(local, 'mac-arm64', 'MocoCue AI.app', 'Contents', 'new-framework'), 'fresh');
     fs.writeFileSync(path.join(local, 'latest-mac.yml'), 'version: 2.0.0');
 
     const res = prepareExternalBuildStorage({
       repoRoot: s.repoRoot, env: {}, platform: 'darwin', candidates: [s.volume], execFileSyncImpl: fakeDitto, log: quiet,
     });
     assert.ok(res);
-    const app = path.join(ext, 'mac-arm64', 'Natively.app', 'Contents');
+    const app = path.join(ext, 'mac-arm64', 'MocoCue AI.app', 'Contents');
     assert.deepEqual(fs.readdirSync(app), ['new-framework'], 'the older bundle was replaced, not merged');
     assert.equal(fs.readFileSync(path.join(ext, 'latest-mac.yml'), 'utf8'), 'version: 2.0.0');
-    assert.equal(fs.readFileSync(path.join(ext, 'Natively-1.0.0.dmg'), 'utf8'), 'old dmg', 'other versions stay');
+    assert.equal(fs.readFileSync(path.join(ext, 'MocoCue AI-1.0.0.dmg'), 'utf8'), 'old dmg', 'other versions stay');
     assert.ok(fs.lstatSync(local).isSymbolicLink());
   } finally {
     s.done();
@@ -183,7 +183,7 @@ test('prepareExternalBuildStorage falls back cleanly if the move fails, without 
   }
 });
 
-test('NATIVELY_DISABLE_EXTERNAL_BUILD=1 unlinks a live ./release into natively-build; the files on the drive stay', () => {
+test('MOCOCUE_DISABLE_EXTERNAL_BUILD=1 unlinks a live ./release into mococue-build; the files on the drive stay', () => {
   const s = sandbox('optout');
   try {
     fs.mkdirSync(path.join(s.optIn, 'release'), { recursive: true });
@@ -196,7 +196,7 @@ test('NATIVELY_DISABLE_EXTERNAL_BUILD=1 unlinks a live ./release into natively-b
     assert.ok(fs.lstatSync(localRelease).isSymbolicLink());
 
     const res = prepareExternalBuildStorage({
-      repoRoot: s.repoRoot, env: { NATIVELY_DISABLE_EXTERNAL_BUILD: '1' }, platform: 'darwin', candidates: [s.volume], log: quiet,
+      repoRoot: s.repoRoot, env: { MOCOCUE_DISABLE_EXTERNAL_BUILD: '1' }, platform: 'darwin', candidates: [s.volume], log: quiet,
     });
     assert.equal(res, null);
     assert.throws(() => fs.lstatSync(localRelease), 'link removed: electron-builder writes a local ./release');
@@ -206,14 +206,14 @@ test('NATIVELY_DISABLE_EXTERNAL_BUILD=1 unlinks a live ./release into natively-b
   }
 });
 
-test('NATIVELY_DISABLE_EXTERNAL_BUILD=1 leaves a ./release link the user made elsewhere alone', () => {
+test('MOCOCUE_DISABLE_EXTERNAL_BUILD=1 leaves a ./release link the user made elsewhere alone', () => {
   const s = sandbox('optout-other');
   try {
     const elsewhere = path.join(s.tmp, 'my-releases');
     fs.mkdirSync(elsewhere);
     const localRelease = path.join(s.repoRoot, 'release');
     fs.symlinkSync(elsewhere, localRelease);
-    assert.equal(cleanupReleaseSymlink(s.repoRoot, { env: { NATIVELY_DISABLE_EXTERNAL_BUILD: '1' }, log: quiet }), false);
+    assert.equal(cleanupReleaseSymlink(s.repoRoot, { env: { MOCOCUE_DISABLE_EXTERNAL_BUILD: '1' }, log: quiet }), false);
     assert.ok(fs.lstatSync(localRelease).isSymbolicLink());
   } finally {
     s.done();

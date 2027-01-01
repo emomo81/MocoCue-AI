@@ -6,7 +6,7 @@ import { modelSelectorLabelText } from './modelSelectorLabelText';
  * cut to 16 characters with no ellipsis (modelSelectorLabelText).
  *
  * A name that fits is centred in the space before the chevron, so a short one
- * ("Natively API", "GPT 5.4") doesn't sit against the left edge with a gap
+ * ("MocoCue API", "GPT 5.4") doesn't sit against the left edge with a gap
  * after it; "Gemini 3.8 Flash" nearly fills that space, so it barely moves.
  * A cut name that is still too wide (the Groq GPT-OSS ones) stays left-aligned
  * and fades out at the edge instead of being sliced mid-letter.

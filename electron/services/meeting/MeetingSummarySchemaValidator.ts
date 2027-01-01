@@ -81,10 +81,10 @@ export class MeetingSummarySchemaValidator {
 
 // Exact names only. The normalizer labels the assistant's reply "Assistant"
 // and a typed line "Me (typed)"; a prefix match would also catch real people
-// and teams ("Ai Tanaka", "AI team", "Natively team") and delete their
+// and teams ("Ai Tanaka", "AI team", "MocoCue AI team") and delete their
 // decisions and action items from any chunk that happened to hold a chat line.
-const ASSISTANT_SPEAKER_NAME_RE = /^(assistant|the assistant|ai assistant|(?:natively|mococue(?: ai)?))$/i;
-const CHAT_ONLY_PERSON_RE = /^(assistant|the assistant|ai assistant|(?:natively|mococue(?: ai)?)|me \(typed\))$/i;
+const ASSISTANT_SPEAKER_NAME_RE = /^(assistant|the assistant|ai assistant|(?:mococue|mococue(?: ai)?))$/i;
+const CHAT_ONLY_PERSON_RE = /^(assistant|the assistant|ai assistant|(?:mococue|mococue(?: ai)?)|me \(typed\))$/i;
 
 function citesOnlyTheAssistant(item: { evidence?: Array<{ speakerName?: string }> } | null | undefined): boolean {
   const evidence = Array.isArray(item?.evidence) ? item!.evidence! : [];

@@ -1,4 +1,4 @@
-// Why can't this install reach Natively? (2026-11-18, #759)
+// Why can't this install reach MocoCue AI? (2026-11-18, #759)
 //
 // A key is pasted and Pro never activates. The log says "fetch failed" and the
 // customer cannot tell us more, because nothing on their side can: a stale
@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { diagnoseConnection, classifyIssuer, TLS_CODES } from '../connectivityDiagnosis.ts';
 import { checkFunnelProps } from '../../../src/lib/funnel/funnelCatalog.mjs';
 
-const HOST = 'api.natively.software';
+const HOST = 'api.mococue-ai.vercel.app';
 const NOW = 1_800_000_000_000;
 
 /** A healthy world; each test breaks the parts it is about. */
@@ -173,7 +173,7 @@ describe('robustness', () => {
   test('nothing in the report or the message carries the host, a key or an address', async () => {
     const d = await diagnoseConnection(probes({ tls_merged: { ok: false, code: 'CERT_HAS_EXPIRED' } }), HOST, { reason: 'key_saved' });
     const text = JSON.stringify(d);
-    assert.doesNotMatch(text, /natively_sk_|api\.natively|\d+\.\d+\.\d+\.\d+/);
+    assert.doesNotMatch(text, /mococue_sk_|api\.mococue|\d+\.\d+\.\d+\.\d+/);
   });
 
   test('the message says what to do for each verdict', async () => {

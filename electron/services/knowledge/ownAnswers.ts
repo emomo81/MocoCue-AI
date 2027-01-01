@@ -2,7 +2,7 @@
 //
 // "Cue Cards" (2026-10-14): the questions only the user can answer.
 //
-// A 2.9.2 user reported that Natively wrote a good answer and then replaced it
+// A 2.9.2 user reported that MocoCue AI wrote a good answer and then replaced it
 // with "let me come back to you on that". The cause was structural: asked
 // "what is your biggest weakness?" with only a résumé loaded, an answer has to
 // name a weakness the résumé does not state, so one pass either invents it or
@@ -33,7 +33,7 @@ export interface OwnAnswerQuestion {
    */
   askedAs: string;
   /**
-   * Whether Natively may draft it from the résumé. False for what only the
+   * Whether MocoCue AI may draft it from the résumé. False for what only the
    * user can know (a number, a yes or no, a date): a draft there would be a
    * guess the user might say aloud as their own.
    */
@@ -76,14 +76,14 @@ export function cleanOwnAnswer(key: string, text: unknown): string {
 }
 
 export type OwnAnswerOrigin = 'user' | 'drafted';
-/** `origin`: 'drafted' when the user accepted Natively's draft without changing a word, 'user' otherwise. */
+/** `origin`: 'drafted' when the user accepted MocoCue AI's draft without changing a word, 'user' otherwise. */
 export interface OwnAnswerRow { key: string; text: string; status: OwnAnswerStatus; origin?: OwnAnswerOrigin; updatedAt?: string }
 export interface ServedOwnAnswer { key: string; label: string; askedAs: string; text: string; origin: OwnAnswerOrigin }
 
 /**
  * The answers a meeting may read: only what the user wrote or approved.
  *
- * A draft is Natively's own text about the user. Served as evidence it would be
+ * A draft is MocoCue AI's own text about the user. Served as evidence it would be
  * spoken in the first person as the user's own statement before they had read
  * it, which is the defect the résumé-based salary estimate had (see
  * v3ProfileSources, NO DERIVED PROFILE FACTS). A draft becomes evidence when the

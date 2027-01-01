@@ -5,7 +5,7 @@ import {
     animationTime, cameraAt, cellTimes, churnClock, easeOut, hash, prog, smoothstep,
 } from './splashTimeline';
 
-// The Natively mark: brand/natively-mark-*.svg, the same path as NativelyLogoMark.tsx.
+// The MocoCue AI mark: brand/mococue-mark-*.svg, the same path as MocoCueLogoMark.tsx.
 const MARK_D = 'M120 190 Q120 106 204 106 H820 Q904 106 904 190 V694 Q904 778 820 778 H428 L232 918 V778 H204 Q120 778 120 694 Z M274 610 H358 V403.4 L482.3 527.7 A42 42 0 0 0 541.7 527.7 L666 403.4 V610 H750 V302 A42 42 0 0 0 678.3 272.3 L512 438.6 L345.7 272.3 A42 42 0 0 0 274 302 Z';
 const MARK_ORIGIN = 106, MARK_BOX = 812;
 const MARK_PX = 96;

@@ -1,5 +1,5 @@
 /**
- * The meetings the user is in right now, as far as Natively can see: each
+ * The meetings the user is in right now, as far as MocoCue AI can see: each
  * source (a browser's Companion extension, and in phase 2 the meeting apps'
  * own windows) reports its whole current list, and this keeps the union.
  *

@@ -1,7 +1,7 @@
 {
   "id": "SALES-S",
   "category": "sales",
-  "natively_mode": "sales",
+  "mococue_mode": "sales",
   "length_bucket": "short",
   "speakers": [
     {"label": "S0", "shown_to_model_as": "Me", "name": "Daniel Okafor", "role": "Account Executive", "org": "Lumenstack"},

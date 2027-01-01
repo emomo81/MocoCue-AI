@@ -21,8 +21,8 @@ const withStack = (message, frames, extra = {}) => {
   e.stack = `Error: ${message}\n${frames.map(f => `    at ${f}`).join('\n')}`;
   return e;
 };
-const MAC_LIB = '/Applications/Natively.app/Contents/Resources/app.asar.unpacked/node_modules/@huggingface/transformers/dist/transformers.node.cjs';
-const WIN_LIB = 'C:\\Users\\Missing Link\\AppData\\Local\\Programs\\Natively\\resources\\app.asar.unpacked\\node_modules\\onnxruntime-node\\dist\\backend.js';
+const MAC_LIB = '/Applications/MocoCue AI.app/Contents/Resources/app.asar.unpacked/node_modules/@huggingface/transformers/dist/transformers.node.cjs';
+const WIN_LIB = 'C:\\Users\\Missing Link\\AppData\\Local\\Programs\\MocoCue AI\\resources\\app.asar.unpacked\\node_modules\\onnxruntime-node\\dist\\backend.js';
 
 describe('classifyWorkerFailure: the stack never decides the reason', () => {
   test('out of memory thrown inside transformers.js (macOS path) is memory-pressure, recoverable', () => {
@@ -40,7 +40,7 @@ describe('classifyWorkerFailure: the stack never decides the reason', () => {
   });
 
   test('an unknown error installed under a folder named "timeout" stays unknown', () => {
-    const out = classifyWorkerFailure(withStack('something else went wrong', ['load (/Users/me/natively-fix-timeouts/dist-electron/worker.js:1:1)']));
+    const out = classifyWorkerFailure(withStack('something else went wrong', ['load (/Users/me/mococue-fix-timeouts/dist-electron/worker.js:1:1)']));
     assert.equal(out.reason, 'unknown');
   });
 
@@ -52,12 +52,12 @@ describe('classifyWorkerFailure: the stack never decides the reason', () => {
   test('the real failures are still recognised from their message or code', () => {
     const cases = [
       [new Error("Cannot find package 'onnxruntime-common' imported from /app/x.js"), 'module-missing'],
-      [new Error('\\\\?\\C:\\Natively\\resources\\onnxruntime_binding.node is not a valid Win32 application.'), 'native-addon-missing'],
-      [new Error('dlopen(/Applications/Natively.app/x/onnxruntime_binding.node, 0x0001): tried: ... (no such file)'), 'native-addon-missing'],
+      [new Error('\\\\?\\C:\\MocoCue AI\\resources\\onnxruntime_binding.node is not a valid Win32 application.'), 'native-addon-missing'],
+      [new Error('dlopen(/Applications/MocoCue AI.app/x/onnxruntime_binding.node, 0x0001): tried: ... (no such file)'), 'native-addon-missing'],
       [Object.assign(new Error('The specified module could not be found.'), { code: 'ERR_DLOPEN_FAILED' }), 'native-addon-missing'],
       [Object.assign(new Error("ENOENT: no such file or directory, open 'tokenizer.json'"), { code: 'ENOENT' }), 'model-missing'],
       [new Error("Load model from /Users/me/models/router/model_quantized.onnx failed:Load model /Users/me/models/router/model_quantized.onnx failed. File doesn't exist"), 'model-missing'],
-      [new Error('Load model from C:\\Natively\\models\\model.onnx failed:Protobuf parsing failed.'), 'model-missing'],
+      [new Error('Load model from C:\\MocoCue AI\\models\\model.onnx failed:Protobuf parsing failed.'), 'model-missing'],
       ['Worker exited: timed out', 'init-timeout'],
     ];
     for (const [error, reason] of cases) assert.equal(classifyWorkerFailure(error).reason, reason, String(error.message ?? error));

@@ -2,8 +2,8 @@
 //
 // A working miniature of the in-meeting overlay for the first-launch shortcut
 // tour. It is drawn with the overlay's own parts — the real TopPill, the same
-// class names and getOverlayAppearance() styles as NativelyInterface — and it
-// reacts the way the real one does (traced from NativelyInterface.tsx):
+// class names and getOverlayAppearance() styles as MocoCueInterface — and it
+// reacts the way the real one does (traced from MocoCueInterface.tsx):
 //
 //   toggle   The pill and the panel fade out together: 220ms ease-in to
 //            opacity 0, y 6, scale 0.98; back in over 340ms ease-out.
@@ -46,7 +46,7 @@ const DEMO_CHAT_HEIGHT = 216;
 // off the top fades out over the first 18px instead of being cut flat. At rest it
 // only touches the 16px of padding.
 const CHAT_TOP_FADE = 'linear-gradient(to bottom, transparent 0, #000 18px)';
-// The managed route, as the real overlay names it (NativelyInterface). A demo shows
+// The managed route, as the real overlay names it (MocoCueInterface). A demo shows
 // the product's own name, not whatever model this install happens to have picked.
 const DEMO_MODEL_LABEL = 'MocoCue AI API';
 
@@ -215,7 +215,7 @@ export const DemoOverlay: React.FC<Props> = ({ isLight, hidden, answerKey, shotK
           ) : (
             <div key={msg.id} className="w-full ai-response-card my-2.5 min-h-[24px] text-[14px] leading-relaxed overlay-text-primary">
               {msg.shown === 0 ? (
-                <span className="natively-thinking-label text-[13px]">{tr('Thinking')}</span>
+                <span className="mococue-thinking-label text-[13px]">{tr('Thinking')}</span>
               ) : (
                 answerWords[msg.k].words.slice(0, msg.shown).map((w, i) => (
                   <React.Fragment key={i}>{i > 0 && answerWords[msg.k].sep}<span className="reveal-word-in">{w}</span></React.Fragment>

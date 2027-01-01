@@ -3,7 +3,7 @@
  * of the public repository). The Modes Manager itself lives in premium/, so
  * this shows the same paywall layout as the official app's Modes gate, but a
  * license or plan cannot unlock it here: it points to the official build on
- * heynatively.com instead of the plans page.
+ * mococue-ai.vercel.app instead of the plans page.
  *
  * Styles and grid sizing are the Profile Intelligence gate's (same product
  * language, one source of truth).

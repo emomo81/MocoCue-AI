@@ -467,7 +467,7 @@ export function isFabricatedTranscriptOnly(text: string): boolean {
 /**
  * A **mark pair that faces the wrong way: the first mark closes a word and the second opens one ("two-week** cycle is
  * the **typical rhythm"). Markdown renders neither as bold, so both showed as literal asterisks (live, What to Answer
- * on the Natively API, 2026-11-21: 1 of 512 answers). Marks are paired in order, as markdown pairs them; only a pair of
+ * on the MocoCue API, 2026-11-21: 1 of 512 answers). Marks are paired in order, as markdown pairs them; only a pair of
  * exactly that shape on one line loses its marks. Inline code, "2**8" and "a ** b" are left alone.
  */
 export function dropInvertedBoldPairs(text: string): string {

@@ -8,7 +8,7 @@
 // the system, the body sent to the server, and the events in the queue file.
 //
 // Nothing reaches a real server: fetch is a stub, and the funnel is pointed at
-// a dev endpoint (NATIVELY_FUNNEL_ENDPOINT) that is never dispatched to. That
+// a dev endpoint (MOCOCUE_FUNNEL_ENDPOINT) that is never dispatched to. That
 // variable is also what turns the funnel on in an unpackaged build.
 //
 // No platform branch is under test: the handlers read no process.platform for
@@ -57,14 +57,14 @@ const settle = () => new Promise((r) => setTimeout(r, 2100));
 describe('funnel telemetry through the real IPC handlers', { skip: HAVE_BUILD ? false : 'run `npm run build:electron` first' }, () => {
   before(() => {
     userData = fs.mkdtempSync(path.join(os.tmpdir(), 'funnel-ipc-'));
-    process.env.NATIVELY_FUNNEL_ENDPOINT = 'http://127.0.0.1:9/never-dispatched';
-    delete process.env.NATIVELY_FUNNEL_ENABLED;
+    process.env.MOCOCUE_FUNNEL_ENDPOINT = 'http://127.0.0.1:9/never-dispatched';
+    delete process.env.MOCOCUE_FUNNEL_ENABLED;
     const win = { isDestroyed: () => false, webContents: { send: (...args) => windowMessages.push(args) } };
     const noop = () => {};
     const fakeElectron = {
       app: {
         getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-        getVersion: () => '9.9.9-test', getName: () => 'natively',
+        getVersion: () => '9.9.9-test', getName: () => 'mococue',
         on: noop, once: noop, off: noop, removeAllListeners: noop,
         whenReady: () => Promise.resolve(), isReady: () => true,
       },
@@ -104,7 +104,7 @@ describe('funnel telemetry through the real IPC handlers', { skip: HAVE_BUILD ? 
 
     const mod = require(COMPILED);
     const appState = {
-      processingHelper: { getLLMHelper: () => ({ setModel() {}, setNativelyKey() {} }) },
+      processingHelper: { getLLMHelper: () => ({ setModel() {}, setMocoCueKey() {} }) },
       sendModelChanged() {},
       reconfigureSttProvider: async () => {},
       getKnowledgeOrchestrator: () => null,
@@ -118,12 +118,12 @@ describe('funnel telemetry through the real IPC handlers', { skip: HAVE_BUILD ? 
     }
   });
 
-  // A tagged checkout link goes to Dodo by way of heynatively.com/checkout,
+  // A tagged checkout link goes to Dodo by way of mococue-ai.vercel.app/checkout,
   // which adds the affiliate referral (checkoutLinks.mjs viaWebsiteCheckout).
   // Returns the Dodo link it carries.
   const dodoLink = (openedUrl) => {
     const hop = new URL(openedUrl);
-    assert.equal(hop.origin + hop.pathname, 'https://heynatively.com/checkout');
+    assert.equal(hop.origin + hop.pathname, 'https://mococue-ai.vercel.app/checkout');
     const to = new URL(hop.searchParams.get('to'));
     assert.equal(to.origin + to.pathname, PRO_LINK);
     return to;
@@ -160,7 +160,7 @@ describe('funnel telemetry through the real IPC handlers', { skip: HAVE_BUILD ? 
   });
 
   test('every other link is opened exactly as given and records nothing', async () => {
-    for (const url of ['https://natively.software/pricing', 'https://customer.dodopayments.com/']) {
+    for (const url of ['https://mococue-ai.vercel.app/pricing', 'https://customer.dodopayments.com/']) {
       const { result, events } = await during(() => call('open-external', url, { surface: 'trial_card' }));
       assert.deepEqual(result, { ok: true });
       assert.equal(opened.at(-1), url);
@@ -250,7 +250,7 @@ describe('funnel telemetry through the real IPC handlers', { skip: HAVE_BUILD ? 
     trialStart = async () => ({
       ok: true, status: 200,
       json: async () => ({
-        ok: true, trial_token: 'natively_trial_TEST', already_used: false, expired: false,
+        ok: true, trial_token: 'mococue_trial_TEST', already_used: false, expired: false,
         started_at: new Date(now).toISOString(), expires_at: new Date(now + 1_800_000).toISOString(),
         usage: { ai: 0, stt_seconds: 0, search: 0 }, limits: {},
       }),
@@ -268,7 +268,7 @@ describe('funnel telemetry through the real IPC handlers', { skip: HAVE_BUILD ? 
 
   test('every event carries the device id; no event carries a key or a token', () => {
     const text = fs.readFileSync(path.join(userData, 'funnel_queue.json'), 'utf8');
-    for (const secret of ['natively_trial_TEST', '__trial__', 'natively_sk_']) {
+    for (const secret of ['mococue_trial_TEST', '__trial__', 'mococue_sk_']) {
       assert.ok(!text.includes(secret), `${secret} must not be in the funnel queue: credentials go in headers, at send time`);
     }
     const allowed = new Set(['event_id', 'event_type', 'client_event_ts', 'install_id', 'device_id', 'app_session_id', 'app_version', 'platform', 'entitlement', 'props']);
@@ -312,7 +312,7 @@ describe('funnel telemetry through the real IPC handlers', { skip: HAVE_BUILD ? 
     assert.deepEqual(again.result, { ok: true, result: 'duplicate' });
     assert.equal(again.events.length, 0);
     // The renderer cannot say whose AI it was: what it sends for `ai` is replaced.
-    const other = await during(() => call('funnel:track', 'answer_failed', { cause: 'credits', ai: first.events[0].props.ai === 'natively' ? 'own' : 'natively', in_meeting: true }));
+    const other = await during(() => call('funnel:track', 'answer_failed', { cause: 'credits', ai: first.events[0].props.ai === 'mococue' ? 'own' : 'mococue', in_meeting: true }));
     assert.equal(other.events.length, 1);
     assert.equal(other.events[0].props.ai, first.events[0].props.ai);
     assert.equal(other.events[0].props.in_meeting, false);
@@ -405,7 +405,7 @@ describe('who the funnel says this is (ipcHandlers.ts)', () => {
 
   test('the trial sentinel is never handed over as a key', () => {
     assert.ok(start > 0);
-    assert.match(resolver, /apiKey: nativelyKey && nativelyKey !== TRIAL_SENTINEL_KEY \? nativelyKey : undefined,/);
+    assert.match(resolver, /apiKey: mocoCueKey && mocoCueKey !== TRIAL_SENTINEL_KEY \? mocoCueKey : undefined,/);
   });
 
   test('"unavailable" is the absence of a device id, not a device id', () => {

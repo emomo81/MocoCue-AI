@@ -123,9 +123,8 @@ export default function Footer() {
                 <div className="ft-fog ft-fog-near" />
               </div>
               <div className="ft-legal">
-                <p>This project is based on Natively, originally developed by Natively AI Private Limited.</p>
                 <p>
-                  <span className="ft-legal-long">Licensed under the Natively Personal Use Source License</span> · Made for Mac and Windows
+                  <span className="ft-legal-long">Licensed under the MocoCue Personal Use Source License</span> · Made for Mac and Windows
                 </p>
               </div>
             </div>

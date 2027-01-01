@@ -255,7 +255,7 @@ export const CalendarSettings: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [entered, events]);
 
-  // A running meeting hides Start Natively (the Launcher's button does the same
+  // A running meeting hides Start MocoCue AI (the Launcher's button does the same
   // check); asked again on every 30s tick.
   const [meetingActive, setMeetingActive] = useState(false);
   useEffect(() => {
@@ -791,14 +791,14 @@ export const CalendarSettings: React.FC = () => {
                               {detail && <span className="cp-row-detail"> · {detail}</span>}
                             </span>
                             <span className="cp-row-side">
-                              {/* At 15 min the countdown hands over to Start Natively: one
+                              {/* At 15 min the countdown hands over to Start MocoCue AI: one
                                   slot, so the handover is a swap, not a snap. */}
                               <Presence kind="control" id={startable ? 'start' : soon ? 'soon' : null}>
                                 {startable ? (
                                   <button
                                     type="button"
                                     className="cp-pill cp-pill--sm cp-pill--start"
-                                    onClick={() => window.dispatchEvent(new CustomEvent('natively:start-meeting-for-event', { detail: { title: ev.title, calendarEventId: ev.id } }))}
+                                    onClick={() => window.dispatchEvent(new CustomEvent('mococue:start-meeting-for-event', { detail: { title: ev.title, calendarEventId: ev.id } }))}
                                     aria-label={`${t('Start MocoCue AI for')} ${ev.title}`}
                                   >
                                     {t('Start MocoCue AI')}

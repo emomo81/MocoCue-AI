@@ -175,8 +175,8 @@ describe('a heard question about the user\'s side is answered for it, not asked 
 
 describe('the claim verifier in the interview modes runs only without documents (issue #777, owner 2026-11-21)', async () => {
   const cv = await import('../../../dist-electron/electron/llm/claimVerifier.js');
-  const saved = { i: process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW, d: process.env.NATIVELY_CLAIM_VERIFIER_NO_DOCS };
-  delete process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW; delete process.env.NATIVELY_CLAIM_VERIFIER_NO_DOCS;
+  const saved = { i: process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW, d: process.env.MOCOCUE_CLAIM_VERIFIER_NO_DOCS };
+  delete process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW; delete process.env.MOCOCUE_CLAIM_VERIFIER_NO_DOCS;
 
   test('Looking for work: spoken with no document runs; with a document, or typed, it stays off', () => {
     const base = { modeId: 'looking-for-work', question: 'Who do you report to at the moment?', draft: 'I report to my engineering lead.' };
@@ -273,7 +273,7 @@ describe('the claim verifier in the interview modes runs only without documents 
     assert.match(p, /Nothing about the speaker's own setup is loaded/);
     assert.match(p, /change only that phrase into its typical, hedged form/);
     // #792 live run: "from our dashboards" names no tool, so it slipped through (2/10 removed on the
-    // Natively API); naming a kept system or record as [self] removed it 9/10.
+    // MocoCue API); naming a kept system or record as [self] removed it 9/10.
     assert.match(p, /a system or record they keep \("our dashboards", "our CRM"/);
     assert.doesNotMatch(p, /candidate|interviewer/);
     assert.doesNotMatch(cv.claimVerifierSystemPrompt('general', 'spoken', { noDocuments: false }), /typical, hedged form/);
@@ -288,8 +288,8 @@ describe('the claim verifier in the interview modes runs only without documents 
   });
 
   test('restore env', () => {
-    if (saved.i !== undefined) process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW = saved.i;
-    if (saved.d !== undefined) process.env.NATIVELY_CLAIM_VERIFIER_NO_DOCS = saved.d;
+    if (saved.i !== undefined) process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW = saved.i;
+    if (saved.d !== undefined) process.env.MOCOCUE_CLAIM_VERIFIER_NO_DOCS = saved.d;
   });
 });
 

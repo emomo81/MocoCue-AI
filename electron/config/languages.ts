@@ -176,13 +176,13 @@ export const PARAKEET_ONLY_LANGUAGE_KEYS: ReadonlySet<string> = new Set([
  * by provider id. Soniox lists 60 languages on GET /v1/models (stt-rt-v6,
  * checked 2026-11-15); Nepali and Maltese are not among them, and a pinned
  * `ne` is answered with 400 "Invalid language hint", which ends the session.
- * The Natively API relay starts every session on Soniox and turns a refused
+ * The MocoCue API relay starts every session on Soniox and turns a refused
  * pin into auto-detect, which has no Nepali either, so it is held back there
  * too until the relay sends these languages to a provider that has them.
  */
 const PROVIDER_UNSUPPORTED_ISO639: Readonly<Record<string, ReadonlySet<string>>> = {
     soniox: new Set(['ne', 'mt']),
-    natively: new Set(['ne', 'mt']),
+    mococue: new Set(['ne', 'mt']),
 };
 
 /** True when `providerId` is known to refuse the recognition language `key`. */

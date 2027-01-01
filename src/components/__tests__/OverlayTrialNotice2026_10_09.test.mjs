@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
-const overlay = read('src/components/NativelyInterface.tsx');
+const overlay = read('src/components/MocoCueInterface.tsx');
 const notice = read('src/components/overlay/TrialNotice.tsx');
 const hook = read('src/components/overlay/useOverlayTrial.ts');
 const main = read('electron/main.ts');
@@ -216,7 +216,7 @@ test('motion, third pass: the close is seen, the button keeps its width, the tit
   assert.ok(swap.includes('overlap?: boolean;'));
   assert.ok(swap.includes('className="t-text-swap-leaving"'));
   assert.equal((banner.match(/<SwapText overlap swapKey=/g) || []).length, 2, 'the title and the message');
-  for (const file of ['src/components/NativelyInterface.tsx', 'src/components/overlay/PageContextChip.tsx', 'src/components/overlay/TrialNotice.tsx']) {
+  for (const file of ['src/components/MocoCueInterface.tsx', 'src/components/overlay/PageContextChip.tsx', 'src/components/overlay/TrialNotice.tsx']) {
     assert.ok(!/<SwapText overlap/.test(read(file)), `${file} keeps the sequential swap`);
   }
   const leaving = [...css.matchAll(/@starting-style\s*\{\s*([^{]+)\{([^}]*)\}/g)].find((m) => m[1].trim() === '.t-text-swap-leaving');
@@ -258,7 +258,7 @@ test('second review: the fallback goes once the meeting has AI another way', () 
   // key mid-meeting kept the banner, and its Start button would have moved them
   // off the key they had just saved.
   assert.ok(hook.includes('api?.onCredentialsChanged?.('));
-  assert.match(hook, /if \(c\?\.hasOwnAiKey \|\| c\?\.hasNativelyKey\) \{ f\.startFailed = null; update\(\); \}/);
+  assert.match(hook, /if \(c\?\.hasOwnAiKey \|\| c\?\.hasMocoCueKey\) \{ f\.startFailed = null; update\(\); \}/);
   assert.match(hook, /api\?\.onSttConfigChanged\?\.\(\(data\) => \{\s*let changed = false;\s*if \(data\?\.configured && f\.startFailed\) \{ f\.startFailed = null; changed = true; \}/);
 });
 
@@ -288,7 +288,7 @@ test('review fix: a line that changes twice in one update still comes into view'
 });
 
 test('Settings words every refusal and remembers none of them against the device', () => {
-  const settings = read('src/components/settings/NativelyApiSettings.tsx');
+  const settings = read('src/components/settings/MocoCueApiSettings.tsx');
   assert.ok(settings.includes('setTrialError(trialRefusal(res?.error).message);'));
   // The network's cap and the hourly limit used to be recorded as a used trial.
   assert.ok(!/res\?\.error === 'trial_ip_limit' \|\| res\?\.error === 'trial_start_rate_limited'/.test(settings));

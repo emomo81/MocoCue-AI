@@ -1,6 +1,6 @@
 /**
  * The Electron side of "Snapshot shared screens" (ScreenShareContext.ts):
- * a picture of the meeting window through Natively's screenshot path
+ * a picture of the meeting window through MocoCue AI's screenshot path
  * (ScreenshotHelper.captureWindowThumbnail, same permission gate as every
  * screenshot), reduced to a brightness grid for the change check, and written
  * to disk only when it is kept. Pictures live in userData/screen-share-frames

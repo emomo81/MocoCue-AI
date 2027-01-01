@@ -6,7 +6,7 @@
 //     (STREAMING_MATH_EXTENSIONS: the same $…$ / $$…$$ / \[…\] and currency rules)
 //   - GFM tables, strikethrough, task lists, nested lists (marked defaults)
 //   - the overlay's [[GIST]] split (src/lib/displayMarkup.ts), streaming-aware
-// KaTeX output carries MathML, which phones render natively; the page hides
+// KaTeX output carries MathML, which phones render mococue; the page hides
 // KaTeX's HTML half, which would need KaTeX's CSS and fonts.
 //
 // Safe by construction, because the phone has no DOMPurify: raw HTML in a
@@ -146,7 +146,7 @@ function notesHtml(lines: string[]): string {
 }
 
 /**
- * A chart (`natively-chart`) or a notation diagram (`natively-diagram`) as the
+ * A chart (`mococue-chart`) or a notation diagram (`mococue-diagram`) as the
  * phone shows it. Charts and Chen ER are drawn right here — the adapters are
  * pure, so the main process needs no window for them. An automaton compiles to
  * Mermaid source this app wrote, which goes to the same broker as a model's
@@ -158,7 +158,7 @@ function visualHtml(kind: 'chart' | 'notation', text: string, info: string): str
   if (!provider || !provider.enabled()) return null;
   if (/\bsource\b/i.test(info.replace(/^\s*\S+/, ''))) return null;
   const source = normSource(text);
-  const tag = kind === 'chart' ? 'natively-chart' : 'natively-diagram';
+  const tag = kind === 'chart' ? 'mococue-chart' : 'mococue-diagram';
   const summary = kind === 'chart' ? 'Data' : 'Details';
   const sourceBlock = codeBlockHtml(tag, text);
   if (completeDiagramSources?.has(source) !== true) {
@@ -257,8 +257,8 @@ const phoneMarked = new Marked({
         const diagram = diagramHtml(text, info);
         // '' is an answer too: a placeholder-only diagram shows nothing at all.
         if (diagram !== null) return diagram;
-      } else if (language === 'natively-chart' || language === 'natively-diagram') {
-        const visual = visualHtml(language === 'natively-chart' ? 'chart' : 'notation', text, info);
+      } else if (language === 'mococue-chart' || language === 'mococue-diagram') {
+        const visual = visualHtml(language === 'mococue-chart' ? 'chart' : 'notation', text, info);
         if (visual) return visual;
       }
       return codeBlockHtml(language, text);

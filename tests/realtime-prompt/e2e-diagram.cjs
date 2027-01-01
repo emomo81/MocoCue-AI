@@ -28,11 +28,11 @@ const os = require('node:os');
 
 const root = path.resolve(__dirname, '..', '..');
 const V3 = (process.argv.find((a) => a.startsWith('--v3=')) || '--v3=1').slice(5);
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-e2e-diagram-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
-process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = V3;
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
-delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-e2e-diagram-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
+process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = V3;
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
+delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
 const d = (p) => path.join(root, 'dist-electron/electron', p);
 
 const realLog = console.log.bind(console);
@@ -324,7 +324,7 @@ const OLD_TEMPLATE = /Clarify Requirements:|High-Level Design:|Core Components:/
 
   // ── D15 ───────────────────────────────────────────────────────────────
   out('\nD15 Feature switch OFF restores ordinary answers');
-  process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS = '0';
+  process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS = '0';
   let c15 = makeEngine([DESIGN_ANSWER]);
   r = await ask(c15, 'Design a notification service with retries.');
   check('D15', 'no diagram contract anywhere', contracts(r.sent) === 0, `count=${contracts(r.sent)}`);
@@ -336,21 +336,21 @@ const OLD_TEMPLATE = /Clarify Requirements:|High-Level Design:|Core Components:/
   const engine15 = new IntelligenceEngine(makeHelper([SHORT_NO_DIAGRAM], cap15), c15.session);
   const refinedOff = await engine15.runFollowUp('shorten');
   check('D15', 'and a refinement is not corrected when the feature is off', !String(refinedOff).includes('```mermaid') && !/reproduce the mermaid block/i.test(cap15[0]?.system || ''), String(refinedOff).slice(0, 120));
-  delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
+  delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
 
   // ── D16 ───────────────────────────────────────────────────────────────
   out('\nD16 Zero / two reference examples (evaluation knob)');
-  process.env.NATIVELY_DIAGRAM_EXAMPLES = '0';
+  process.env.MOCOCUE_DIAGRAM_EXAMPLES = '0';
   let c16 = makeEngine([DESIGN_ANSWER]);
   r = await ask(c16, 'Design a URL shortener.');
   const zeroLen = r.sent.system.length;
-  check('D16', 'NATIVELY_DIAGRAM_EXAMPLES=0 → contract without examples', contracts(r.sent) === 1 && !/DIAGRAM REFERENCE/.test(r.sent.system), 'examples present');
-  process.env.NATIVELY_DIAGRAM_EXAMPLES = '2';
+  check('D16', 'MOCOCUE_DIAGRAM_EXAMPLES=0 → contract without examples', contracts(r.sent) === 1 && !/DIAGRAM REFERENCE/.test(r.sent.system), 'examples present');
+  process.env.MOCOCUE_DIAGRAM_EXAMPLES = '2';
   c16 = makeEngine([DESIGN_ANSWER]);
   r = await ask(c16, 'Design a URL shortener.');
   const twoLen = r.sent.system.length;
-  check('D16', 'NATIVELY_DIAGRAM_EXAMPLES=2 → two examples', /Reference 1/.test(r.sent.system) && /Reference 2/.test(r.sent.system), 'not two');
-  delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+  check('D16', 'MOCOCUE_DIAGRAM_EXAMPLES=2 → two examples', /Reference 1/.test(r.sent.system) && /Reference 2/.test(r.sent.system), 'not two');
+  delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
   c16 = makeEngine([DESIGN_ANSWER]);
   r = await ask(c16, 'Design a URL shortener.');
   const oneLen = r.sent.system.length;

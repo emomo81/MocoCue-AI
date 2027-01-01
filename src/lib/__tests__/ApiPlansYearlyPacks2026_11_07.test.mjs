@@ -19,7 +19,7 @@ const read = (rel) => readFileSync(resolve(__dirname, '..', '..', rel), 'utf8');
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 const urls = read('config/urls.ts');
-const settings = read('components/settings/NativelyApiSettings.tsx');
+const settings = read('components/settings/MocoCueApiSettings.tsx');
 const settingsCode = stripComments(settings);
 
 test('yearly is ten months of the monthly price on every tier', () => {
@@ -110,7 +110,7 @@ test('the six new checkout links live in CHECKOUT_URLS under their own names', (
 });
 
 test('License & Usage no longer renders the pricing cards; PLANS stays only for the retained UnlockProPlans island', () => {
-  assert.doesNotMatch(settingsCode, /pdt_0N/, 'no Dodo product id is hardcoded in NativelyApiSettings');
+  assert.doesNotMatch(settingsCode, /pdt_0N/, 'no Dodo product id is hardcoded in MocoCueApiSettings');
   assert.ok(settingsCode.includes('export const PLANS ='), 'compatibility catalogue export remains');
   assert.doesNotMatch(settingsCode, /BillingCycleSwitch|PlansCard|PlanRail|ProPacks|RollingPrice|plansVisit|choosePlansView|checkoutUrl/);
 });
@@ -133,7 +133,7 @@ test('a pack key shows its time left and use-by date, never a monthly reset', ()
 
 test('the managed speech-to-text option is named for the API plan, not the Pro licence', () => {
   const stt = read('config/stt.constants.ts');
-  const block = stt.slice(stt.indexOf('natively: {'));
-  assert.match(block, /name: '(?:MocoCue AI|Natively) API',/);
-  assert.doesNotMatch(stt, /(?:MocoCue AI|Natively) Pro \(Managed\)/);
+  const block = stt.slice(stt.indexOf('mococue: {'));
+  assert.match(block, /name: '(?:MocoCue AI|MocoCue AI) API',/);
+  assert.doesNotMatch(stt, /(?:MocoCue AI|MocoCue AI) Pro \(Managed\)/);
 });

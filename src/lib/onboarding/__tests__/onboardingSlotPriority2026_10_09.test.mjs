@@ -1,5 +1,5 @@
-// One onboarding card per launch, and `order` decides which: Natively Plans
-// (anyone not on a plan) comes first, then the Natively API offer (for someone
+// One onboarding card per launch, and `order` decides which: MocoCue AI Plans
+// (anyone not on a plan) comes first, then the MocoCue API offer (for someone
 // with no AI whose trial is used), then the browser extension. That only holds
 // if none of them can become ready before the one ahead of it.
 // The extension used to wait 5 s on Home against 6 s for the offers above it,
@@ -110,7 +110,7 @@ function launch(t, user = {}) {
 }
 
 const active = (orchestrator) => orchestrator.getSnapshot().activeToasterId;
-// The Natively Plans pricing card is gone: the id is an invisible guide gate,
+// The MocoCue AI Plans pricing card is gone: the id is an invisible guide gate,
 // and the browser extension is the remaining onboarding card in the slot race.
 // No AI of their own, and the free trial behind them.
 const TRIAL_USED = { trialClaimed: true };
@@ -178,7 +178,7 @@ for (const [who, user] of [
   ['no keys, the trial still ahead of them', {}],
   ['a trial running', { hasTrialToken: true, trialClaimed: true }],
   ['own AI key', { hasOwnAiKey: true }],
-  ['MocoCue AI key', { hasNativelyKey: true }],
+  ['MocoCue AI key', { hasMocoCueKey: true }],
   ['Premium', { isPremium: true }],
   ['a Max subscriber', { planTier: 'max' }],
   ['an Ultra subscriber', { planTier: 'ultra' }],

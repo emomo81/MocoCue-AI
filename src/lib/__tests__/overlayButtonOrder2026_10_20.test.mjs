@@ -78,7 +78,7 @@ test('every button has a glyph and label, and the main-process allowlist matches
 });
 
 test('the overlay draws only the row, each button wired to its own handler', () => {
-  const overlay = read('src/components/NativelyInterface.tsx');
+  const overlay = read('src/components/MocoCueInterface.tsx');
   assert.match(overlay, /const overlayRow = overlayRowOf\(overlayButtonOrder\);/);
   assert.match(overlay, /\{overlayRow\.map\(chip\)\}/);
   assert.match(overlay, /\{overlayRow\.map\(measureChip\)\}/);

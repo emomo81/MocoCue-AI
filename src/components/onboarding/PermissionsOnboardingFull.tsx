@@ -11,11 +11,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, Monitor, Mic, Lightbulb, Check, AlertCircle, ArrowRight, Lock } from 'lucide-react';
-import { NativelyLogoMark } from '../NativelyLogoMark';
-import nativelyIcon from '../../../assets/icon.png';
+import { MocoCueLogoMark } from '../MocoCueLogoMark';
+import mocoCueIcon from '../../../assets/icon.png';
 import { classifyMicStatus } from '../../lib/micPermissionPolicy.mjs';
 
-const STORAGE_KEY  = 'natively_perms_shown_v1';
+const STORAGE_KEY  = 'mococue_perms_shown_v1';
 
 interface Props {
   isOpen:    boolean;
@@ -566,7 +566,7 @@ export const PermissionsOnboardingFull: React.FC<Props> = ({ isOpen, onDismiss }
               gap: '16px',
             }}>
               <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-                {/* Natively App Icon with camera well */}
+                {/* MocoCue AI App Icon with camera well */}
                 <div style={{
                   width: '42px',
                   height: '42px',
@@ -574,7 +574,7 @@ export const PermissionsOnboardingFull: React.FC<Props> = ({ isOpen, onDismiss }
                   flexShrink: 0,
                 }}>
                   <img
-                    src={nativelyIcon}
+                    src={mocoCueIcon}
                     alt="MocoCue AI Icon"
                     style={{
                       width: '42px',
@@ -728,10 +728,10 @@ export const PermissionsOnboardingFull: React.FC<Props> = ({ isOpen, onDismiss }
                   </div>
                 </div>
 
-                {/* App Row 3: Natively (Active!) */}
+                {/* App Row 3: MocoCue AI (Active!) */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <img
-                    src={nativelyIcon}
+                    src={mocoCueIcon}
                     alt="MocoCue AI"
                     style={{
                       width: '22px',

@@ -367,8 +367,8 @@ export class EvidenceResolver {
   ): EvidenceResolutionResult | null {
     const { question, sourceContract, requestedProperty, turnId } = request;
     const classification = this.deps.classifyQuestion(question);
-    const h4StageTrace = process.env.NATIVELY_E2E === '1'
-      && process.env.NATIVELY_H4_STAGE_TRACE === '1';
+    const h4StageTrace = process.env.MOCOCUE_E2E === '1'
+      && process.env.MOCOCUE_H4_STAGE_TRACE === '1';
     const markH4OkfStage = (stage: string, details: Record<string, unknown> = {}) => {
       if (h4StageTrace) console.log('[TRACE:H4-OKF]', JSON.stringify({ stage, ...details }));
     };
@@ -524,8 +524,8 @@ export class EvidenceResolver {
     const { question, turnId, requestedProperty, transcript, followUpReferentHint, relaxed } = request;
 
     let result: Awaited<ReturnType<HybridRetrieverLike['retrieveHybrid']>>;
-    const h4StageTrace = process.env.NATIVELY_E2E === '1'
-      && process.env.NATIVELY_H4_STAGE_TRACE === '1';
+    const h4StageTrace = process.env.MOCOCUE_E2E === '1'
+      && process.env.MOCOCUE_H4_STAGE_TRACE === '1';
     const h4StartedAt = Date.now();
     const markH4ResolverStage = (stage: string, details: Record<string, unknown> = {}) => {
       if (h4StageTrace) console.log('[TRACE:H4-RESOLVER]', JSON.stringify({ stage, atMs: Date.now() - h4StartedAt, ...details }));

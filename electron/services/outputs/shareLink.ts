@@ -1,6 +1,6 @@
-// Share as link: the notes as a public page on heynatively.com. The app sends
+// Share as link: the notes as a public page on mococue-ai.vercel.app. The app sends
 // the same document "Share as file" renders, with people's names only (never an
-// email address), to natively-api (POST /v1/share) and keeps what comes back:
+// email address), to mococue-api (POST /v1/share) and keeps what comes back:
 // the link and the token that turns it off. One JSON file in userData, keyed by
 // meeting id, mode 0600, written whole or not at all (atomicFile.ts). The token
 // only lets someone stop sharing, so it is not kept in the keychain.
@@ -18,7 +18,7 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import type { NotesDocument } from './notesDocument';
-import { nativelyIdentityHeaders } from '../nativelyIdentity';
+import { mocoCueIdentityHeaders } from '../mocoCueIdentity';
 import { withNoticesVersion } from '../notices/noticeHooks';
 import { ConnectionError, httpRequest, type FetchLike } from './httpRequest';
 import { readTextFileSync, writeFileAtomicSync, type AtomicFileDeps } from './atomicFile';
@@ -30,7 +30,7 @@ export const SHARE_LINKS_FILE = 'meeting-shares.json';
 export const SHARE_MAX_BYTES = 1024 * 1024;
 
 /**
- * natively-api's caps (sharedNotes.js LIMITS). The server refuses a whole share
+ * mococue-api's caps (sharedNotes.js LIMITS). The server refuses a whole share
  * over any one of them, so the app trims to them before sending. Keep the two
  * in step.
  */
@@ -275,7 +275,7 @@ export interface ShareApiOptions {
     installId?: string;
     /**
      * Who is asking. Since 2026-10-17 the server makes a link only for a caller
-     * it can verify: a Natively API key or a trial token (the same headers the
+     * it can verify: a MocoCue API key or a trial token (the same headers the
      * chat calls send). Without one the server answers 401 and no link is made.
      */
     apiKey?: string;
@@ -288,7 +288,7 @@ export interface ShareApiOptions {
 export function callerHeaders(opts: Pick<ShareApiOptions, 'installId' | 'apiKey' | 'trialToken'>): Record<string, string> {
     const h: Record<string, string> = {};
     if (opts.installId) h['x-install-id'] = opts.installId;
-    if (opts.apiKey) h['x-natively-key'] = opts.apiKey;
+    if (opts.apiKey) h['x-mococue-key'] = opts.apiKey;
     else if (opts.trialToken) h['x-trial-token'] = opts.trialToken;
     return h;
 }
@@ -330,7 +330,7 @@ export async function createShareLink(payload: SharePayload, opts: ShareApiOptio
         const res = await httpRequest(`${opts.apiBase}/v1/share`, {
             method: 'POST',
             json: { notes: payload },
-            headers: { ...nativelyIdentityHeaders(opts.apiBase), ...callerHeaders(opts) },
+            headers: { ...mocoCueIdentityHeaders(opts.apiBase), ...callerHeaders(opts) },
             timeoutMs: opts.timeoutMs ?? 20_000,
             // a keyed answer carries the server's notice set version (server notices)
             fetchImpl: withNoticesVersion(opts.fetchImpl ?? (globalThis.fetch as unknown as FetchLike)),

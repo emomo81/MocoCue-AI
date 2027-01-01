@@ -1,9 +1,9 @@
 // A screenshot the app cannot attach must not vanish without a word
-// (2026-12-02). Both Natively upload paths used to skip it (raw fallback over
+// (2026-12-02). Both MocoCue AI upload paths used to skip it (raw fallback over
 // 500 KB) and send the question alone, which the model then answered as if
 // there never was a screenshot. Now they send images_failed: N, and the API
 // tells the model the screenshot did not come through. REAL
-// generateWithNatively / streamWithNatively against a captured fetch.
+// generateWithMocoCue / streamWithMocoCue against a captured fetch.
 // Platform-neutral: no process.platform branch is involved.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,11 +31,11 @@ const missing = path.join(dir, 'gone.png');
 const good = path.join(dir, 'good.png');
 await sharp({ create: { width: 2940, height: 1912, channels: 3, background: { r: 240, g: 240, b: 250 } } }).png().toFile(good);
 
-function nativelyHelper() {
+function mocoCueHelper() {
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
-    nativelyKey: 'nat_test_key', isLocalOnlyMode: false, groqFastTextMode: false, aiResponseLanguage: null,
-    currentModelId: 'natively', getDisabledProviderFamilies: () => [], assertOutboundScopes: () => {}, rateLimiters: {},
+    mocoCueKey: 'nat_test_key', isLocalOnlyMode: false, groqFastTextMode: false, aiResponseLanguage: null,
+    currentModelId: 'mococue', getDisabledProviderFamilies: () => [], assertOutboundScopes: () => {}, rateLimiters: {},
   });
   return h;
 }
@@ -53,10 +53,10 @@ async function capture(run, sse = false) {
   try { await run(); } finally { globalThis.fetch = realFetch; }
   return sent;
 }
-const viaGenerate = (paths) => capture(() => nativelyHelper().generateWithNatively('What is on my screen?', undefined, paths));
-const viaStream = (paths) => capture(async () => { for await (const _ of nativelyHelper().streamWithNatively('What is on my screen?', undefined, paths)) { /* drain */ } }, true);
+const viaGenerate = (paths) => capture(() => mocoCueHelper().generateWithMocoCue('What is on my screen?', undefined, paths));
+const viaStream = (paths) => capture(async () => { for await (const _ of mocoCueHelper().streamWithMocoCue('What is on my screen?', undefined, paths)) { /* drain */ } }, true);
 
-for (const [name, send] of [['generateWithNatively', viaGenerate], ['streamWithNatively', viaStream]]) {
+for (const [name, send] of [['generateWithMocoCue', viaGenerate], ['streamWithMocoCue', viaStream]]) {
   test(`${name}: a screenshot that cannot be prepared or sent raw is reported, not silently skipped`, async () => {
     const body = await send([bigBroken]);
     assert.ok(body, 'the question is still sent: the user still gets an answer');

@@ -3,7 +3,7 @@
  *
  * Measured: OpenAI's o1, o1-pro, o3, o4-mini and gpt-4-turbo read images (OpenAI
  * model pages; OpenRouter input_modalities for o3-pro, o4-mini-high and
- * gpt-4-turbo), and Natively called every one of them text-only. Bare `o1` and
+ * gpt-4-turbo), and MocoCue AI called every one of them text-only. Bare `o1` and
  * `o3` were not even recognised as cloud models. Two Ollama lists had drifted:
  * the one getModelCapabilities used lacked llama4, qwen3-vl, granite3.2-vision
  * and mistral-small3.1, and neither matched Ollama's own `qwen2.5vl` spelling.

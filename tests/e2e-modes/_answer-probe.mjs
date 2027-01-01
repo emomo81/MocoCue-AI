@@ -1,7 +1,7 @@
 import { _electron as electron } from '@playwright/test';
 const app = await electron.launch({
   args: ['dist-electron/electron/main.js'],
-  env: { ...process.env, NATIVELY_E2E:'1', NATIVELY_API_URL:'http://localhost:3000', NODE_ENV:'development', NATIVELY_DEV_BYPASS_SCREEN_TCC:'1', NATIVELY_E2E_LOCAL_TEST_TOKEN:'local-test' },
+  env: { ...process.env, MOCOCUE_E2E:'1', MOCOCUE_API_URL:'http://localhost:3000', NODE_ENV:'development', MOCOCUE_DEV_BYPASS_SCREEN_TCC:'1', MOCOCUE_E2E_LOCAL_TEST_TOKEN:'local-test' },
   timeout: 60000,
 });
 const win = await app.firstWindow({ timeout: 30000 });

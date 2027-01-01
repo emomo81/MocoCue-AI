@@ -1,6 +1,6 @@
 // Dictation (services/dictation, 2026-10-15): a shortcut records the mic, the
-// user's speech provider transcribes it, their model tidies it with Natively's
-// own prompt, and the text goes to the CLIPBOARD ONLY. Natively never presses
+// user's speech provider transcribes it, their model tidies it with MocoCue AI's
+// own prompt, and the text goes to the CLIPBOARD ONLY. MocoCue AI never presses
 // keys, pastes or moves focus in another app; the notice says which keys paste
 // (⌘V on macOS, Ctrl+V on Windows, both branches run here with the platform
 // injected). A meeting in progress is refused and its capture never touched.

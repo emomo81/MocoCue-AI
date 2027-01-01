@@ -32,7 +32,7 @@ test('defaults match standard screenshot wording', () => {
     DEFAULT_SCREENSHOT_INSTRUCTION,
     'Analyze the attached screenshot and answer the interviewer question provided with it.'
   );
-  assert.equal(SCREENSHOT_PRESET_PROMPT_KEY, 'natively_screenshot_preset_prompt');
+  assert.equal(SCREENSHOT_PRESET_PROMPT_KEY, 'mococue_screenshot_preset_prompt');
   assert.equal(SCREENSHOT_PRESET_PROMPT_MAX, 500);
 });
 

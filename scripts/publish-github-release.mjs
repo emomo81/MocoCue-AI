@@ -358,7 +358,7 @@ async function publish(o, ctx) {
   } else if (!rel) {
     throw new Error(
       `release ${o.tag} does not exist. Create it as a DRAFT first (electron-updater ignores drafts, so nothing ` +
-        `is served until every file is up): gh release create ${o.tag} --repo ${repo} --draft --title "Natively v${version}"`
+        `is served until every file is up): gh release create ${o.tag} --repo ${repo} --draft --title "MocoCue AI v${version}"`
     );
   }
   // A tag that breaks derivation is a hard stop; a missing OLD blockmap is only a warning
@@ -426,7 +426,7 @@ async function backfill(o, ctx) {
     console.log(`[backfill] ${o.tag}: every ${manifest} file already has a blockmap`);
     return;
   }
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-blockmap-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-blockmap-'));
   try {
     for (const f of files) {
       console.log(`[backfill] ${f.url}: downloading ${(f.size / 1e6).toFixed(0)} MB from ${o.tag}…`);
@@ -455,7 +455,7 @@ async function main() {
   const platform = normalizePlatform(o.platform);
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
   const version = o.version || pkg.version;
-  const productName = pkg.build?.productName || pkg.productName || 'Natively';
+  const productName = pkg.build?.productName || pkg.productName || 'MocoCue AI';
   const repo = repoSlug(pkg);
   if (!o.tag) {
     if (o.mode !== 'publish') throw new Error('--tag is required with --verify-remote / --backfill');

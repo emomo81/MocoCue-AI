@@ -26,7 +26,7 @@ function read(rel) {
   return fs.readFileSync(path.join(root, rel), 'utf8');
 }
 
-const ui = read('src/components/NativelyInterface.tsx');
+const ui = read('src/components/MocoCueInterface.tsx');
 
 test('issue #252: audio-capture-failed handler does not reuse the screen-recording banner kind', () => {
   // The audio-capture-failed listener should set a warning of kind
@@ -89,7 +89,7 @@ test('issue #252: Open Settings button does not unconditionally fire x-apple.sys
   // x-apple URL can be reached off darwin.
   //
   // 2026-09-26: the pane choice moved into src/lib/audioWarningAction.mjs so
-  // Windows gets its own destinations (Windows mic privacy settings, Natively
+  // Windows gets its own destinations (Windows mic privacy settings, MocoCue AI
   // Settings → Audio). The banner JSX no longer holds any x-apple literal, and
   // the helper is EXECUTED here for every warning shape off darwin, which is
   // stronger than checking where the literals sit in the source.

@@ -1,5 +1,5 @@
 // Manual visual check for the ad toasters in both themes:
-//   natively_api  premium/src/NativelyApiPromoToaster.tsx
+//   mococue_api  premium/src/MocoCueApiPromoToaster.tsx
 //   jd            premium/src/JDAwarenessToaster.tsx
 //
 // Launches the real Electron app against the Vite dev server, opens the card
@@ -12,7 +12,7 @@
 //   npm run dev -- --host 127.0.0.1 --port 5180 --strictPort   (leave running)
 //   npm run build:electron                                      (if main.js is stale)
 //
-// Run: node scripts/audit/toaster-preview.mjs <natively_api|jd> [outDir]
+// Run: node scripts/audit/toaster-preview.mjs <mococue_api|jd> [outDir]
 // Exit code: 0 all checks passed, 1 a check failed, 2 could not launch.
 
 import { _electron as electron } from '@playwright/test';
@@ -21,7 +21,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const CARDS = {
-  natively_api: { titleId: 'nap-toast-title', descId: 'nap-toast-desc', art: 'BE-black', cta: /Replace all three|Get a Natively key/ },
+  mococue_api: { titleId: 'nap-toast-title', descId: 'nap-toast-desc', art: 'BE-black', cta: /Replace all three|Get a MocoCue AI key/ },
   jd:           { titleId: 'jd-toast-title',  descId: 'jd-toast-desc',  art: 'jd',       cta: /Upgrade to Pro/ },
 };
 const ad = process.argv[2];
@@ -37,7 +37,7 @@ let app;
 try {
   app = await electron.launch({
     args: ['dist-electron/electron/main.js'],
-    env: { ...process.env, NODE_ENV: 'development', NATIVELY_DEV_BYPASS_SCREEN_TCC: '1' },
+    env: { ...process.env, NODE_ENV: 'development', MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1' },
     timeout: 60_000,
   });
 } catch (e) {
@@ -79,8 +79,8 @@ try {
   await hideOtherDialogs();
 
   // The API card picks its copy from this machine's stored provider keys.
-  const variant = ad !== 'natively_api' ? ad
-    : (await page.locator(`#${card.titleId}`).innerText()).includes('One key') ? 'natively-api-existing' : 'natively-api-new';
+  const variant = ad !== 'mococue_api' ? ad
+    : (await page.locator(`#${card.titleId}`).innerText()).includes('One key') ? 'mococue-api-existing' : 'mococue-api-new';
   console.log(`variant: ${variant}`);
 
   check(await page.locator(`#${card.descId}`).isVisible(), 'dialog has a visible description');

@@ -7,7 +7,7 @@ One thing below turned out wrong and the measurement caught it — see "What the
 ## The gap
 
 `profile-retrieval-port.ts` ranks the résumé and job description with BM25 only. There is no
-vector arm for any user — natively-api, hosted or local. After this campaign's fixes the chunk
+vector arm for any user — mococue-api, hosted or local. After this campaign's fixes the chunk
 that answers reaches the prompt for ~85% of questions (`run-profile.mjs`), and almost all of the
 residue is paraphrase with no shared vocabulary:
 
@@ -47,7 +47,7 @@ cosine → rerank (with rank fusion for the built-in model) → token-budget sel
 
 ## What it costs
 
-- **Embedding:** one pass per document version. A 15k-token résumé is ~90 chunks ≈ 3 natively
+- **Embedding:** one pass per document version. A 15k-token résumé is ~90 chunks ≈ 3 embed
   batches; a typical 1–2 page résumé is 5–10 chunks. Negligible next to the structuring LLM call.
 - **Latency:** one query embed per profile turn. A turn that also has mode files attached would
   embed the same query twice (the mode port and the profile port are separate by design), and

@@ -25,7 +25,7 @@ const bundlePath = process.env.SCREENSHOT_HELPER_BUNDLE
   ? path.resolve(process.env.SCREENSHOT_HELPER_BUNDLE)
   : path.resolve(repoRoot, 'dist-electron/electron/ScreenshotHelper.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-shot-queue-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-shot-queue-'));
 const electronStub = {
   app: { getPath: () => userDataDir, isReady: () => true, on: () => {} },
   desktopCapturer: { getSources: async () => [] },

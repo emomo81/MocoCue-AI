@@ -1,6 +1,6 @@
 // The 2026-11-07 review of "Pro cannot be used without a subscription or key":
 //   1. Pro modes and Profile Intelligence are asked about Pro on every READ, not
-//      only when switched on (a mode written into natively.db, or left on after
+//      only when switched on (a mode written into mococue.db, or left on after
 //      a licence or trial ended, kept shaping answers).
 //   2. A licence the seller has not confirmed for 14 days locks Pro, so blocking
 //      the seller's host no longer keeps a refunded licence forever. Legacy
@@ -86,7 +86,7 @@ describe('Pro IPC gate', () => {
   test('screens that show the refusal as text show its words', async () => {
     const { failureText, isProRefusal } = await import(pathToFileURL(path.join(REPO, 'src/lib/proRefusal.mjs')).href);
     assert.equal(failureText(gate.proRefusal('Role Insight is Pro.'), 'x'), 'Role Insight is Pro.');
-    assert.match(failureText({ success: false, error: 'pro_required' }, 'x'), /(?:MocoCue AI|Natively) Pro/);
+    assert.match(failureText({ success: false, error: 'pro_required' }, 'x'), /(?:MocoCue AI|MocoCue AI) Pro/);
     assert.equal(failureText({ success: false, error: 'disk full' }, 'x'), 'disk full');
     assert.equal(failureText(null, 'fallback'), 'fallback');
     assert.equal(isProRefusal({ error: 'pro_required' }), true);
@@ -209,7 +209,7 @@ describe('when Pro ends', () => {
 describe('the local API listens only with Pro', () => {
   const OUT = path.join(DIST, 'electron/services/outputs');
   const localApiIpc = require(path.join(OUT, 'localApiIpc.js'));
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-localapi-pro-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-localapi-pro-'));
   after(async () => { await localApiIpc.stopLocalApi(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   test('locked it stops; Pro back, it starts again', async () => {
@@ -256,7 +256,7 @@ test('the trial clock and the trial-ended mark write on the next tick, not insid
 // ── 2. the offline limit, and legacy licences ────────────────────────────
 
 describe('LicenseManager: offline limit and legacy licences', { skip: !hasPremium && 'premium module not built' }, () => {
-  const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-licence-offline-'));
+  const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-licence-offline-'));
   const LICENSE_PATH = path.join(USER_DATA, 'license.enc');
   const electronStub = path.join(HERE, '__electron_license_stub.mjs');
   const nativeStub = path.join(HERE, '__native_module_stub.cjs');
@@ -266,7 +266,7 @@ describe('LicenseManager: offline limit and legacy licences', { skip: !hasPremiu
   let answers = [];
 
   before(async () => {
-    process.env.NATIVELY_TEST_USERDATA = USER_DATA;
+    process.env.MOCOCUE_TEST_USERDATA = USER_DATA;
     ({ HWID, control: native } = require(nativeStub));
     Module._resolveFilename = function (request, ...rest) {
       if (request === 'electron') return electronStub;
@@ -296,7 +296,7 @@ describe('LicenseManager: offline limit and legacy licences', { skip: !hasPremiu
   const write = (payload) => fs.writeFileSync(LICENSE_PATH, Buffer.from(`ENC:${JSON.stringify({ key: 'KEY-1', hwid: HWID, activatedAt: iso(Date.now() - 400 * DAY), ...payload })}`, 'utf8'));
   const stored = () => JSON.parse(fs.readFileSync(LICENSE_PATH, 'utf8').slice(4));
   const fresh = () => {
-    delete globalThis.__nativelyLicenseManagerV1__;
+    delete globalThis.__mocoCueLicenseManagerV1__;
     LicenseManager.instance = undefined;
     return LicenseManager.getInstance();
   };
@@ -339,7 +339,7 @@ describe('LicenseManager: offline limit and legacy licences', { skip: !hasPremiu
     write({ provider: 'gumroad', verifiedAt: iso(Date.now() - 20 * DAY) });
     answers = [new Error('offline')];
     assert.equal(await fresh().isPremiumAsync(), false);
-    write({ key: 'natively_sk_x', hwid: '', provider: 'natively_api', plan: 'pro', verifiedAt: iso(Date.now() - 20 * DAY) });
+    write({ key: 'mococue_sk_x', hwid: '', provider: 'mococue_api', plan: 'pro', verifiedAt: iso(Date.now() - 20 * DAY) });
     answers = [{ status: 503, json: undefined }];
     assert.equal(await fresh().isPremiumAsync(), false);
   });

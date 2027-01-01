@@ -17,8 +17,8 @@
 //
 // Pure: catalogue, queue and files modules as they are, TelemetryService bundled with
 // esbuild in-process (as TelemetryCatalogue2026_12_17 does), a disk in memory, a fake
-// clock. The server's own validator and forwarder run when NATIVELY_API_DIR (or the
-// natively-api folder) has them.
+// clock. The server's own validator and forwarder run when MOCOCUE_API_DIR (or the
+// mococue-api folder) has them.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -160,7 +160,7 @@ async function loadTelemetryService() {
 }
 
 function findServerLib() {
-  const apiDir = process.env.NATIVELY_API_DIR ? path.resolve(process.env.NATIVELY_API_DIR) : path.join(ROOT, 'natively-api')
+  const apiDir = process.env.MOCOCUE_API_DIR ? path.resolve(process.env.MOCOCUE_API_DIR) : path.join(ROOT, 'mococue-api')
   const lib = path.join(apiDir, 'lib', 'desktopTelemetry.js')
   return fs.existsSync(lib) ? lib : null
 }
@@ -207,7 +207,7 @@ function answerEvents(i) {
   }
   if (i % 50 === 9) ev.push({ name: 'provider_error', status: 'error', properties: { stage: 'race_exhausted', error_type: 'Error' } }) // 2%
   if (i % 25 === 3) ev.push({ name: 'answer_waiting', properties: { request_id: `pi_${i}`, waited_ms: 15000 } }) // 4%
-  ev.push({ name: 'answer_finished', properties: { request_id: `pi_${i}`, trigger: typed ? 'typed' : auto ? 'auto_answer' : 'press', route: 'natively', total_ms: 2400, outcome: 'answered' } })
+  ev.push({ name: 'answer_finished', properties: { request_id: `pi_${i}`, trigger: typed ? 'typed' : auto ? 'auto_answer' : 'press', route: 'mococue', total_ms: 2400, outcome: 'answered' } })
   return ev
 }
 
@@ -253,8 +253,8 @@ const meetingEvents = (m) => [
   { name: 'audio_devices_changed', properties: {} }, { name: 'audio_devices_changed', properties: {} },
   { name: 'capture_stopped', properties: { channel: 'mic' } }, { name: 'capture_stopped', properties: { channel: 'system' } },
   { name: 'meeting_stop', properties: {} },
-  { name: 'meeting_audio', properties: { channel: 'mic', stt_route: 'natively' } },
-  { name: 'meeting_audio', properties: { channel: 'system', stt_route: 'natively' } },
+  { name: 'meeting_audio', properties: { channel: 'mic', stt_route: 'mococue' } },
+  { name: 'meeting_audio', properties: { channel: 'system', stt_route: 'mococue' } },
   { name: 'resource_summary', properties: { scope: 'meeting' } },
 ]
 
@@ -298,7 +298,7 @@ describe('F1: a heavy day stays far under the server\'s limit, and keeps every a
         return { status: 200, headers: { get: () => null } }
       },
     })
-    const svc = new svcMod.TelemetryService({ localEnabled: false, sinks: [{ name: 'natively', enabled: true }] })
+    const svc = new svcMod.TelemetryService({ localEnabled: false, sinks: [{ name: 'mococue', enabled: true }] })
     svc.setRelay((r) => relay.enqueue(r))
     const advance = async (ms) => {
       const end = t + ms
@@ -375,7 +375,7 @@ describe('F2: a normal outcome named "fail" is expected; every failure-shaped na
     for (const name of FAULT_NAMES) assert.notEqual(entry(name).expected, true, `${name} is a real fault`)
   })
 
-  test('the server keeps the three answer-quality events out of Sentry, and still sends a real fault', { skip: findServerLib() ? false : 'natively-api lib/desktopTelemetry.js not present' }, async () => {
+  test('the server keeps the three answer-quality events out of Sentry, and still sends a real fault', { skip: findServerLib() ? false : 'mococue-api lib/desktopTelemetry.js not present' }, async () => {
     const server = await import(pathToFileURL(findServerLib()).href)
     const sentry = []
     const forward = server.createDesktopForwarder({ telemetry: { axiomBatch: () => {}, captureMessage: (m, o) => sentry.push(o.tags.event), posthogCapture: () => {} } })

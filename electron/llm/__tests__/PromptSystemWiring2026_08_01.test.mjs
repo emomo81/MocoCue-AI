@@ -232,9 +232,9 @@ describe('universal coding contract — every surface resolves its signals throu
 });
 
 describe('flag + meeting surfaces', () => {
-  test('promptSystemV2 flag is registered with env NATIVELY_PROMPT_SYSTEM_V2, default TRUE (promoted 2026-08-02)', () => {
-    assert.match(flagsSrc, /promptSystemV2: \{ env: 'NATIVELY_PROMPT_SYSTEM_V2', setting: 'promptSystemV2Enabled', default: true \}/);
-    assert.ok(flagsSrc.includes('NATIVELY_PROMPT_SYSTEM_V2=0'), 'kill-switch note missing from the promotion comment');
+  test('promptSystemV2 flag is registered with env MOCOCUE_PROMPT_SYSTEM_V2, default TRUE (promoted 2026-08-02)', () => {
+    assert.match(flagsSrc, /promptSystemV2: \{ env: 'MOCOCUE_PROMPT_SYSTEM_V2', setting: 'promptSystemV2Enabled', default: true \}/);
+    assert.ok(flagsSrc.includes('MOCOCUE_PROMPT_SYSTEM_V2=0'), 'kill-switch note missing from the promotion comment');
   });
 
   test('the meeting title rides in the notes reply; summary JSON keeps its schema prompt', () => {

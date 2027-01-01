@@ -56,7 +56,7 @@ export interface InstallProgress {
 /** Root where downloaded local models live. */
 export function localModelsRoot(override?: string): string {
   if (override) return override;
-  if (process.env.NATIVELY_LOCAL_MODELS_PATH) return process.env.NATIVELY_LOCAL_MODELS_PATH;
+  if (process.env.MOCOCUE_LOCAL_MODELS_PATH) return process.env.MOCOCUE_LOCAL_MODELS_PATH;
   try {
     const userData = app?.getPath?.('userData');
     if (userData) return path.join(userData, 'local-models');
@@ -68,16 +68,16 @@ function fallbackUserDataDir(): string {
   const home = process.env.HOME || process.env.USERPROFILE || process.cwd();
   switch (process.platform) {
     case 'darwin':
-      return path.join(home, 'Library', 'Application Support', 'natively');
+      return path.join(home, 'Library', 'Application Support', 'mococue');
     case 'win32':
       return path.join(
         process.env.APPDATA || path.join(home, 'AppData', 'Roaming'),
-        'natively',
+        'mococue',
       );
     default:
       return path.join(
         process.env.XDG_CONFIG_HOME || path.join(home, '.config'),
-        'natively',
+        'mococue',
       );
   }
 }
@@ -88,7 +88,7 @@ export function modelDirectory(model: LocalEmbeddingModel, rootOverride?: string
 
 export function bundledModelDirectory(model: LocalEmbeddingModel): string | null {
   const candidates: string[] = [];
-  if (process.env.NATIVELY_LOCAL_MODELS_PATH) candidates.push(process.env.NATIVELY_LOCAL_MODELS_PATH);
+  if (process.env.MOCOCUE_LOCAL_MODELS_PATH) candidates.push(process.env.MOCOCUE_LOCAL_MODELS_PATH);
   try {
     if (app.isPackaged) candidates.push(path.join(process.resourcesPath, 'models'));
   } catch { /* not ready */ }

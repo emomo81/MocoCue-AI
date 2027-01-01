@@ -2,9 +2,9 @@
 // webhooks and Zapier, automatic sending per folder, personal API keys for the
 // local API, and Gmail. Exposed as window.electronAPI.connectors.
 //
-// Everything runs on this computer: notes never pass through Natively's
+// Everything runs on this computer: notes never pass through MocoCue AI's
 // servers. Webhooks, Zapier and automatic sends go out from the app when a
-// meeting's notes are ready, so they only run while Natively is open.
+// meeting's notes are ready, so they only run while MocoCue AI is open.
 
 import type { CrmService, OutputResult } from './meetingOutputs';
 
@@ -24,7 +24,7 @@ export interface DeliveryInfo {
 
 // ── Webhooks and Zapier ─────────────────────────────────────────────────
 
-/** note.generated: a meeting's notes are ready. note.edited: someone changed them in Natively. */
+/** note.generated: a meeting's notes are ready. note.edited: someone changed them in MocoCue AI. */
 export type WebhookEvent = 'note.generated' | 'note.edited';
 
 export interface WebhookEndpointInfo {

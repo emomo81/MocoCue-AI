@@ -167,7 +167,7 @@ export interface FallbackHooks {
 }
 
 // Image-specific refusals: "this model cannot see images", from a real provider
-// or in Natively's own wording. Nothing generic ("does not support", "404")
+// or in MocoCue AI's own wording. Nothing generic ("does not support", "404")
 // belongs here: `does not support streaming` and a retired-model 404 are not
 // about images. Defined in this file because the engine takes no imports; the
 // one-time vision test (visionProbeOutcome.ts) reads the same list from here.
@@ -606,7 +606,7 @@ export async function* runStreamingFallback(
         // When it does, the consumer (raceStreamWithDeadline) has already given
         // up, painted its fallback line and stopped reading — so whatever
         // arrives now is not an answer, it is debris from the abort. Measured
-        // in a real session (natively_debug (3).log, 7/33 turns): the outer
+        // in a real session (mococue_debug (3).log, 7/33 turns): the outer
         // ceiling aborted at 13.00s, streamWithCustom's catch yielded a
         // non-empty string, and this block then ran anyway — booking a turn
         // that delivered ZERO tokens to the user as

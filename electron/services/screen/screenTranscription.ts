@@ -70,7 +70,7 @@ const BACKUP_CANNOT_HELP = new Set(['no_vision_provider', 'privacy_blocked', 'sc
  * conversation through its caller's ring. Direct Assist keeps its own history,
  * not the ring, and reads its backups here (getBackupScreenRead).
  *
- * By name, not bytes: every image Natively saves is named with a UUID, and the
+ * By name, not bytes: every image MocoCue AI saves is named with a UUID, and the
  * name outlives the file, which the screenshot queue deletes past five. In
  * memory only, like the ring.
  */

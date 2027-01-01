@@ -10,8 +10,8 @@
 
 import type { ContextDebugLevel } from './debug-types';
 
-export const CONTEXT_DEBUG_ENV = 'NATIVELY_CONTEXT_DEBUG';
-export const CONTEXT_DEBUG_CONTENT_ENV = 'NATIVELY_CONTEXT_DEBUG_INCLUDE_CONTENT';
+export const CONTEXT_DEBUG_ENV = 'MOCOCUE_CONTEXT_DEBUG';
+export const CONTEXT_DEBUG_CONTENT_ENV = 'MOCOCUE_CONTEXT_DEBUG_INCLUDE_CONTENT';
 
 export function parseDebugLevel(raw: unknown): ContextDebugLevel | null {
   if (typeof raw !== 'string') return null;
@@ -67,7 +67,7 @@ interface BoundConfig {
   readStoredLevel: (() => string | null | undefined) | null;
   isProductionBuild: boolean | null;
 }
-const CONFIG_KEY = '__nativelyContextDebugConfigV1__';
+const CONFIG_KEY = '__mocoCueContextDebugConfigV1__';
 function bound(): BoundConfig {
   const g = globalThis as unknown as Record<string, unknown>;
   let s = g[CONFIG_KEY] as BoundConfig | undefined;
@@ -123,11 +123,11 @@ export function describeContextDebugConfig(): {
 /**
  * A personal identifier for a log line (F-PRV-02, 2026-11-13; narrowed by the
  * owner 2026-11-14): the text itself only while the content gate above is open
- * (dev build + verbose + NATIVELY_CONTEXT_DEBUG_INCLUDE_CONTENT=1), otherwise
+ * (dev build + verbose + MOCOCUE_CONTEXT_DEBUG_INCLUDE_CONTENT=1), otherwise
  * just its length. Use it ONLY for values that identify the user and never
  * explain a bug (the résumé holder's name). Debugging facts (the question, the
  * employer, the JD title, matched projects and skills) log as they are, so a
- * later reader of natively_debug.log can follow what happened. The file stays
+ * later reader of mococue_debug.log can follow what happened. The file stays
  * on the computer; "Export debug logs" copies it and the user decides whether
  * to share it. Never throws.
  */

@@ -1,10 +1,10 @@
 // Settings › Connectors › Connect signs in with the service's own account
 // (connectorOAuth.ts): the loopback round trip, what is saved for each service,
-// and renewing tokens that expire. natively-api is a fake fetch; the browser is
+// and renewing tokens that expire. mococue-api is a fake fetch; the browser is
 // a plain HTTP GET to the loopback port. No network.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ const API = 'https://api.example.test';
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, headers: { get: () => null }, text: async () => JSON.stringify(body) });
 
 function makeStore() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-connector-oauth-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-connector-oauth-'));
     const safeStorage = {
         isEncryptionAvailable: () => true,
         encryptString: (s) => Buffer.from(s, 'utf8'),
@@ -149,7 +149,7 @@ test('concurrent renewals share one request', async () => {
     assert.equal(store.grant('notion').refreshToken, 'nrt2', 'Notion rotates its refresh token');
 });
 
-test('which services sign in with the browser: natively-api says, unreachable means none', async () => {
+test('which services sign in with the browser: mococue-api says, unreachable means none', async () => {
     oauth.resetOAuthServicesCache();
     const { fetchImpl } = fakeApi({ '/v1/connectors/oauth': json(200, { services: { slack: true, notion: true, hubspot: false } }) });
     assert.deepEqual(await oauth.oauthServices({ apiBase: API, fetchImpl }), { slack: true, notion: true, hubspot: false, salesforce: false, pipedrive: false, attio: false });
@@ -158,7 +158,7 @@ test('which services sign in with the browser: natively-api says, unreachable me
     assert.deepEqual(await oauth.oauthServices({ apiBase: API, fetchImpl: down }), { slack: false, notion: false, hubspot: false, salesforce: false, pipedrive: false, attio: false });
 });
 
-test('the whole round trip: browser to natively-api, back to the loopback port, exchanged with the verifier', async () => {
+test('the whole round trip: browser to mococue-api, back to the loopback port, exchanged with the verifier', async () => {
     const { store } = makeStore();
     let started;
     const { calls, fetchImpl } = fakeApi({
@@ -168,7 +168,7 @@ test('the whole round trip: browser to natively-api, back to the loopback port, 
         apiBase: API, store, fetchImpl, platform: process.platform,
         openExternal: async (url) => {
             started = new URL(url);
-            // natively-api would bounce through Notion and come back here.
+            // mococue-api would bounce through Notion and come back here.
             const back = new URL(started.searchParams.get('return_to'));
             back.searchParams.set('code', 'sealed-blob');
             back.searchParams.set('state', started.searchParams.get('state'));

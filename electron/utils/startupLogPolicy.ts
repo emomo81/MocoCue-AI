@@ -1,7 +1,7 @@
 /**
- * What the first log write of a process does to natively_debug.log.
+ * What the first log write of a process does to mococue_debug.log.
  *
- * Every Natively process shares one debug log. A launch while Natively is
+ * Every MocoCue AI process shares one debug log. A launch while MocoCue AI is
  * already running starts a second process that only asks for the
  * single-instance lock and exits — but its first write (the lock report) used
  * to reset the log first: truncated, or rotated to .prev. The running app's

@@ -1,4 +1,4 @@
-// The funnel catalogue exists twice: here, and in natively-api
+// The funnel catalogue exists twice: here, and in mococue-api
 // (lib/funnelCatalog.js). The server refuses an event it does not know and the
 // app then drops it for good, so the two must say the same thing. These tests
 // are what notices when they stop.
@@ -21,12 +21,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../../..');
 
 /**
- * natively-api is a submodule. It is present in a normal checkout; in a git
+ * mococue-api is a submodule. It is present in a normal checkout; in a git
  * worktree the directory is empty, so fall back to the main checkout's copy
  * (found through the shared git directory).
  */
 function findServerCatalog() {
-  const rel = path.join('natively-api', 'lib', 'funnelCatalog.js');
+  const rel = path.join('mococue-api', 'lib', 'funnelCatalog.js');
   const local = path.join(ROOT, rel);
   if (fs.existsSync(local)) return local;
   try {
@@ -39,16 +39,16 @@ function findServerCatalog() {
 
 const SERVER_PATH = findServerCatalog();
 
-// The text with LF endings: natively-api has no .gitattributes, so with
+// The text with LF endings: mococue-api has no .gitattributes, so with
 // core.autocrlf=true (the Windows default) it checks out CRLF while the app's
 // copy stays LF, and identical files compared unequal (2026-12-03).
 const readLf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-const skip = SERVER_PATH ? false : 'natively-api/lib/funnelCatalog.js not found (submodule not checked out)';
+const skip = SERVER_PATH ? false : 'mococue-api/lib/funnelCatalog.js not found (submodule not checked out)';
 
 test('the app and the server export the same catalogue', { skip }, async () => {
   const server = await import(pathToFileURL(SERVER_PATH).href);
   for (const name of ['FUNNEL_CATALOG', 'ENTITLEMENTS', 'CHECKOUT_PRODUCTS', 'SURFACES', 'CARD_IDS', 'CARD_OUTCOMES', 'FUNNEL_EVENT_NAMES', 'FUNNEL_INT_MAX']) {
-    assert.deepEqual(client[name], server[name], `${name} differs between src/lib/funnel/funnelCatalog.mjs and natively-api/lib/funnelCatalog.js`);
+    assert.deepEqual(client[name], server[name], `${name} differs between src/lib/funnel/funnelCatalog.mjs and mococue-api/lib/funnelCatalog.js`);
   }
 });
 
@@ -216,8 +216,8 @@ test('the device ids the app sends are the ones the server keeps', { skip }, asy
 test('the identity headers the app sends are the ones the server reads', { skip }, async () => {
   const { funnelIdentityHeaders } = await import('../funnelClient.mjs');
   const { createFunnelIdentity } = await import(pathToFileURL(path.join(path.dirname(SERVER_PATH), 'funnelIdentity.js')).href);
-  const key = 'natively_sk_' + 'k'.repeat(40);
-  const token = 'natively_trial_eyJpZCI6IngifQ.c2ln';
+  const key = 'mococue_sk_' + 'k'.repeat(40);
+  const token = 'mococue_trial_eyJpZCI6IngifQ.c2ln';
   const TRIAL = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
   const LICENSE = '9b2f6c1e-3d4a-4b5c-8d6e-7f8091a2b3c4';
   const asked = [];

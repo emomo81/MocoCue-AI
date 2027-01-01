@@ -3,7 +3,7 @@
 // "write a two line case note for this call" gave "Identity verified, loss claim opened". The agent had said "I will
 // check how long a claim takes"; the app, in a suggested line, "I can start the claim now". Under a request to write
 // the meeting up the code now lists the user's own spoken sentences about what happens next, word for word.
-// NATIVELY_WRITE_UP_NEXT_STEPS=0 turns it off. Text only: the same on macOS and Windows.
+// MOCOCUE_WRITE_UP_NEXT_STEPS=0 turns it off. Text only: the same on macOS and Windows.
 // Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { composePrompt } = require(path.join(dist, 'context-intelligence/generation/prompt-composer.js'));
 const { decide } = require(path.join(dist, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(dist, 'context-intelligence/policies/mode-policy-registry.js'));
-const OFF = { NATIVELY_WRITE_UP_NEXT_STEPS: '0' };
+const OFF = { MOCOCUE_WRITE_UP_NEXT_STEPS: '0' };
 
 const CALL = [
   '[INTERVIEWER]: Salam, is that Saïs Express? My rug never arrived. Can you tell me where it is?',

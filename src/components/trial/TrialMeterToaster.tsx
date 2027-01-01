@@ -16,7 +16,7 @@ import { GenieModal } from '../ui/GenieModal';
 import SwapText from '../ui/SwapText';
 import { useResolvedTheme } from '../../hooks/useResolvedTheme';
 import { useT } from '../../i18n';
-import { formatMeter, TRIAL_FALLBACK_LIMITS, type TrialLimits, type TrialUsage } from '../../types/nativelyUsage';
+import { formatMeter, TRIAL_FALLBACK_LIMITS, type TrialLimits, type TrialUsage } from '../../types/mocoCueUsage';
 import { TRIAL_ENDING_MS } from '../../lib/trial/overlayTrialNotice.mjs';
 import { shouldShowTrialMeter, trialClock, trialMeterView, type TrialMeterRow, type TrialMeterTone } from '../../lib/trial/trialMeter.mjs';
 import { useCornerSlot } from '../../hooks/useCornerSlot';

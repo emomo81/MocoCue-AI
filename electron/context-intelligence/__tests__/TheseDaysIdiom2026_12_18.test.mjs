@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url';
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { advance, resolveReference } = await import(pathToFileURL(path.join(dist, 'context-intelligence/question/conversation-state.js')).href);
 
-const SWITCH = 'NATIVELY_THESE_DAYS_IDIOM';
+const SWITCH = 'MOCOCUE_THESE_DAYS_IDIOM';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 const scope = { userId: 'local', sessionId: 'these-days' };
 const STATE = advance(null, { scope, question: 'How is your week looking, could you come in on Thursday?', answerSummary: 'If Thursday works for you: yes, Thursday works for me.' });

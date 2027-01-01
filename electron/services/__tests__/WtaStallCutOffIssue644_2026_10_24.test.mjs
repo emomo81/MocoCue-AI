@@ -52,7 +52,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Same seam as WtaCodexModelRejectedIssue543: the CodexOAuthService copy in the
 // LLMHelper bundle reads its tokens through this global slot.
-const CRED_SLOT = '__nativelyCredentialsManagerV1__';
+const CRED_SLOT = '__mocoCueCredentialsManagerV1__';
 const seedSignedIn = () => {
   const known = {
     getCodexOAuthTokens: () => ({

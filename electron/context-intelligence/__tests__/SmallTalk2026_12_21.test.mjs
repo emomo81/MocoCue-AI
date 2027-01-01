@@ -1,6 +1,6 @@
 // Small talk gets a short reply that claims nothing about the user (2026-12-21, owner's decision "Short, claim
 // nothing"). Weather, journey, day and season small talk, read in code; taught questions about weather and questions
-// about the meeting's business are left alone. NATIVELY_SMALL_TALK_NOTE=0 turns it off. Text only: the same on macOS
+// about the meeting's business are left alone. MOCOCUE_SMALL_TALK_NOTE=0 turns it off. Text only: the same on macOS
 // and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/SmallTalk2026_12_21.test.mjs
@@ -27,8 +27,8 @@ describe('small talk', () => {
     assert.equal(smallTalkNote({ question: 'How was the drive up from Medellín?', heard: true }), SMALL_TALK_NOTE);
     assert.doesNotMatch(SMALL_TALK_NOTE, /"/);
     assert.equal(smallTalkNote({ question: 'How was the drive up from Medellín?', heard: false }), '');
-    const before = process.env.NATIVELY_SMALL_TALK_NOTE; process.env.NATIVELY_SMALL_TALK_NOTE = '0';
-    try { assert.equal(smallTalkNote({ question: 'How was the drive up from Medellín?', heard: true }), ''); } finally { if (before === undefined) delete process.env.NATIVELY_SMALL_TALK_NOTE; else process.env.NATIVELY_SMALL_TALK_NOTE = before; }
+    const before = process.env.MOCOCUE_SMALL_TALK_NOTE; process.env.MOCOCUE_SMALL_TALK_NOTE = '0';
+    try { assert.equal(smallTalkNote({ question: 'How was the drive up from Medellín?', heard: true }), ''); } finally { if (before === undefined) delete process.env.MOCOCUE_SMALL_TALK_NOTE; else process.env.MOCOCUE_SMALL_TALK_NOTE = before; }
   });
 });
 
@@ -40,8 +40,8 @@ describe('small talk: social remarks', () => {
   });
   test('not when it asks the business, and the switch', () => {
     assert.equal(isSmallTalk('Did you catch the price on the new kitchen? How much is the worktop?'), false);
-    const before = process.env.NATIVELY_SMALL_TALK_SOCIAL; process.env.NATIVELY_SMALL_TALK_SOCIAL = '0';
-    try { assert.equal(isSmallTalk('Oh, and Élodie Martin says hello!'), false); } finally { if (before === undefined) delete process.env.NATIVELY_SMALL_TALK_SOCIAL; else process.env.NATIVELY_SMALL_TALK_SOCIAL = before; }
+    const before = process.env.MOCOCUE_SMALL_TALK_SOCIAL; process.env.MOCOCUE_SMALL_TALK_SOCIAL = '0';
+    try { assert.equal(isSmallTalk('Oh, and Élodie Martin says hello!'), false); } finally { if (before === undefined) delete process.env.MOCOCUE_SMALL_TALK_SOCIAL; else process.env.MOCOCUE_SMALL_TALK_SOCIAL = before; }
   });
 });
 
@@ -53,8 +53,8 @@ describe('small talk: an apology or a "before we start" that opens on the speake
   });
   test('not an apology about the meeting itself, and the switch', () => {
     for (const q of ['Sorry, could you repeat that?', 'Sorry, I missed the second number. Was it twelve or twenty?', 'Before we start, can you confirm the delivery date?', 'Excuse me, how much is the deposit?']) assert.equal(isSmallTalk(q), false, q);
-    const before = process.env.NATIVELY_SMALL_TALK_ASIDE; process.env.NATIVELY_SMALL_TALK_ASIDE = '0';
-    try { assert.equal(isSmallTalk('Excuse the boxes behind me. I moved flat on Saturday.'), false); } finally { if (before === undefined) delete process.env.NATIVELY_SMALL_TALK_ASIDE; else process.env.NATIVELY_SMALL_TALK_ASIDE = before; }
+    const before = process.env.MOCOCUE_SMALL_TALK_ASIDE; process.env.MOCOCUE_SMALL_TALK_ASIDE = '0';
+    try { assert.equal(isSmallTalk('Excuse the boxes behind me. I moved flat on Saturday.'), false); } finally { if (before === undefined) delete process.env.MOCOCUE_SMALL_TALK_ASIDE; else process.env.MOCOCUE_SMALL_TALK_ASIDE = before; }
   });
 });
 

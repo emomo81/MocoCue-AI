@@ -160,7 +160,7 @@ describe('project drill-in preserves the asked question (wta_project_041)', () =
       surface: 'what_to_answer',
       hasPriorContext: true,
     });
-    assert.match(r.resolvedQuestion, /(?:MocoCue AI|Natively)/);
+    assert.match(r.resolvedQuestion, /(?:MocoCue AI|MocoCue AI)/);
   });
 });
 

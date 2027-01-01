@@ -61,26 +61,26 @@ test('preload exposes the four functions and the renderer types match', () => {
   assert.match(PRELOAD, /ipcRenderer\.removeListener\('notices:changed', sub\)/);
 });
 
-test('fetchKeyUsage reads the x-natively-notices header into noteServerVersion', () => {
-  const h = section(IPC, 'const fetchKeyUsage = async', 'const resyncNativelyKeyInUse');
+test('fetchKeyUsage reads the x-mococue-notices header into noteServerVersion', () => {
+  const h = section(IPC, 'const fetchKeyUsage = async', 'const resyncMocoCueKeyInUse');
   assert.match(h, /noteNoticesVersion\(res\)/);
   const hooks = read('electron/services/notices/noticeHooks.ts');
-  assert.match(hooks, /NOTICES_VERSION_HEADER = 'x-natively-notices'/);
+  assert.match(hooks, /NOTICES_VERSION_HEADER = 'x-mococue-notices'/);
   assert.match(hooks, /headers\?\.get\?\.\(NOTICES_VERSION_HEADER\)/);
   assert.match(hooks, /noteServerVersion\(v\)/);
 });
 
-test('finding 3: every keyed natively-api response in electron/ passes x-natively-notices on', () => {
+test('finding 3: every keyed mococue-api response in electron/ passes x-mococue-notices on', () => {
   // the regular usage read (most paying users), not only the pack fallback's
-  const usage = section(IPC, "safeHandle('get-natively-usage'", "safeHandle('get-natively-upgrade-link'");
-  assert.match(usage, /const res = await fetch\(`\$\{NATIVELY_API_BASE\}\/v1\/usage`[\s\S]{0,600}observeKeyUsage\(key, res\.status\);\s*\/\/[^\n]*\n\s*noteNoticesVersion\(res\);/);
-  assert.match(section(IPC, "safeHandle('get-natively-upgrade-link'", "safeHandle('natively-yearly-upgrade'"), /noteNoticesVersion\(res\)/);
-  assert.match(section(IPC, "safeHandle('natively-yearly-upgrade'", "safeHandle('invalidate-natively-usage-cache'"), /noteNoticesVersion\(res\)/);
+  const usage = section(IPC, "safeHandle('get-mococue-usage'", "safeHandle('get-mococue-upgrade-link'");
+  assert.match(usage, /const res = await fetch\(`\$\{MOCOCUE_API_BASE\}\/v1\/usage`[\s\S]{0,600}observeKeyUsage\(key, res\.status\);\s*\/\/[^\n]*\n\s*noteNoticesVersion\(res\);/);
+  assert.match(section(IPC, "safeHandle('get-mococue-upgrade-link'", "safeHandle('mococue-yearly-upgrade'"), /noteNoticesVersion\(res\)/);
+  assert.match(section(IPC, "safeHandle('mococue-yearly-upgrade'", "safeHandle('invalidate-mococue-usage-cache'"), /noteNoticesVersion\(res\)/);
   for (const [file, count] of [
     ['electron/services/proEntitlementWiring.ts', 1],
     ['electron/services/packs/packClockWiring.ts', 2],
     ['electron/services/UsageOutbox.ts', 1],
-    ['electron/rag/providers/NativelyEmbeddingProvider.ts', 1],
+    ['electron/rag/providers/MocoCueEmbeddingProvider.ts', 1],
     ['electron/LLMHelper.ts', 2],
   ]) {
     const src = read(file);
@@ -93,7 +93,7 @@ test('finding 3: every keyed natively-api response in electron/ passes x-nativel
 });
 
 test('finding 6: every stored-licence write or removal reaches the identity trigger', () => {
-  const id = read('electron/services/nativelyIdentity.ts');
+  const id = read('electron/services/mocoCueIdentity.ts');
   const fn = section(id, 'export function storedLicenceChanged', '\n}\n');
   assert.match(fn, /setLicence\(licence\)[\s\S]*noticeCredentialsChanged\(\)/, 'after the licence header is updated');
   assert.match(read('electron/services/notices/noticeHooks.ts'), /export function noticeCredentialsChanged\(\): void \{\s*try \{ service\(\)\?\.noteCredentialsChanged\(\); \}/);
@@ -120,29 +120,29 @@ test('the service starts after IPC is ready and flushes on quit', () => {
 test('NoticeService has no platform branch: the platform is only sent as data', () => {
   assert.doesNotMatch(SERVICE, /process\.platform\s*[!=]==?/);
   assert.doesNotMatch(SERVICE, /\b(darwin|win32)\b/);
-  assert.match(SERVICE, /\['x-natively-platform'\] = process\.platform;/);
+  assert.match(SERVICE, /\['x-mococue-platform'\] = process\.platform;/);
 });
 
-test('development launches never call production: only NATIVELY_NOTICES_URL, and test keys only when unpackaged', () => {
+test('development launches never call production: only MOCOCUE_NOTICES_URL, and test keys only when unpackaged', () => {
   assert.match(SERVICE, /dev\s*=\s*[^;]*!app\.isPackaged/);
   const ep = section(SERVICE, 'private endpoint(): string | null {', '\n  }\n');
-  assert.match(ep, /if \(this\.dev\)[\s\S]*NATIVELY_NOTICES_URL/);
+  assert.match(ep, /if \(this\.dev\)[\s\S]*MOCOCUE_NOTICES_URL/);
   assert.match(ep, /\/v1\/notices/);
   const k = section(SERVICE, 'private loadKeys(): readonly NoticeKeyEntry[] {', '\n  }\n');
   assert.match(k, /const compiled = this\.opts\.keys \?\? NOTICE_PUBLIC_KEYS;\s*if \(!this\.dev\) return compiled;/);
-  assert.match(k, /NATIVELY_NOTICES_TEST_KEYS/);
+  assert.match(k, /MOCOCUE_NOTICES_TEST_KEYS/);
 });
 
 test('request headers follow the brief', () => {
   for (const h of [
-    "'x-natively-key'", "'x-trial-token'", "'x-install-id'", "'x-install-token'",
-    "'x-natively-app-version'", "'x-natively-build'", "'x-natively-own-keys'",
-    "'x-natively-notice-schema'", "'If-None-Match'",
+    "'x-mococue-key'", "'x-trial-token'", "'x-install-id'", "'x-install-token'",
+    "'x-mococue-app-version'", "'x-mococue-build'", "'x-mococue-own-keys'",
+    "'x-mococue-notice-schema'", "'If-None-Match'",
   ]) assert.ok(SERVICE.includes(h), h);
-  assert.match(SERVICE, /nativelyIdentityHeaders\)\(url\)/);
-  // finding 7: never the whole identity set (it carries x-natively-device)
-  assert.doesNotMatch(SERVICE, /Object\.assign\(h, nativelyIdentityHeaders/);
-  assert.doesNotMatch(SERVICE, /\.\.\.nativelyIdentityHeaders\(/);
+  assert.match(SERVICE, /mocoCueIdentityHeaders\)\(url\)/);
+  // finding 7: never the whole identity set (it carries x-mococue-device)
+  assert.doesNotMatch(SERVICE, /Object\.assign\(h, mocoCueIdentityHeaders/);
+  assert.doesNotMatch(SERVICE, /\.\.\.mocoCueIdentityHeaders\(/);
   assert.match(SERVICE, /String\(RENDERER_SCHEMA_VERSION\)/);
   assert.match(SERVICE, /noticeBuild\(buildKind\(\), isCoreOnlyBuild\(\)\)/);
   // install id and token only with Usage statistics on
@@ -199,12 +199,12 @@ test('item 4: notices:record passes the drawn version on to the service (bounded
   assert.match(SERVICE, /isTestShowing\(campaignId: string, meta\?: \{ version\?: string \}\): boolean/);
 });
 
-test('item 9: the remaining keyed calls pass x-natively-notices on too (reviews, share link, repo briefs, training upload)', () => {
+test('item 9: the remaining keyed calls pass x-mococue-notices on too (reviews, share link, repo briefs, training upload)', () => {
   const review = read('electron/services/ReviewService.ts');
   assert.match(review, /import \{ noteNoticesVersion \} from "\.\/notices\/noticeHooks"/);
   // every call (prompt state, usage, events, submit, testimonial) passes its answer on;
   // each stays a plain fetch(url, ...) so the identity-header contract scan
-  // (NativelyIdentity2026_12_17) still sees where the headers go
+  // (MocoCueIdentity2026_12_17) still sees where the headers go
   const awaits = review.match(/\bawait fetch\(/g) || []
   assert.ok(awaits.length >= 6, `found ${awaits.length}`)
   assert.equal((review.match(/noteNoticesVersion\(await fetch\(/g) || []).length, awaits.length, 'no bare fetch left')

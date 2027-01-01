@@ -63,7 +63,7 @@ test('Windows target on a Windows host: the four DLLs land next to the binding',
   const f = fixture();
   const log = quiet();
   const r = await bundleVcRuntimeForAfterPack(WIN_TARGET(f.appOutDir), {
-    env: { NATIVELY_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log,
+    env: { MOCOCUE_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log,
   });
   assert.deepEqual([...r.bundled].sort(), [...VC_RUNTIME_DLLS].sort());
   for (const dll of VC_RUNTIME_DLLS) {
@@ -94,7 +94,7 @@ test('the DLLs also land beside every node-llama-cpp runtime of the target arch'
   assert.deepEqual(llamaRuntimeBinDirs(f.appOutDir, 'x64').sort(), [cpu, cuda, vulkan].sort());
 
   const r = await bundleVcRuntimeForAfterPack(WIN_TARGET(f.appOutDir), {
-    env: { NATIVELY_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log: quiet(),
+    env: { MOCOCUE_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log: quiet(),
   });
   assert.deepEqual([...r.targetDirs].sort(), [f.target, cpu, cuda, vulkan].sort());
   for (const dir of [f.target, cpu, vulkan, cuda]) {
@@ -117,7 +117,7 @@ test('a package with only llama.cpp runtimes still gets them (no onnxruntime fol
   fs.writeFileSync(path.join(dir, 'llama-addon.node'), 'x');
   const source = path.join(root, 'redist');
   for (const dll of VC_RUNTIME_DLLS) writePe(path.join(source, dll), X64);
-  const r = await bundleVcRuntimeForAfterPack(WIN_TARGET(appOutDir), { env: { NATIVELY_VC_RUNTIME_DIR: source }, hostPlatform: 'win32', log: quiet() });
+  const r = await bundleVcRuntimeForAfterPack(WIN_TARGET(appOutDir), { env: { MOCOCUE_VC_RUNTIME_DIR: source }, hostPlatform: 'win32', log: quiet() });
   assert.deepEqual(r.targetDirs, [dir]);
 });
 
@@ -135,7 +135,7 @@ test('wrong-architecture DLLs are never shipped', async () => {
   // A 32-bit host process sees the 32-bit copies under "System32".
   const f = fixture({ machine: IA32 });
   await assert.rejects(
-    bundleVcRuntimeForAfterPack(WIN_TARGET(f.appOutDir), { env: { NATIVELY_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log: quiet() }),
+    bundleVcRuntimeForAfterPack(WIN_TARGET(f.appOutDir), { env: { MOCOCUE_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log: quiet() }),
     /Visual C\+\+ runtime DLLs not found for x64/,
   );
   assert.deepEqual(fs.readdirSync(f.target), [], 'nothing of the wrong architecture was copied');
@@ -144,8 +144,8 @@ test('wrong-architecture DLLs are never shipped', async () => {
 test('Windows host with a DLL missing: the build fails, naming it and how to fix it', async () => {
   const f = fixture({ dlls: ['msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'] });
   await assert.rejects(
-    bundleVcRuntimeForAfterPack(WIN_TARGET(f.appOutDir), { env: { NATIVELY_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log: quiet() }),
-    (err) => /msvcp140_1\.dll/.test(err.message) && /NATIVELY_VC_RUNTIME_DIR/.test(err.message),
+    bundleVcRuntimeForAfterPack(WIN_TARGET(f.appOutDir), { env: { MOCOCUE_VC_RUNTIME_DIR: f.source }, hostPlatform: 'win32', log: quiet() }),
+    (err) => /msvcp140_1\.dll/.test(err.message) && /MOCOCUE_VC_RUNTIME_DIR/.test(err.message),
   );
 });
 
@@ -162,7 +162,7 @@ test('Windows target cross-built on macOS: warns loudly and lets the build conti
 test('...and bundles them on macOS too when a source folder is supplied', async () => {
   const f = fixture();
   const r = await bundleVcRuntimeForAfterPack(WIN_TARGET(f.appOutDir), {
-    env: { NATIVELY_VC_RUNTIME_DIR: f.source }, hostPlatform: 'darwin', log: quiet(),
+    env: { MOCOCUE_VC_RUNTIME_DIR: f.source }, hostPlatform: 'darwin', log: quiet(),
   });
   assert.equal(r.bundled.length, 4);
 });
@@ -171,7 +171,7 @@ test('macOS target: the step does nothing at all', async () => {
   const f = fixture();
   const r = await bundleVcRuntimeForAfterPack(
     { electronPlatformName: 'darwin', arch: 3, appOutDir: f.appOutDir },
-    { env: { NATIVELY_VC_RUNTIME_DIR: f.source }, hostPlatform: 'darwin', log: quiet() },
+    { env: { MOCOCUE_VC_RUNTIME_DIR: f.source }, hostPlatform: 'darwin', log: quiet() },
   );
   assert.equal(r.skipped, 'not a Windows target');
   assert.deepEqual(fs.readdirSync(f.target), []);

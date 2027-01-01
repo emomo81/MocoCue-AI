@@ -267,12 +267,12 @@ describe('splash wiring', () => {
 
   test('the splash draws the same mark as the app logo', () => {
     const d = renderer.match(/const MARK_D = '([^']+)'/)[1];
-    assert.ok(read('../NativelyLogoMark.tsx').includes(`d="${d}"`), 'the splash and the app logo have drifted apart');
+    assert.ok(read('../MocoCueLogoMark.tsx').includes(`d="${d}"`), 'the splash and the app logo have drifted apart');
   });
 
-  test('NativelyLogoMark draws the white logo master (brand/natively-mark-white.svg)', () => {
-    const mark = read('../NativelyLogoMark.tsx');
-    const master = read('../../../brand/natively-mark-white.svg').match(/ d="([^"]+)"/)[1];
+  test('MocoCueLogoMark draws the white logo master (brand/mococue-mark-white.svg)', () => {
+    const mark = read('../MocoCueLogoMark.tsx');
+    const master = read('../../../brand/mococue-mark-white.svg').match(/ d="([^"]+)"/)[1];
     assert.ok(mark.includes(`d="${master}"`), 'the app logo and its master have drifted apart');
   });
 });

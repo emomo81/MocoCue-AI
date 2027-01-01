@@ -6,7 +6,7 @@
  * Signals:
  *   microphone  the native module's getMicUsers (macOS: the HAL's running-IO
  *               processes; Windows: the microphone ConsentStore), as known
- *               meeting apps and browsers, Natively itself left out
+ *               meeting apps and browsers, MocoCue AI itself left out
  *   calendar    the session's linked event (SessionCalendarLinker writes it
  *               into the meeting metadata)
  *   tabs        the Companion extension's meeting tabs (liveMeetings), only
@@ -54,7 +54,7 @@ const NOTICE_LEAD_MINUTES = 1;
 /**
  * The shortest silence that ends a meeting while Undetectable is on (Evin,
  * 2026-12-18): longer than the default, since a proctored session can be quiet
- * for a while, and any use of Natively (an answer, a chat, a screenshot)
+ * for a while, and any use of MocoCue AI (an answer, a chat, a screenshot)
  * restarts it anyway.
  */
 export const UNDETECTABLE_MIN_INACTIVITY_MINUTES = 30;
@@ -76,7 +76,7 @@ export interface MeetingAutoStopDeps {
     live: LiveMeetingSource;
     /** The running session's metadata (calendarEvent, callKey) or null. */
     metadata: () => any;
-    /** Grows when the user uses Natively (answers, chats): activity, not silence. */
+    /** Grows when the user uses MocoCue AI (answers, chats): activity, not silence. */
     activityCount?: () => number;
     /** "me" / "them" display names for the model check. */
     speakerNames: () => { me: string; them: string };

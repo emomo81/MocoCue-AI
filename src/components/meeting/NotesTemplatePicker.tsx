@@ -15,7 +15,7 @@ const MENU_CLOSE_MS = 150;
  * The follow-up's tone pull-down (MeetingDetails ToneDropdown) is the model:
  * the same clear Liquid Glass pill, the same transitions.dev menu. Who may use
  * which template is main's decision (notesTemplateGate.ts); a template main
- * refused is listed with "Needs Natively Pro" and can still be picked (main
+ * refused is listed with "Needs MocoCue Pro" and can still be picked (main
  * checks again, so it works once Pro or a trial is on).
  */
 export const NotesTemplatePicker: React.FC<{
@@ -118,7 +118,7 @@ export const NotesTemplatePicker: React.FC<{
                             role="menuitemradio"
                             aria-checked={opt.current}
                             tabIndex={-1}
-                            // A template marked "Needs Natively Pro" stays pickable: after
+                            // A template marked "Needs MocoCue Pro" stays pickable: after
                             // buying Pro or starting a trial it simply works, and main
                             // checks again either way (notesTemplateGate.ts).
                             onClick={() => { close(true); if (!opt.current) onPick(opt); }}

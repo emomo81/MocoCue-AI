@@ -1,4 +1,4 @@
-// Spoken identifiers, three defects (2026-09-19). Found on the LIVE natively
+// Spoken identifiers, three defects (2026-09-19). Found on the LIVE mococue
 // stack: "Why did the forty-four seventy-one outage happen?" was the one miss in
 // 20 paraphrased questions — the incident log says INC-4471 and the turn
 // searched for number words it never contains. Probing the canonicalizer then

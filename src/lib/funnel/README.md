@@ -6,11 +6,11 @@ appear in an unrelated table, and not at all for anyone who did not buy.
 
 Events are tied to the person, not only to an install: the device (`device_id`, the hardware id),
 the trial (`trial_id`) and the account (`license_id`). The trial and the account are worked out by
-the server from the trial token and Natively key a request carries; an event never names them.
+the server from the trial token and MocoCue AI key a request carries; an event never names them.
 
 ## What is recorded
 
-One table, `funnel_events` (natively-api migrations 025 and 026; 037 adds `web_visit_id`). The
+One table, `funnel_events` (mococue-api migrations 025 and 026; 037 adds `web_visit_id`). The
 website's pricing events have a table of their own, `web_events` (below).
 
 | Event | Written by | When |
@@ -18,7 +18,7 @@ website's pricing events have a table of their own, `web_events` (below).
 | `app_first_run` | app | first launch of a new install |
 | `app_active_day` | app | once per local day the app is open, with yes/no state (own AI, API key, Pro) |
 | `onboarding_stage` | app | welcome, tour and permissions: shown, completed |
-| `meeting_started`, `meeting_ended` | app | every meeting; whose AI answers, whole minutes, how many answers (a count). Quitting the app with a meeting running reports the end too. Since 2026-12-09 `meeting_ended` also carries Auto Answer's counts (`aa_*`) when it judged a question: considered, answered, shown, kept, superseded, missed (a manual press with no automatic answer in the 20 s before), judge failures, on-device vs judge, and the mode's template (`src/lib/funnel/autoAnswerMeeting.mjs`); natively-api `scripts/auto-answer-report.mjs` turns them into success = kept / (answers + missed) |
+| `meeting_started`, `meeting_ended` | app | every meeting; whose AI answers, whole minutes, how many answers (a count). Quitting the app with a meeting running reports the end too. Since 2026-12-09 `meeting_ended` also carries Auto Answer's counts (`aa_*`) when it judged a question: considered, answered, shown, kept, superseded, missed (a manual press with no automatic answer in the 20 s before), judge failures, on-device vs judge, and the mode's template (`src/lib/funnel/autoAnswerMeeting.mjs`); mococue-api `scripts/auto-answer-report.mjs` turns them into success = kept / (answers + missed) |
 | `meeting_cut_off` | app | a meeting the app never saw end (a crash, a kill, a shutdown), reported at the next launch; minutes up to when the app was last up |
 | `answer_failed` | app | an answer did not come: the kind of cause (one word from a fixed list), whose AI, whether a meeting was running; once per cause per day |
 | `feature_used` | app | which features were used that day, once per feature per day. `chat` is a typed question; `answer` is the button pressed, not an answer received |
@@ -28,23 +28,23 @@ website's pricing events have a table of their own, `web_events` (below).
 | `trial_card` | app | end-of-trial card: shown, plan clicked, own keys, dismissed |
 | `checkout_opened` | app | any Dodo checkout link opened, with product and screen |
 | `key_entered` | app | API key or Pro licence entered; accepted or not; minutes since trial start / own-keys exit |
-| `natively_switch` | app | what the Natively key switch decided: moved to Natively API, put back, left alone, or held back (a meeting is running, the server refused the key, no answer). Flags for which settings moved (AI, speech, reranker, embeddings, Fast Response) and a count of those left because their allowance was used up. Never a setting's value, a key or a provider name |
+| `mococue_switch` | app | what the MocoCue AI key switch decided: moved to MocoCue API, put back, left alone, or held back (a meeting is running, the server refused the key, no answer). Flags for which settings moved (AI, speech, reranker, embeddings, Fast Response) and a count of those left because their allowance was used up. Never a setting's value, a key or a provider name |
 | `upgrade_prompt`, `paywall_hit` | app | quota banner shown; locked Modes / Profile Intelligence opened |
 | `plans_viewed` | app | Settings › Plans & Billing came into view, once each time: `from` sidebar (picked in Settings) or link (opened there by a card, banner, the trial meter, Help or a meeting page). With `checkout_opened` from `api_settings` / `pro_settings` it counts who looked and left |
 | `plans_visit` | app | one row per visit to Plans & Billing, sent when it leaves view: how far down it got (API plans, Max/Ultra in the rail, packs, Pro cards, the bottom), whether the person moved the plan rail, the Monthly/Yearly switch, seconds while the window was visible and in front (at most 1800), checkouts opened from it, and whether the refund policy was opened. Since 2026-12-04 also which plan cards held attention: `consider_<card>_s`, whole seconds a mouse or pen rested on that card (a rest counts from 0.6 s, touch never; at most 1800; a key only from 1 s), for `standard`, `pro`, `max`, `ultra`, `unlimited`, `pack_light`, `pack_heavy`, `pro_yearly`, `pro_lifetime`; `considered`, how many cards held it for 2 s or more; `top_card`, the one held longest (`none` if none); `cycle_flips`, how many times Monthly/Yearly was switched. `src/lib/funnel/plansVisit.mjs`, `src/components/settings/usePlanAttention.ts`; the server report's `plans_page` sums it |
 | `found_us` | app | the launcher card "Where did you find us?" (added 2026-12-06): `outcome` answered (with `source`, one of `google`, `chatgpt`, `claude`, `perplexity`, `gemini`, `reddit`, `youtube`, `x`, `github`, `instagram`, `friend`, `other`), dismissed ("Not now", Escape, the backdrop or the close button) or never ("Don't ask again"). Sent the moment the user taps, before the card's close animation. Asked in an install's first 7 days (the earlier of the card ledger's `firstLaunchAt` and the scheduler's own earliest record), only while funnel events are sent (IPC `funnel:enabled` = `FunnelTelemetry.isEnabled`), never during a meeting; on the first launch right after Plans, otherwise when no onboarding card is due; 2 days after "Not now", 2 showings at most (`src/lib/cards/foundUs.mjs`, card ledger class `survey`). Answers are shuffled per showing, `other` last |
-| `purchase_reason` | app | the launcher card "What's stopping you?" (added 2026-12-04): `outcome` answered (with `answer`, one of `too_expensive`, `not_sure_it_works`, `still_trying`, `using_own_keys`, `payment_failed`, `wrong_plan`, `bought_already`, `other`), dismissed ("Not now") or never ("Don't ask again"), with the `product` and `surface` of the last checkout. Asked at least 2 hours after a checkout opened while the install had no paid plan, only while it still has none (free plan, no Natively key), no meeting is running and Usage statistics is on; once per 14 days, 3 times at most (`src/lib/cards/purchaseReason.mjs`, card ledger class `survey`). The main process keeps the last checkout (`lastCheckout` in the funnel state, IPC `funnel:last-checkout`, null while Usage statistics is off) |
+| `purchase_reason` | app | the launcher card "What's stopping you?" (added 2026-12-04): `outcome` answered (with `answer`, one of `too_expensive`, `not_sure_it_works`, `still_trying`, `using_own_keys`, `payment_failed`, `wrong_plan`, `bought_already`, `other`), dismissed ("Not now") or never ("Don't ask again"), with the `product` and `surface` of the last checkout. Asked at least 2 hours after a checkout opened while the install had no paid plan, only while it still has none (free plan, no MocoCue AI key), no meeting is running and Usage statistics is on; once per 14 days, 3 times at most (`src/lib/cards/purchaseReason.mjs`, card ledger class `survey`). The main process keeps the last checkout (`lastCheckout` in the funnel state, IPC `funnel:last-checkout`, null while Usage statistics is off) |
 | `trial_started`, `trial_reissued` | server | a trial row was created or re-issued; ties trial to install |
 | `purchase_completed`, `checkout_failed`, `subscription_cancelled` | server | from Dodo webhooks; carries the install and screen the checkout link was opened from, and the amount |
 | `subscription_renewed`, `subscription_on_hold` | server | the customer paid again (one row per billing period); a renewal payment failed and access stopped |
 | `purchase_refunded`, `purchase_disputed` | server | a refund went through; a chargeback was opened. Filed under the purchase they reverse |
 
 Rows with `props.backfill = true` are history from before 2026-10-01, written once by
-`natively-api/scripts/funnel-backfill.mjs` from `free_trials` and Dodo: server events only, with the
+`mococue-api/scripts/funnel-backfill.mjs` from `free_trials` and Dodo: server events only, with the
 ids the live server gives the same thing, so a replayed webhook cannot double them.
 
 Properties are enums, whole numbers and booleans only. The allowlist is
-`src/lib/funnel/funnelCatalog.mjs` and its twin `natively-api/lib/funnelCatalog.js`.
+`src/lib/funnel/funnelCatalog.mjs` and its twin `mococue-api/lib/funnelCatalog.js`.
 
 Never recorded: IP address, email (reach it through `license_id`), key, model name, any text.
 
@@ -60,21 +60,21 @@ Never recorded: IP address, email (reach it through `license_id`), key, model na
   the window-open handler in `main.ts` for a `target="_blank"` link, both through
   `FunnelTelemetry`. Dodo returns them on the webhook; the server writes `purchase_completed`.
 - **Purchase ↔ account ↔ device:** no funnel row carries both a Dodo reference and an account, so
-  the report reads the links from the tables that know (`natively-api/lib/funnelLinks.js`):
+  the report reads the links from the tables that know (`mococue-api/lib/funnelLinks.js`):
   `api_keys` (account ↔ subscription), `review_prompt_state` (device ↔ account), `pro_licenses`
   (a Pro purchase ↔ the accounts under the same email), `free_trials` (trial ↔ device).
-- **Purchase ↔ website visit:** a checkout link on heynatively.com carries `metadata_web_visit`, the
+- **Purchase ↔ website visit:** a checkout link on mococue-ai.vercel.app carries `metadata_web_visit`, the
   random visit id of the tab it was pressed in. The server writes it to `funnel_events.web_visit_id`
   on the purchase row, so `web_events` for that visit can be read beside it.
-- **Not joinable:** a Pro licence bought on the website by someone with no Natively API account.
+- **Not joinable:** a Pro licence bought on the website by someone with no MocoCue API account.
   The app checks that licence with Dodo, not with our server, so nothing ties the purchase to the
   install. It counts as a buyer who never ran the app, and the install as an existing customer.
 
 ## The website's pricing events (`web_events`)
 
-Added 2026-12-04 (natively-api migration 037). What visitors of heynatively.com did with the plan
+Added 2026-12-04 (mococue-api migration 037). What visitors of mococue-ai.vercel.app did with the plan
 cards, posted by the website to `POST /v1/telemetry/web`. The allowlist is
-`natively-api/lib/webCatalog.js`; plan names are the app's plan-card names plus `free`, so a card
+`mococue-api/lib/webCatalog.js`; plan names are the app's plan-card names plus `free`, so a card
 in the app and the same card on the site count together.
 
 | Event | When |
@@ -95,7 +95,7 @@ days, then deleted by `web_retention_sweep`. Limits: 50 events per request, 300 
 
 ## Where it is off
 
-- Unpackaged builds (`npm run dev`, `dev:agent`). Set `NATIVELY_FUNNEL_ENDPOINT` to a server of
+- Unpackaged builds (`npm run dev`, `dev:agent`). Set `MOCOCUE_FUNNEL_ENDPOINT` to a server of
   your own to exercise it in development; it never posts to production from a dev build.
 - Settings › General › Advanced › Usage statistics turned off (`telemetryEnabled: false`). Nothing
   is recorded, checkout links are not tagged, and anything already queued is discarded. On by default.
@@ -104,13 +104,13 @@ days, then deleted by `web_retention_sweep`. Limits: 50 events per request, 300 
 ## Made-up events
 
 The endpoint takes no key and the app is open source, so nothing can prove an event came from the
-real app. It is bounded instead (`natively-api/lib/funnelGuard.js`):
+real app. It is bounded instead (`mococue-api/lib/funnelGuard.js`):
 
 - every install registers once: it asks for a challenge, solves a small puzzle (about 2^19 hashes,
   a second or so, in background slices, never during a meeting) and gets a signed token that every
   funnel request must carry. The puzzle gets one bit harder for each further challenge an address
   asks for in a day, so minting installs from one address costs exponentially more
-  (`natively-api/lib/funnelInstall.js`, `src/lib/funnel/funnelInstall.mjs`; base difficulty is
+  (`mococue-api/lib/funnelInstall.js`, `src/lib/funnel/funnelInstall.mjs`; base difficulty is
   `FUNNEL_POW_BITS` on the server and can be raised during an attack without an app release);
 - one install per request;
 - 300 events per install per day; per address, 50 installs and 3,000 events per day, with IPv6
@@ -135,7 +135,7 @@ confirmed ones; a wide gap means the client-side counts for that period should n
 ## Order of release
 
 1. Apply migration 025 (additive; safe before or after the code).
-2. Deploy natively-api. Until the table exists the endpoint answers 503 and clients hold.
+2. Deploy mococue-api. Until the table exists the endpoint answers 503 and clients hold.
 3. Ship the app.
 
 To add an event or a value later: server catalogue first, deploy, then the app. The server refuses
@@ -144,7 +144,7 @@ what it does not know and the app drops a refused event for good.
 ## Reading it
 
 ```
-cd natively-api
+cd mococue-api
 node scripts/funnel-report.mjs --days 30
 node scripts/funnel-report.mjs --from 2026-10-01 --to 2026-10-15 --json
 ```

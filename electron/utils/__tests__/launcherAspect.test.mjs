@@ -189,7 +189,7 @@ test('maximize/restore must NOT use native maximize (it flickers on a transparen
   assert.match(
     maximizeBody,
     /if \(win\.isMaximized\(\)\) win\.unmaximize\(\);/,
-    'BUG: an OS-initiated maximize must be unwound first, or the window is both natively ' +
+    'BUG: an OS-initiated maximize must be unwound first, or the window is both mococue ' +
       'maximized and filled.',
   );
 });

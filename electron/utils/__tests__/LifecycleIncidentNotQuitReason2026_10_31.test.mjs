@@ -55,7 +55,7 @@ const webContents = { id: 9, getURL: () => 'http://127.0.0.1:5173/?window=launch
 
 /** A fresh tracker in a fresh userData dir, as at app start. */
 function freshSession(platform = 'darwin') {
-  userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-lifecycle-'));
+  userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-lifecycle-'));
   handlers = {};
   LifecycleTracker.instance = null; // private static; reset for each session
   const tracker = LifecycleTracker.getInstance();

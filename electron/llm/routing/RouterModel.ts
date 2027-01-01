@@ -28,7 +28,7 @@ import type { LocalWorkerStatus } from '../../utils/workerStatus';
 import { isInteractionRouterEnabled } from './flag';
 import type { NeedsResponse, DialogueAct, RouterPrediction } from './IntentFrame';
 
-export const ROUTER_MODEL_ID = 'natively/router-minilm-multihead';
+export const ROUTER_MODEL_ID = 'mococue/router-minilm-multihead';
 
 /** Session creation is about 140ms measured; this is the ceiling for it. */
 const LOAD_TIMEOUT_MS = 5000;
@@ -80,10 +80,10 @@ export class RouterModel {
    * dist-electron launch each produce.
    */
   private modelDir(): string {
-    const leaf = path.join('natively', 'router-minilm-multihead');
+    const leaf = path.join('mococue', 'router-minilm-multihead');
     const probe = path.join(leaf, 'heads.json');
     const candidates: string[] = [];
-    if (process.env.NATIVELY_LOCAL_MODELS_PATH) candidates.push(process.env.NATIVELY_LOCAL_MODELS_PATH);
+    if (process.env.MOCOCUE_LOCAL_MODELS_PATH) candidates.push(process.env.MOCOCUE_LOCAL_MODELS_PATH);
     if (process.resourcesPath) candidates.push(path.join(process.resourcesPath, 'models'));
     // `app` is absent under ELECTRON_RUN_AS_NODE and in a plain node test, so
     // it is reached for defensively rather than imported at module scope.
@@ -302,7 +302,7 @@ export class RouterModel {
     this.loaded = false;
     const w = this.worker;
     this.worker = null;
-    // terminate() can fire mid-run and abort the process, which Natively has
+    // terminate() can fire mid-run and abort the process, which MocoCue AI has
     // already hit once — so the worker is asked to exit instead, and leaves at
     // its next idle point (utils/onnxWorkerShutdown.ts). Detaching the
     // listeners first means a late message from it cannot reach a disposed

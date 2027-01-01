@@ -59,7 +59,7 @@ function median(values) {
 
 /** Electron's default userData folder for the app, per platform (this script has no `app`). */
 function defaultModelsDir() {
-  const appName = 'natively';
+  const appName = 'mococue';
   let userData;
   if (process.platform === 'darwin') userData = path.join(os.homedir(), 'Library', 'Application Support', appName);
   else if (process.platform === 'win32') userData = path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), appName);

@@ -26,7 +26,7 @@ const CODES = [
   'CONTEXT_TOO_LARGE', 'AUTH_FAILED', 'RATE_LIMITED', 'QUOTA_EXHAUSTED', 'CONNECT_TIMEOUT',
   'STREAM_IDLE_TIMEOUT', 'INCOMPLETE_STREAM', 'PROVIDER_ERROR', 'CANCELLED', 'INTERNAL_ERROR',
   'SKILL_NOT_FOUND', 'SKILL_DISABLED', 'DIRECT_ASSIST_REJECTED', 'DIRECT_ASSIST_UNAVAILABLE',
-  // Answers Natively stopped itself (2026-10-04): the length limit, repetition;
+  // Answers MocoCue AI stopped itself (2026-10-04): the length limit, repetition;
   // and since #644 the stall guard.
   'OUTPUT_LIMIT', 'OUTPUT_REPETITION', 'OUTPUT_STALLED',
   'SOMETHING_NEW_FROM_A_LATER_BUILD',
@@ -385,7 +385,7 @@ test('every sentence the module can ask the translator for is on its published l
     }
   }
   // The overlay's other answer paths (chatFailure.mjs) reach a few more: a
-  // trial that ended, Natively's own plan, and the quiet line for a quick
+  // trial that ended, MocoCue AI's own plan, and the quiet line for a quick
   // action pressed twice.
   for (const code of ['TRIAL_ENDED', 'PLAN_LIMIT', 'PLAN_EXPIRED']) directAssistNoticeView({ failure: { code }, ended: true }, t);
   for (const hint of Object.values(CHAT_HINTS)) t(hint);

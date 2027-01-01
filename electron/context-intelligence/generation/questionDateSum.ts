@@ -33,7 +33,7 @@
  * gives a period, a line that gives a rate per day and its working week counts too, with the number of things taken
  * from the question or, failing that, from what was said aloud in the meeting: exactly one such number for that word.
  * Only for work that starts on the date and is asked for its end, so the first day counts.
- * NATIVELY_QUESTION_DATE_SUM=0 turns it all off; NATIVELY_QUESTION_DATE_RATE=0 only the rate.
+ * MOCOCUE_QUESTION_DATE_SUM=0 turns it all off; MOCOCUE_QUESTION_DATE_RATE=0 only the rate.
  * Text and calendar only: the same on macOS and Windows.
  */
 import { calendarDate, dateMeant, weekdayContextFor, weekdayDatePairs, weekdayDayOnly } from '../../llm/weekdayFix';
@@ -127,7 +127,7 @@ export interface QuestionDateSum {
 
 /** The number of working days that a per-day rate and a number of things make, or null. */
 function periodFromRate(question: string, material: string, conversation: string): { count: number; sixDayWeek: boolean; rate: NonNullable<QuestionDateSum['rate']> } | null {
-  if (process.env.NATIVELY_QUESTION_DATE_RATE === '0') return null;
+  if (process.env.MOCOCUE_QUESTION_DATE_RATE === '0') return null;
   const rates: Array<{ perDay: number; noun: string; plural: string; sixDayWeek: boolean }> = [];
   for (const line of material.split('\n')) {
     if (SPOKEN_LINE_RE.test(line) || /^\s*</.test(line)) continue;
@@ -254,7 +254,7 @@ export function questionDateSum(input: { question: string | undefined; material?
 }
 
 export function questionDateSumNote(input: { question: string | undefined; heard: boolean; material?: string; conversation?: string; now: Date | undefined }): string {
-  if (process.env.NATIVELY_QUESTION_DATE_SUM === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_QUESTION_DATE_SUM === '0' || !input.heard) return '';
   const sum = questionDateSum(input);
   if (!sum) return '';
   const period = `${sum.count} ${sum.working ? 'working ' : ''}${sum.unit}${sum.count === 1 ? '' : 's'}`;

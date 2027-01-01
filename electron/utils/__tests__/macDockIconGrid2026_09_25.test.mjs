@@ -1,17 +1,17 @@
-// The Natively Dock tile drew ~20% larger than every other app's, with a
+// The MocoCue AI Dock tile drew ~20% larger than every other app's, with a
 // different corner shape and none of the Liquid Glass look.
 //
 // macOS draws each icon canvas at the same tile size and expects Apple's grid
 // inside it (an 824px body on 1024, ~80%); on macOS 26+ system icons are also
 // Liquid Glass (continuous-corner shape, specular rim, Default/Dark/Clear/Tinted
-// styles). Natively shipped full-bleed flat art (~98% of its canvas) in BOTH
+// styles). MocoCue AI shipped full-bleed flat art (~98% of its canvas) in BOTH
 // places the Dock reads it:
 //   - the bundle icon (pinned / not-running tile)
 //   - the PNG AppState._applyDisguise('none') handed app.dock.setIcon() at every
 //     launch, which replaced the running tile (was assets/icon.png)
-// Now the bundle icon is the Icon Composer document assets/Natively.icon
+// Now the bundle icon is the Icon Composer document assets/MocoCue AI.icon
 // (electron-builder -> actool -> Assets.car), the packaged app no longer
-// overwrites it at launch, and every flat bitmap (natively.icns, dock-icon.png)
+// overwrites it at launch, and every flat bitmap (mococue.icns, dock-icon.png)
 // is that icon as macOS itself draws it — the setIcon() bitmaps (dock-icon.png,
 // the disguise icons) 1% larger, because the Dock drew them ~1% smaller than
 // their neighbours (Evin, 2026-09-25). assets/icon.png stays full-bleed: the
@@ -173,12 +173,12 @@ test('the running Dock tile (setIcon PNG) sits on Apple\'s icon grid', () => {
   assertOnAppleGrid(rel, bodyGeometry(fs.readFileSync(path.join(repoRoot, rel))));
 });
 
-test('the bundle icon (natively.icns, 1024 rep) sits on Apple\'s icon grid; the Dock PNG is it +1%', () => {
-  const ic10 = icnsChunk(fs.readFileSync(path.join(repoRoot, 'assets/natively.icns')), 'ic10');
-  assert.ok(ic10, 'natively.icns has no ic10 (512@2x) representation');
+test('the bundle icon (mococue.icns, 1024 rep) sits on Apple\'s icon grid; the Dock PNG is it +1%', () => {
+  const ic10 = icnsChunk(fs.readFileSync(path.join(repoRoot, 'assets/mococue.icns')), 'ic10');
+  assert.ok(ic10, 'mococue.icns has no ic10 (512@2x) representation');
   const bundle = bodyGeometry(ic10);
   assert.equal(bundle.width, 1024);
-  assertOnAppleGrid('natively.icns ic10', bundle);
+  assertOnAppleGrid('mococue.icns ic10', bundle);
   // Same icon, but the Dock draws a setIcon() bitmap ~1% smaller than a bundle icon,
   // so the running-tile PNG carries +1% to land at the size of its neighbours.
   const dock = bodyGeometry(fs.readFileSync(path.join(repoRoot, disguiseIconRelativePath('none', 'darwin'))));
@@ -205,12 +205,12 @@ test('darwin: each disguise icon is 128px with a 256px @2x pair, on Apple\'s ico
 
 test('package.json builds the mac bundle icon from the Icon Composer document; Windows keeps its .ico', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-  assert.equal(pkg.build.mac.icon, 'assets/Natively.icon');
+  assert.equal(pkg.build.mac.icon, 'assets/MocoCue AI.icon');
   assert.equal(pkg.build.win.icon, 'assets/icons/win/icon.ico');
 });
 
-test('assets/Natively.icon is a well-formed Icon Composer document whose layers all exist', () => {
-  const dir = path.join(repoRoot, 'assets/Natively.icon');
+test('assets/MocoCue AI.icon is a well-formed Icon Composer document whose layers all exist', () => {
+  const dir = path.join(repoRoot, 'assets/MocoCue AI.icon');
   const doc = JSON.parse(fs.readFileSync(path.join(dir, 'icon.json'), 'utf8'));
   assert.deepEqual(doc['supported-platforms']?.squares, ['macOS']);
   const layers = (doc.groups ?? []).flatMap((g) => g.layers ?? []);

@@ -174,10 +174,10 @@ describe('a meeting left behind, recovered', () => {
     };
 
     before(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-live-durability-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
-        process.env.NATIVELY_MEETING_SUMMARY_V3 = 'false';
-        process.env.NATIVELY_MEETING_MODE_AUTODETECT = 'false';
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-live-durability-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
+        process.env.MOCOCUE_MEETING_SUMMARY_V3 = 'false';
+        process.env.MOCOCUE_MEETING_MODE_AUTODETECT = 'false';
         const electronStub = {
             app: { getPath: () => tmpDir, isPackaged: false, isReady: () => true, getVersion: () => '0.0.0', on: () => {}, whenReady: () => Promise.resolve() },
             BrowserWindow: { getAllWindows: () => [] },
@@ -195,8 +195,8 @@ describe('a meeting left behind, recovered', () => {
     });
     after(() => {
         Module._load = originalLoad;
-        delete process.env.NATIVELY_MEETING_SUMMARY_V3;
-        delete process.env.NATIVELY_MEETING_MODE_AUTODETECT;
+        delete process.env.MOCOCUE_MEETING_SUMMARY_V3;
+        delete process.env.MOCOCUE_MEETING_MODE_AUTODETECT;
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* best effort */ }
     });
 
@@ -241,7 +241,7 @@ describe('a meeting left behind, recovered', () => {
         };
     };
     const readDb = (fn) => {
-        const db = new Database(path.join(tmpDir, 'natively.db'), { readonly: true });
+        const db = new Database(path.join(tmpDir, 'mococue.db'), { readonly: true });
         try { return fn(db); } finally { db.close(); }
     };
 

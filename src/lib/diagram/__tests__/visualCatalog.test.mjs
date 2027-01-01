@@ -140,7 +140,7 @@ describe('the right notation, not a generic graph', () => {
     const r = resolve('Draw the ER model in Chen notation.', { mode: 'lecture' });
     assert.equal(r.view, 'chen');
     assert.equal(visualKind('chen').renderer, 'notation');
-    assert.equal(fenceTagForView('chen'), 'natively-diagram');
+    assert.equal(fenceTagForView('chen'), 'mococue-diagram');
     assert.equal(fenceTagForView('er'), 'mermaid');
   });
 
@@ -288,7 +288,7 @@ describe('the contract a model is given', () => {
     const er = contract('Model users, orders, and payments.', { mode: 'technical-interview' }).text;
     assert.equal(count(er, '<diagram_contract>'), 1);
     assert.match(er, /Rules for the entity–relationship diagram:/);
-    assert.ok(!/natively-chart|natively-diagram|compound_growth|classDiagram|gantt/.test(er), 'no other kind leaks into an ER turn');
+    assert.ok(!/mococue-chart|mococue-diagram|compound_growth|classDiagram|gantt/.test(er), 'no other kind leaks into an ER turn');
     const chart = contract('What would revenue look like at 5% monthly growth?', { mode: 'sales' }).text;
     assert.match(chart, /Rules for the chart:/);
     assert.ok(!/erDiagram|classDiagram|flowchart TD|sequenceDiagram/.test(chart.split('DIAGRAM REFERENCE')[0]));
@@ -442,21 +442,21 @@ describe('contract variants for the catalog', () => {
   test('update: the full block, changing only what was asked', () => {
     const { text, request } = contract('Make it 3%', { mode: 'sales', activeDesign: chart });
     assert.match(text, /This turn changes the chart already on the table/);
-    assert.match(text, /The FULL updated `natively-chart` block/);
+    assert.match(text, /The FULL updated `mococue-chart` block/);
     assert.match(text, /change the one input that was asked about, nothing else/);
     const block = renderDiagramTurnBlock(request, chart);
     assert.match(block, /^<active_design view="chart" version="1">/);
-    assert.ok(block.includes('```natively-chart\n'), 'the chart is quoted with its own tag, not as Mermaid');
+    assert.ok(block.includes('```mococue-chart\n'), 'the chart is quoted with its own tag, not as Mermaid');
     assert.ok(block.includes('"ratePercent":5'));
     assert.match(block, /This is the chart currently on the table/);
   });
 
   test('explain and refine never redraw', () => {
     const explain = contract('Why is the last month higher?', { mode: 'sales', activeDesign: chart });
-    assert.match(explain.text, /Do NOT output a `natively-chart` block or any other visual/);
+    assert.match(explain.text, /Do NOT output a `mococue-chart` block or any other visual/);
     assert.equal(renderDiagramTurnNote(explain.signals), 'The diagram contract in the system prompt applies to this turn: answer in prose and do not output a visual.');
     const refine = contract('Make the answer shorter', { mode: 'sales', activeDesign: chart });
-    assert.match(refine.text, /Reproduce the `natively-chart` block exactly as given, character for character/);
+    assert.match(refine.text, /Reproduce the `mococue-chart` block exactly as given, character for character/);
     assert.match(refine.text, /Do not add, remove, round, rename or reorder anything inside it/);
   });
 
@@ -663,7 +663,7 @@ describe('a calculation whose input nobody stated', () => {
     assert.deepEqual(signals.exampleIds, []);
     const text = renderDiagramContract(signals, { tier: 'cloud', surface: 'live' });
     assert.match(text, /CHECKED BEFORE THIS TURN: the request does not state a starting value, and none was found in the conversation so far\./);
-    assert.match(text, /Otherwise output NO `natively-chart` block at all: say that the calculation needs a starting value, and ask for it\./);
+    assert.match(text, /Otherwise output NO `mococue-chart` block at all: say that the calculation needs a starting value, and ask for it\./);
     assert.match(text, /Never supply one of your own, not even as an illustration, a sample or a placeholder\.\n<\/diagram_contract>$/);
     assert.doesNotMatch(text, /DIAGRAM REFERENCE|48200|10000/);
     assert.equal(renderDiagramTurnNote(signals), 'The diagram contract in the system prompt applies to this turn. Nobody has stated a starting value: unless the material above states it, ask for it and output no chart. Do not make one up.');
@@ -840,7 +840,7 @@ describe('the artifact handed back with a follow-up', () => {
     assert.ok(source.length > 4000 && source.length < 12000);
     const request = resolve('Make the title shorter on the chart', { activeDesign: { artifactId: 'a.v1', artifact: 'chart', view: 'chart', version: 1, foreground: true, source } });
     const block = renderDiagramTurnBlock(request, { artifact: 'chart', view: 'chart', version: 1, source });
-    const quoted = /```natively-chart\n([\s\S]*?)\n```/.exec(block)[1];
+    const quoted = /```mococue-chart\n([\s\S]*?)\n```/.exec(block)[1];
     assert.doesNotThrow(() => JSON.parse(quoted));
     assert.equal(JSON.parse(quoted).x.values.length, 110);
   });

@@ -19,7 +19,7 @@
  *  - not when the material gives the thing as a bound ("at most 32 hook-ups", "for 20 staff or more", "minimum 3");
  *  - not when the material holds two different numbers for the thing;
  *  - outside Team meeting, not when the speaker is counting their own ("we have thirty staff").
- * NATIVELY_STATED_COUNT_NOTE=0 turns it off.
+ * MOCOCUE_STATED_COUNT_NOTE=0 turns it off.
  */
 import { wordFigures } from '../../llm/figureCarriedByMaterial';
 
@@ -97,7 +97,7 @@ export function statedCountConflict(question: string | undefined, material: stri
 }
 
 export function statedCountNote(input: { question: string | undefined; heard: boolean; material: string | undefined; modeId?: string }): string {
-  if (process.env.NATIVELY_STATED_COUNT_NOTE === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_STATED_COUNT_NOTE === '0' || !input.heard) return '';
   const found = statedCountConflict(input.question, input.material, input.modeId);
   return found ? `\n(The question says "${found.said}"; the user has ${found.has} for that. Give ${found.has} and work from it.)` : '';
 }

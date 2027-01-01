@@ -3,7 +3,7 @@
 // "Sanitary licence: inspection booked for Thursday 29 April; the result comes within 5 working days." Asked whether
 // the licence is through, the answer left the result at "early May": the date was worked out in 6 of 24 replays, and
 // in 23 of 24 with the sum given beside today's date. Only a line with exactly one date and one such period counts.
-// NATIVELY_DATE_SUMS=0 turns it off. Date arithmetic only: the same on macOS and Windows.
+// MOCOCUE_DATE_SUMS=0 turns it off. Date arithmetic only: the same on macOS and Windows.
 // Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ const { decide } = require(path.join(dist, 'context-intelligence/orchestration/o
 const { MODE_POLICIES } = require(path.join(dist, 'context-intelligence/policies/mode-policy-registry.js'));
 const NOW = new Date(2027, 2, 11, 10, 0, 0);
 const sums = (line) => dateSums(NOW, line);
-const off = (fn) => { process.env.NATIVELY_DATE_SUMS = '0'; try { return fn(); } finally { delete process.env.NATIVELY_DATE_SUMS; } };
+const off = (fn) => { process.env.MOCOCUE_DATE_SUMS = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_DATE_SUMS; } };
 const LICENCE = '- Sanitary licence: inspection booked for Thursday 29 April; the result comes within 5 working days.';
 const SUM = '5 working days after Thursday 29 April 2027 is Thursday 6 May 2027, counting Monday to Friday';
 

@@ -1,7 +1,7 @@
 // Wiring for parked streams (2026-12-11): two answers in flight at once keep
 // one row each. The routing itself is tested in
 // src/lib/__tests__/ConcurrentAnswerStreams2026_12_11.test.mjs; these checks
-// pin the places NativelyInterface must use it, in the order that matters.
+// pin the places MocoCueInterface must use it, in the order that matters.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const code = readFileSync(path.join(here, '..', 'NativelyInterface.tsx'), 'utf8');
+const code = readFileSync(path.join(here, '..', 'MocoCueInterface.tsx'), 'utf8');
 
 function between(start, end) {
   const i = code.indexOf(start);

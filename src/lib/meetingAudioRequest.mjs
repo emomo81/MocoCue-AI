@@ -3,7 +3,7 @@
 // Start (App.tsx) and Resume in the notepad (NotesWindow.tsx), which are
 // different windows of the same origin, so both start a meeting the same way.
 //
-//   input    the saved microphone, unless it is one of Natively's own capture
+//   input    the saved microphone, unless it is one of MocoCue AI's own capture
 //            devices (the system-audio tap aggregate was once saved here and
 //            failed every meeting); main falls back to the default.
 //   output   'sck' (ScreenCaptureKit) only on macOS with the experimental

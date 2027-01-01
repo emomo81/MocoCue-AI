@@ -1,7 +1,7 @@
 // The shared FTS tokenizer, and the numeral equivalence it adds.
 //
-// A-03 regression. "How fast did Natively reach ten thousand users?" retrieved
-// NOTHING from a résumé reading "scaled Natively to 10k users in the first 90
+// A-03 regression. "How fast did MocoCue AI reach ten thousand users?" retrieved
+// NOTHING from a résumé reading "scaled MocoCue AI to 10k users in the first 90
 // days", because the lexical arm contributed exactly zero and the vector score
 // alone could not clear the combined-score floor. Measured:
 //

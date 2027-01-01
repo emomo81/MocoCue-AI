@@ -2,7 +2,7 @@
 // Phase 2, final review #2; spec §3.2 rule 5).
 //
 // At launch App waits 10 s before opening the card, and the no-keys cards it
-// competes with (natively_api_new) show at ~6 s. The orchestrator must hear
+// competes with (mococue_api_new) show at ~6 s. The orchestrator must hear
 // "Trial ended is open" when the card becomes DUE, not when it paints, or the
 // two end up on screen together. The delay timer must also die with the
 // trial: a key saved inside those 10 s supersedes the trial, and the timer

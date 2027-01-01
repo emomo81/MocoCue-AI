@@ -3,7 +3,7 @@
 // The switch promises: "Logs how each answer was routed, without transcript
 // text. For support." An audit on 2026-09-25 found both halves broken:
 //   • the [CONTEXT-OS] line wrote the first 80 characters of the question into
-//     natively_debug.log (the file support is sent), and
+//     mococue_debug.log (the file support is sent), and
 //   • the structured per-answer record went into an in-memory ring nothing in
 //     production reads, so turning the switch on produced no routing record a
 //     user or support could ever retrieve.
@@ -56,12 +56,12 @@ describe('[CONTEXT-OS] log line', () => {
 
 describe('structured trace reaches the debug log', () => {
   beforeEach(() => {
-    process.env.NATIVELY_INTELLIGENCE_TRACE = '1';
+    process.env.MOCOCUE_INTELLIGENCE_TRACE = '1';
     __resetIntelligenceFlagsCache?.();
     __resetTraceRing();
   });
   afterEach(() => {
-    delete process.env.NATIVELY_INTELLIGENCE_TRACE;
+    delete process.env.MOCOCUE_INTELLIGENCE_TRACE;
     __resetIntelligenceFlagsCache?.();
     __resetTraceRing();
   });
@@ -74,7 +74,7 @@ describe('structured trace reaches the debug log', () => {
       .noteContext({ source: 'hybrid_rag', requested: true, retrieved: false, included: false });
     const lines = captureConsole(() => commitTrace(t));
     const line = lines.find((l) => l.startsWith('[IntelligenceTrace]'));
-    assert.ok(line, 'switch on → a routing line support can find in natively_debug.log');
+    assert.ok(line, 'switch on → a routing line support can find in mococue_debug.log');
     assert.ok(!line.includes('Northwind') && !line.includes('Priya'), 'no question text');
     const json = JSON.parse(line.slice('[IntelligenceTrace] '.length));
     assert.deepEqual(json.included, ['live_transcript']);
@@ -83,7 +83,7 @@ describe('structured trace reaches the debug log', () => {
   });
 
   test('switch off → nothing is written', () => {
-    delete process.env.NATIVELY_INTELLIGENCE_TRACE;
+    delete process.env.MOCOCUE_INTELLIGENCE_TRACE;
     __resetIntelligenceFlagsCache?.();
     const t = beginTrace(SECRET_QUESTION);
     const lines = captureConsole(() => commitTrace(t));

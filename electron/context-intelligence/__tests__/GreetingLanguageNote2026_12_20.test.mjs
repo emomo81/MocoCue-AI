@@ -4,7 +4,7 @@
 // then 12 of 12 and 10 of 12 when the prompt was replayed. One line under such a question says that apart from its
 // greeting it is in English. Replayed twelve times each way: Polish 10 of 12 without it, 0 of 12 with it.
 //
-// NATIVELY_GREETING_LANGUAGE_NOTE=0 turns it off. Run: npm run build:electron, then node --test this file.
+// MOCOCUE_GREETING_LANGUAGE_NOTE=0 turns it off. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,8 +18,8 @@ const { decide } = await load('context-intelligence/orchestration/orchestrator.j
 const { composePrompt, greetingLanguageNote, GREETING_LANGUAGE_NOTE, FOREIGN_GREETING_RE } = await load('context-intelligence/generation/prompt-composer.js');
 
 const withEnv = (env, fn) => { const before = {}; for (const k of Object.keys(env)) { before[k] = process.env[k]; if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } try { return fn(); } finally { for (const k of Object.keys(env)) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; } } };
-const ON = { NATIVELY_GREETING_LANGUAGE_NOTE: undefined };
-const OFF = { NATIVELY_GREETING_LANGUAGE_NOTE: '0' };
+const ON = { MOCOCUE_GREETING_LANGUAGE_NOTE: undefined };
+const OFF = { MOCOCUE_GREETING_LANGUAGE_NOTE: '0' };
 
 describe('when it is added', () => {
   test('a greeting from another language, then English', () => withEnv(ON, () => {
@@ -102,7 +102,7 @@ describe('in the composed prompt', () => {
 describe('the source', () => {
   const src = fs.readFileSync(path.resolve(process.cwd(), 'electron/context-intelligence/generation/prompt-composer.ts'), 'utf8');
   test('one switch, one call site', () => {
-    assert.equal(src.split("process.env.NATIVELY_GREETING_LANGUAGE_NOTE === '0'").length, 2);
+    assert.equal(src.split("process.env.MOCOCUE_GREETING_LANGUAGE_NOTE === '0'").length, 2);
     assert.equal(src.split('greetingLanguageNote(d.resolvedQuestion').length, 2);
     assert.ok(!src.includes('\x08'));
   });

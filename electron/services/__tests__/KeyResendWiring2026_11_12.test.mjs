@@ -12,24 +12,24 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const IPC = read('electron/ipcHandlers.ts');
 const PRELOAD = read('electron/preload.ts');
 const TYPES = read('src/types/electron.d.ts');
-const SETTINGS = read('src/components/settings/NativelyApiSettings.tsx');
+const SETTINGS = read('src/components/settings/MocoCueApiSettings.tsx');
 const HELP = read('src/components/settings/KeyResendHelp.tsx');
 
 test('main process posts the email to /keys/resend and never needs a key', () => {
-  const start = IPC.indexOf("safeHandle('resend-natively-key'");
+  const start = IPC.indexOf("safeHandle('resend-mococue-key'");
   assert.ok(start > 0, 'handler registered');
-  const h = IPC.slice(start, IPC.indexOf("safeHandle('get-natively-usage'", start));
-  assert.match(h, /\$\{NATIVELY_API_BASE\}\/keys\/resend/);
+  const h = IPC.slice(start, IPC.indexOf("safeHandle('get-mococue-usage'", start));
+  assert.match(h, /\$\{MOCOCUE_API_BASE\}\/keys\/resend/);
   assert.match(h, /method: 'POST'/);
   assert.match(h, /JSON\.stringify\(\{ email: address \}\)/);
-  assert.doesNotMatch(h, /getNativelyApiKey|x-natively-key/, 'the person asking has no key yet');
+  assert.doesNotMatch(h, /getMocoCueApiKey|x-mococue-key/, 'the person asking has no key yet');
   assert.match(h, /res\.status === 429\) return \{ ok: false, error: 'rate_limited' \}/);
 });
 
 test('preload exposes it and the renderer type matches', () => {
-  assert.match(PRELOAD, /resendNativelyKey: \(email: string\) => ipcRenderer\.invoke\('resend-natively-key', email\)/);
-  assert.match(PRELOAD, /resendNativelyKey: \(email: string\) => Promise<\{ ok: boolean; message\?: string; error\?: string \}>;/);
-  assert.match(TYPES, /resendNativelyKey: \(email: string\) => Promise<\{ ok: boolean; message\?: string; error\?: string \}>/);
+  assert.match(PRELOAD, /resendMocoCueKey: \(email: string\) => ipcRenderer\.invoke\('resend-mococue-key', email\)/);
+  assert.match(PRELOAD, /resendMocoCueKey: \(email: string\) => Promise<\{ ok: boolean; message\?: string; error\?: string \}>;/);
+  assert.match(TYPES, /resendMocoCueKey: \(email: string\) => Promise<\{ ok: boolean; message\?: string; error\?: string \}>/);
 });
 
 test('Plans & Billing shows the help only while no key is saved, and only when asked', () => {
@@ -38,12 +38,12 @@ test('Plans & Billing shows the help only while no key is saved, and only when a
   const heading = SETTINGS.indexOf('Activate with a MocoCue AI API key or a MocoCue AI Pro license.');
   const link = SETTINGS.search(/\{!isSaved && \(\s*<KeyResendLink ref=\{resendLinkRef\} open=\{resendOpen\}/);
   const pill = SETTINGS.search(/\{!isSaved && \(\s*<KeyResendHelp\s+open=\{resendOpen\}/);
-  const field = SETTINGS.indexOf('className="natively-key-input', heading);
+  const field = SETTINGS.indexOf('className="mococue-key-input', heading);
   assert.ok(heading > 0 && link > heading && pill > link && field > pill, 'heading, link, pill, key field, in that order');
   const terms = SETTINGS.slice(SETTINGS.indexOf('By activating, you agree'), SETTINGS.indexOf('By activating, you agree') + 600);
   assert.doesNotMatch(terms, /KeyResend/);
   assert.match(SETTINGS, /const \[resendOpen, setResendOpen\] = useState\(false\)/, 'hidden until asked for');
-  assert.match(HELP, /window\.electronAPI\?\.resendNativelyKey\?\.\(address\)/);
+  assert.match(HELP, /window\.electronAPI\?\.resendMocoCueKey\?\.\(address\)/);
   // Same message whether or not a key exists: the UI must not claim one was found.
   const shown = [...HELP.matchAll(/\bt\((['"])(.*?)\1\)/g)].map((m) => m[2]);
   assert.ok(shown.length >= 5, 'user-facing strings go through t()');

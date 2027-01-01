@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import { pickWorkingGeminiEmbedKey, extractText } from './corpusLoader.mjs';
 const picked = await pickWorkingGeminiEmbedKey();
 console.log('working gemini key:', picked ? ('yes, model='+picked.model+' len='+picked.key.length) : 'NONE');
-const env={...process.env,NATIVELY_E2E:'1',NATIVELY_API_URL:'http://localhost:3000',NODE_ENV:'development',NATIVELY_DEV_BYPASS_SCREEN_TCC:'1',NATIVELY_E2E_LOCAL_TEST_TOKEN:'local-test',OPENAI_API_KEY:'',OLLAMA_URL:'http://127.0.0.1:1'};
-if(picked){env.GEMINI_API_KEY=picked.key;env.GOOGLE_API_KEY=picked.key;env.NATIVELY_GEMINI_EMBED_MODEL=picked.model;env.NATIVELY_GEMINI_EMBED_DIMS='768';}
+const env={...process.env,MOCOCUE_E2E:'1',MOCOCUE_API_URL:'http://localhost:3000',NODE_ENV:'development',MOCOCUE_DEV_BYPASS_SCREEN_TCC:'1',MOCOCUE_E2E_LOCAL_TEST_TOKEN:'local-test',OPENAI_API_KEY:'',OLLAMA_URL:'http://127.0.0.1:1'};
+if(picked){env.GEMINI_API_KEY=picked.key;env.GOOGLE_API_KEY=picked.key;env.MOCOCUE_GEMINI_EMBED_MODEL=picked.model;env.MOCOCUE_GEMINI_EMBED_DIMS='768';}
 const app=await electron.launch({args:['dist-electron/electron/main.js'],env,timeout:60000});
 const provLines=[];
 app.process().stdout.on('data',d=>{for(const l of d.toString().split('\n'))if(/EmbeddingProviderResolver|Selected provider|GeminiEmbedding|LocalEmbedding|Ollama.*unavailable/i.test(l))provLines.push(l.trim());});

@@ -20,7 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const { ModeHybridRetriever } = await import(pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/services/modes/ModeHybridRetriever.js')).href);
 const { CHUNKER_VERSION } = await import(pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/services/modes/semanticChunker.js')).href);
 
-const SPACE = 'natively:test:4';
+const SPACE = 'mococue:test:4';
 const NEAR = [1, 0, 0, 0];   // the query, and the chunk that answers it
 const FAR = [0, 1, 0, 0];    // every other chunk
 const TARGET = 'The quorum lease timeout for the Halvorsen cluster is 750 milliseconds.';
@@ -35,7 +35,7 @@ function setup() {
   const db = new Database(':memory:');
   const calls = { batch: 0 };
   const pipeline = {
-    isReady: () => true, getActiveProviderName: () => 'natively', getActiveSpaceKey: () => SPACE, getActiveProviderMaxBatch: () => 100,
+    isReady: () => true, getActiveProviderName: () => 'mococue', getActiveSpaceKey: () => SPACE, getActiveProviderMaxBatch: () => 100,
     getEmbeddingForQuery: async () => NEAR, getEmbedding: async () => NEAR,
     getEmbeddingsWithFallback: async (texts) => { calls.batch++; return { embeddings: texts.map((t) => (t.includes('quorum lease') ? NEAR : FAR)), space: SPACE }; },
   };

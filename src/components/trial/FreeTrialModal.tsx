@@ -22,7 +22,7 @@ import { useResolvedTheme } from '../../hooks/useResolvedTheme';
 import {
   formatCompact,
   type TrialUsage,
-} from '../../types/nativelyUsage';
+} from '../../types/mocoCueUsage';
 import timerArt from '../../assets/cards/timer.jpg';
 
 // ─── Tokens ────────────────────────────────────────────────────

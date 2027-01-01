@@ -90,7 +90,7 @@ test('main logs the mic format where it locks the user STT rate', () => {
 test('the MicrophoneCapture wrapper reads the channel count and falls back to 0', async () => {
   const origLoad = Module._load;
   Module._load = function patchedLoad(request) {
-    if (request === 'electron') return { app: { getAppPath: () => '/tmp/fake-natively-app', isPackaged: false, isReady: () => false } };
+    if (request === 'electron') return { app: { getAppPath: () => '/tmp/fake-mococue-app', isPackaged: false, isReady: () => false } };
     return origLoad.apply(this, arguments);
   };
   try {

@@ -30,7 +30,7 @@ test('review:mark-shown reports a "shown" event to the server', () => {
 });
 
 test('the server accepts the "shown" prompt event', (t) => {
-  const rel = 'natively-api/reviews.js';
-  if (!fs.existsSync(path.join(REPO, rel))) return t.skip('natively-api checkout not present');
+  const rel = 'mococue-api/reviews.js';
+  if (!fs.existsSync(path.join(REPO, rel))) return t.skip('mococue-api checkout not present');
   assert.match(read(rel), /const allowed = \[[^\]]*'shown'[^\]]*\]/);
 });

@@ -125,10 +125,10 @@ describe('after a meeting is saved', () => {
     let Database;
     const originalLoad = Module._load;
     before(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-speakername-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
-        process.env.NATIVELY_MEETING_SUMMARY_V3 = 'false';
-        process.env.NATIVELY_MEETING_MODE_AUTODETECT = 'false';
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-speakername-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
+        process.env.MOCOCUE_MEETING_SUMMARY_V3 = 'false';
+        process.env.MOCOCUE_MEETING_MODE_AUTODETECT = 'false';
         const electronStub = {
             app: { getPath: () => tmpDir, isPackaged: false, getVersion: () => '0.0.0', on: () => {}, whenReady: () => Promise.resolve() },
             BrowserWindow: { getAllWindows: () => [] },
@@ -145,8 +145,8 @@ describe('after a meeting is saved', () => {
     });
     after(() => {
         Module._load = originalLoad;
-        delete process.env.NATIVELY_MEETING_SUMMARY_V3;
-        delete process.env.NATIVELY_MEETING_MODE_AUTODETECT;
+        delete process.env.MOCOCUE_MEETING_SUMMARY_V3;
+        delete process.env.MOCOCUE_MEETING_MODE_AUTODETECT;
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* best effort */ }
     });
 
@@ -172,7 +172,7 @@ describe('after a meeting is saved', () => {
         await mp.processAndSaveMeeting({ transcript, usage: [], startTime: start, durationMs: 20_000, context: '', memoryEligibleCount: 6 }, id, { title: 'Acme sync' }, null);
         await Promise.race([named, new Promise((r) => setTimeout(r, 2000))]);
         await new Promise((r) => setTimeout(r, 100));
-        const db = new Database(path.join(tmpDir, 'natively.db'), { readonly: true });
+        const db = new Database(path.join(tmpDir, 'mococue.db'), { readonly: true });
         const detailed = JSON.parse(db.prepare('SELECT summary_json FROM meetings WHERE id = ?').get(id).summary_json).detailedSummary;
         db.close();
         return { detailed, nameCalls };
@@ -194,13 +194,13 @@ describe('after a meeting is saved', () => {
     });
 
     test('switched off, nothing is asked', async () => {
-        process.env.NATIVELY_SPEAKER_NAME_SUGGESTIONS = 'off';
+        process.env.MOCOCUE_SPEAKER_NAME_SUGGESTIONS = 'off';
         try {
             const { detailed, nameCalls } = await saveWith('acme-3', reply([dana()]));
             assert.equal(nameCalls, 0);
             assert.equal(detailed.speakerSuggestions, undefined);
         } finally {
-            delete process.env.NATIVELY_SPEAKER_NAME_SUGGESTIONS;
+            delete process.env.MOCOCUE_SPEAKER_NAME_SUGGESTIONS;
         }
     });
 });

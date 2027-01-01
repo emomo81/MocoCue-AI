@@ -1,13 +1,13 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { SkillUploadPayload } from './services/skills/SkillValidator';
-import type { NativelyUsageResponse, NativelyPlansResponse, NativelyPackKeyState } from '../src/types/nativelyUsage';
+import type { MocoCueUsageResponse, MocoCuePlansResponse, MocoCuePackKeyState } from '../src/types/mocoCueUsage';
 import type { LastCheckout } from '../src/types/lastCheckout';
 import type { OpenedCheckout } from '../src/types/openedCheckout';
 import type { SavedKeyKinds } from '../src/types/savedKeyKinds';
 import type { MeetingOutputsApi } from '../src/types/meetingOutputs';
 import type { ConnectorsApi } from '../src/types/connectors';
 import type { AutoAnswerModelInstall, AutoAnswerModelSavings } from './premium/autoAnswer';
-type AutoAnswerModelState = { install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaNatively?: boolean };
+type AutoAnswerModelState = { install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaMocoCue?: boolean };
 import { PAGE_CAPTURE_FALLBACK_CHANNEL, PAGE_CAPTURE_STARTED_CHANNEL, type PageCaptureFallbackNotice } from './services/pageCaptureFallback';
 import type { CalendarSourceId as CalendarSourceIdInfo, CalendarSourceStatus as CalendarSourceStatusInfo } from './services/calendar/providers/types';
 
@@ -260,7 +260,7 @@ interface ElectronAPI {
   getDisabledProviders: () => Promise<string[]>;
   setDisabledProviders: (providers: string[]) => Promise<{ success: boolean; error?: string }>;
   setCloudEnabledModels: (provider: string, models: string[]) => Promise<{ success: boolean; error?: string }>;
-  setNativelyApiKey: (apiKey: string) => Promise<{ success: boolean; error?: string; proPending?: boolean; proError?: string; storedAs?: 'pack' }>;
+  setMocoCueApiKey: (apiKey: string) => Promise<{ success: boolean; error?: string; proPending?: boolean; proError?: string; storedAs?: 'pack' }>;
   // ── In-app review / testimonial prompt ─────────────────────────────────
   reviewGetPromptState: () => Promise<{
     ok: boolean;
@@ -295,16 +295,16 @@ interface ElectronAPI {
   // Shape imported, not restated. This used to be written out here AND in
   // src/types/electron.d.ts, so the resource model would have had to be
   // remembered in three places.
-  getNativelyUsage: (force?: boolean, which?: 'active' | 'main' | 'pack') => Promise<NativelyUsageResponse>;
-  getNativelyUpgradeLink: (family?: 'pack' | 'plan') => Promise<{ ok: boolean; token?: string | null; email?: string | null; error?: string }>;
-  nativelyYearlyUpgrade: (plan: string, expectedAmount?: number) => Promise<{ ok: boolean; changed?: boolean; error?: string; preview?: { plan: string; amount: number; currency: string } | null }>;
-  getNativelyPackKey: () => Promise<NativelyPackKeyState>;
-  removeNativelyPackKey: () => Promise<{ ok: boolean; error?: string }>;
-  onNativelyPackFallbackChanged: (cb: (state: { held: boolean; inUse: boolean; until: string | null; reason: string }) => void) => () => void;
+  getMocoCueUsage: (force?: boolean, which?: 'active' | 'main' | 'pack') => Promise<MocoCueUsageResponse>;
+  getMocoCueUpgradeLink: (family?: 'pack' | 'plan') => Promise<{ ok: boolean; token?: string | null; email?: string | null; error?: string }>;
+  mocoCueYearlyUpgrade: (plan: string, expectedAmount?: number) => Promise<{ ok: boolean; changed?: boolean; error?: string; preview?: { plan: string; amount: number; currency: string } | null }>;
+  getMocoCuePackKey: () => Promise<MocoCuePackKeyState>;
+  removeMocoCuePackKey: () => Promise<{ ok: boolean; error?: string }>;
+  onMocoCuePackFallbackChanged: (cb: (state: { held: boolean; inUse: boolean; until: string | null; reason: string }) => void) => () => void;
   /** The plan catalog — allowances and prices, straight from the server, so the
    *  plan table never carries its own copy of numbers the server enforces. */
-  getNativelyPlans: () => Promise<NativelyPlansResponse>;
-  resendNativelyKey: (email: string) => Promise<{ ok: boolean; message?: string; error?: string }>;
+  getMocoCuePlans: () => Promise<MocoCuePlansResponse>;
+  resendMocoCueKey: (email: string) => Promise<{ ok: boolean; message?: string; error?: string }>;
   getStoredCredentials: () => Promise<{
     /** Any AI route of the user's own (trialPolicy.hasOwnAiKey: custom and cURL providers count). */
     hasOwnAiKey?: boolean;
@@ -320,7 +320,7 @@ interface ElectronAPI {
     hasAgentRouterKey?: boolean;
     disabledProviders?: string[];
     cloudEnabledModels?: Record<string, string[]>;
-    hasNativelyKey: boolean;
+    hasMocoCueKey: boolean;
     googleServiceAccountPath: string | null;
     sttProvider: string;
     sttModels?: { deepgram?: string; openai?: string };
@@ -428,7 +428,7 @@ interface ElectronAPI {
       | 'soniox'
       | 'qwen'
       | 'nvidia_nim'
-      | 'natively'
+      | 'mococue'
       | 'local-whisper' | 'apple-speech',
   ) => Promise<{ success: boolean; error?: string }>;
   getAppleSpeechLocales: () => Promise<{ available: boolean; supported: string[]; installed: string[]; reserved: string[]; maxReserved: number }>;
@@ -650,7 +650,7 @@ interface ElectronAPI {
   startMeeting: (metadata?: any) => Promise<{ success: boolean; error?: string }>;
   endMeeting: () => Promise<{ success: boolean; error?: string }>;
   /** Test-only (deep-run 2 issue 10): inject transcript segments with origin
-   *  'test'. No-ops unless NATIVELY_TEST_TRANSCRIPT_INJECTION=1 AND the build
+   *  'test'. No-ops unless MOCOCUE_TEST_TRANSCRIPT_INJECTION=1 AND the build
    *  is unpackaged — the gate lives in the main-process handler. */
   debugInjectTranscript: (segments: Array<{ speaker?: string; text: string; timestamp?: number; confidence?: number }>)
     => Promise<{ success: boolean; injected?: number; error?: string }>;
@@ -693,7 +693,7 @@ interface ElectronAPI {
   }>;
   getEmbeddingCatalog: () => Promise<{
     providers: Array<{
-      id: 'natively' | 'ollama' | 'custom' | 'openrouter' | 'voyage' | 'openai' | 'gemini' | 'local'
+      id: 'mococue' | 'ollama' | 'custom' | 'openrouter' | 'voyage' | 'openai' | 'gemini' | 'local'
       name: string
       cloud: boolean
       managed?: boolean
@@ -871,7 +871,7 @@ interface ElectronAPI {
   // ChatGPT OAuth IPCs — replace the old `codex login` CLI subprocess flow.
   // startLogin kicks off the PKCE flow + opens the system browser; the
   // renderer listens for codex:login:complete / :failed events to update UI.
-  codexLoginStatus: () => Promise<{ success: boolean; signedIn: boolean; source?: 'natively' | 'codex-cli' | null; cliLogin?: 'ok' | 'expired' | 'missing' | 'api-key' | 'invalid'; email?: string; expiresAt?: number; error?: string }>;
+  codexLoginStatus: () => Promise<{ success: boolean; signedIn: boolean; source?: 'mococue' | 'codex-cli' | null; cliLogin?: 'ok' | 'expired' | 'missing' | 'api-key' | 'invalid'; email?: string; expiresAt?: number; error?: string }>;
   antigravityStatus: () => Promise<{ signedIn: boolean; inProgress: boolean; expiresAt?: number; projectId?: string; error?: string; verificationRequired?: boolean }>;
   antigravityStartLogin: () => Promise<{ success: boolean; error?: string }>;
   antigravityCancelLogin: () => Promise<void>;
@@ -1361,7 +1361,7 @@ interface ElectronAPI {
   /** One of the user's own AI keys was refused for good (LLMHelper.onOwnKeyRefused). */
   onOwnKeyRefused: (callback: (info: { provider: 'gemini' | 'groq' | 'openai' | 'deepseek' | 'claude'; reason: 'no_credit' | 'invalid' }) => void) => () => void;
   /**
-   * #630: 'shown-after-mirror', the screen stopped mirroring and Natively,
+   * #630: 'shown-after-mirror', the screen stopped mirroring and MocoCue AI,
    * hidden during it, is back; 'shown-while-mirrored', the user showed it on a
    * mirrored screen.
    */
@@ -1516,7 +1516,7 @@ interface ElectronAPI {
     persisted?: boolean;
     error?: string;
   }>;
-  /** Present only in NATIVELY_E2E=1 sessions (F-117). */
+  /** Present only in MOCOCUE_E2E=1 sessions (F-117). */
   e2eInvoke?: (channel: string, ...args: any[]) => Promise<any>;
   modesUpdate: (
     id: string,
@@ -1537,7 +1537,7 @@ interface ElectronAPI {
   // Context Intelligence V3 rollout controls. Their handlers were registered in
   // ipcHandlers.ts and had NO bridge here and no caller anywhere in the repo,
   // so neither was reachable from a shipped app (`e2eInvoke`, the only generic
-  // passthrough, is undefined unless NATIVELY_E2E=1).
+  // passthrough, is undefined unless MOCOCUE_E2E=1).
   contextIntelligenceFlagGet: () => Promise<{
     ok: boolean; enabled?: boolean; persisted?: boolean | null;
     default?: boolean; envOverride?: string | null; error?: string;
@@ -1716,7 +1716,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.removeListener('overlay-hover-probe', subscription);
     };
   },
-  // Any Natively window → main: dismiss the overlay dropdowns (settings /
+  // Any MocoCue AI window → main: dismiss the overlay dropdowns (settings /
   // model selector). Used by the click-catcher, the aux windows, and the
   // overlay renderer's click-outside handler.
   dismissOverlayPopovers: (opts?: { settings?: boolean; model?: boolean }) =>
@@ -1905,7 +1905,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getIpCountry: (): Promise<string | null> => ipcRenderer.invoke('ip-country'),
   // Where this computer is right now, and the countries the checkout does not accept; null when it cannot be told.
   getCheckoutGeo: (): Promise<{ country: string | null; noCheckout: string[] | null } | null> => ipcRenderer.invoke('checkout-geo'),
-  // Which kinds of Natively key are saved here (a plan's, a pack's). Never the keys.
+  // Which kinds of MocoCue AI key are saved here (a plan's, a pack's). Never the keys.
   getSavedKeyKinds: (): Promise<SavedKeyKinds> => ipcRenderer.invoke('saved-key-kinds'),
   // A checkout link just opened in the browser (any buy button, any window). Sent to the launcher only.
   onCheckoutOpened: (callback: (checkout: OpenedCheckout) => void) => {
@@ -2075,7 +2075,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getDisabledProviders: () => ipcRenderer.invoke('get-disabled-providers'),
   setDisabledProviders: (providers: string[]) => ipcRenderer.invoke('set-disabled-providers', providers),
   setCloudEnabledModels: (provider: string, models: string[]) => ipcRenderer.invoke('set-cloud-enabled-models', provider, models),
-  setNativelyApiKey: (apiKey: string) => ipcRenderer.invoke('set-natively-api-key', apiKey),
+  setMocoCueApiKey: (apiKey: string) => ipcRenderer.invoke('set-mococue-api-key', apiKey),
 
   // ── In-app review / testimonial prompt ─────────────────────────────────
   reviewGetPromptState: () => ipcRenderer.invoke('review:get-prompt-state'),
@@ -2093,19 +2093,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
     can_use_publicly: boolean;
     display_name_publicly: boolean;
   }) => ipcRenderer.invoke('review:update-testimonial', payload),
-  getNativelyUsage: (force?: boolean, which?: 'active' | 'main' | 'pack') =>
-    ipcRenderer.invoke('get-natively-usage', force || which ? { ...(force ? { force: true } : {}), ...(which ? { which } : {}) } : undefined),
-  getNativelyUpgradeLink: (family?: 'pack' | 'plan') => ipcRenderer.invoke('get-natively-upgrade-link', family),
-  nativelyYearlyUpgrade: (plan: string, expectedAmount?: number) => ipcRenderer.invoke('natively-yearly-upgrade', plan, expectedAmount),
-  getNativelyPackKey: () => ipcRenderer.invoke('get-natively-pack-key'),
-  removeNativelyPackKey: () => ipcRenderer.invoke('remove-natively-pack-key'),
-  onNativelyPackFallbackChanged: (cb: (state: { held: boolean; inUse: boolean; until: string | null; reason: string }) => void) => {
+  getMocoCueUsage: (force?: boolean, which?: 'active' | 'main' | 'pack') =>
+    ipcRenderer.invoke('get-mococue-usage', force || which ? { ...(force ? { force: true } : {}), ...(which ? { which } : {}) } : undefined),
+  getMocoCueUpgradeLink: (family?: 'pack' | 'plan') => ipcRenderer.invoke('get-mococue-upgrade-link', family),
+  mocoCueYearlyUpgrade: (plan: string, expectedAmount?: number) => ipcRenderer.invoke('mococue-yearly-upgrade', plan, expectedAmount),
+  getMocoCuePackKey: () => ipcRenderer.invoke('get-mococue-pack-key'),
+  removeMocoCuePackKey: () => ipcRenderer.invoke('remove-mococue-pack-key'),
+  onMocoCuePackFallbackChanged: (cb: (state: { held: boolean; inUse: boolean; until: string | null; reason: string }) => void) => {
     const handler = (_: unknown, state: { held: boolean; inUse: boolean; until: string | null; reason: string }) => cb(state);
-    ipcRenderer.on('natively-pack-fallback-changed', handler);
-    return () => { ipcRenderer.removeListener('natively-pack-fallback-changed', handler); };
+    ipcRenderer.on('mococue-pack-fallback-changed', handler);
+    return () => { ipcRenderer.removeListener('mococue-pack-fallback-changed', handler); };
   },
-  getNativelyPlans: () => ipcRenderer.invoke('get-natively-plans'),
-  resendNativelyKey: (email: string) => ipcRenderer.invoke('resend-natively-key', email),
+  getMocoCuePlans: () => ipcRenderer.invoke('get-mococue-plans'),
+  resendMocoCueKey: (email: string) => ipcRenderer.invoke('resend-mococue-key', email),
   getStoredCredentials: () => ipcRenderer.invoke('get-stored-credentials'),
   // R-10 resolution flow: ambiguous credential stores (names + last-4 only).
   getAmbiguousCredentialStores: () => ipcRenderer.invoke('credentials:get-ambiguous-stores'),
@@ -2187,7 +2187,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
       | 'soniox'
       | 'qwen'
       | 'nvidia_nim'
-      | 'natively'
+      | 'mococue'
       | 'local-whisper' | 'apple-speech',
   ) => ipcRenderer.invoke('set-stt-provider', provider),
   getSttProvider: () => ipcRenderer.invoke('get-stt-provider'),
@@ -2639,11 +2639,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     // Was 'local' | 'openrouter' — already missing 'jina' before this change.
     // The object is forwarded opaquely so the omission never failed at runtime,
     // which is exactly why it went unnoticed; kept in step with the handler now.
-    provider?: 'local' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom';
+    provider?: 'local' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom';
     openrouterModel?: string;
     jinaModel?: string;
     voyageModel?: string;
-    nativelyModel?: string;
+    mocoCueModel?: string;
     customModel?: string;
     candidateCount?: number;
     fallbackToLocal?: boolean;
@@ -3683,7 +3683,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   licenseActivate: (key: string) => ipcRenderer.invoke('license:activate', key),
   licenseCheckPremium: () => ipcRenderer.invoke('license:check-premium'),
   licenseGetDetails: () => ipcRenderer.invoke('license:get-details'),
-  // A Pro pack's paused Pro: move the AI model, Fast Response and speech-to-text back to Natively API.
+  // A Pro pack's paused Pro: move the AI model, Fast Response and speech-to-text back to MocoCue API.
   licenseResumePackPro: () => ipcRenderer.invoke('license:resume-pack-pro'),
   licenseCheckPremiumAsync: () => ipcRenderer.invoke('license:check-premium-async'),
   licenseDeactivate: () => ipcRenderer.invoke('license:deactivate'),
@@ -3692,7 +3692,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getDiagnosticReportPreview: () => ipcRenderer.invoke('diagnostic-report:preview'),
   sendDiagnosticReport: () => ipcRenderer.invoke('diagnostic-report:send'),
   getLastConnectionNotice: () => ipcRenderer.invoke('connect-diagnosis:last'),
-  // The connection check found why Natively cannot be reached (connectivityWatcher).
+  // The connection check found why MocoCue AI cannot be reached (connectivityWatcher).
   onConnectDiagnosis: (callback: (data: { verdict: string; message: string; healed: boolean }) => void) => {
     const subscription = (_: unknown, data: { verdict: string; message: string; healed: boolean }) => callback(data)
     ipcRenderer.on('connect-diagnosis', subscription)
@@ -3938,13 +3938,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   }) => ipcRenderer.invoke('modes:generate-from-brief', params),
   // E2E test bridge — generic invoke for the __e2e__:* handlers. GATED on the
   // same env that registers those handlers: the previous comment claimed this
-  // was a "no-op surface in a shipped app", but NATIVELY_E2E gates only the
+  // was a "no-op surface in a shipped app", but MOCOCUE_E2E gates only the
   // __e2e__:* HANDLERS, not the channel argument — an unconditional
   // passthrough let any renderer code reach every production channel
   // ('quit-app', 'set-openai-api-key', 'delete-meeting', …), defeating the
   // curated bridge's containment (F-117, live-reproduced in
   // scripts/audit/F-117-repro.mjs). Undefined in shipped sessions.
-  ...(process.env.NATIVELY_E2E === '1'
+  ...(process.env.MOCOCUE_E2E === '1'
     ? {
         e2eInvoke: (channel: string, ...args: any[]) =>
           ipcRenderer.invoke(channel, ...args),
@@ -4137,11 +4137,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
 // Tell the main process this page has its bridge (preloadBridgeGuard.ts): a
 // page that loads without it gets reloaded, which it cannot ask for itself.
-try { ipcRenderer.send('natively:preload-ready'); } catch { /* the guard reloads us */ }
+try { ipcRenderer.send('mococue:preload-ready'); } catch { /* the guard reloads us */ }
 
 // Renderer-side console forwarding to main-process log file.
 // When verbose logging is on, patch console.log/warn/error so that renderer
-// output appears in ~/Documents/natively_debug.log alongside main-process logs.
+// output appears in ~/Documents/mococue_debug.log alongside main-process logs.
 (function patchRendererConsole() {
   let _verbose = false;
 

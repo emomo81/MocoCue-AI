@@ -17,7 +17,7 @@ const RustAudioCapture: any = rendererCaptureFallbackActive(!!NativeModule?.Syst
  * Copies the native capture lifecycle lines into the app log: which backend
  * started and how long init took, a requested device that failed over to the
  * default, how each run ended, how long joins took. Native println output
- * never reaches natively_debug.log, least of all in a packaged Windows build,
+ * never reaches mococue_debug.log, least of all in a packaged Windows build,
  * so without this a capture failure there left only the final error string.
  */
 function flushNativeCaptureLog(): void {

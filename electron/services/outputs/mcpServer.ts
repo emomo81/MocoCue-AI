@@ -262,7 +262,7 @@ export function handleMcpMessage(
                 result: {
                     protocolVersion,
                     capabilities: { tools: { listChanged: false } },
-                    serverInfo: { name: 'natively', title: 'MocoCue AI meetings', version: info.version },
+                    serverInfo: { name: 'mococue', title: 'MocoCue AI meetings', version: info.version },
                     instructions: 'Read-only access to the meetings recorded in MocoCue AI on this computer: list and search them, read their notes and transcripts. Nothing can be changed through this server.',
                 },
             };
@@ -462,21 +462,21 @@ export function mcpClientSnippets(port: number, token: string): { url: string; c
     const url = mcpUrl(port);
     return {
         url,
-        claudeCode: `claude mcp add --transport http natively ${url} --header "Authorization: Bearer ${token}"`,
-        cursor: JSON.stringify({ mcpServers: { natively: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2),
+        claudeCode: `claude mcp add --transport http mococue ${url} --header "Authorization: Bearer ${token}"`,
+        cursor: JSON.stringify({ mcpServers: { mococue: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2),
         // Claude Desktop reaches HTTP servers through the mcp-remote bridge. The
         // header goes through an env var with no space in the arg: Claude Desktop
         // on Windows does not escape spaces inside args when it runs npx.
         claudeDesktop: JSON.stringify({
             mcpServers: {
-                natively: {
+                mococue: {
                     command: 'npx',
-                    args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization:${NATIVELY_AUTH}'],
-                    env: { NATIVELY_AUTH: `Bearer ${token}` },
+                    args: ['-y', 'mcp-remote', url, '--allow-http', '--header', 'Authorization:${MOCOCUE_AUTH}'],
+                    env: { MOCOCUE_AUTH: `Bearer ${token}` },
                 },
             },
         }, null, 2),
         // Codex reads ~/.codex/config.toml; http_headers is an inline TOML table.
-        codex: `[mcp_servers.natively]\nurl = "${url}"\nhttp_headers = { Authorization = "Bearer ${token}" }`,
+        codex: `[mcp_servers.mococue]\nurl = "${url}"\nhttp_headers = { Authorization = "Bearer ${token}" }`,
     };
 }

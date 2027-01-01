@@ -1,7 +1,7 @@
 // The computer's own mail app, for the follow-up sheet's send menu: the default
 // handler of mailto:, by its name and with its icon, so the menu can say "Mail"
 // or "Outlook" rather than "your mail app". Electron reads it from Launch
-// Services on macOS and from the mailto association on Windows. Natively ships
+// Services on macOS and from the mailto association on Windows. MocoCue AI ships
 // on those two only, so any other platform reports none and the menu keeps its
 // generic "Mail app" row.
 

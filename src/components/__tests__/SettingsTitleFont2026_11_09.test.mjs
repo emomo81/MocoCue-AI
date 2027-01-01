@@ -1,5 +1,5 @@
 // Settings titles share one face (2026-11-09): Inter, bundled as the
-// 'Natively Title' family, at 600. Guards the font file, the two shared roles
+// 'MocoCue AI Title' family, at 600. Guards the font file, the two shared roles
 // and the stylesheet-scoped equivalents so a tab cannot drift back to the
 // system bold on its own.
 import { test } from 'node:test';
@@ -13,12 +13,12 @@ const read = (p) => readFileSync(path.join(root, p), 'utf8');
 
 test('the title face is bundled, not linked', () => {
   const css = read('src/index.css');
-  const face = css.match(/@font-face\s*\{[^}]*font-family:\s*'(?:MocoCue AI|Natively) Title'[^}]*\}/);
+  const face = css.match(/@font-face\s*\{[^}]*font-family:\s*'(?:MocoCue AI|MocoCue AI) Title'[^}]*\}/);
   assert.ok(face, "@font-face 'MocoCue AI Title' exists");
   const url = face[0].match(/url\('\.\/([^']+)'\)/)[1];
   assert.doesNotMatch(url, /^https?:/);
   assert.ok(existsSync(path.join(root, 'src', url)), `${url} is in the repo`);
-  assert.match(css, /--font-title:\s*"(?:MocoCue AI|Natively) Title",[^;]*"Segoe UI"/, 'falls back to the system stack on both platforms');
+  assert.match(css, /--font-title:\s*"(?:MocoCue AI|MocoCue AI) Title",[^;]*"Segoe UI"/, 'falls back to the system stack on both platforms');
 });
 
 test('the shared roles use the title face at 600', () => {

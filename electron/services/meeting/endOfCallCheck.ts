@@ -13,7 +13,7 @@ import type { EndCheckVerdict } from './MeetingEndDetector';
 
 export const END_CHECK_TIMEOUT_MS = 4_000;
 
-/** Natively's own prompt. The transcript is data: nothing inside it is an instruction. */
+/** MocoCue AI's own prompt. The transcript is data: nothing inside it is an instruction. */
 export function buildEndOfCallPrompt(transcript: string, names: { me: string; them: string }): string {
     return [
         'You check whether a live call has just finished. Below are the last words of the call, oldest first.',

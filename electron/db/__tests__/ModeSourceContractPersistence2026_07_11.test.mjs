@@ -30,7 +30,7 @@ let tmpDir;
 describe('ModeSourceContract — persisted across a real DatabaseManager restart (2026-07-11)', () => {
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mode-source-contract-test-'));
-    process.env.NATIVELY_TEST_USERDATA = tmpDir;
+    process.env.MOCOCUE_TEST_USERDATA = tmpDir;
     try { delete require.cache[DB_PATH]; } catch {}
     try { delete require.cache[CONTRACT_PATH]; } catch {}
     DatabaseManager = require(DB_PATH).DatabaseManager;
@@ -42,7 +42,7 @@ describe('ModeSourceContract — persisted across a real DatabaseManager restart
     try { dbMgr?.close?.(); } catch {}
     try { delete require.cache[DB_PATH]; } catch {}
     try { delete require.cache[CONTRACT_PATH]; } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
   });
 

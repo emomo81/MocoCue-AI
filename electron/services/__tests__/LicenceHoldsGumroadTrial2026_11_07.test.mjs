@@ -1,7 +1,7 @@
 // Three ways Pro outlived what paid for it, closed 2026-11-07:
 //   1. Gumroad lifetime licences were never re-checked, and activation read
 //      only `success`, which Gumroad answers for a refunded purchase too.
-//   2. A Natively API key on a payment hold (403 account_suspended) kept Pro
+//   2. A MocoCue API key on a payment hold (403 account_suspended) kept Pro
 //      for as long as the hold lasted. It now locks, keeping the licence, and
 //      comes back when the payment clears.
 //   3. A trial ended by the computer's clock alone: winding it back kept Pro on.
@@ -58,7 +58,7 @@ describe('Gumroad verify answers', { skip: !hasPremium && 'premium module not bu
 // ── LicenseManager ────────────────────────────────────────────────────────
 
 describe('LicenseManager: Gumroad re-check and the MocoCue AI API payment hold', { skip: !hasPremium && 'premium module not built' }, () => {
-  const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-licence-gumroad-'));
+  const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-licence-gumroad-'));
   const LICENSE_PATH = path.join(USER_DATA, 'license.enc');
   const electronStub = path.join(HERE, '__electron_license_stub.mjs');
   const nativeStub = path.join(HERE, '__native_module_stub.cjs');
@@ -70,7 +70,7 @@ describe('LicenseManager: Gumroad re-check and the MocoCue AI API payment hold',
   let answers = [];
 
   before(async () => {
-    process.env.NATIVELY_TEST_USERDATA = USER_DATA;
+    process.env.MOCOCUE_TEST_USERDATA = USER_DATA;
     ({ HWID, control: native } = require(nativeStub));
     Module._resolveFilename = function (request, ...rest) {
       if (request === 'electron') return electronStub;
@@ -103,7 +103,7 @@ describe('LicenseManager: Gumroad re-check and the MocoCue AI API payment hold',
   const write = (payload) => fs.writeFileSync(LICENSE_PATH, Buffer.from(`ENC:${JSON.stringify({ hwid: HWID, activatedAt: new Date().toISOString(), ...payload })}`, 'utf8'));
   const stored = () => JSON.parse(fs.readFileSync(LICENSE_PATH, 'utf8').slice(4));
   const fresh = () => {
-    delete globalThis.__nativelyLicenseManagerV1__;
+    delete globalThis.__mocoCueLicenseManagerV1__;
     LicenseManager.instance = undefined;
     return LicenseManager.getInstance();
   };
@@ -168,7 +168,7 @@ describe('LicenseManager: Gumroad re-check and the MocoCue AI API payment hold',
   });
 
   test('a MocoCue AI API key on a payment hold locks Pro, keeps the licence, and comes back', async () => {
-    write({ key: 'natively_sk_held', provider: 'natively_api', hwid: '', plan: 'pro' });
+    write({ key: 'mococue_sk_held', provider: 'mococue_api', hwid: '', plan: 'pro' });
     answers = [{ status: 403, json: { ok: false, error: 'account_suspended' } }];
     let mgr = fresh();
     assert.equal(mgr.isPremium(), true, 'precondition');
@@ -188,7 +188,7 @@ describe('LicenseManager: Gumroad re-check and the MocoCue AI API payment hold',
   });
 
   test('a lapsed MocoCue AI API subscription still removes the licence', async () => {
-    write({ key: 'natively_sk_gone', provider: 'natively_api', hwid: '', plan: 'pro' });
+    write({ key: 'mococue_sk_gone', provider: 'mococue_api', hwid: '', plan: 'pro' });
     answers = [{ status: 403, json: { ok: false, error: 'subscription_inactive' } }];
     assert.equal(await fresh().isPremiumAsync(), false);
     assert.equal(fs.existsSync(LICENSE_PATH), false);

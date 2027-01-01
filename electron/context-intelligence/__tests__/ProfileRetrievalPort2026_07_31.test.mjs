@@ -189,14 +189,14 @@ describe('complete-inventory metadata (grounded absence)', () => {
     // path). This port's complete-inventory policy admission at fixed 0.6 —
     // the evidence for grounded absence, which BY CONSTRUCTION cannot rank on
     // similarity — must be byte-for-byte unaffected by the flag.
-    process.env.NATIVELY_SEMANTIC_ADMISSION_GATE = 'on';
+    process.env.MOCOCUE_SEMANTIC_ADMISSION_GATE = 'on';
     try {
       const r = await lfwPort().retrieve({ decision: lfwDecision('Do I have Kubernetes experience?') });
       const skills = r.evidence.find((e) => e.metadata?.completeInventory === true && e.sourceType === 'RESUME');
       assert.ok(skills, 'the inventory must still be policy-admitted with the gate flag ON');
       assert.ok(!skills.content.includes('Kubernetes'));
     } finally {
-      delete process.env.NATIVELY_SEMANTIC_ADMISSION_GATE;
+      delete process.env.MOCOCUE_SEMANTIC_ADMISSION_GATE;
     }
   });
 

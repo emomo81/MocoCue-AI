@@ -1,6 +1,6 @@
 // A clock time asked across two time zones is worked out in code (2026-12-21). The zone rules come from the ICU data
 // Electron ships on macOS and Windows alike; the test fixes "now" and names the places, so it does not depend on the
-// machine's own zone. NATIVELY_TIME_ZONE_CHECK=0 turns it off.
+// machine's own zone. MOCOCUE_TIME_ZONE_CHECK=0 turns it off.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/TimeZoneCheck2026_12_21.test.mjs
 import { test, describe } from 'node:test';
@@ -41,8 +41,8 @@ describe('time zones worked out in code', () => {
     assert.equal(timeZoneNote({ question: 'Is four in the afternoon your time all right?', heard: true, material: 'We are both in Vilnius.', now }), '');
     assert.equal(timeZoneNote({ question: 'Is four in the afternoon your time all right?', heard: true, material: 'Chicago, Vilnius, Tokyo', now }), '');
     assert.equal(timeZoneNote({ question: 'Is four in the afternoon your time all right?', heard: false, material: 'Chicago and Vilnius', now }), '');
-    const before = process.env.NATIVELY_TIME_ZONE_CHECK; process.env.NATIVELY_TIME_ZONE_CHECK = '0';
-    try { assert.equal(timeZoneNote({ question: 'Is four in the afternoon your time all right?', heard: true, material: 'Chicago and Vilnius', now }), ''); } finally { if (before === undefined) delete process.env.NATIVELY_TIME_ZONE_CHECK; else process.env.NATIVELY_TIME_ZONE_CHECK = before; }
+    const before = process.env.MOCOCUE_TIME_ZONE_CHECK; process.env.MOCOCUE_TIME_ZONE_CHECK = '0';
+    try { assert.equal(timeZoneNote({ question: 'Is four in the afternoon your time all right?', heard: true, material: 'Chicago and Vilnius', now }), ''); } finally { if (before === undefined) delete process.env.MOCOCUE_TIME_ZONE_CHECK; else process.env.MOCOCUE_TIME_ZONE_CHECK = before; }
   });
   test('places: "Panama City" in Florida and "New Jersey" are not zones', () => {
     assert.deepEqual(placesIn('the cleanest storage place in Panama City, and my cousin in New Jersey').map((p) => p.name), []);

@@ -257,8 +257,8 @@ test('Antigravity request payload and SSE parser match the Code Assist wire shap
 test('Antigravity keeps models without quota fraction, resolves dynamic wire aliases, and resolves client version', async () => {
   const mod = await loadService();
   assert.notEqual(mod.ANTIGRAVITY_CLIENT_VERSION, '2.5.5');
-  assert.equal(mod.resolveAntigravityClientVersion({ NATIVELY_ANTIGRAVITY_CLIENT_VERSION: '2.99.0' }, 'win32'), '2.99.0');
-  assert.equal(mod.resolveAntigravityClientVersion({ NATIVELY_ANTIGRAVITY_CLIENT_VERSION: 'invalid' }, 'linux'), mod.DEFAULT_ANTIGRAVITY_CLIENT_VERSION);
+  assert.equal(mod.resolveAntigravityClientVersion({ MOCOCUE_ANTIGRAVITY_CLIENT_VERSION: '2.99.0' }, 'win32'), '2.99.0');
+  assert.equal(mod.resolveAntigravityClientVersion({ MOCOCUE_ANTIGRAVITY_CLIENT_VERSION: 'invalid' }, 'linux'), mod.DEFAULT_ANTIGRAVITY_CLIENT_VERSION);
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-product-'));
   try {

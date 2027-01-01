@@ -21,7 +21,7 @@ import { X, ArrowRight, Play } from 'lucide-react';
 import { useResolvedTheme } from '../../hooks/useResolvedTheme';
 import { GenieModal } from '../ui/GenieModal';
 // The YouTube thumbnail recomposed for this portrait panel (232 × 458, drawn at
-// 3×). Source: natively-launch/films6/thumb/launcher-card.html, the same
+// 3×). Source: mococue-launch/films6/thumb/launcher-card.html, the same
 // world as the video's own thumbnail (yt-final.html), so the link feels continuous.
 import demoVideoCardArt from '../../assets/demo-video-card.jpg';
 import { DEMO_VIDEO_URL } from '../../lib/demoVideo';

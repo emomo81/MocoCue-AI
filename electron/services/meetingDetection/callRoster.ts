@@ -12,13 +12,13 @@
 
 // ── Names from other meeting apps (plan 2026-09-27; item 2 built 2026-10-15) ──
 //
-// Google Meet in a browser (natively-browser's Meet reader) and the Zoom /
+// Google Meet in a browser (mococue-browser's Meet reader) and the Zoom /
 // Teams desktop apps feed this roster. Every source reports the same way,
 // `report(key, [{ name, speaking }], now)`, so attribution, saving and the
 // notes need no change. What each would take:
 //
 // 1. Zoom web client and Teams web (app.zoom.us/wc/…, teams.microsoft.com):
-//    WHAT: a reader per service beside natively-browser/src/meet-dom.ts, and
+//    WHAT: a reader per service beside mococue-browser/src/meet-dom.ts, and
 //          the same optional host grant from the popup.
 //    HOW:  in a live call, record the page as was done for Meet: find each
 //          participant's tile, its name element, and the element that changes
@@ -34,7 +34,7 @@
 //    Accessibility permission stealth typing already asks for; never prompts),
 //    Windows UI Automation. Reports under 'zoom-app:<pid>' / 'teams-app:<pid>',
 //    moved back by each app's detection lag. STILL OWED: recorded trees from
-//    real calls per app and OS, pinned as fixtures (NATIVELY_DUMP_CALL_TREE=1),
+//    real calls per app and OS, pinned as fixtures (MOCOCUE_DUMP_CALL_TREE=1),
 //    and the lag measured; the Windows reader has never run.
 //
 // 3. Before either: install Zoom and Teams and confirm the detector's app
@@ -210,5 +210,5 @@ export class CallRoster {
  * reports (main) and the save that reads them (MeetingPersistence) must meet
  * in the same object whichever bundle they run from.
  */
-const ROSTER_KEY = Symbol.for('natively.callRoster');
+const ROSTER_KEY = Symbol.for('mococue.callRoster');
 export const callRoster: CallRoster = ((globalThis as any)[ROSTER_KEY] ??= new CallRoster());

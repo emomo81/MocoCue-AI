@@ -2,7 +2,7 @@
 // "shown how recipes and meeting notepad work"). Step 9 types a line, step 10
 // opens Ask, step 11 runs a recipe, step 12 stops so the notes follow. Drawn as
 // the notes window's own raised pill in its bottom bar (np-elevated, the look of
-// the "Natively stops in 1 minute" notice), lighting the control each step is
+// the "MocoCue AI stops in 1 minute" notice), lighting the control each step is
 // about. The window is no-activate on Windows (PR #709) and sits beside the
 // user's call: nothing here takes focus.
 import React, { useCallback, useRef } from 'react';

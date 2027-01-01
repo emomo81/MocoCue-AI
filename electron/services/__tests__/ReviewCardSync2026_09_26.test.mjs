@@ -29,7 +29,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop, whenReady: () => Promise.resolve(),
     },
     BrowserWindow: Object.assign(function BrowserWindow() {}, { getAllWindows: () => [] }),

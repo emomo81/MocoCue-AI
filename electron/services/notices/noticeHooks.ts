@@ -9,10 +9,10 @@
 // No platform branches: the same on macOS and Windows.
 
 /** Where NoticeService.getInstance() keeps the one instance. */
-export const NOTICE_SERVICE_SLOT = Symbol.for('natively.notices.service');
+export const NOTICE_SERVICE_SLOT = Symbol.for('mococue.notices.service');
 
-/** The response header natively-api puts on a successful keyed answer. */
-export const NOTICES_VERSION_HEADER = 'x-natively-notices';
+/** The response header mococue-api puts on a successful keyed answer. */
+export const NOTICES_VERSION_HEADER = 'x-mococue-notices';
 
 interface NoticeServiceHooks {
   noteServerVersion(v: string): void;
@@ -24,7 +24,7 @@ function service(): NoticeServiceHooks | undefined {
 }
 
 /**
- * Any keyed natively-api response: pass its x-natively-notices header (the
+ * Any keyed mococue-api response: pass its x-mococue-notices header (the
  * server's notice set version) on, so a changed set is checked within minutes
  * instead of at the next daily check. Never throws, never reads the body.
  * Returns the response it was given, so a call can read
@@ -39,8 +39,8 @@ export function noteNoticesVersion<T extends { headers?: { get(name: string): st
 }
 
 /**
- * A fetch (or fetch-like) whose answers pass x-natively-notices on, for keyed
- * natively-api calls that hand a fetch to code that reads the response itself
+ * A fetch (or fetch-like) whose answers pass x-mococue-notices on, for keyed
+ * mococue-api calls that hand a fetch to code that reads the response itself
  * (the share link, repository briefs, the training uploader in premium/).
  * The answer is returned untouched; a failed request is not seen here.
  */

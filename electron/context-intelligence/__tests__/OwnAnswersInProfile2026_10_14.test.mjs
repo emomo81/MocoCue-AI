@@ -1,6 +1,6 @@
 // The user's own answers are part of the profile a meeting reads (2026-10-14).
 //
-// A 2.9.2 user reported that Natively wrote a good answer and then replaced it with "let me come back to you on
+// A 2.9.2 user reported that MocoCue AI wrote a good answer and then replaced it with "let me come back to you on
 // that". Asked "what is your biggest weakness?" with only a résumé loaded, an answer has to name a weakness the résumé
 // does not state, so one pass either invents one or defers; four prompt wordings did not change that on two models.
 // The only source for such an answer is the user, and PROFILE_FACT (the source type that is authoritative for claims

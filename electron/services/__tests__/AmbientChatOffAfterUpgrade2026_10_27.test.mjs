@@ -30,7 +30,7 @@ function launch(dir) {
     return origLoad.apply(this, arguments);
   };
   try {
-    delete globalThis.__nativelySettingsManagerV1__;
+    delete globalThis.__mocoCueSettingsManagerV1__;
     delete require_.cache[require_.resolve(dist)];
     return require_(dist).SettingsManager.getInstance();
   } finally {

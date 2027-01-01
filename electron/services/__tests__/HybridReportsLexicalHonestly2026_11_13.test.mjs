@@ -15,7 +15,7 @@
 // Each now reports usedHybrid: false with its reason, and the all-vectorless
 // case says so in a log line. When vectors exist, the turn is hybrid as before.
 //
-// Run: npm run build:electron && NATIVELY_RAG_LOCAL_RERANK=off node --test electron/services/__tests__/HybridReportsLexicalHonestly2026_11_13.test.mjs
+// Run: npm run build:electron && MOCOCUE_RAG_LOCAL_RERANK=off node --test electron/services/__tests__/HybridReportsLexicalHonestly2026_11_13.test.mjs
 
 import { test, describe, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -53,7 +53,7 @@ async function withWarnings(fn) {
 describe('vectors exist: the turn is hybrid, as before', () => {
   for (const forceDocumentGrounding of [false, true]) {
     test(`hosted provider, small corpus (forceDocumentGrounding=${forceDocumentGrounding})`, async () => {
-      const { hr, embeds } = retriever('natively');
+      const { hr, embeds } = retriever('mococue');
       const r = await ask(hr, file(SMALL), { forceDocumentGrounding });
       assert.equal(r.usedHybrid, true); assert.equal(r.degradedReason, undefined);
       assert.ok(embeds.query > 0 && embeds.batch > 0);
@@ -65,7 +65,7 @@ describe('vectors exist: the turn is hybrid, as before', () => {
 describe('no chunk has a vector yet: lexical, and it says so', () => {
   for (const forceDocumentGrounding of [false, true]) {
     test(`hosted provider, ${'>'}${QUERY_EPHEMERAL_EMBED_MAX} un-indexed chunks (forceDocumentGrounding=${forceDocumentGrounding})`, async () => {
-      const { hr } = retriever('natively');
+      const { hr } = retriever('mococue');
       const { r, seen } = await withWarnings(() => ask(hr, file(BIG), { forceDocumentGrounding }));
       assert.ok(r.chunks.length > 0);
       assert.ok(r.chunks.every((c) => !c.vectorScore), 'no cosine this turn');
@@ -80,15 +80,15 @@ describe('no chunk has a vector yet: lexical, and it says so', () => {
 describe('lexical by policy or failure: never reported as hybrid', () => {
   test('local embedder, forced keyword-only in a meeting, not document-grounded', async () => {
     // Heard turns query the vectors since 2026-11-14; keyword-only is now the
-    // NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1 escape hatch.
-    process.env.NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL = '1';
+    // MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1 escape hatch.
+    process.env.MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL = '1';
     try {
       const { hr, embeds } = retriever('local');
       const r = await ask(hr, file(SMALL), { meetingActive: true, rerankSurface: 'live' });
       assert.equal(embeds.query, 0);
       assert.equal(r.usedHybrid, false);
       assert.equal(r.degradedReason, 'local_lexical');
-    } finally { delete process.env.NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL; }
+    } finally { delete process.env.MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL; }
   });
   test('local embedder, heard turn in a meeting: hybrid (owner 2026-11-14)', async () => {
     const { hr, embeds } = retriever('local');
@@ -98,7 +98,7 @@ describe('lexical by policy or failure: never reported as hybrid', () => {
     assert.equal(r.degradedReason, undefined);
   });
   test('the query embed throws, not document-grounded', async () => {
-    const { hr } = retriever('natively', { queryThrows: true });
+    const { hr } = retriever('mococue', { queryThrows: true });
     const r = await ask(hr, file(SMALL));
     assert.equal(r.usedHybrid, false);
     assert.equal(r.degradedReason, 'hybrid_threw');

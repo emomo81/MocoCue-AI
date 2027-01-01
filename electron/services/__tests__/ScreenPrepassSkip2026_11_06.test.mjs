@@ -32,10 +32,10 @@ test('no vision provider: the describe call stays', () => {
   assert.equal(answerReadsScreenshotItself({ ...base, visionAvailable: false }), false);
 });
 
-test('NATIVELY_SCREEN_PREPASS=on restores the old order', () => {
-  assert.equal(answerReadsScreenshotItself({ ...base, env: { NATIVELY_SCREEN_PREPASS: 'on' } }), false);
-  assert.equal(answerReadsScreenshotItself({ ...base, env: { NATIVELY_SCREEN_PREPASS: 'ON' } }), false);
-  assert.equal(answerReadsScreenshotItself({ ...base, env: { NATIVELY_SCREEN_PREPASS: 'off' } }), true);
+test('MOCOCUE_SCREEN_PREPASS=on restores the old order', () => {
+  assert.equal(answerReadsScreenshotItself({ ...base, env: { MOCOCUE_SCREEN_PREPASS: 'on' } }), false);
+  assert.equal(answerReadsScreenshotItself({ ...base, env: { MOCOCUE_SCREEN_PREPASS: 'ON' } }), false);
+  assert.equal(answerReadsScreenshotItself({ ...base, env: { MOCOCUE_SCREEN_PREPASS: 'off' } }), true);
 });
 
 test('the screen evidence names the attached image and is not a record marker', () => {

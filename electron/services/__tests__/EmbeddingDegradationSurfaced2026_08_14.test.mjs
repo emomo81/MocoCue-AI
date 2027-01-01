@@ -12,7 +12,7 @@
 //
 // 2026-09-25: it used to reach the launcher's centre status pill. That pill is
 // whitespace-nowrap in a flex-1 slot, so the long degraded line widened it and
-// pushed the Start Natively button aside. It now reaches the corner card, and
+// pushed the Start MocoCue AI button aside. It now reaches the corner card, and
 // must not go back to the pill.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -149,7 +149,7 @@ test('the notice slides in from the right edge and back out, like a macOS banner
 });
 
 test('the quota and long-term-memory notices share the corner notice glass', () => {
-  const quota = fs.readFileSync(path.join(root, 'src', 'components', 'NativelyQuotaBanner.tsx'), 'utf8');
+  const quota = fs.readFileSync(path.join(root, 'src', 'components', 'MocoCueQuotaBanner.tsx'), 'utf8');
   const hind = fs.readFileSync(path.join(root, 'src', 'components', 'HindsightStatusBanner.tsx'), 'utf8');
   assert.ok(quota.includes('cardClassName="lg-notice lg-notice-warn ') && quota.includes("import '../ui-components/LiquidGlassButton.css';"), 'quota card is .lg-notice with the amber hairline');
   assert.ok(/cardClassName=\{`lg-notice\$\{isFailing \? ' lg-notice-warn' : ''\}`\}/.test(hind) && hind.includes("import '../ui-components/LiquidGlassButton.css';"), 'hindsight card is .lg-notice, amber while failing');

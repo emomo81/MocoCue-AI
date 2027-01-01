@@ -19,7 +19,7 @@ const SIGN = fileURLToPath(new URL('../notices/sign.mjs', import.meta.url));
 // Every test works inside a fresh temp directory (with a space in its name):
 // nothing here may touch the real home directory.
 function tmp() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'natively notices test '));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'mococue notices test '));
 }
 function newPair() {
   return crypto.generateKeyPairSync('ed25519');

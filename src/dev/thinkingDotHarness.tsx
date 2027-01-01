@@ -4,7 +4,7 @@
 // harness moved with it (filename kept — revealHarness.html cites it as
 // precedent). Not part of the shipped app (see harness.html precedent:
 // streamingCodeHarness.tsx). Renders the REAL class strings used by the
-// thinking-label render sites in NativelyInterface.tsx (the embedded label in
+// thinking-label render sites in MocoCueInterface.tsx (the embedded label in
 // renderMessageText's streaming branches, and the standalone pre-placeholder
 // row) under all 6 (theme x light/dark) combinations, each wrapped in the real
 // `[data-theme]` / `[data-interface-theme]` ancestor attributes the real CSS
@@ -24,7 +24,7 @@ const THEMES: Array<{ value: 'default' | 'liquid-glass' | 'modern'; label: strin
 ];
 
 function VariantRow({ label, className }: { label: string; className: string }) {
-  // Real wrapper classes from NativelyInterface.tsx's standalone pre-placeholder
+  // Real wrapper classes from MocoCueInterface.tsx's standalone pre-placeholder
   // row, so both candidates are measured in the real box, at the real size.
   return (
     <div>
@@ -39,16 +39,16 @@ function VariantRow({ label, className }: { label: string; className: string }) 
 }
 
 function EmbeddedLabel() {
-  // Exact classes from NativelyInterface.tsx renderMessageText, the
+  // Exact classes from MocoCueInterface.tsx renderMessageText, the
   // `key="streaming"` branch with `!msg.text`. The card chrome the earlier
   // version of this harness carried (w-fit / rounded bubble / per-theme
   // bg+border) is gone from the real site — `.ai-response-card` is
   // neutralized in index.css — so reproducing it here would have tested a
   // bubble the user never sees.
   return (
-    <div className="w-full ai-response-card my-2.5 min-h-[24px] transition-opacity duration-200 markdown-content whitespace-pre-wrap text-[14px] leading-relaxed natively-streaming-answer">
+    <div className="w-full ai-response-card my-2.5 min-h-[24px] transition-opacity duration-200 markdown-content whitespace-pre-wrap text-[14px] leading-relaxed mococue-streaming-answer">
       <div className="flex items-center min-h-[24px] py-0.5">
-        <span className="natively-thinking-label text-[13px]">Thinking...</span>
+        <span className="mococue-thinking-label text-[13px]">Thinking...</span>
       </div>
     </div>
   );
@@ -58,7 +58,7 @@ function ThemeBlock({ theme, mode }: { theme: 'default' | 'liquid-glass' | 'mode
   const isLightTheme = mode === 'light';
   const isGlassTheme = theme === 'liquid-glass';
   const shellRef = React.useRef<HTMLDivElement | null>(null);
-  // Mirrors NativelyInterface.tsx L1462-1467 exactly: glass gets the empty
+  // Mirrors MocoCueInterface.tsx L1462-1467 exactly: glass gets the empty
   // getGlassOverlayAppearance() object, everyone else (default AND modern —
   // isModernTheme is NOT in this branch) gets getOverlayAppearance().
   const appearance = isGlassTheme
@@ -91,7 +91,7 @@ function ThemeBlock({ theme, mode }: { theme: 'default' | 'liquid-glass' | 'mode
       <div style={{ fontSize: 11, opacity: 0.9, marginBottom: 8, fontFamily: 'monospace', color: mode === 'light' ? '#000' : '#fff', background: mode === 'light' ? '#fff8' : '#0008', display: 'inline-block', padding: '2px 4px' }}>
         theme={theme} / data-theme={mode}
       </div>
-      {/* Real shellRef structure: NativelyInterface.tsx L6984-7010 */}
+      {/* Real shellRef structure: MocoCueInterface.tsx L6984-7010 */}
       <div
         ref={shellRef}
         data-shell-card=""
@@ -99,10 +99,10 @@ function ThemeBlock({ theme, mode }: { theme: 'default' | 'liquid-glass' | 'mode
         style={{ ...appearance.shellStyle, contain: 'layout style', width: 300 }}
       >
         {isGlassTheme && <GlassEffectLayer parentRef={shellRef} cornerRadius={24} />}
-        {/* Real scroll container: NativelyInterface.tsx L7326-7331 */}
+        {/* Real scroll container: MocoCueInterface.tsx L7326-7331 */}
         <div className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-3 no-drag isolate">
           <div data-testid={`standalone-${theme}-${mode}`}>
-            <VariantRow label="standalone pre-placeholder row" className="natively-thinking-label" />
+            <VariantRow label="standalone pre-placeholder row" className="mococue-thinking-label" />
           </div>
           <div data-testid={`embedded-${theme}-${mode}`} style={{ marginTop: 10, borderTop: '1px solid rgba(128,128,128,0.25)', paddingTop: 6 }}>
             <div style={{ fontSize: 9, letterSpacing: 0.6, textTransform: 'uppercase', opacity: 0.45, fontFamily: 'monospace' }}>

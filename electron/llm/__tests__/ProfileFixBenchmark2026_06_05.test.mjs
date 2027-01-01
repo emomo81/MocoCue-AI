@@ -246,7 +246,7 @@ describe('fix: single-project fast path (deterministic, zero latency)', () => {
     const r = fp('Tell me about MocoCue AI.');
     assert.ok(r && Array.isArray(r.items) && r.items.length > 0, 'expected selected evidence');
     const txt = evidenceText(r);
-    assert.match(txt, /(?:MocoCue AI|Natively)/);
+    assert.match(txt, /(?:MocoCue AI|MocoCue AI)/);
     assert.match(txt, /Electron|TypeScript|Rust/);
   });
   test('"What tech stack did you use in MocoCue AI?" → selects the stack as evidence', () => {

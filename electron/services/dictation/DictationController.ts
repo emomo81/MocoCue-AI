@@ -4,7 +4,7 @@
  *
  *   idle ──press──▶ recording ──press / 2 min──▶ transcribing ──▶ idle
  *
- * Output goes to the CLIPBOARD ONLY. Natively never presses keys, pastes,
+ * Output goes to the CLIPBOARD ONLY. MocoCue AI never presses keys, pastes,
  * types or moves focus in another app: the notice tells the user which keys
  * paste. A press while a meeting runs is refused with a notice; the meeting's
  * capture is never touched. (Global shortcuts fire on press only, so this is

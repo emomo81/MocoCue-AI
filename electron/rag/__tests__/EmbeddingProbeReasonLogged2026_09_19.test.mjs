@@ -1,5 +1,5 @@
 // A failed embedding probe must say WHY (2026-09-19). Measured on a live
-// instance: natively /v1/embed answered 503 auth_unavailable for minutes; the
+// instance: mococue /v1/embed answered 503 auth_unavailable for minutes; the
 // startup probe printed "probe 1/3 failed", the session was demoted to the
 // bundled model (new uploads left lexical_only, every query lexical), and the
 // re-probe announced at boot failed once a minute in total silence. Neither
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const { NativelyEmbeddingProvider, describeProbeError } = await import(pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/rag/providers/NativelyEmbeddingProvider.js')).href);
+const { MocoCueEmbeddingProvider, describeProbeError } = await import(pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/rag/providers/MocoCueEmbeddingProvider.js')).href);
 
 const captureWarn = async (fn) => {
   const lines = []; const orig = console.warn; console.warn = (...a) => lines.push(a.join(' '));
@@ -40,9 +40,9 @@ describe('describeProbeError', () => {
   });
 });
 
-describe('NativelyEmbeddingProvider.isAvailable', () => {
+describe('MocoCueEmbeddingProvider.isAvailable', () => {
   test('a transient failure still answers false, but the reason is logged', async () => {
-    const p = new NativelyEmbeddingProvider('nat_live_testkey');
+    const p = new MocoCueEmbeddingProvider('nat_live_testkey');
     p.embed = async () => { throw Object.assign(new Error('MocoCue AI embedding failed: 503 Service Unavailable (auth_unavailable)'), { status: 503 }); };
     const { result, lines } = await captureWarn(() => p.isAvailable());
     assert.equal(result, false);
@@ -50,7 +50,7 @@ describe('NativelyEmbeddingProvider.isAvailable', () => {
     assert.ok(!lines.some((l) => l.includes('nat_live_testkey')), 'the key must never be logged');
   });
   test('a permanent auth failure is still thrown to the resolver, unlogged here', async () => {
-    const p = new NativelyEmbeddingProvider('nat_live_testkey');
+    const p = new MocoCueEmbeddingProvider('nat_live_testkey');
     p.embed = async () => { throw Object.assign(new Error('401'), { status: 401, permanentAuthFailure: true }); };
     await assert.rejects(() => p.isAvailable(), /401/);
   });
@@ -76,7 +76,7 @@ describe('every hosted provider says why its probe failed', () => {
     });
   }
   test('describeProbeError masks key-shaped tokens from any vendor', () => {
-    for (const k of ['sk-abcdef123456', 'sk-or-abcdef123456', 'natively_sk_abcdef123456', 'pa-abcdef123456', 'AIzaabcdef123456', 'gsk_abcdef123456']) {
+    for (const k of ['sk-abcdef123456', 'sk-or-abcdef123456', 'mococue_sk_abcdef123456', 'pa-abcdef123456', 'AIzaabcdef123456', 'gsk_abcdef123456']) {
       const out = describeProbeError(new Error(`bad key ${k} rejected`));
       assert.ok(!out.includes('abcdef123456'), `${k} leaked: ${out}`);
     }

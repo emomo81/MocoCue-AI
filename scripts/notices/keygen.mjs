@@ -3,7 +3,7 @@
 //   node scripts/notices/keygen.mjs --rank 1 [--dir <folder>]
 //
 // The private key is written to <folder>/key-<id>.pem (default folder:
-// ~/.natively-notices). The public half is printed as one JSON line to paste
+// ~/.mococue-notices). The public half is printed as one JSON line to paste
 // into NOTICE_PUBLIC_KEYS (src/lib/notices/noticeKeys.mjs) and into the API's
 // NOTICE_PUBLIC_KEYS environment variable. See README.md in this folder.
 import crypto from 'node:crypto';
@@ -14,7 +14,7 @@ import { parseArgs } from 'node:util';
 import { isEntryScript } from '../lib/is-entry-script.mjs';
 
 export function defaultKeyDir() {
-  return path.join(os.homedir(), '.natively-notices');
+  return path.join(os.homedir(), '.mococue-notices');
 }
 
 /**

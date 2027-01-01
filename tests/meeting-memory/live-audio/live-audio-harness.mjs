@@ -15,7 +15,7 @@
 // questions through the real overlay input, and the live index's semantic search.
 //
 // Prereqs: `brew install --cask blackhole-2ch blackhole-16ch` and `brew install ffmpeg`; the app running via
-// `NATIVELY_E2E=1 node scripts/dev-agent.mjs` with ambientChatEnabled=false in the
+// `MOCOCUE_E2E=1 node scripts/dev-agent.mjs` with ambientChatEnabled=false in the
 // isolated profile; the dev Electron allowed to use the microphone and to record
 // system audio.
 //
@@ -212,7 +212,7 @@ const inputs = await evalIn('launcher', () => window.electronAPI.getInputDevices
 const outputs = await evalIn('launcher', () => window.electronAPI.getOutputDevices());
 const mic = inputs.find((d) => /blackhole 2ch/i.test(d.name));
 const sys = outputs.find((d) => /blackhole 16ch/i.test(d.name));
-if (!mic || !sys) throw new Error(`BlackHole devices not visible to Natively: inputs=${JSON.stringify(inputs)} outputs=${JSON.stringify(outputs)}`);
+if (!mic || !sys) throw new Error(`BlackHole devices not visible to MocoCue AI: inputs=${JSON.stringify(inputs)} outputs=${JSON.stringify(outputs)}`);
 out.devices = { mic, sys, say: SAY_DEV };
 
 await evalIn('launcher', () => window.electronAPI.endMeeting()).catch(() => {});
@@ -340,7 +340,7 @@ try {
   out.transcript = full.transcript?.last ?? [];
 } catch (e) { out.notes.push(`transcript dump failed: ${e.message}`); }
 try {
-  const db = path.join(ROOT, '.agent', 'userdata', 'natively.db');
+  const db = path.join(ROOT, '.agent', 'userdata', 'mococue.db');
   const rows = execFileSync('sqlite3', ['-readonly', '-json', db, "select chunk_index, speaker, cleaned_text from chunks where meeting_id='live-meeting-current' order by chunk_index"], { encoding: 'utf8' });
   out.liveChunks = rows.trim() ? JSON.parse(rows) : [];
 } catch (e) { out.notes.push(`chunk dump failed: ${e.message}`); }

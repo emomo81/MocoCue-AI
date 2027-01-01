@@ -109,7 +109,7 @@ function emptyCounters(): RolloutCounters {
 // contamination, stage green". A metric that cannot see its own writes is the
 // exact failure this mission exists to end, and it very nearly shipped inside
 // the tool built to detect it.
-const GLOBAL_KEY = '__nativelyCiV3RolloutCounters__';
+const GLOBAL_KEY = '__mocoCueCiV3RolloutCounters__';
 const store = globalThis as unknown as Record<string, RolloutCounters | undefined>;
 if (!store[GLOBAL_KEY]) store[GLOBAL_KEY] = emptyCounters();
 

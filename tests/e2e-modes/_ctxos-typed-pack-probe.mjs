@@ -12,12 +12,12 @@ The robot uses an NVIDIA Jetson Orin Nano as its onboard compute controller.
 This work was conducted in collaboration with Huawei Munich Research Center.`;
 
 const env = {
-  ...process.env, NATIVELY_E2E: '1', NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1', NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
-  NATIVELY_CONTEXT_OS: '1', NATIVELY_CONTEXT_OS_MANUAL_CHAT: '1',
-  NATIVELY_CONTEXT_OS_EVIDENCE_PACK: '1',       // H1: typed pack governs
-  NATIVELY_CONTEXT_OS_PROMPT_AUDIT: '1',         // capture redacted prompt structure
-  NATIVELY_INTELLIGENCE_TRACE: '1', OLLAMA_URL: 'http://127.0.0.1:1',
+  ...process.env, MOCOCUE_E2E: '1', NODE_ENV: 'development',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1', MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
+  MOCOCUE_CONTEXT_OS: '1', MOCOCUE_CONTEXT_OS_MANUAL_CHAT: '1',
+  MOCOCUE_CONTEXT_OS_EVIDENCE_PACK: '1',       // H1: typed pack governs
+  MOCOCUE_CONTEXT_OS_PROMPT_AUDIT: '1',         // capture redacted prompt structure
+  MOCOCUE_INTELLIGENCE_TRACE: '1', OLLAMA_URL: 'http://127.0.0.1:1',
 };
 
 const app = await electron.launch({ args: ['dist-electron/electron/main.js'], env, timeout: 60000 });

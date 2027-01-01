@@ -30,7 +30,7 @@ import { audioBannerId, pickOverlayBanners } from '../overlayBannerSlots.mjs';
 import { forgetSettledSttOutages, sttReconnectingKey, sttStoppedKey } from '../sttBannerKeys.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const overlay = fs.readFileSync(path.resolve(here, '../../NativelyInterface.tsx'), 'utf8');
+const overlay = fs.readFileSync(path.resolve(here, '../../MocoCueInterface.tsx'), 'utf8');
 
 const W = (o) => ({ kind: 'audio-capture-failure', message: 'm', ...o });
 const offer = (...ws) => ws.reduce((s, w) => offerAudioWarning(s, w), EMPTY_AUDIO_WARNINGS);

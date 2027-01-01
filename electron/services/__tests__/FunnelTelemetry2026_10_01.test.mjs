@@ -5,7 +5,7 @@
 // The switches are the part that matters most. A development or agent launch
 // must never report to production, and a user who turned telemetry off must
 // not have a single event recorded. The one exception: a checkout link always
-// carries the install id and goes through heynatively.com/checkout (purchase
+// carries the install id and goes through mococue-ai.vercel.app/checkout (purchase
 // evidence, 2026-12-20).
 //
 // Each case loads a FRESH copy of the bundle against its own user-data
@@ -26,7 +26,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const COMPILED = path.join(ROOT, 'dist-electron/electron/services/FunnelTelemetry.js');
 const HAVE_BUILD = fs.existsSync(COMPILED);
 const PRO_LINK = 'https://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA';
-const ENV_KEYS = ['NATIVELY_FUNNEL_ENDPOINT', 'NATIVELY_FUNNEL_ENABLED', 'NATIVELY_API_URL'];
+const ENV_KEYS = ['MOCOCUE_FUNNEL_ENDPOINT', 'MOCOCUE_FUNNEL_ENABLED', 'MOCOCUE_API_URL'];
 
 const origLoad = Module._load;
 const savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
@@ -43,7 +43,7 @@ function load({ packaged = true, settings, env = {}, state } = {}) {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: packaged,
-      getVersion: () => '9.9.9-test', getName: () => 'natively',
+      getVersion: () => '9.9.9-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(), isReady: () => true,
     },
@@ -58,7 +58,7 @@ function load({ packaged = true, settings, env = {}, state } = {}) {
   delete require.cache[COMPILED];
   // SettingsManager anchors its instance on globalThis so every bundle in a
   // process shares one. A fresh case needs a fresh one, read from ITS settings file.
-  delete globalThis.__nativelySettingsManagerV1__;
+  delete globalThis.__mocoCueSettingsManagerV1__;
   const { FunnelTelemetry } = require(COMPILED);
   const ft = FunnelTelemetry.getInstance();
   const posts = [];
@@ -91,12 +91,12 @@ function load({ packaged = true, settings, env = {}, state } = {}) {
   };
 }
 
-// A tagged checkout link goes to Dodo by way of heynatively.com/checkout,
+// A tagged checkout link goes to Dodo by way of mococue-ai.vercel.app/checkout,
 // which adds the affiliate referral (checkoutLinks.mjs viaWebsiteCheckout).
 // Returns the Dodo link it carries.
 const throughWebsite = (opened) => {
   const hop = new URL(opened);
-  assert.equal(hop.origin + hop.pathname, 'https://heynatively.com/checkout');
+  assert.equal(hop.origin + hop.pathname, 'https://mococue-ai.vercel.app/checkout');
   const to = new URL(hop.searchParams.get('to'));
   assert.equal(to.origin + to.pathname, PRO_LINK);
   return to;
@@ -114,7 +114,7 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
   // ── The switches ───────────────────────────────────────────────────────────
 
   // Checkout links are the exception to the switches (2026-12-20, Evin): they
-  // always go by way of heynatively.com/checkout with the install id on them,
+  // always go by way of mococue-ai.vercel.app/checkout with the install id on them,
   // so a purchase can be tied to this install if it is disputed. Recording a
   // checkout_opened event stays gated.
   test('an unpackaged build records nothing and sends nothing; its checkout link is still tagged and routed', async () => {
@@ -138,8 +138,8 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
     assert.equal(h.ft.isEnabled(), true);
     assert.equal(h.ft.track('trial_expired'), 'queued');
     await h.ft.tick();
-    assert.equal(h.posts[0].url, 'https://api.natively.software/v1/telemetry/funnel');
-    assert.deepEqual(h.registrations.map((r) => r.url), ['https://api.natively.software/v1/telemetry/challenge', 'https://api.natively.software/v1/telemetry/register']);
+    assert.equal(h.posts[0].url, 'https://api.mococue-ai.vercel.app/v1/telemetry/funnel');
+    assert.deepEqual(h.registrations.map((r) => r.url), ['https://api.mococue-ai.vercel.app/v1/telemetry/challenge', 'https://api.mococue-ai.vercel.app/v1/telemetry/register']);
     assert.deepEqual(Object.keys(h.posts[0].headers), ['Content-Type', 'x-install-token'], 'no key and no trial token: this install has neither');
   });
 
@@ -158,15 +158,15 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
     assert.equal(load({ packaged: true, settings: { telemetryEnabled: true } }).ft.isEnabled(), true);
   });
 
-  test('NATIVELY_FUNNEL_ENABLED=0 turns it off; a dev endpoint turns it on in an unpackaged build, pointed at that endpoint', async () => {
-    assert.equal(load({ packaged: true, env: { NATIVELY_FUNNEL_ENABLED: '0' } }).ft.isEnabled(), false);
-    const h = load({ packaged: false, env: { NATIVELY_FUNNEL_ENDPOINT: 'http://127.0.0.1:4010/funnel' } });
+  test('MOCOCUE_FUNNEL_ENABLED=0 turns it off; a dev endpoint turns it on in an unpackaged build, pointed at that endpoint', async () => {
+    assert.equal(load({ packaged: true, env: { MOCOCUE_FUNNEL_ENABLED: '0' } }).ft.isEnabled(), false);
+    const h = load({ packaged: false, env: { MOCOCUE_FUNNEL_ENDPOINT: 'http://127.0.0.1:4010/funnel' } });
     assert.equal(h.ft.isEnabled(), true);
     h.ft.track('trial_expired');
     await h.ft.tick();
     assert.equal(h.posts[0].url, 'http://127.0.0.1:4010/funnel', 'a dev launch never posts to production');
     assert.deepEqual(h.registrations.map((r) => r.url), ['http://127.0.0.1:4010/challenge', 'http://127.0.0.1:4010/register'], 'and registers with the same dev server');
-    assert.equal(load({ packaged: false, env: { NATIVELY_FUNNEL_ENDPOINT: 'javascript:alert(1)' } }).ft.isEnabled(), false);
+    assert.equal(load({ packaged: false, env: { MOCOCUE_FUNNEL_ENDPOINT: 'javascript:alert(1)' } }).ft.isEnabled(), false);
   });
 
   // ── What it reports for itself ─────────────────────────────────────────────
@@ -280,7 +280,7 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
     assert.equal(url.searchParams.get('metadata_surface'), 'quota_banner');
     assert.deepEqual([tagged.checkout, tagged.product, tagged.surface], [true, 'api_pro', 'quota_banner']);
     assert.equal(h.ft.tagOutgoingUrl(PRO_LINK, 'Bad Surface!').surface, 'other');
-    assert.deepEqual(h.ft.tagOutgoingUrl('https://natively.software/', 'other'), { url: 'https://natively.software/', checkout: false, product: null, surface: 'other' });
+    assert.deepEqual(h.ft.tagOutgoingUrl('https://mococue-ai.vercel.app/', 'other'), { url: 'https://mococue-ai.vercel.app/', checkout: false, product: null, surface: 'other' });
   });
 
   // ── Links that leave by window.open / target="_blank" ─────────────────────
@@ -302,10 +302,10 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
   test('any other link opens unchanged and is not an event', async () => {
     const h = load({ packaged: true, state: { firstRunSent: true } });
     const openedUrls = [];
-    for (const link of ['https://natively.software/pricing?x=1', 'https://github.com/evinjohnn/natively']) {
+    for (const link of ['https://mococue-ai.vercel.app/pricing?x=1', 'https://github.com/evinjohnn/natively']) {
       assert.equal(await h.ft.openOutgoing(link, 'other', async (u) => { openedUrls.push(u); }), true);
     }
-    assert.deepEqual(openedUrls, ['https://natively.software/pricing?x=1', 'https://github.com/evinjohnn/natively']);
+    assert.deepEqual(openedUrls, ['https://mococue-ai.vercel.app/pricing?x=1', 'https://github.com/evinjohnn/natively']);
     assert.ok(!h.queue().some((e) => e.event_type === 'checkout_opened'));
   });
 
@@ -314,7 +314,7 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
     const ok = await h.ft.openOutgoing(PRO_LINK, 'other', async () => { throw new Error('no browser'); });
     assert.equal(ok, false);
     assert.deepEqual(h.queue().at(-1).props, { product: 'api_pro', surface: 'other', opened: false });
-    assert.equal(await h.ft.openOutgoing('https://natively.software/', 'other', async () => { throw new Error('no browser'); }), false);
+    assert.equal(await h.ft.openOutgoing('https://mococue-ai.vercel.app/', 'other', async () => { throw new Error('no browser'); }), false);
   });
 
   test('with Usage statistics off the checkout link still leaves tagged and routed, and nothing is recorded', async () => {
@@ -345,8 +345,8 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
   // ── Who it says this is ────────────────────────────────────────────────────
 
   const HWID = 'a3f1c2d4e5b60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
-  const KEY = 'natively_sk_' + 'k'.repeat(40);
-  const TOKEN = 'natively_trial_eyJpZCI6IngifQ.c2lnbmF0dXJl';
+  const KEY = 'mococue_sk_' + 'k'.repeat(40);
+  const TOKEN = 'mococue_trial_eyJpZCI6IngifQ.c2lnbmF0dXJl';
 
   test('events carry the device id, and requests carry the trial token and key as headers', async () => {
     const h = load({ packaged: true });
@@ -356,7 +356,7 @@ describe('FunnelTelemetry', { skip: HAVE_BUILD ? false : 'run `npm run build:ele
     const onDisk = fs.readFileSync(path.join(h.userData, 'funnel_queue.json'), 'utf8');
     assert.ok(!onDisk.includes(KEY) && !onDisk.includes(TOKEN), 'credentials are never written to the queue file');
     await h.ft.tick();
-    assert.deepEqual(h.posts[0].headers, { 'Content-Type': 'application/json', 'x-trial-token': TOKEN, 'x-natively-key': KEY, 'x-install-token': 'fit1.token1.sig' });
+    assert.deepEqual(h.posts[0].headers, { 'Content-Type': 'application/json', 'x-trial-token': TOKEN, 'x-mococue-key': KEY, 'x-install-token': 'fit1.token1.sig' });
     for (const r of h.registrations) assert.deepEqual(r.headers, { 'Content-Type': 'application/json' }, 'registering sends no key, no trial token and no device id');
   });
 

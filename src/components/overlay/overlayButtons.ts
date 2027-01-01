@@ -1,5 +1,5 @@
 // The meeting overlay's buttons as drawn: glyph and English label (pass it
-// through t()). NativelyInterface draws them from this, and so does
+// through t()). MocoCueInterface draws them from this, and so does
 // Settings › Overlay (its preview and tray), so the two can't drift. Speak
 // (Answer until 2026-10-30) reads Stop while recording; the overlay swaps
 // that itself.

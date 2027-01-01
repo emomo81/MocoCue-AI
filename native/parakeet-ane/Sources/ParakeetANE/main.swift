@@ -2,11 +2,11 @@ import Foundation
 @preconcurrency import CoreML
 import FluidAudio
 
-// Parakeet TDT on the Apple Neural Engine, for Natively's local STT worker.
+// Parakeet TDT on the Apple Neural Engine, for MocoCue AI's local STT worker.
 //
-//   Natively-parakeet --model-dir <dir> --version v2|v3
+//   MocoCue AI-parakeet --model-dir <dir> --version v2|v3
 //
-// <dir> holds the CoreML bundles Natively downloaded (see
+// <dir> holds the CoreML bundles MocoCue AI downloaded (see
 // electron/audio/whisper/parakeet/downloadFiles.ts). This process never
 // downloads anything and never touches the network.
 //

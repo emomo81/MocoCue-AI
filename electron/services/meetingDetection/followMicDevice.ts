@@ -1,13 +1,13 @@
 /**
  * Follow the meeting app's microphone (Granola's follow-meeting-app-mic-device,
  * off by default). When a call app (Zoom, Teams, a browser in a call) is
- * capturing from a particular input device, Natively can capture from the same
- * one, so a headset the user picked in Zoom is the headset Natively records,
+ * capturing from a particular input device, MocoCue AI can capture from the same
+ * one, so a headset the user picked in Zoom is the headset MocoCue AI records,
  * without them setting it twice.
  *
  * This is the decision only, pure and testable. The device each app uses comes
  * from the native reader (meeting_signals MicUser.device_name, macOS 14+; null
- * elsewhere, where this does nothing). Switching Natively's own capture is the
+ * elsewhere, where this does nothing). Switching MocoCue AI's own capture is the
  * caller's job (main.reconfigureAudio); nothing here touches another app.
  *
  * Platform-neutral: the platform is passed in, and app identity is the shared
@@ -38,7 +38,7 @@ export function meetingAppInputDevice(platform: string, micUsers: MicUserDevice[
 }
 
 /**
- * The device Natively should switch its capture to, or null to leave it alone.
+ * The device MocoCue AI should switch its capture to, or null to leave it alone.
  * Only when the feature is on and the user has not pinned a device of their own
  * (a pinned choice always wins); never a switch to the device already in use.
  */

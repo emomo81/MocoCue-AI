@@ -2028,7 +2028,7 @@ const MEETING_BASIS_RE =
 // The thing to draw EXISTS: "our current architecture", "from the doc". Not
 // "a real-time chat system" and not "an API for our actual customers".
 const SOURCE_BASIS_RE =
-  /\b(?:our|my|the|their|your|(?:natively|mococue(?: ai)?)'?s) (?:actual|current|existing|as[- ]is|present|real(?![- ]time))\b(?: \w+){0,2} (?:architecture|system|design|setup|infrastructure|flow|pipeline|stack)\b|\b(?:actual|current|existing) (?:architecture|system design|setup|infrastructure|stack)\b|\b(?:from|based on|according to|in|on|using) (?:the|this|that|my|our|their) (?:docs?|documents?|files?|spec|screenshot|screen|page|code(?:base)?|repo(?:sitory)?|readme|slides?|deck|attachment|papers?|article|study|lecture|notes|report|figure|dataset|spreadsheet|export|runbook|manual|r[eé]sum[eé]|cv|job description)(?![a-z0-9])/;
+  /\b(?:our|my|the|their|your|(?:mococue|mococue(?: ai)?)'?s) (?:actual|current|existing|as[- ]is|present|real(?![- ]time))\b(?: \w+){0,2} (?:architecture|system|design|setup|infrastructure|flow|pipeline|stack)\b|\b(?:actual|current|existing) (?:architecture|system design|setup|infrastructure|stack)\b|\b(?:from|based on|according to|in|on|using) (?:the|this|that|my|our|their) (?:docs?|documents?|files?|spec|screenshot|screen|page|code(?:base)?|repo(?:sitory)?|readme|slides?|deck|attachment|papers?|article|study|lecture|notes|report|figure|dataset|spreadsheet|export|runbook|manual|r[eé]sum[eé]|cv|job description)(?![a-z0-9])/;
 
 const VISUAL_REFERENCE_RE =
   /\b(?:this|that|these|here|shown|above|on (?:the|my) screen|in (?:the|this) (?:image|picture|screenshot|photo|whiteboard|slide))\b/;

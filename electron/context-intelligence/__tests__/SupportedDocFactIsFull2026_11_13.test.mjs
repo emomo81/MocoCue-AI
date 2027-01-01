@@ -10,7 +10,7 @@
 // window…"). One clause became two subjects; the reference file satisfied one,
 // the meeting claim alone sat in the other, and a supported fact read PARTIAL.
 //
-// Run: npm run build:electron && NATIVELY_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/SupportedDocFactIsFull2026_11_13.test.mjs
+// Run: npm run build:electron && MOCOCUE_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/SupportedDocFactIsFull2026_11_13.test.mjs
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

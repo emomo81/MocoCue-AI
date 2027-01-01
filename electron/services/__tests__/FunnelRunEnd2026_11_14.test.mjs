@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const COMPILED = path.join(ROOT, 'dist-electron/electron/services/FunnelTelemetry.js');
 const HAVE_BUILD = fs.existsSync(COMPILED);
 const PRO_LINK = 'https://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA';
-const ENV_KEYS = ['NATIVELY_FUNNEL_ENDPOINT', 'NATIVELY_FUNNEL_ENABLED', 'NATIVELY_API_URL'];
+const ENV_KEYS = ['MOCOCUE_FUNNEL_ENDPOINT', 'MOCOCUE_FUNNEL_ENABLED', 'MOCOCUE_API_URL'];
 
 const origLoad = Module._load;
 const savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
@@ -36,7 +36,7 @@ function load({ packaged = true, settings, env = {}, state, marker, userData = f
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: packaged,
-      getVersion: () => '9.9.9-test', getName: () => 'natively',
+      getVersion: () => '9.9.9-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(), isReady: () => true,
     },
@@ -51,7 +51,7 @@ function load({ packaged = true, settings, env = {}, state, marker, userData = f
   delete require.cache[COMPILED];
   // SettingsManager anchors its instance on globalThis so every bundle in a
   // process shares one. A fresh case needs a fresh one, read from ITS settings file.
-  delete globalThis.__nativelySettingsManagerV1__;
+  delete globalThis.__mocoCueSettingsManagerV1__;
   const { FunnelTelemetry } = require(COMPILED);
   const ft = FunnelTelemetry.getInstance();
   const posts = [];

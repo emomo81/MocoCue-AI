@@ -3,7 +3,7 @@
 // "And the toilets come on top of that, twenty units at ninety five, so nineteen hundred?" against notes that say 16
 // units, already inside the committed figure: replayed 48 times, 40 answers agreed to the EUR 1,900. With one line
 // under the question naming both numbers, 24 of 24 gave 16 and EUR 1,520. See statedCount.ts for why it is narrow.
-// NATIVELY_STATED_COUNT_NOTE=0 turns it off.
+// MOCOCUE_STATED_COUNT_NOTE=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -66,8 +66,8 @@ describe('statedCountNote', () => {
   test('the line, for a heard question only, and the switch', () => {
     assert.equal(statedCountNote({ question: TOILETS_Q, heard: true, material: TOILETS_NOTES, modeId: 'team-meet' }), '\n(The question says "twenty units"; the user has 16 for that. Give 16 and work from it.)');
     assert.equal(statedCountNote({ question: TOILETS_Q, heard: false, material: TOILETS_NOTES, modeId: 'team-meet' }), '');
-    process.env.NATIVELY_STATED_COUNT_NOTE = '0';
-    try { assert.equal(statedCountNote({ question: TOILETS_Q, heard: true, material: TOILETS_NOTES, modeId: 'team-meet' }), ''); } finally { delete process.env.NATIVELY_STATED_COUNT_NOTE; }
+    process.env.MOCOCUE_STATED_COUNT_NOTE = '0';
+    try { assert.equal(statedCountNote({ question: TOILETS_Q, heard: true, material: TOILETS_NOTES, modeId: 'team-meet' }), ''); } finally { delete process.env.MOCOCUE_STATED_COUNT_NOTE; }
   });
   test('the line never names notes or a document', () => {
     assert.doesNotMatch(statedCountNote({ question: TOILETS_Q, heard: true, material: TOILETS_NOTES, modeId: 'team-meet' }), /notes?|document|sheet|file/i);
@@ -82,7 +82,7 @@ describe('in the composed prompt', () => {
     evidence: [{ evidenceId: 'e1', sourceType: 'REFERENCE_FILE', sourceId: 'notes', versionId: 'v1', retrievedVersionId: 'v1', scopeId: 's', documentTitle: 'festival-notes.txt', content: TOILETS_NOTES,
       acceptedFor: ['DOCUMENT_FACT'], authorityFor: [], finalScore: 0.9, isDirectFact: true, isInferred: false, trustLevel: 'untrusted_reference', metadata: {} }], ...over,
   });
-  const off = (fn) => { process.env.NATIVELY_STATED_COUNT_NOTE = '0'; try { return fn(); } finally { delete process.env.NATIVELY_STATED_COUNT_NOTE; } };
+  const off = (fn) => { process.env.MOCOCUE_STATED_COUNT_NOTE = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_STATED_COUNT_NOTE; } };
   test('every mode carries the line once, under the question; the rest of the prompt is the same with the switch off', () => {
     let modes = 0;
     for (const modeId of Object.keys(MODE_POLICIES)) {

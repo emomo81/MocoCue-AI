@@ -1,10 +1,10 @@
 // Profile ingest embeds its nodes a BATCH at a time (2026-09-19).
 //
-// Measured LIVE on the natively stack with a 15k-token résumé: the ingest fired
+// Measured LIVE on the mococue stack with a 15k-token résumé: the ingest fired
 // 10 CONCURRENT single-text embed requests per batch; /v1/embed answered 429 Too
 // Many Requests; EmbeddingPipeline fell back to the bundled model per call with
 // only a warn; and all 238 knowledge nodes ended in `local:…minilm…:384` while
-// natively embeddings were selected and working. One request per batch, with the
+// mococue embeddings were selected and working. One request per batch, with the
 // per-text path (retry included) kept as the fallback.
 //
 // Run: ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron --test <file>
@@ -98,13 +98,13 @@ describe('orchestrator: nodes are stamped with the space the BATCH reported', ()
     const c = counters();
     orch.setEmbedFn(async () => { c.single++; return vec(); });
     orch.setEmbedWithMetadataFn(async () => { c.single++; return { embedding: vec(), space: 'local:xenova/all-minilm-l6-v2:384' }; });
-    orch.setEmbedBatchWithMetadataFn(async (texts) => { c.batch++; return { embeddings: texts.map(vec), space: 'natively:voyage-4:2048' }; });
-    orch.setActiveSpaceFn?.(() => 'natively:voyage-4:2048');
+    orch.setEmbedBatchWithMetadataFn(async (texts) => { c.batch++; return { embeddings: texts.map(vec), space: 'mococue:voyage-4:2048' }; });
+    orch.setActiveSpaceFn?.(() => 'mococue:voyage-4:2048');
     const r = await orch.ingestDocument(file, DocType.RESUME);
     assert.equal(r.success, true, JSON.stringify(r));
     assert.ok(c.batch > 0, 'the batch embedder was never called');
     assert.equal(c.single, 0, `${c.single} single-text embeds during ingest`);
     const spaces = db.prepare('SELECT DISTINCT embedding_space AS s FROM context_nodes WHERE embedding IS NOT NULL').all().map((x) => x.s);
-    assert.deepEqual(spaces, ['natively:voyage-4:2048']);
+    assert.deepEqual(spaces, ['mococue:voyage-4:2048']);
   });
 });

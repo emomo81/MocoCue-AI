@@ -5,7 +5,7 @@
 // locally beside the thumbs ratings, revealed after the pick.
 //
 // Run under the electron runner (better-sqlite3's ABI):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 // No platform branch: nothing here differs between macOS and Windows.
 import { test, describe, before, after } from 'node:test';
@@ -223,8 +223,8 @@ describe('Compare: stored locally beside the ratings (database)', () => {
     const originalLoad = Module._load;
 
     before(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-notes-compare-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-notes-compare-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
         const electronStub = {
             app: { getPath: () => tmpDir, isPackaged: false, isReady: () => true, getVersion: () => '0.0.0', on: () => {}, once: () => {}, whenReady: () => Promise.resolve() },
             BrowserWindow: { getAllWindows: () => [] },
@@ -245,7 +245,7 @@ describe('Compare: stored locally beside the ratings (database)', () => {
     });
 
     const readDb = (fn) => {
-        const db = new Database(path.join(tmpDir, 'natively.db'), { readonly: true });
+        const db = new Database(path.join(tmpDir, 'mococue.db'), { readonly: true });
         try { return fn(db); } finally { db.close(); }
     };
     const v3 = (name, model, tldr) => ({

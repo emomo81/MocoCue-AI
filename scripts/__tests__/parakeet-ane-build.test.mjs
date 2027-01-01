@@ -243,11 +243,11 @@ test('afterPack: arm64 builds into the app bundle; x64 and Windows build nothing
     arch,
     electronPlatformName,
     appOutDir,
-    packager: { info: { projectDir: root }, appInfo: { productFilename: 'Natively' } },
+    packager: { info: { projectDir: root }, appInfo: { productFilename: 'MocoCue AI' } },
   });
   assert.deepEqual(buildScript.afterPackOutput(context(3)), {
     root,
-    output: path.join(appOutDir, 'Natively.app', 'Contents', 'Resources', 'parakeet-ane', buildScript.HELPER_NAME),
+    output: path.join(appOutDir, 'MocoCue AI.app', 'Contents', 'Resources', 'parakeet-ane', buildScript.HELPER_NAME),
   });
   assert.equal(buildScript.buildForAfterPack(context(1)).skipped, true, 'x64');
   assert.equal(buildScript.buildForAfterPack(context(1, 'win32')).skipped, true, 'win32');

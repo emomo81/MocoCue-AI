@@ -1,5 +1,5 @@
 /**
- * The page a browser shows after an OAuth redirect lands on one of Natively's
+ * The page a browser shows after an OAuth redirect lands on one of MocoCue AI's
  * loopback callback servers (Codex, Antigravity, Google Calendar).
  *
  * Pure on purpose: no electron imports, so tests and the preview script can
@@ -15,7 +15,7 @@
  * no inline handlers.
  */
 import crypto from 'node:crypto';
-import { NATIVELY_APP_ICON_DATA_URI } from './nativelyAppIcon';
+import { MOCOCUE_APP_ICON_DATA_URI } from './mocoCueAppIcon';
 import { INSTRUMENT_SANS_WOFF2_DATA_URI } from './instrumentSans';
 
 export type OAuthCallbackProvider = 'codex' | 'antigravity' | 'calendar' | 'outlook-calendar' | ConnectorCallbackProvider | 'gmail';
@@ -25,7 +25,7 @@ export type ConnectorCallbackProvider = 'slack' | 'notion' | 'hubspot' | 'salesf
 const CONNECTORS: readonly string[] = ['slack', 'notion', 'hubspot', 'salesforce', 'attio'];
 
 /**
- * `returned`  — the code reached Natively; the token exchange runs after this
+ * `returned`  — the code reached MocoCue AI; the token exchange runs after this
  *               page is sent (Codex, Antigravity), so it must not claim success.
  * `connected` — the exchange already finished (Calendar).
  * `error`     — the provider refused, the state didn't match, or the exchange failed.
@@ -153,7 +153,7 @@ function copyFor(provider: OAuthCallbackProvider, outcome: OAuthCallbackOutcome)
  *   status      success check 500ms, blur 8px, path drawn 80ms later
  *               (error: one small shake instead)
  *   buttons     colour-only hover 150ms; press scale .985 on pointer-down
- *               (the Start Natively pill's press); label swaps 150ms, 4px.
+ *               (the Start MocoCue AI pill's press); label swaps 150ms, 4px.
  */
 const STYLE = `
 @font-face{font-family:"Instrument Sans";src:url(${INSTRUMENT_SANS_WOFF2_DATA_URI}) format("woff2");
@@ -296,15 +296,15 @@ export function renderOAuthCallbackPage(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
 <title>${escapeHtml(copy.title)}</title>
-<link rel="icon" href="${NATIVELY_APP_ICON_DATA_URI}">
-<style>${STYLE}.aura{background-image:url(${NATIVELY_APP_ICON_DATA_URI})}</style>
+<link rel="icon" href="${MOCOCUE_APP_ICON_DATA_URI}">
+<style>${STYLE}.aura{background-image:url(${MOCOCUE_APP_ICON_DATA_URI})}</style>
 </head>
 <body>
 <div class="stage">
 <div class="aura" aria-hidden="true"></div>
 <main class="card" role="status">
   <div class="icons">
-    <img class="app-icon" src="${NATIVELY_APP_ICON_DATA_URI}" alt="MocoCue AI" width="76" height="76">
+    <img class="app-icon" src="${MOCOCUE_APP_ICON_DATA_URI}" alt="MocoCue AI" width="76" height="76">
     <span class="badge ${mark.tile}">${mark.svg}</span>
   </div>
   <div class="copy">

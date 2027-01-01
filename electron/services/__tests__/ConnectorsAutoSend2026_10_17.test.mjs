@@ -5,7 +5,7 @@
 // network. Temp userData under os.tmpdir().
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const require = createRequire(import.meta.url);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const { AutoSendRules, AUTOSEND_FILE, SENT_MEMORY, parseDestination } = require(path.join(REPO, 'dist-electron/electron/services/outputs/autoSend.js'));
 
-const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'natively-autosend-'));
+const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-autosend-'));
 
 function make(opts = {}) {
     const dir = opts.dir || tempDir();

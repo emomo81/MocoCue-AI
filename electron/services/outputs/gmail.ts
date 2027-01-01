@@ -7,7 +7,7 @@
 // installed-app loopback flow with PKCE (calendar/providers/loopbackOAuth),
 // and the tokens live in userData/gmail_tokens.enc, encrypted with
 // safeStorage (Keychain on macOS, DPAPI on Windows). Mail never passes
-// through Natively's servers. Neither tokens nor mail content are logged.
+// through MocoCue AI's servers. Neither tokens nor mail content are logged.
 //
 // No platform branches: the only OS-shaped parts (the browser, the encrypted
 // file, the callback page's close keys) come in through GmailDeps.
@@ -88,7 +88,7 @@ export interface GmailDeps {
     fetchImpl?: FetchLike;
     now?(): number;
     /**
-     * True when another part of Natively (Google Calendar) holds a grant for
+     * True when another part of MocoCue AI (Google Calendar) holds a grant for
      * this Google account from the same client. Google revokes the combined
      * grant as a whole, so Disconnect then forgets the Gmail tokens here
      * without revoking, and Calendar keeps working.

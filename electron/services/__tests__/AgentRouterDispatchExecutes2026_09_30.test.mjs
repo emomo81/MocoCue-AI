@@ -167,8 +167,8 @@ describe('screenshots go to the selected AgentRouter model when it reads images'
       codexCliConfig: { enabled: false },
       isCodexAvailable: () => false,
       antigravityFallbackModel: () => null,
-      hasNatively: () => false,
-      nativelyKey: null,
+      hasMocoCue: () => false,
+      mocoCueKey: null,
     });
     return made;
   }

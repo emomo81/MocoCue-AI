@@ -71,7 +71,7 @@ test('versionGte: boundary cases', () => {
 
 test('CTA opens the MocoCue AI extension page', () => {
   assert.ok(source.includes("const EXTENSION_URL = pageUrl('companion');"));
-  assert.ok(!source.includes('chromewebstore.google.com'), "not Natively's store listing");
+  assert.ok(!source.includes('chromewebstore.google.com'), "not MocoCue AI's store listing");
   assert.ok(source.includes('window.electronAPI.openExternal(EXTENSION_URL)'));
 });
 

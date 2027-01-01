@@ -31,11 +31,11 @@ const os = require('node:os');
 
 const root = path.resolve(__dirname, '..', '..');
 const V3 = (process.argv.find((a) => a.startsWith('--v3=')) || '--v3=1').slice(5);
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-e2e-visual-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
-process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = V3;
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
-delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-e2e-visual-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
+process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = V3;
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
+delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
 const d = (p) => path.join(root, 'dist-electron/electron', p);
 
 const realLog = console.log.bind(console);
@@ -45,10 +45,10 @@ const out = (...a) => realLog(...a);
 
 const fence = (tag, body) => '```' + tag + '\n' + body + '\n```';
 const chart = (ratePercent) => JSON.stringify({ v: 1, type: 'line', title: `Monthly revenue at ${ratePercent}% net growth`, x: { label: 'Month' }, y: { label: 'Revenue', unit: 'USD' }, compute: { kind: 'compound_growth', baseline: 10000, ratePercent, period: 'month', periods: 3 }, assumptions: [`Net growth stays at ${ratePercent}% every month`] });
-const FORECAST_ANSWER = `At 5% net growth a month from $10,000 this is a scenario, not a prediction.\n\n${fence('natively-chart', chart(5))}\n\nThe chart shows each month under that one assumption.`;
-const FORECAST_3 = `Dropping the rate to 3%.\n\n${fence('natively-chart', chart(3))}\n\nGrowth compounds more slowly.`;
+const FORECAST_ANSWER = `At 5% net growth a month from $10,000 this is a scenario, not a prediction.\n\n${fence('mococue-chart', chart(5))}\n\nThe chart shows each month under that one assumption.`;
+const FORECAST_3 = `Dropping the rate to 3%.\n\n${fence('mococue-chart', chart(3))}\n\nGrowth compounds more slowly.`;
 const EXPLAIN = 'Each month is 5% above the one before, so the last month is the highest.';
-const SHORT_CHANGED = `A scenario at 5%.\n\n${fence('natively-chart', chart(6))}\n\nOne assumption.`;
+const SHORT_CHANGED = `A scenario at 5%.\n\n${fence('mococue-chart', chart(6))}\n\nOne assumption.`;
 const ER_SOURCE = 'erDiagram\n    USER ||..o{ ORDER : places\n    ORDER ||..|| PAYMENT : "paid by"\n    USER {\n        int user_id PK\n        string email\n    }\n    ORDER {\n        int order_id PK\n        int user_id FK\n    }\n    PAYMENT {\n        int payment_id PK\n        int order_id FK\n    }';
 const ER_ANSWER = `Three entities, with orders hanging off users and one payment per order.\n\n${fence('mermaid', ER_SOURCE)}\n\nEach order belongs to exactly one user; a user has zero or many orders.`;
 const TREE_SOURCE = 'flowchart TD\n    start(["Connection drops"]) --> lights{"Internet light on?"}\n    lights -->|"no"| cable["Reseat the cable"]\n    lights -->|"yes"| reboot["Restart the router"]\n    cable --> done(["Resolved or escalate"])\n    reboot --> done';
@@ -151,10 +151,10 @@ const isVerification = (c) => /^(?:MATERIAL|DRAFT REPLY):\n/.test(c.user);
   check('V1', 'one reference example, the forecast one, framed as made up', count(contractOf(r.sent), 'Reference 1') === 1 && !/Reference 2/.test(contractOf(r.sent)) && /Any number, name or date inside a reference is made up/.test(contractOf(r.sent)), 'example block wrong');
   check('V1', 'NOT the system-design contract or its template', !/This turn asks for a system design or a diagram/.test(r.sent.system) && !OLD_TEMPLATE.test(all(r.sent)) && !/Follow the diagram contract in the system prompt: the approach and its assumptions first/.test(all(r.sent)), 'system-design shape attached');
   check('V1', 'no coding contract and no verification spec', notCoding(r.sent), 'coding machinery attached');
-  check('V1', 'the committed answer keeps the chart block byte for byte', String(r.returned).includes(fence('natively-chart', chart(5))), String(r.returned).slice(0, 300));
+  check('V1', 'the committed answer keeps the chart block byte for byte', String(r.returned).includes(fence('mococue-chart', chart(5))), String(r.returned).slice(0, 300));
   check('V1', 'and the prose around it', String(r.returned).startsWith('At 5% net growth') && String(r.returned).includes('under that one assumption'), String(r.returned).slice(-200));
   const streamed = ctx.events.tokens.join('');
-  check('V1', 'the block streams live, before the explanation finishes', streamed.indexOf('```natively-chart') > 0 && streamed.indexOf('```natively-chart') < streamed.indexOf('The chart shows'), 'order in stream');
+  check('V1', 'the block streams live, before the explanation finishes', streamed.indexOf('```mococue-chart') > 0 && streamed.indexOf('```mococue-chart') < streamed.indexOf('The chart shows'), 'order in stream');
   let design = ctx.session.getActiveDesign();
   check('V1', 'the chart became the artifact on the table (v1)', design && design.artifact === 'chart' && design.view === 'chart' && design.version === 1 && design.source === chart(5), JSON.stringify(design));
 
@@ -167,7 +167,7 @@ const isVerification = (c) => /^(?:MATERIAL|DRAFT REPLY):\n/.test(c.user);
   check('V2', 'change the one input, nothing else', /change the one input that was asked about, nothing else/.test(r.sent.system), 'rule missing');
   check('V2', 'no reference example on an update', !/DIAGRAM REFERENCE/.test(r.sent.system), 'example attached');
   const sent2 = all(r.sent);
-  check('V2', 'the chart on the table is in the turn exactly once, under its own tag', count(sent2, '<active_design view="chart"') === 1 && sent2.includes('```natively-chart\n' + chart(5)), sent2.slice(sent2.indexOf('<active_design'), sent2.indexOf('<active_design') + 300));
+  check('V2', 'the chart on the table is in the turn exactly once, under its own tag', count(sent2, '<active_design view="chart"') === 1 && sent2.includes('```mococue-chart\n' + chart(5)), sent2.slice(sent2.indexOf('<active_design'), sent2.indexOf('<active_design') + 300));
   check('V2', 'its JSON is not XML-escaped', !/&quot;ratePercent/.test(sent2), 'escaped');
   check('V2', 'not routed as a system design, and not as code', !OLD_TEMPLATE.test(sent2) && !/Follow the diagram contract in the system prompt: the approach/.test(sent2) && notCoding(r.sent), 'wrong route');
   design = ctx.session.getActiveDesign();
@@ -177,7 +177,7 @@ const isVerification = (c) => /^(?:MATERIAL|DRAFT REPLY):\n/.test(c.user);
   out('\nV3  Same session · "Why is the last month higher?" → explain, no new chart');
   let c3 = makeEngine([EXPLAIN], ctx.session);
   r = await ask(c3, 'Why is the last month higher?');
-  check('V3', 'the EXPLAIN contract: prose, no block', contracts(r.sent) === 1 && /Do NOT output a `natively-chart` block/.test(r.sent.system), contractOf(r.sent).slice(0, 240));
+  check('V3', 'the EXPLAIN contract: prose, no block', contracts(r.sent) === 1 && /Do NOT output a `mococue-chart` block/.test(r.sent.system), contractOf(r.sent).slice(0, 240));
   check('V3', 'the chart is supplied as context', count(all(r.sent), '<active_design view="chart"') === 1, 'no chart block');
   design = ctx.session.getActiveDesign();
   check('V3', 'an answer without a chart leaves it untouched (still v2)', design && design.version === 2 && design.source === chart(3), JSON.stringify(design));
@@ -188,7 +188,7 @@ const isVerification = (c) => /^(?:MATERIAL|DRAFT REPLY):\n/.test(c.user);
   let c4 = makeEngine([SHORT_CHANGED], ctx.session);
   const refined = await c4.engine.runFollowUp('shorten');
   check('V4', 'the model is told to leave the chart alone', /reproduce every such block exactly as it is/i.test(c4.captured[0]?.system || ''), (c4.captured[0]?.system || '').slice(-320));
-  check('V4', 'the changed chart is put back as it was (5%, not 6%)', String(refined).includes(fence('natively-chart', chart(5))) && !String(refined).includes('"ratePercent":6'), String(refined).slice(0, 300));
+  check('V4', 'the changed chart is put back as it was (5%, not 6%)', String(refined).includes(fence('mococue-chart', chart(5))) && !String(refined).includes('"ratePercent":6'), String(refined).slice(0, 300));
   check('V4', 'the shortened prose is what the model wrote', String(refined).startsWith('A scenario at 5%.') && String(refined).includes('One assumption.'), String(refined).slice(0, 120));
   let c4b = makeEngine([SHORT_CHANGED], ctx.session);
   ctx.session.addAssistantMessage(FORECAST_ANSWER, undefined, 'what_to_answer');
@@ -316,20 +316,20 @@ const isVerification = (c) => /^(?:MATERIAL|DRAFT REPLY):\n/.test(c.user);
   const manual = await c12.engine.runManualAnswer(q10);
   const m = c12.captured[0] || { system: '', context: '', user: '' };
   check('V12', 'contract dispatched exactly once, as a chart', c12.captured.length === 1 && contracts(m) === 1 && /Rules for the chart:/.test(contractOf(m)), `calls=${c12.captured.length} count=${contracts(m)}`);
-  check('V12', 'the answer keeps its chart', String(manual).includes(fence('natively-chart', chart(5))), String(manual).slice(0, 200));
+  check('V12', 'the answer keeps its chart', String(manual).includes(fence('mococue-chart', chart(5))), String(manual).slice(0, 200));
 
   // ── V13 ───────────────────────────────────────────────────────────────
   out('\nV13 Feature switch OFF restores ordinary answers');
-  process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS = '0';
+  process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS = '0';
   let c13 = makeEngine([FORECAST_ANSWER]);
   r = await ask(c13, q10);
-  check('V13', 'no visual contract anywhere', contracts(r.sent) === 0 && !/natively-chart/.test(all(r.sent)), `count=${contracts(r.sent)}`);
-  check('V13', 'a chart block the model wrote anyway is stored verbatim', String(r.returned).includes(fence('natively-chart', chart(5))), String(r.returned).slice(0, 200));
+  check('V13', 'no visual contract anywhere', contracts(r.sent) === 0 && !/mococue-chart/.test(all(r.sent)), `count=${contracts(r.sent)}`);
+  check('V13', 'a chart block the model wrote anyway is stored verbatim', String(r.returned).includes(fence('mococue-chart', chart(5))), String(r.returned).slice(0, 200));
   setMode('technical-interview');
   c13 = makeEngine([ER_ANSWER]);
   r = await ask(c13, 'Model users, orders, and payments.');
   check('V13', 'and the planner route is exactly what it was before the catalog', contracts(r.sent) === 0, `count=${contracts(r.sent)}`);
-  delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
+  delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
 
   // ── V14 ───────────────────────────────────────────────────────────────
   out('\nV14 Sales · a forecast whose starting value nobody stated');
@@ -468,7 +468,7 @@ const isVerification = (c) => /^(?:MATERIAL|DRAFT REPLY):\n/.test(c.user);
 
   // ── V19 ───────────────────────────────────────────────────────────────
   out('\nV19 Team meet · the transcript may not go to a provider: a provider is not handed the design, a model on this device is');
-  process.env.NATIVELY_DENY_PROVIDER_SCOPES = 'transcript';
+  process.env.MOCOCUE_DENY_PROVIDER_SCOPES = 'transcript';
   try {
     const drawn = `Who does what in a refund.\n\n${fence('mermaid', LANES)}\n\nSupport reviews every request.`;
     const edited = `Finance now approves the large ones.\n\n${fence('mermaid', LANES_2)}\n\nAnything over 500 goes to Finance.`;
@@ -492,7 +492,7 @@ const isVerification = (c) => /^(?:MATERIAL|DRAFT REPLY):\n/.test(c.user);
     design = local2.session.getActiveDesign();
     check('V19', 'and the edit is recorded as version 2', design && design.version === 2 && design.source === LANES_2, JSON.stringify(design));
   } finally {
-    delete process.env.NATIVELY_DENY_PROVIDER_SCOPES;
+    delete process.env.MOCOCUE_DENY_PROVIDER_SCOPES;
     // The next engine made by this harness answers on a provider again.
     makeEngine([PROSE]);
   }

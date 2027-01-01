@@ -39,17 +39,17 @@ export type { CalendarAttendee, CalendarEvent, CalendarSourceId, CalendarSourceS
   repo only because GitHub's secret scanning would flag it. package-app.js
   refuses to package an installer whose build lacks it.
 
-  Until 2026-09-26 the exchange and refresh were proxied through natively-api.
-  Since 2026-08-02 that proxy requires a paid x-natively-key, which this app
+  Until 2026-09-26 the exchange and refresh were proxied through mococue-api.
+  Since 2026-08-02 that proxy requires a paid x-mococue-key, which this app
   never sent, so every connect failed with `exchange_failed status=401
   auth_required`. Calendar sync is for every user, so it no longer depends on
-  natively-api at all.
+  mococue-api at all.
 
   GOOGLE_CALENDAR_CLIENT_ID / GOOGLE_CALENDAR_CLIENT_SECRET override both at
   runtime in development.
 */
 const DEFAULT_CALENDAR_CLIENT_ID = '814531619520-80ib40f38i5vdeg0j8kk81r0usojrt9a.apps.googleusercontent.com';
-const DEFAULT_CALENDAR_CLIENT_SECRET = process.env.NATIVELY_BAKED_CALENDAR_CLIENT_SECRET || '';
+const DEFAULT_CALENDAR_CLIENT_SECRET = process.env.MOCOCUE_BAKED_CALENDAR_CLIENT_SECRET || '';
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -205,7 +205,7 @@ class CalendarConnectError extends Error { }
 
 /**
  * The reason given for a failed exchange, on the loopback callback page and in
- * Settings. Only sentences written for people reach either: Natively's own, or
+ * Settings. Only sentences written for people reach either: MocoCue AI's own, or
  * Google's. Anything else ("fetch failed", "invalid_client … (HTTP 400)")
  * stays in the log.
  */
@@ -601,7 +601,7 @@ export class CalendarManager extends EventEmitter {
     private reminderTimeouts = new Map<string, NodeJS.Timeout>();
     /** The platform init() was given: how a notification's close is read. */
     private platform: NodeJS.Platform = process.platform;
-    // Injected by main.ts (Undetectable or a disguise; a Natively meeting
+    // Injected by main.ts (Undetectable or a disguise; a MocoCue AI meeting
     // running). Asked when a reminder fires.
     private notificationSuppressed: () => boolean = () => false;
     private meetingActive: () => boolean = () => false;
@@ -771,7 +771,7 @@ export class CalendarManager extends EventEmitter {
     private showNotification(event: CalendarEvent, leadMinutes: number = 2) {
         // A system notification is its own OS window (and it chimes), outside
         // the content protection Undetectable mode relies on, so it would show
-        // in a screen share, and it says "Natively" under a disguise. The
+        // in a screen share, and it says "MocoCue AI" under a disguise. The
         // launcher's calendar card still counts down.
         if (this.notificationSuppressed()) {
             console.log('[CalendarManager] Reminder skipped: Undetectable or a disguise is on');
@@ -794,7 +794,7 @@ export class CalendarManager extends EventEmitter {
         try { lead = require('./meetingDetection/meetingOffer').reminderLeadText(leadMinutes); } catch { /* the plain wording above */ }
         let meetingActive = false;
         try { meetingActive = this.meetingActive() === true; } catch { meetingActive = false; }
-        // During a Natively meeting there is no Start (it would do nothing):
+        // During a MocoCue AI meeting there is no Start (it would do nothing):
         // only Running late, and nothing at all for a meeting with no one else.
         // "Running late" drafts a note for the people on it in the launcher,
         // for the user to send (services/assist; never sent here).

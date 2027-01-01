@@ -57,7 +57,7 @@ test('INVARIANT: every gate-only stage is onceEver — stageCatalog.ts (producti
 const DEFAULT_USER_STATE = {
   isPremium: false,
   hasProfile: false,
-  hasNativelyKey: false,
+  hasMocoCueKey: false,
   hasTrialToken: false,
   extensionConnected: false,
   extensionSupported: true,

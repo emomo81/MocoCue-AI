@@ -22,7 +22,7 @@ const helper = () => {
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
     _client: null, _openaiClient: null, _claudeClient: null, _groqClient: null, _deepseekClient: null,
-    isLocalOnlyMode: false, nativelyKey: null,
+    isLocalOnlyMode: false, mocoCueKey: null,
     getDisabledProviderFamilies: () => [], assertOutboundScopes: () => {}, rateLimiters: {},
   });
   return h;

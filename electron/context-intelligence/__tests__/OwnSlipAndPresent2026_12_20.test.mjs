@@ -1,9 +1,9 @@
 // Two fixes from the fr5 meetings (2026-12-20). Text only: the same on macOS and Windows.
 //  1. "Four weeks is a long diary study. How did you keep people going?" after the user said four weeks aloud and the
-//     résumé says 3 weeks: one line asks for the correction first (NATIVELY_OWN_SLIP_NOTE=0 turns it off).
+//     résumé says 3 weeks: one line asks for the correction first (MOCOCUE_OWN_SLIP_NOTE=0 turns it off).
 //  2. "Moussa, how long did it take your team to coat one roof?" after "Her co-author, Moussa Sarr, ... is also here",
 //     the user called "Dr Ndiaye" and known to the app as Awa: the question is Moussa's
-//     (NATIVELY_NAME_PRESENT_KNOWN_USER=0 turns it off).
+//     (MOCOCUE_NAME_PRESENT_KNOWN_USER=0 turns it off).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -29,8 +29,8 @@ describe('a figure the user said wrong, repeated in a question', () => {
     assert.equal(note(Q, TALK, '- Hybrid: 3 days a week in the Lisbon office.'), '', 'no document line about it');
     assert.equal(note(Q, TALK, `${RESUME}\n- A second diary study with small shops on cash and transfers ran over 5 weeks.`), '', 'two figures for it');
     assert.equal(ownSlipNote({ question: Q, heard: false, conversation: TALK, material: RESUME }), '', 'typed');
-    process.env.NATIVELY_OWN_SLIP_NOTE = '0';
-    try { assert.equal(note(), ''); } finally { delete process.env.NATIVELY_OWN_SLIP_NOTE; }
+    process.env.MOCOCUE_OWN_SLIP_NOTE = '0';
+    try { assert.equal(note(), ''); } finally { delete process.env.MOCOCUE_OWN_SLIP_NOTE; }
   });
 });
 
@@ -44,7 +44,7 @@ describe('a person the others said is present, and the user is someone else', ()
   test('left alone: the user has that name, or no name is known, or the switch', () => {
     assert.equal(namedAddresseeNote(Q, true, TALK, '', { modeId: 'seminar', userName: 'Moussa' }), '');
     assert.equal(namedAddresseeNote(Q, true, TALK, '', { modeId: 'seminar' }), '');
-    process.env.NATIVELY_NAME_PRESENT_KNOWN_USER = '0';
-    try { assert.equal(namedAddresseeNote(Q, true, TALK, '- Roofs coated: 40.', known), ''); } finally { delete process.env.NATIVELY_NAME_PRESENT_KNOWN_USER; }
+    process.env.MOCOCUE_NAME_PRESENT_KNOWN_USER = '0';
+    try { assert.equal(namedAddresseeNote(Q, true, TALK, '- Roofs coated: 40.', known), ''); } finally { delete process.env.MOCOCUE_NAME_PRESENT_KNOWN_USER; }
   });
 });

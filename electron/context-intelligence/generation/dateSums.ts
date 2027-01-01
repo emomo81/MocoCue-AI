@@ -13,7 +13,7 @@
  * first day counts depends on the work), not a spoken line of the meeting. A date without a year needs its weekday
  * written, which fixes the year. Working days are Monday to Friday, or Monday to Saturday when the line says so;
  * public holidays are not known here and the line says how it counted.
- * NATIVELY_DATE_SUMS=0 turns it off. Date arithmetic only: the same on macOS and Windows.
+ * MOCOCUE_DATE_SUMS=0 turns it off. Date arithmetic only: the same on macOS and Windows.
  */
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -61,7 +61,7 @@ function oneDate(line: string, thisYear: number): Date | null {
 
 /** Each sum a document line allows, as a sentence: "5 working days after Thursday 29 April 2027 is Thursday 6 May 2027, counting Monday to Friday". */
 export function dateSums(now: Date, documents: string | undefined): string[] {
-  if (process.env.NATIVELY_DATE_SUMS === '0') return [];
+  if (process.env.MOCOCUE_DATE_SUMS === '0') return [];
   const d0 = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
   const out: string[] = [];
   for (const line of String(documents ?? '').split('\n')) {
@@ -101,7 +101,7 @@ export function dateSums(now: Date, documents: string | undefined): string[] {
     const said = `${n} ${working ? 'working ' : ''}day${n === 1 ? '' : 's'} after ${label(from)} is ${label(to)}${working ? `, counting Monday to ${sixDays ? 'Saturday' : 'Friday'}` : ''}`;
     if (!out.includes(said)) out.push(said);
   }
-  if (process.env.NATIVELY_DATE_SUMS_CROSS_LINE !== '0') for (const said of crossLineSums(d0, documents)) if (out.length < DATE_SUMS_MAX_ITEMS && !out.includes(said)) out.push(said);
+  if (process.env.MOCOCUE_DATE_SUMS_CROSS_LINE !== '0') for (const said of crossLineSums(d0, documents)) if (out.length < DATE_SUMS_MAX_ITEMS && !out.includes(said)) out.push(said);
   return out;
 }
 
@@ -117,7 +117,7 @@ const HOLIDAY_DATE_RE = new RegExp(String.raw`(?<![\p{L}\d])(\d{1,2})(?:st|nd|rd
  * recording of both prompts, and then repeated in the summary and the write-up of the same meeting (7 serious flaws).
  * Only: one period "N working days after <event>" on a line that has no date, the event's last two words (here
  * "refund batch") on exactly ONE other line that holds exactly one date, and, when the period line says that public
- * holidays do not count, the dates of the lines that name holidays. NATIVELY_DATE_SUMS_CROSS_LINE=0 turns it off.
+ * holidays do not count, the dates of the lines that name holidays. MOCOCUE_DATE_SUMS_CROSS_LINE=0 turns it off.
  */
 function crossLineSums(d0: Date, documents: string | undefined): string[] {
   const lines = String(documents ?? '').split('\n').filter((l) => l.trim() && !SPOKEN_LINE_RE.test(l));

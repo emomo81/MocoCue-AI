@@ -1,4 +1,4 @@
-// Groq bills every request as at least 10 s of audio; Natively sent it 3-6 s
+// Groq bills every request as at least 10 s of audio; MocoCue AI sent it 3-6 s
 // chunks, so a meeting cost 2-4x its audio.
 //
 // 2026-10-28, issue #698: a Groq usage page showed 6.4K s of audio billed as

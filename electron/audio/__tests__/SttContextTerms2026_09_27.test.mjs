@@ -47,7 +47,7 @@ test('Deepgram: keyterm on Nova-3, keywords on Nova-2', () => {
 });
 
 test('MocoCue AI: context_terms in the legacy frame only; the relay frame is the relay\'s contract', () => {
-  const src = read('electron/audio/NativelyProSTT.ts');
+  const src = read('electron/audio/MocoCueProSTT.ts');
   const body = (name) => { const s = src.indexOf(`private ${name}(`); return src.slice(s, src.indexOf('\n    }\n', s)); };
   assert.match(body('buildLegacyAuthFrame'), /\.\.\.this\.contextTermsField\(\)/);
   assert.doesNotMatch(body('buildAuthFrame'), /contextTerms|context_terms/);

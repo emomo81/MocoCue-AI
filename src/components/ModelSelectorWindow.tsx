@@ -40,7 +40,7 @@ const ModelSelectorWindow = () => {
     // What the overlay paints for that pick (Default is Lavender).
     const interfaceTheme = resolveMeetingInterfaceTheme(chosenInterfaceTheme, isLight ? 'light' : 'dark');
     const [overlayOpacity, setOverlayOpacity] = useState<number>(() => {
-        const stored = localStorage.getItem('natively_overlay_opacity');
+        const stored = localStorage.getItem('mococue_overlay_opacity');
         const parsed = stored ? parseFloat(stored) : NaN;
         const isUserSet = Number.isFinite(parsed) && parsed !== OVERLAY_OPACITY_DEFAULT;
         return isUserSet ? clampOverlayOpacity(parsed) : getDefaultOverlayOpacity();
@@ -124,7 +124,7 @@ const ModelSelectorWindow = () => {
 
                 // 3. Codex CLI
                 const codexCliConfig = await window.electronAPI?.getCodexCliConfig?.();
-                // Codex is only offered with a usable ChatGPT sign-in (Natively's
+                // Codex is only offered with a usable ChatGPT sign-in (MocoCue AI's
                 // own or `codex login`) — the same gate Settings applies. Listing
                 // it regardless let a signed-out user pick a model that routing
                 // then silently answered from another provider (issue #558).
@@ -173,8 +173,8 @@ const ModelSelectorWindow = () => {
                 // Build the list
                 const models: ModelOption[] = [];
 
-                if (creds?.hasNativelyKey) {
-                    models.push({ id: 'natively', name: 'MocoCue AI API', type: 'cloud', provider: 'natively' });
+                if (creds?.hasMocoCueKey) {
+                    models.push({ id: 'mococue', name: 'MocoCue AI API', type: 'cloud', provider: 'mococue' });
                 }
 
                 // Cloud Models — standard models + unique preferred models
@@ -501,7 +501,7 @@ const ModelSelectorWindow = () => {
             // data-interface-theme sits. This window's attribute sits above
             // any slider value, so the panel took the 0.65 default and read
             // thinner than the overlay. Re-declared here under the live
-            // value, as NativelyInterface's own root does.
+            // value, as MocoCueInterface's own root does.
             data-interface-theme={interfaceTheme === 'lavender' ? 'lavender' : undefined}
             style={interfaceTheme === 'lavender' ? ({ ['--overlay-opacity' as '--overlay-opacity']: String(overlayOpacity) } as React.CSSProperties) : undefined}
         >

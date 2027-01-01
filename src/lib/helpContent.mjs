@@ -36,13 +36,13 @@
 // clip is shown on Windows only when a frame-by-frame review found nothing
 // macOS-only in it: no ⌘ keycap, no Apple Speech row, no macOS disguise names,
 // no macOS-only permission or app. A Windows-only row missing from a clip is not
-// treated as misleading (Settings › General there also lists Protect Natively
+// treated as misleading (Settings › General there also lists Protect MocoCue AI
 // shortcuts).
 // model, verify, buttons, share and search were re-recorded on Windows on
 // 2026-12-22 and stay on both: the Windows-only rows and title-bar buttons they
 // show on macOS are extras too, not wrong steps.
 //
-// Every other recording is hidden on both platforms: they still show the Natively
+// Every other recording is hidden on both platforms: they still show the MocoCue AI
 // name. Their guides fall back to written steps. Set one back to true, on the
 // platforms listed above, once it is re-recorded in MocoCue AI. (permissions isn't
 // a recording: it is the card picture, already renamed.)
@@ -103,7 +103,7 @@ const MAC_SCREEN_URL = 'x-apple.systempreferences:com.apple.preference.security?
 const MAC_MIC_URL = 'x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone';
 
 /**
- * The OS permissions Natively depends on, in the order a person should grant
+ * The OS permissions MocoCue AI depends on, in the order a person should grant
  * them. `open` says how the pane opens the right OS page:
  *   { kind: 'url', url }         openExternal (macOS deep link)
  *   { kind: 'mic-settings' }     window.electronAPI.openMicSettings (Windows)
@@ -244,7 +244,7 @@ export function getPlatformFacts(platform) {
         disguises: ['Command Prompt', 'Settings', 'Task Manager'],
         stealthTypingNeedsAccessibility: false,
         zoomGuide: false,
-        // Settings → General → "Protect Natively shortcuts" exists on Windows only.
+        // Settings → General → "Protect MocoCue AI shortcuts" exists on Windows only.
         shortcutGuard: true,
         pythonCommand: 'python or py',
         sqliteBundled: false,

@@ -140,7 +140,7 @@ The approach uses the modulo operator \`%\`.`;
   assert.match(result.repaired ?? '', /O\(\?\)/, 'absent complexity → O(?) placeholder');
   assert.doesNotMatch(result.repaired ?? '', /Time Complexity:\s*`?O\(1\)`?/i, 'must NOT fabricate O(1)');
   assert.doesNotMatch(result.repaired ?? '', /resume|job description|salary|negotiation/i);
-  assert.doesNotMatch(result.repaired ?? '', /I am (?:MocoCue AI|Natively)|I'm (?:MocoCue AI|Natively)|as an AI/i);
+  assert.doesNotMatch(result.repaired ?? '', /I am (?:MocoCue AI|MocoCue AI)|I'm (?:MocoCue AI|MocoCue AI)|as an AI/i);
 });
 
 test('validateAnswerStructure requires deterministic markdown heading order for dsa answers', () => {

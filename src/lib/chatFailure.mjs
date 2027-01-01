@@ -7,8 +7,8 @@
  * actions, a typed or spoken question on the legacy stream, an engine error)
  * hand the renderer whatever was thrown, as a string:
  *
- *     Natively API HTTP 403 requestId=nat_json_0d7b… serverRequestId=n/a
- *       endpoint=https://api.natively.software/v1/chat: trial_expired
+ *     MocoCue API HTTP 403 requestId=nat_json_0d7b… serverRequestId=n/a
+ *       endpoint=https://api.mococue-ai.vercel.app/v1/chat: trial_expired
  *     Error: Error: Error invoking remote method 'generate-clarify': Error:
  *       No handler registered for 'generate-clarify'
  *
@@ -73,7 +73,7 @@ export function scrubErrorText(raw) {
     .replace(/\bError fetching from\b\s*:?/gi, ' ')
     .replace(/\[\d{3}[^\]]*\]/g, ' ')
     // who is speaking, when it is our own relay naming itself
-    .replace(/^\s*(?:MocoCue AI|Natively) API(?:\s+stream)?\b/i, ' ');
+    .replace(/^\s*(?:MocoCue AI|MocoCue AI) API(?:\s+stream)?\b/i, ' ');
   // a bare status at the front ("401 Unauthorized") and a lone reason code at
   // the end (": trial_expired")
   s = s.replace(/\s+/g, ' ').trim()
@@ -93,11 +93,11 @@ const DANGLING_RE = /\b(?:at|from|see|visit|here|to|in|on|via)\s*[.:]?$/i;
 const LEADING_REASON_PHRASE_RE = /^(?:internal server error|bad gateway|service unavailable|gateway time-?out|unauthorized|forbidden|not found|too many requests|bad request|payment required|request time-?out)\s*[:–-]\s*/i;
 const REASON_PHRASE_RE = /^(?:internal server error|bad gateway|service unavailable|gateway time-?out|unauthorized|forbidden|not found|too many requests|bad request|payment required|request time-?out)\.?$/i;
 
-/** A fault inside Natively: the request never reached anybody. */
+/** A fault inside MocoCue AI: the request never reached anybody. */
 const INTERNAL_RE = /no handler registered|is not a function|cannot read propert|cannot access '|is not defined|is not iterable|undefined is not|maximum call stack|object could not be cloned/i;
-// The reason codes Natively's own API answers with (natively-api).
-const NATIVELY_PLAN_LIMIT_RE = /\b(?:[a-z]+_)?(?:quota_exceeded|plan_limit|limit_exceeded|lifetime_exceeded)\b/;
-const NATIVELY_PLAN_EXPIRED_RE = /\b(?:subscription_expired|license_expired)\b/;
+// The reason codes MocoCue AI's own API answers with (mococue-api).
+const MOCOCUE_PLAN_LIMIT_RE = /\b(?:[a-z]+_)?(?:quota_exceeded|plan_limit|limit_exceeded|lifetime_exceeded)\b/;
+const MOCOCUE_PLAN_EXPIRED_RE = /\b(?:subscription_expired|license_expired)\b/;
 const TRIAL_RE = /\btrial[_ ](?:has[_ ])?(?:expired|ended)\b/i;
 // Main's last line when no provider could be asked at all
 // (LLMHelper.noProviderAvailableMessage). Nothing failed, nothing is set up:
@@ -147,13 +147,13 @@ export function chatFailureFromError(raw, context = {}) {
   if (TRIAL_RE.test(source)) return { code: 'TRIAL_ENDED' };
   if (NO_PROVIDER_RE.test(source)) return { code: 'NO_PROVIDER_CONFIGURED' };
 
-  const natively = /\b(?:MocoCue AI|Natively) API\b/i.test(source);
-  // Natively's own plan ran out or lapsed: said as that, never as a provider
+  const mococue = /\b(?:MocoCue AI|MocoCue AI) API\b/i.test(source);
+  // MocoCue AI's own plan ran out or lapsed: said as that, never as a provider
   // "out of credits" with a button to AI Providers, where nothing fixes it.
-  if (natively && NATIVELY_PLAN_LIMIT_RE.test(source)) return { code: 'PLAN_LIMIT' };
-  if (natively && NATIVELY_PLAN_EXPIRED_RE.test(source)) return { code: 'PLAN_EXPIRED' };
+  if (mococue && MOCOCUE_PLAN_LIMIT_RE.test(source)) return { code: 'PLAN_LIMIT' };
+  if (mococue && MOCOCUE_PLAN_EXPIRED_RE.test(source)) return { code: 'PLAN_EXPIRED' };
 
-  const provider = natively ? 'MocoCue AI' : (context.provider || '').trim();
+  const provider = mococue ? 'MocoCue AI' : (context.provider || '').trim();
   const status = statusOf(source);
   // The provider's words are worth a line only when they say more than the
   // headline will ("Unauthorized" under "… rejected your key" says nothing).

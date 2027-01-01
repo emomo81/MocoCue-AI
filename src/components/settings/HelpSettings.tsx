@@ -23,14 +23,14 @@ import {
     HelpClip, HelpCommand, HelpDefinitions, HelpFigure, HelpGroupLabel, HelpGuideRow, HelpGuideSearch, HelpKeys, HelpLegend,
     HelpLink, HelpPath, HelpSetupMeter, HelpSteps, HelpSubhead, matchesHelpQuery, type HelpMeterStep,
 } from './help/HelpParts';
-import { AnswerFlowFigure, NativelyGlyph, OverlayAnatomyFigure, PermissionsFigure } from './help/HelpGraphics';
+import { AnswerFlowFigure, MocoCueGlyph, OverlayAnatomyFigure, PermissionsFigure } from './help/HelpGraphics';
 import { HELP_CLIPS, PERMISSIONS_CARD, type HelpClipEntry } from './help/helpClips';
 import {
     getPermissions, getPlatformFacts, getRowCopy, isHelpPlatform,
     type HelpPermission, type HelpPlatform,
 } from '../../lib/helpContent.mjs';
 import {
-    contextUnlocked, modeStep, modelStep, nativelyStep, permissionsStep, profileStep, speechStep, type SetupStep,
+    contextUnlocked, modeStep, modelStep, mocoCueStep, permissionsStep, profileStep, speechStep, type SetupStep,
 } from '../../lib/helpSetupStatus.mjs';
 import zoomCaptureModeScreenshot from '../../assets/zoom-capture-mode.png';
 import demoVideoThumbnail from '../../assets/demo-video-thumbnail.jpg';
@@ -111,7 +111,7 @@ function currentHelpPlatform(): string {
 type PermissionCheck = { platform?: string; microphone?: string; screen?: string };
 
 interface SetupStatus {
-    natively: SetupStep;
+    mococue: SetupStep;
     /** null when the OS check itself failed: the row then says where the setting is. */
     permissions: SetupStep | null;
     speech: SetupStep;
@@ -198,7 +198,7 @@ function useSetupStatus(platform: HelpPlatform): SetupStatus {
     }, []);
 
     return {
-        natively: nativelyStep(creds),
+        mococue: mocoCueStep(creds),
         permissions: checkFailed ? null : permissionsStep(platform, check),
         speech: speechStep(platform, creds),
         model: modelStep(creds, llm),
@@ -608,7 +608,7 @@ const HelpPane: React.FC<{
             icon: <Play size={20} />,
             title: t('Starting a meeting'),
             description: t('Start, the overlay or the notepad, and how a meeting ends.'),
-            keywords: 'start natively launcher meeting ongoing detected overlay notepad stop end ambient mic is off auto stop silence',
+            keywords: 'start mococue launcher meeting ongoing detected overlay notepad stop end ambient mic is off auto stop silence',
             body: (
                 <>
                     <HelpSteps
@@ -1170,7 +1170,7 @@ const HelpPane: React.FC<{
                         (components/guide). */}
                     {onShowGuide && (
                         <SettingsRow
-                            icon={<NativelyGlyph />}
+                            icon={<MocoCueGlyph />}
                             title={t('Show the guide again')}
                             description={t('Walks you through your first meeting, one step at a time.')}
                             control={<GoButton label={t('Start')} onClick={onShowGuide} />}
@@ -1188,15 +1188,15 @@ const HelpPane: React.FC<{
                 )}
                 <div className={ROW_GROUP}>
                     <SettingsRow
-                        icon={<NativelyGlyph size={20} />}
+                        icon={<MocoCueGlyph size={20} />}
                         title={t('MocoCue AI API')}
                         badge={
-                            <Presence kind="badge" id={status.natively.state === 'todo' ? 'quickest' : null}>
+                            <Presence kind="badge" id={status.mococue.state === 'todo' ? 'quickest' : null}>
                                 <LiquidGlassBadge variant="neutral">{t('Quickest')}</LiquidGlassBadge>
                             </Presence>
                         }
-                        description={t(status.natively.detail)}
-                        descriptionKey={status.natively.state}
+                        description={t(status.mococue.detail)}
+                        descriptionKey={status.mococue.state}
                         control={onNavigate && <GoButton label={t('License & Usage')} onClick={go('plans')} />}
                     />
                     <SettingsRow
@@ -1256,7 +1256,7 @@ const HelpPane: React.FC<{
                     />
                 </div>
                 </SettingsMotionReady.Provider>
-                {/* How Natively works: the answer path as a figure on every
+                {/* How MocoCue AI works: the answer path as a figure on every
                     platform, then, where one was recorded (macOS), the real thing
                     happening. After the steps, so what is left to do comes first. */}
                 <div className="mt-6">

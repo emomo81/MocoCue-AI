@@ -23,7 +23,7 @@ const listeners = new Set<(d: { isPremium: boolean }) => void>();
 const known: Record<string, unknown> = {
   licenseGetDetails: async () => premium || plain
     ? { isPremium: premium, plan: premium ? 'pack_heavy' : '' }
-    : { isPremium: false, plan: 'pack_heavy', provider: 'natively_api', packProPaused: by.stt && (by.model || by.fast) ? 'both' : by.stt ? 'stt' : 'ai', packProPausedBy: by },
+    : { isPremium: false, plan: 'pack_heavy', provider: 'mococue_api', packProPaused: by.stt && (by.model || by.fast) ? 'both' : by.stt ? 'stt' : 'ai', packProPausedBy: by },
   licenseResumePackPro: async () => {
     await new Promise((r) => setTimeout(r, 1200));
     if (q.has('fail')) return { success: false, isPremium: false, packProPaused: 'ai', packProPausedBy: by };
@@ -51,13 +51,13 @@ class Boundary extends React.Component<{ children: React.ReactNode }, { err: str
 function Modes() {
   const [isPremium, setIsPremium] = React.useState(false);
   React.useEffect(() => (window as any).electronAPI.onLicenseStatusChanged((d: { isPremium: boolean }) => setIsPremium(d.isPremium)), []);
-  return <ModesSettings onClose={() => {}} isPremium={isPremium} isLoaded onOpenNativelyAPI={() => {}} />;
+  return <ModesSettings onClose={() => {}} isPremium={isPremium} isLoaded onOpenMocoCueAPI={() => {}} />;
 }
 
 createRoot(document.getElementById('harness-root')!).render(
   <div style={{ padding: 40 }}>
     <div id="panel" style={{ width: 820, height: 620, borderRadius: 24, overflow: 'hidden', boxShadow: '0 30px 80px -20px rgba(0,0,0,0.6)' }}>
-      <Boundary>{panel === 'modes' ? <Modes /> : <ProfileIntelligenceSettings onClose={() => {}} onOpenNativelyAPI={() => {}} />}</Boundary>
+      <Boundary>{panel === 'modes' ? <Modes /> : <ProfileIntelligenceSettings onClose={() => {}} onOpenMocoCueAPI={() => {}} />}</Boundary>
     </div>
   </div>,
 );

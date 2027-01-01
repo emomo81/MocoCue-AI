@@ -43,7 +43,7 @@ function readEnv() {
   const marker = `${path.sep}.claude${path.sep}worktrees${path.sep}`;
   const at = root.indexOf(marker);
   if (at > 0) candidates.push(path.join(root.slice(0, at), '.env'));
-  if (process.env.NATIVELY_ENV_FILE) candidates.unshift(process.env.NATIVELY_ENV_FILE);
+  if (process.env.MOCOCUE_ENV_FILE) candidates.unshift(process.env.MOCOCUE_ENV_FILE);
   for (const file of candidates) {
     if (!fs.existsSync(file)) continue;
     const env = {};
@@ -63,14 +63,14 @@ if (!env.DEEPSEEK_API_KEY) {
 
 const MODEL = arg('model', 'deepseek-flash');
 const ONLY = arg('only', '');
-const OUT_DIR = path.resolve(arg('out', path.join(os.tmpdir(), 'natively-diagram-live')));
+const OUT_DIR = path.resolve(arg('out', path.join(os.tmpdir(), 'mococue-diagram-live')));
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-diagram-live-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
-process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = arg('v3', '1');
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
-delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-diagram-live-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
+process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = arg('v3', '1');
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
+delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
 
 // The real LLMHelper touches `app` at construction; this run has no app.
 const electronStub = new Module('electron');
@@ -79,7 +79,7 @@ electronStub.exports = {
     isReady: () => true,
     getPath: (n) => (n === 'userData' ? userData : os.tmpdir()),
     getAppPath: () => root,
-    getName: () => 'natively-live-check',
+    getName: () => 'mococue-live-check',
     getVersion: () => '0.0.0-live',
     isPackaged: false,
     on: () => {},
@@ -402,7 +402,7 @@ const RUN = [
   }
 
   const records = [];
-  out(`##### live diagram check · model=${MODEL} · V3=${process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3}`);
+  out(`##### live diagram check · model=${MODEL} · V3=${process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3}`);
   // What "the right thing" is for a catalog turn, judged from the committed answer.
   const tableValues = (a) => (a.payloadBlocks[0] && a.payloadBlocks[0].table ? a.payloadBlocks[0].table.rows.flat().filter((v) => typeof v === 'number') : []);
   const has = (list, wanted) => wanted.every((w) => list.some((v) => Math.abs(v - w) < 0.005));
@@ -551,7 +551,7 @@ const RUN = [
   }
 
   const file = path.join(OUT_DIR, 'live-answers.json');
-  fs.writeFileSync(file, JSON.stringify({ model: MODEL, v3: process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3, at: new Date().toISOString(), records }, null, 1));
+  fs.writeFileSync(file, JSON.stringify({ model: MODEL, v3: process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3, at: new Date().toISOString(), records }, null, 1));
   out(`\nwrote ${file}`);
   try { fs.rmSync(userData, { recursive: true, force: true }); } catch { /* best effort */ }
   setTimeout(() => process.exit(0), 300);

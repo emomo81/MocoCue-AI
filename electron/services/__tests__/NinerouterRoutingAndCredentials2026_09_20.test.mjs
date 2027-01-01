@@ -148,7 +148,7 @@ describe('credentials round-trip', () => {
 
 describe('the label drops both prefixes', () => {
   test('a 9Router id renders as the bare model name', () => {
-    // Two prefixes stack: `ninerouter/` is Natively's routing prefix and
+    // Two prefixes stack: `ninerouter/` is MocoCue AI's routing prefix and
     // `gemini/` is 9Router's own upstream namespace. Neither is identity, and
     // neither belongs on screen.
     //

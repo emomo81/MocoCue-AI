@@ -51,7 +51,7 @@ export const AssistToday: React.FC<AssistTodayProps> = ({ isLight, draftRequest 
   );
 };
 
-/** A reminder draft: copy it, or open it in a mail app. Never sent by Natively. */
+/** A reminder draft: copy it, or open it in a mail app. Never sent by MocoCue AI. */
 const ReminderDraftPanel: React.FC<{ event: AssistEvent; kind: ReminderKind; sender: AssistSender | null; isLight: boolean; onClose: () => void }> = ({ event, kind, sender, isLight, onClose }) => {
   const t = useT();
   const [minutes, setMinutes] = useState(5);

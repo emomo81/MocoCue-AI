@@ -103,7 +103,7 @@ export function buildContextOsTrace(input: {
 export function logContextOsTrace(trace: ContextOsTrace): void {
   try {
     // The LOGGED line carries no question text. `questionPreview` stays on the
-    // in-memory trace for callers, but this line lands in natively_debug.log —
+    // in-memory trace for callers, but this line lands in mococue_debug.log —
     // the file support is sent — and the Diagnostics trace switch promises
     // "without transcript text". The log's key-based redaction never saw the
     // preview because it arrives here already stringified. A hash + length

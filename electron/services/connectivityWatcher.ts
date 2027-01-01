@@ -1,5 +1,5 @@
 /**
- * What the app does with a failed connection to Natively (2026-11-18, #759).
+ * What the app does with a failed connection to MocoCue AI (2026-11-18, #759).
  *
  * The Pro check keeps saying "plan lookup failed: fetch failed". This notices a
  * failure that looks like the network, asks connectivityDiagnosis why, tells the
@@ -60,7 +60,7 @@ export type ConnectTrigger = typeof CONNECT_TRIGGERS[number];
 
 /**
  * The kind of error that started a check (2026-12-07). The check says whether
- * Natively can be reached now, and it usually can ("reachable"), which says
+ * MocoCue AI can be reached now, and it usually can ("reachable"), which says
  * nothing about why the call failed. Only the kind leaves the computer, never
  * the text.
  */
@@ -82,9 +82,9 @@ export function triggerOf(lastError: string | undefined): ConnectTrigger {
 const ANSWERED = new Set(['activated', 'no_entitlement', 'key_rejected', 'skipped', 'not_needed']);
 
 /**
- * After the certificate undo, did a request to Natively get an answer? The Pro
+ * After the certificate undo, did a request to MocoCue AI get an answer? The Pro
  * check says so when it had something to check. With nothing to check (a trial,
- * no key, a plan without Pro) a plain request to Natively stands in.
+ * no key, a plan without Pro) a plain request to MocoCue AI stands in.
  */
 export async function settleRetry(
   reconcile: () => Promise<string>,

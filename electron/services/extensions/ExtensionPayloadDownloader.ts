@@ -1,7 +1,7 @@
 /**
  * Fetches a published extension payload and lays it out for the installer.
  *
- * This is the one place in Natively that downloads code and puts it somewhere
+ * This is the one place in MocoCue AI that downloads code and puts it somewhere
  * it will later be executed, so every check it performs is load-bearing:
  *
  *  - **https only, on every hop.** A release download redirects (github.com ->

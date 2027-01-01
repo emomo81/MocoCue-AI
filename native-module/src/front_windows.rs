@@ -22,7 +22,7 @@
 //!             border), in physical pixels; JS converts them with
 //!             screen.screenToDipRect.
 //!
-//! The caller drops Natively's own windows (by pid) and picks the window.
+//! The caller drops MocoCue AI's own windows (by pid) and picks the window.
 
 use napi_derive::napi;
 

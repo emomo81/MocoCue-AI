@@ -69,7 +69,7 @@ export const LIVE_HELPER_EMPTY: Record<LiveHelperAction, string> = {
     follow_up_questions: 'There is no conversation yet to ask about. Try again once people are talking.',
 };
 
-// Used when the v2 prompt system is off. Natively's own wording.
+// Used when the v2 prompt system is off. MocoCue AI's own wording.
 const LEGACY_PROMPTS: Record<LiveHelperAction, string> = {
     follow_up_questions: `You suggest follow-up questions during a live conversation.
 Read the last few minutes of the transcript and give the four or five most useful questions the user could ask next: ones that clear up something vague, pin down an owner or a date, test a claim against its own numbers, or surface a risk nobody has named. Start with one short line naming the setting ("Questions that would sharpen the plan:", "For your conversation with Lina, I'd ask:"), then one "- " bullet per question: a one- or two-word topic, a colon, then the question in the words the user would actually say, naming the specific detail it is about ("- Renewal: What does Lars need to see before approving the extension?"). At most one short line after the list on which to ask first. Nothing invented.`,

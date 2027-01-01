@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const env=fs.readFileSync('/tmp/natively-land-wt/.env','utf8');
+const env=fs.readFileSync('/tmp/mococue-land-wt/.env','utf8');
 const k=n=>env.split('\n').find(l=>l.startsWith(n+'=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g,'');
 const DS=k('DEEPSEEK_API_KEY'), GM=k('GEMINI_API_KEY');
 const FENCE=/```[a-zA-Z0-9_+\-]*\n([\s\S]*?)```/;

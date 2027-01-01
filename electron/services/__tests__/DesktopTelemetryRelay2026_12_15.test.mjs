@@ -3,7 +3,7 @@
 // Sentry / PostHog with its keys. The app holds no telemetry key.
 //
 // The queue (desktopRelayCore.mjs) runs here with fakes, then end to end
-// against the real server validator and forwarder (natively-api
+// against the real server validator and forwarder (mococue-api
 // lib/desktopTelemetry.js) when that checkout is present.
 
 import { test, describe } from 'node:test';
@@ -159,10 +159,10 @@ describe('desktopRelayCore', () => {
 
   test('mainErrorProps: type, code and bundle frames, no message, on macOS and Windows paths', () => {
     const mac = Object.assign(new Error('ENOENT: open /Users/jo/Library/x.json'), { code: 'ENOENT' });
-    mac.stack = 'Error: x\n    at f (/Applications/Natively.app/Contents/Resources/app.asar/dist-electron/main.js:1234:56)\n    at g (node:internal/fs:1:1)';
+    mac.stack = 'Error: x\n    at f (/Applications/MocoCue AI.app/Contents/Resources/app.asar/dist-electron/main.js:1234:56)\n    at g (node:internal/fs:1:1)';
     assert.deepEqual(mainErrorProps('unhandled_rejection', mac), { kind: 'unhandled_rejection', error_type: 'Error', code: 'ENOENT', frames: 'main.js:1234' });
     const win = new TypeError('Cannot read properties of undefined (reading "text")');
-    win.stack = 'TypeError: x\n    at a (C:\\Program Files\\Natively\\resources\\app.asar\\dist-electron\\main.js:99:1)\n    at b (C:\\Program Files\\Natively\\resources\\app.asar\\dist-electron\\preload.js:7:2)';
+    win.stack = 'TypeError: x\n    at a (C:\\Program Files\\MocoCue AI\\resources\\app.asar\\dist-electron\\main.js:99:1)\n    at b (C:\\Program Files\\MocoCue AI\\resources\\app.asar\\dist-electron\\preload.js:7:2)';
     assert.deepEqual(mainErrorProps('uncaught_exception', win), { kind: 'uncaught_exception', error_type: 'TypeError', code: '', frames: 'main.js:99 < preload.js:7' });
     assert.deepEqual(mainErrorProps('unhandled_rejection', { not: 'an error' }), { kind: 'unhandled_rejection', error_type: 'object', code: '', frames: '' });
     assert.ok(!JSON.stringify(mainErrorProps('x', mac)).includes('Library'), 'never the message');
@@ -304,11 +304,11 @@ describe('the batch says which launch it is from', () => {
 
   test('headers(): asked at send time, every string it returns reaches the request, ours win', async () => {
     let device = 'a'.repeat(64);
-    const h = rig({ headers: () => ({ 'x-natively-device': device, 'x-empty': '', 'x-none': undefined, 'x-bad': 'a\nb', 'X-Install-Token': 'forged' }) });
+    const h = rig({ headers: () => ({ 'x-mococue-device': device, 'x-empty': '', 'x-none': undefined, 'x-bad': 'a\nb', 'X-Install-Token': 'forged' }) });
     h.relay.enqueue(ev('app_start', 1));
     device = 'b'.repeat(64);
     assert.equal(await h.relay.flush(), 'sent');
-    assert.deepEqual(h.posts[0].init.headers, { 'x-natively-device': 'b'.repeat(64), 'Content-Type': 'application/json', 'X-Install-Token': 'fit1.tok.sig' });
+    assert.deepEqual(h.posts[0].init.headers, { 'x-mococue-device': 'b'.repeat(64), 'Content-Type': 'application/json', 'X-Install-Token': 'fit1.tok.sig' });
   });
 
   test('headers() that throws, or returns nothing, does not break the send', async () => {
@@ -841,7 +841,7 @@ describe('a long offline spell', () => {
 const noPremium = { name: 'no-premium', setup(b) { b.onResolve({ filter: /^(?:\.\.\/)+premium(?:\/|$)/ }, (a) => ({ path: a.path, external: true })); } };
 async function bundle(contents, plugins = []) {
   const out = await build({ stdin: { contents, resolveDir: ROOT, loader: 'ts' }, bundle: true, format: 'cjs', platform: 'node', write: false, logLevel: 'silent', external: ['better-sqlite3', 'keytar', 'sqlite-vec', 'onnxruntime-node', 'onnxruntime-node-decider', 'pdfjs-dist', 'pdf-parse', 'mammoth', 'sharp', '@vectorize-io/hindsight-client', '@huggingface/transformers', 'node-llama-cpp'], plugins: [...plugins, noPremium] });
-  const dir = path.join(ROOT, 'node_modules', '.cache', 'natively-tests');
+  const dir = path.join(ROOT, 'node_modules', '.cache', 'mococue-tests');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(fs.mkdtempSync(path.join(dir, 'relay-')), 'bundle.cjs');
   fs.writeFileSync(file, out.outputFiles[0].text);
@@ -863,7 +863,7 @@ const CATALOGUE = [
 ];
 function service(relay, over = {}) {
   const logFilePath = path.join(tmp('relay-svc-'), 'telemetry.jsonl');
-  const svc = new svcModule.TelemetryService({ logFilePath, catalogue: CATALOGUE, sinks: [{ name: 'natively', enabled: true }], ...over });
+  const svc = new svcModule.TelemetryService({ logFilePath, catalogue: CATALOGUE, sinks: [{ name: 'mococue', enabled: true }], ...over });
   svc.setRelay(relay);
   return { svc, local: () => fs.readFileSync(logFilePath, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) };
 }
@@ -934,7 +934,7 @@ describe('the meeting id is the one the meeting is saved under', () => {
         stub(/\/DatabaseManager$/, 'exports.DatabaseManager = { getInstance: () => globalThis.__relayTestDb };')],
     );
     const got = [];
-    telemetryService.configure({ logFilePath: path.join(tmp('relay-log-'), 't.jsonl'), sinks: [{ name: 'natively', enabled: true }] });
+    telemetryService.configure({ logFilePath: path.join(tmp('relay-log-'), 't.jsonl'), sinks: [{ name: 'mococue', enabled: true }] });
     telemetryService.setRelay((r) => got.push(r));
     const im = new IntelligenceManager(new Proxy({}, { get: () => () => undefined })); // an LLMHelper that answers nothing
     const run = async (resume, metadata) => {
@@ -981,7 +981,7 @@ describe('a build says whether it is a release', () => {
   const infoModule = () => bundle("export { readBuildKind } from './electron/services/telemetry/buildInfo';", [fakeElectron(os.tmpdir())]);
   const appPath = (over) => ({ isPackaged: true, appPath: path.join('MocoCue AI', 'resources', 'app.asar'), readFile: () => { throw new Error('ENOENT'); }, ...over });
 
-  test('release unless the package was built with NATIVELY_DEV_BUILD=1; missing or damaged means release; unpackaged means dev', async () => {
+  test('release unless the package was built with MOCOCUE_DEV_BUILD=1; missing or damaged means release; unpackaged means dev', async () => {
     const { readBuildKind } = await infoModule();
     assert.equal(readBuildKind(appPath()), 'release', 'no file');
     for (const bad of ['', '{', 'null', '[]', '{"dev":1}', '{"dev":"true"}']) assert.equal(readBuildKind(appPath({ readFile: () => bad })), 'release', bad);
@@ -991,9 +991,9 @@ describe('a build says whether it is a release', () => {
     const root = tmp('build info ü-');
     const read = () => readBuildKind({ isPackaged: true, appPath: root, readFile: (f) => fs.readFileSync(f, 'utf8') });
     const outDir = path.join(root, 'dist-electron');
-    writeBuildInfo({ outDir, env: { NATIVELY_DEV_BUILD: '1' } });
+    writeBuildInfo({ outDir, env: { MOCOCUE_DEV_BUILD: '1' } });
     assert.equal(read(), 'dev');
-    for (const env of [{}, { NATIVELY_DEV_BUILD: '' }, { NATIVELY_DEV_BUILD: '0' }, { NATIVELY_DEV_BUILD: 'true' }]) {
+    for (const env of [{}, { MOCOCUE_DEV_BUILD: '' }, { MOCOCUE_DEV_BUILD: '0' }, { MOCOCUE_DEV_BUILD: 'true' }]) {
       writeBuildInfo({ outDir, env });
       assert.equal(read(), 'release', 'an earlier dev build leaves nothing behind');
     }
@@ -1013,12 +1013,12 @@ describe('a build says whether it is a release', () => {
 
 // ── End to end against the real server code ──────────────────────────────────
 function findServerLib() {
-  // NATIVELY_API_DIR points at a natively-api checkout (default: ROOT/natively-api), for a worktree whose
-  // natively-api submodule folder is empty.
-  const apiDir = process.env.NATIVELY_API_DIR ? path.resolve(process.env.NATIVELY_API_DIR) : path.join(ROOT, 'natively-api');
+  // MOCOCUE_API_DIR points at a mococue-api checkout (default: ROOT/mococue-api), for a worktree whose
+  // mococue-api submodule folder is empty.
+  const apiDir = process.env.MOCOCUE_API_DIR ? path.resolve(process.env.MOCOCUE_API_DIR) : path.join(ROOT, 'mococue-api');
   const fromEnv = path.join(apiDir, 'lib', 'desktopTelemetry.js');
   if (fs.existsSync(fromEnv)) return fromEnv;
-  const rel = path.join('natively-api', 'lib', 'desktopTelemetry.js');
+  const rel = path.join('mococue-api', 'lib', 'desktopTelemetry.js');
   if (fs.existsSync(path.join(ROOT, rel))) return path.join(ROOT, rel);
   try {
     const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -1029,7 +1029,7 @@ function findServerLib() {
 }
 const SERVER_LIB = findServerLib();
 
-describe('relay → server validator → forwarder', { skip: SERVER_LIB ? false : 'natively-api lib/desktopTelemetry.js not present' }, () => {
+describe('relay → server validator → forwarder', { skip: SERVER_LIB ? false : 'mococue-api lib/desktopTelemetry.js not present' }, () => {
   test('what the app sends is accepted, and each event lands in Axiom; errors in Sentry; product events in PostHog', async () => {
     const server = await import(pathToFileURL(SERVER_LIB).href);
     const calls = { axiom: [], sentry: [], posthog: [] };
@@ -1040,7 +1040,7 @@ describe('relay → server validator → forwarder', { skip: SERVER_LIB ? false 
     } });
     const h = harness();
     // Records shaped exactly as TelemetryService builds them (already sanitized there).
-    h.relay.enqueue({ name: 'stt_error', timestamp: new Date().toISOString(), provider: 'natively', status: 'error', properties: { kind: 'auth', channel: 'system' } });
+    h.relay.enqueue({ name: 'stt_error', timestamp: new Date().toISOString(), provider: 'mococue', status: 'error', properties: { kind: 'auth', channel: 'system' } });
     h.relay.enqueue({ name: 'llm_first_token_latency', timestamp: new Date().toISOString(), provider: 'gemini', durationMs: 412, properties: { model: 'gemini-3.8-flash' } });
     h.relay.enqueue({ name: 'main_error', timestamp: new Date().toISOString(), status: 'error', properties: mainErrorProps('unhandled_rejection', new Error('boom')) });
     await h.relay.flush();
@@ -1061,7 +1061,7 @@ describe('relay → server validator → forwarder', { skip: SERVER_LIB ? false 
     const { svc } = service((r) => h.relay.enqueue(r), { catalogue: undefined });
     svc.track({ name: 'app_start', properties: { platform: 'win32', release: '3.4.0' } });
     svc.setMeetingId(MEETING);
-    svc.track({ name: 'stt_error', provider: 'natively', status: 'error', properties: { kind: 'auth', channel: 'system' } });
+    svc.track({ name: 'stt_error', provider: 'mococue', status: 'error', properties: { kind: 'auth', channel: 'system' } });
     svc.setMeetingId(null);
     svc.track({ name: 'diagnostics_dropped', properties: { count: 3, reason: 'queue_full' } });
     await h.advance(60_000);
@@ -1087,18 +1087,18 @@ const SINKS = path.join(ROOT, 'dist-electron/electron/services/telemetry/telemet
 const SERVICE = path.join(ROOT, 'dist-electron/electron/services/telemetry/TelemetryService.js');
 const HAVE_BUILD = fs.existsSync(SINKS) && fs.existsSync(SERVICE);
 
-describe('the natively sink', { skip: HAVE_BUILD ? false : 'run `npm run build:electron` first' }, () => {
-  test('a packaged build with no telemetry env gets local + natively only: no third-party key needed', () => {
+describe('the mococue sink', { skip: HAVE_BUILD ? false : 'run `npm run build:electron` first' }, () => {
+  test('a packaged build with no telemetry env gets local + mococue only: no third-party key needed', () => {
     const { buildTelemetrySinks } = require(SINKS);
-    assert.deepEqual(buildTelemetrySinks(false, { env: {}, relay: true }).map((s) => s.name), ['local-jsonl', 'natively']);
-    assert.deepEqual(buildTelemetrySinks(true, { env: { SENTRY_DSN: 'https://k@o1.ingest.sentry.io/1' }, relay: true }).map((s) => s.name), ['local-jsonl', 'natively'], 'undetectable: our own host only');
+    assert.deepEqual(buildTelemetrySinks(false, { env: {}, relay: true }).map((s) => s.name), ['local-jsonl', 'mococue']);
+    assert.deepEqual(buildTelemetrySinks(true, { env: { SENTRY_DSN: 'https://k@o1.ingest.sentry.io/1' }, relay: true }).map((s) => s.name), ['local-jsonl', 'mococue'], 'undetectable: our own host only');
     assert.deepEqual(buildTelemetrySinks(false, { env: {} }).map((s) => s.name), ['local-jsonl'], 'no relay flag: as before');
   });
 
   test('TelemetryService hands the relay the sanitized record', async () => {
     const { TelemetryService } = await import(pathToFileURL(SERVICE).href);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-sink-'));
-    const svc = new TelemetryService({ userDataPath: dir, sinks: [{ name: 'natively', enabled: true }] });
+    const svc = new TelemetryService({ userDataPath: dir, sinks: [{ name: 'mococue', enabled: true }] });
     const got = [];
     svc.setRelay((r) => got.push(r));
     svc.track({ name: 'provider_error', provider: 'openai', status: 'error', properties: { apiKey: 'sk-abcdefghijklmnopqrstuvwxyz', rawTranscript: 'hello there', stage: 'race_exhausted' } });
@@ -1121,12 +1121,12 @@ describe('desktopRelay.ts, run against a real folder', () => {
     const budget = path.join(userData, 'telemetry_budget.json');
     const earlier = { envelope: { app_session_id: EARLIER_SESSION, app_version: '3.3.2', platform: 'darwin', os_version: '25.0.0', arch: 'arm64', build: 'release' }, events: [ev('main_error', 7)] };
     fs.writeFileSync(outbox, JSON.stringify({ v: 2, launches: [earlier] }));
-    const before = process.env.NATIVELY_TELEMETRY_ENDPOINT;
-    process.env.NATIVELY_TELEMETRY_ENDPOINT = 'http://127.0.0.1:9/never-reached';
+    const before = process.env.MOCOCUE_TELEMETRY_ENDPOINT;
+    process.env.MOCOCUE_TELEMETRY_ENDPOINT = 'http://127.0.0.1:9/never-reached';
     try {
       const m = await bundle(`export * from './electron/services/telemetry/desktopRelay'; ${SVC_ENTRY}`, [fakeElectron(userData)]);
       assert.ok(m.startDesktopRelay(), 'started');
-      m.telemetryService.configure({ userDataPath: userData, sinks: [{ name: 'natively', enabled: true }] });
+      m.telemetryService.configure({ userDataPath: userData, sinks: [{ name: 'mococue', enabled: true }] });
       m.telemetryService.track({ name: 'app_start', properties: { platform: process.platform, release: '0' } });
       m.reportMainError('uncaught_exception', new Error('boom'));
       const saved = JSON.parse(fs.readFileSync(outbox, 'utf8'));
@@ -1142,7 +1142,7 @@ describe('desktopRelay.ts, run against a real folder', () => {
       assert.deepEqual(fs.readdirSync(userData).filter((f) => f.startsWith('telemetry_')), ['telemetry_budget.json']);
       assert.deepEqual(JSON.parse(fs.readFileSync(budget, 'utf8')), { v: 1, day: '2026-12-17', count: 3 });
     } finally {
-      if (before === undefined) delete process.env.NATIVELY_TELEMETRY_ENDPOINT; else process.env.NATIVELY_TELEMETRY_ENDPOINT = before;
+      if (before === undefined) delete process.env.MOCOCUE_TELEMETRY_ENDPOINT; else process.env.MOCOCUE_TELEMETRY_ENDPOINT = before;
     }
   });
 });
@@ -1155,7 +1155,7 @@ describe('desktopRelay.ts beside the funnel, both for real', () => {
     const userData = tmp('relay funnel ü-');
     fs.writeFileSync(path.join(userData, 'install_id.txt'), INSTALL);
     fs.writeFileSync(path.join(userData, 'funnel_state.json'), JSON.stringify({ tokens: { [INSTALL]: 'fit1.tok.sig' } }));
-    const env = { NATIVELY_TELEMETRY_ENDPOINT: RELAY, NATIVELY_FUNNEL_ENDPOINT: FUNNEL, NATIVELY_FUNNEL_ENABLED: undefined };
+    const env = { MOCOCUE_TELEMETRY_ENDPOINT: RELAY, MOCOCUE_FUNNEL_ENDPOINT: FUNNEL, MOCOCUE_FUNNEL_ENABLED: undefined };
     const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
     const setEnv = (vars) => { for (const [k, v] of Object.entries(vars)) if (v === undefined) delete process.env[k]; else process.env[k] = v; };
     const realFetch = globalThis.fetch;
@@ -1169,7 +1169,7 @@ describe('desktopRelay.ts beside the funnel, both for real', () => {
     try {
       const m = await bundle(`export { startDesktopRelay } from './electron/services/telemetry/desktopRelay'; export { funnelTelemetry } from './electron/services/FunnelTelemetry'; export { SettingsManager } from './electron/services/SettingsManager'; ${SVC_ENTRY}`, [fakeElectron(userData)]);
       relay = m.startDesktopRelay();
-      m.telemetryService.configure({ userDataPath: userData, sinks: [{ name: 'natively', enabled: true }] });
+      m.telemetryService.configure({ userDataPath: userData, sinks: [{ name: 'mococue', enabled: true }] });
       // As the set-usage-statistics handler does.
       const usageStatistics = (on) => { assert.equal(m.SettingsManager.getInstance().set('telemetryEnabled', on), true); m.telemetryService.configure({ enabled: on }); };
       await run({ ...m, relay, usageStatistics, to: (url) => posts.filter((p) => p.url === url).map((p) => p.body) });
@@ -1200,7 +1200,7 @@ describe('desktopRelay.ts beside the funnel, both for real', () => {
     funnelTelemetry.meetingStarted(0, 'overlay');
     assert.equal(funnelTelemetry.meetingRunning(), false, 'the funnel ignored a meeting that began with the switch off');
     usageStatistics(true);
-    telemetryService.track({ name: 'stt_error', provider: 'natively', status: 'error', properties: { kind: 'auth', channel: 'system' } });
+    telemetryService.track({ name: 'stt_error', provider: 'mococue', status: 'error', properties: { kind: 'auth', channel: 'system' } });
     assert.equal(await relay.flush(), 'held');
     assert.equal(to(RELAY).length, 0);
     telemetryService.setMeetingId(null);
@@ -1238,7 +1238,7 @@ describe('main.ts wiring', () => {
   });
   test('the relay is on only in packaged builds (or a dev build pointed at its own server)', () => {
     const relaySrc = fs.readFileSync(path.join(ROOT, 'electron/services/telemetry/desktopRelay.ts'), 'utf8');
-    assert.match(relaySrc, /return !!env\.NATIVELY_TELEMETRY_ENDPOINT \|\| \(app\?\.isPackaged === true\);/);
+    assert.match(relaySrc, /return !!env\.MOCOCUE_TELEMETRY_ENDPOINT \|\| \(app\?\.isPackaged === true\);/);
     assert.match(relaySrc, /isEnabled: usageStatisticsOn/);
     assert.match(relaySrc, /path\.join\(app\.getPath\('userData'\), 'telemetry_outbox\.json'\)/);
     assert.match(relaySrc, /path\.join\(app\.getPath\('userData'\), 'telemetry_budget\.json'\)/);

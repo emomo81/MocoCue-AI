@@ -2,11 +2,11 @@
 // scripts/embedding-corpus-prepare.mjs
 //
 // R&D ONLY. Phase A of the retrieval bake-off: extract and chunk the corpus
-// ONCE, through Natively's real extractor and real chunker, and snapshot the
+// ONCE, through MocoCue AI's real extractor and real chunker, and snapshot the
 // result with a sha256.
 //
 // WHY ONCE (§19). Each candidate runs in its own process, because
-// NATIVELY_EMBEDDING_EXPERIMENT is read when the provider is constructed. If
+// MOCOCUE_EMBEDDING_EXPERIMENT is read when the provider is constructed. If
 // every process re-chunked, "every model saw the same text" would be an
 // assumption. The previous benchmark was bitten by exactly this: differing
 // whitespace from document extractors produced a false FORMAT effect worth
@@ -16,7 +16,7 @@
 //
 // Chunking is the real `semanticChunks()` at CHUNKER_VERSION 4 with
 // DEFAULT_CHUNK_OPTIONS untouched (merge floor 100 / soft target 350 / hard cap
-// 1000), per §12: the head-to-head holds Natively's current configuration fixed.
+// 1000), per §12: the head-to-head holds MocoCue AI's current configuration fixed.
 //
 // Scoring basis (§20): the chunker returns NO source character offsets, and
 // chunk text is prefixed with `[Section N.N | pX] [context: ...]`, so a chunk is
@@ -96,7 +96,7 @@ const droppedFacts = [];
 for (const [fid, f] of Object.entries(gt.facts)) {
   const abs = path.join(CORPUS, f.file);
   if (!fs.existsSync(abs)) { droppedFacts.push({ fid, reason: 'file missing', file: f.file }); continue; }
-  if (f.modality && f.modality !== 'text') { droppedFacts.push({ fid, reason: `modality ${f.modality} — Natively indexes no images`, file: f.file }); continue; }
+  if (f.modality && f.modality !== 'text') { droppedFacts.push({ fid, reason: `modality ${f.modality} — MocoCue AI indexes no images`, file: f.file }); continue; }
   let raw;
   try { raw = fs.readFileSync(abs, 'utf8'); } catch (e) { droppedFacts.push({ fid, reason: 'unreadable', file: f.file }); continue; }
   const text = raw.slice(f.char_start, f.char_end);
@@ -105,9 +105,9 @@ for (const [fid, f] of Object.entries(gt.facts)) {
 }
 
 // ── chunk every corpus file a real upload could contain ─────────────────────
-// Restricted to Natively's actual SAFE_DOCUMENT_EXTENSIONS text formats. The
+// Restricted to MocoCue AI's actual SAFE_DOCUMENT_EXTENSIONS text formats. The
 // corpus also carries images and PDFs; PDFs are handled by the format track,
-// images are not indexable by Natively at all (see docs §2).
+// images are not indexable by MocoCue AI at all (see docs §2).
 const TEXT_EXT = new Set([
   '.txt', '.md', '.markdown', '.json', '.csv', '.tsv', '.xml', '.html', '.htm', '.log',
   '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.go', '.java', '.kt',

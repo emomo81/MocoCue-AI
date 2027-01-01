@@ -18,7 +18,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const app = fs.readFileSync(path.resolve(here, '../../../App.tsx'), 'utf8');
 
 function launchBlock() {
-  const start = app.indexOf("const permsShown = localStorage.getItem('natively_perms_shown_v1') === '1';");
+  const start = app.indexOf("const permsShown = localStorage.getItem('mococue_perms_shown_v1') === '1';");
   assert.notEqual(start, -1, 'the launch block reads permsShown from localStorage');
   const end = app.indexOf('// Donation status', start);
   assert.notEqual(end, -1);

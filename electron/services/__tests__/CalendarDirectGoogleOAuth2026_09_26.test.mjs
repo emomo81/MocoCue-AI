@@ -1,7 +1,7 @@
 // Calendar sync talks to Google directly (2026-09-26).
 //
-// The token exchange used to be proxied through natively-api, which since
-// 2026-08-02 requires a paid x-natively-key the desktop never sent, so every
+// The token exchange used to be proxied through mococue-api, which since
+// 2026-08-02 requires a paid x-mococue-key the desktop never sent, so every
 // connect ended in "exchange_failed status=401 auth_required" and every
 // refresh silently disconnected. The app now runs the installed-app flow
 // itself: a loopback redirect on 127.0.0.1, PKCE, and the token endpoint.
@@ -188,7 +188,7 @@ test('connect: PKCE + state + 127.0.0.1 loopback, and the code goes straight to 
 
         const tokenCalls = env.fetchCalls.filter((c) => c.url === TOKEN_URL);
         assert.equal(tokenCalls.length, 1);
-        assert.equal(env.fetchCalls.some((c) => c.url.includes('natively.software')), false, 'natively-api is no longer in the path');
+        assert.equal(env.fetchCalls.some((c) => c.url.includes('mococue-ai.vercel.app')), false, 'mococue-api is no longer in the path');
         const form = new URLSearchParams(String(tokenCalls[0].init.body));
         assert.equal(form.get('grant_type'), 'authorization_code');
         assert.equal(form.get('code'), 'auth-code-1');
@@ -257,7 +257,7 @@ test('refresh: goes to Google with the stored refresh token and the client crede
         assert.equal(form.get('refresh_token'), 'rt-keep');
         assert.equal(form.get('client_id'), CLIENT_ID);
         assert.equal(form.get('client_secret'), CLIENT_SECRET);
-        assert.equal(env.fetchCalls.some((c) => c.url.includes('natively.software')), false);
+        assert.equal(env.fetchCalls.some((c) => c.url.includes('mococue-ai.vercel.app')), false);
         assert.equal(env.cm.getConnectionStatus().connected, true);
         const saved = fs.readFileSync(path.join(env.userData, 'calendar_tokens.enc')).toString();
         assert.match(saved, /"accessToken":"fresh"/);
@@ -339,7 +339,7 @@ test('granular consent: unticking event access fails the connect with a readable
         const { outcome, page } = await connectWithPage(env);
         assert.ok(outcome instanceof Error, 'connected without the one permission sync needs');
         assert.match(outcome.message, /calendar events/i);
-        assert.match(page.body, /(?:MocoCue AI|Natively) needs access to your calendar events/);
+        assert.match(page.body, /(?:MocoCue AI|MocoCue AI) needs access to your calendar events/);
         assert.doesNotMatch(page.body, /Google didn’t accept the sign-in code\. It may have expired\./);
         assert.equal(env.cm.getConnectionStatus().connected, false);
         assert.equal(fs.existsSync(path.join(env.userData, 'calendar_tokens.enc')), false, 'the useless grant is not stored');
@@ -386,7 +386,7 @@ test('token endpoint: with no answer from Google, the callback page words the fa
     try {
         const { outcome, page } = await connectWithPage(env);
         assert.ok(outcome instanceof Error, 'connected with no token');
-        assert.match(page.body, /(?:MocoCue AI|Natively) couldn’t finish signing in\. Check your connection and try again\./);
+        assert.match(page.body, /(?:MocoCue AI|MocoCue AI) couldn’t finish signing in\. Check your connection and try again\./);
         assert.doesNotMatch(page.body, /fetch failed/);
         assert.doesNotMatch(page.body, /sign-in code/, 'a network failure is not an expired code');
         assert.equal(outcome.message, 'MocoCue AI couldn’t finish signing in. Check your connection and try again.', 'Settings says what the page says');

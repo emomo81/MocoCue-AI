@@ -3,7 +3,7 @@
 // The mode was built as "Groq fast text" and later generalised: Settings →
 // Background Model is where the user picks the model it answers with, and
 // Auto answers on the fastest connected model by this user's own measurements
-// (the old Codex → Groq → Natively ladder is only a fallback now). The
+// (the old Codex → Groq → MocoCue AI ladder is only a fallback now). The
 // Codex card also carried its own "Fast Mode Model", which contradicted that
 // pick; it is gone. A Codex model is now picked AS the Background Model, and
 // may differ from the Codex default exactly as the old fast model could.
@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-codex-home-'));
+process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-codex-home-'));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -45,7 +45,7 @@ const { LLMHelper } = require(dist('LLMHelper.js'));
 const STREAMERS = [
   'streamWithOpenai', 'streamWithClaude', 'streamWithDeepseek', 'streamWithGroq',
   'streamWithGeminiModel', 'streamWithOpenRouter', 'streamWithLiteLLM',
-  'streamWithNvidiaNim', 'streamWithNinerouter', 'streamWithFluxion', 'streamWithCodexCli', 'streamWithNatively',
+  'streamWithNvidiaNim', 'streamWithNinerouter', 'streamWithFluxion', 'streamWithCodexCli', 'streamWithMocoCue',
   'streamWithCustom',
 ];
 
@@ -228,7 +228,7 @@ describe('a Codex Background Model can differ from the Codex default', () => {
 describe('the Codex rung has no fast model of its own', () => {
   test('fast or not, Codex runs the Codex default — a stale persisted fastModel is ignored', () => {
     const h = Object.create(LLMHelper.prototype);
-    h.currentModelId = 'natively';
+    h.currentModelId = 'mococue';
     h.codexCliConfig = { model: 'gpt-5.6-luna', fastModel: 'gpt-5.3-codex' };
     assert.equal(LLMHelper.prototype.getSelectedCodexCliModel.call(h), 'gpt-5.6-luna');
   });
@@ -261,20 +261,20 @@ function withMeasurements(ids, fn, extra = {}) {
 }
 /** A fake CredentialsManager for the model allow-lists (anchored on globalThis). */
 function withAllowLists(lists, fn) {
-  const KEY = '__nativelyCredentialsManagerV1__';
+  const KEY = '__mocoCueCredentialsManagerV1__';
   const before = globalThis[KEY];
   globalThis[KEY] = { getCloudEnabledModels: (p) => lists[p] ?? [], getDisabledProviders: () => [] };
   try { return fn(); } finally { if (before === undefined) delete globalThis[KEY]; else globalThis[KEY] = before; }
 }
 
 const CLIENT = { groq: 'groqClient', deepseek: 'deepseekClient', gemini: 'client', openai: 'openaiClient', claude: 'claudeClient', openrouter: 'openrouterClient', litellm: 'litellmClient' };
-const autoHelper = ({ active, vendors = [], disabled = [], codex = false, natively = false, pick = null }) => {
+const autoHelper = ({ active, vendors = [], disabled = [], codex = false, mococue = false, pick = null }) => {
   const h = helper({ pick });
   for (const k of ['openaiClient', 'claudeClient', 'deepseekClient', 'groqClient', 'client', 'openrouterClient', 'litellmClient', 'nvidiaNimClient', 'ninerouterClient']) h[k] = null;
   h.hasFluxionCredential = () => false;
   for (const v of vendors) h[CLIENT[v]] = {};
   h.isCodexAvailable = () => codex;
-  h.hasNatively = () => natively;
+  h.hasMocoCue = () => mococue;
   h.isProviderDisabled = (f) => disabled.includes(f);
   h.currentModelId = active;
   return h;
@@ -284,8 +284,8 @@ const dispatched = async (h) => {
   if (!res) return null;
   await drain(res.stream);
   const { name, args } = h.calls[0];
-  const i = { streamWithGeminiModel: 1, streamWithGroq: 1, streamWithCodexCli: 5, streamWithNatively: -1 }[name] ?? 2;
-  return { name, model: i === -1 ? 'natively' : args[i], auto: res.auto };
+  const i = { streamWithGeminiModel: 1, streamWithGroq: 1, streamWithCodexCli: 5, streamWithMocoCue: -1 }[name] ?? 2;
+  return { name, model: i === -1 ? 'mococue' : args[i], auto: res.auto };
 };
 
 describe('Fast Response on Auto: any connected provider, no provider required', () => {
@@ -321,10 +321,10 @@ describe('Fast Response on Auto: any connected provider, no provider required', 
   });
 
   test('MocoCue AI is a candidate: its server fast tier answers, timed as the server cascade', async () => {
-    const got = await withMeasurements({}, () => dispatched(autoHelper({ active: 'openrouter/openai/gpt-5.6-terra', vendors: ['openrouter'], natively: true })));
-    assert.deepEqual(got, { name: 'streamWithNatively', model: 'natively', auto: true });
-    const h = autoHelper({ active: 'openrouter/openai/gpt-5.6-terra', vendors: ['openrouter'], natively: true });
-    withMeasurements({}, () => assert.equal(LLMHelper.prototype.isUsingNativelyServerCascade.call(h), true));
+    const got = await withMeasurements({}, () => dispatched(autoHelper({ active: 'openrouter/openai/gpt-5.6-terra', vendors: ['openrouter'], mococue: true })));
+    assert.deepEqual(got, { name: 'streamWithMocoCue', model: 'mococue', auto: true });
+    const h = autoHelper({ active: 'openrouter/openai/gpt-5.6-terra', vendors: ['openrouter'], mococue: true });
+    withMeasurements({}, () => assert.equal(LLMHelper.prototype.isUsingMocoCueServerCascade.call(h), true));
   });
 });
 
@@ -556,10 +556,10 @@ describe('a stalled or silent fast answer is a failure the turn falls back from'
     h.answerLatency = new Map();
     const P = LLMHelper.prototype;
     // Always under the outer text deadline's floor (8s shipped / gateway, 13s
-    // Natively, 30s Codex), so the fallback still has time inside the turn.
+    // MocoCue AI, 30s Codex), so the fallback still has time inside the turn.
     assert.equal(P.fastPickFirstTokenBudgetMs.call(h, { modelId: 'deepseek-flash', family: 'deepseek' }), 4000);
     assert.equal(P.fastPickFirstTokenBudgetMs.call(h, { modelId: 'codex-cli', family: 'codex' }), 15000);
-    assert.equal(P.fastPickFirstTokenBudgetMs.call(h, { modelId: 'natively', family: 'natively' }), 6500);
+    assert.equal(P.fastPickFirstTokenBudgetMs.call(h, { modelId: 'mococue', family: 'mococue' }), 6500);
     assert.equal(P.fastPickFirstTokenBudgetMs.call(h, { modelId: 'openrouter/x/y', family: 'openrouter' }), 7500, 'unmeasured gateway');
     // A gateway measured fast narrows with its budget: 5 samples at ~1s → 8s budget → 4s guard.
     for (let i = 0; i < 5; i++) { P.recordAnswerFirstToken.call(Object.assign(Object.create(h), { answerLatencyKey: () => 'model:openrouter/x/y' }), 1000); }
@@ -702,8 +702,8 @@ describe('the route the deadline code sees is the model that answers a text turn
   });
 
   test('the MocoCue AI cascade deadline does not apply while a pick answers', () => {
-    assert.equal(P.isUsingNativelyServerCascade.call(routed({ pick: 'gemini-3.1-flash-lite', active: 'natively' })), false);
-    assert.equal(P.isUsingNativelyServerCascade.call(routed({ pick: null, fastMode: false, active: 'natively' })), true);
+    assert.equal(P.isUsingMocoCueServerCascade.call(routed({ pick: 'gemini-3.1-flash-lite', active: 'mococue' })), false);
+    assert.equal(P.isUsingMocoCueServerCascade.call(routed({ pick: null, fastMode: false, active: 'mococue' })), true);
   });
 
   test('a pick answer has no engine retry, so the caller keeps its regeneration', () => {
@@ -727,8 +727,8 @@ describe('the route the deadline code sees is the model that answers a text turn
   });
 
   test('a screenshot turn keeps the Active Model identity — it never takes the fast path', () => {
-    const id = P.performanceIdentity.call(routed({ pick: 'gemini-3.1-flash-lite', active: 'natively' }), true);
-    assert.equal(id.modelId, 'natively');
+    const id = P.performanceIdentity.call(routed({ pick: 'gemini-3.1-flash-lite', active: 'mococue' }), true);
+    assert.equal(id.modelId, 'mococue');
     assert.equal(id.route, 'server_cascade');
   });
 
@@ -909,7 +909,7 @@ describe('one answer is timed, dispatched and filed for ONE model', () => {
   test('a screenshot a privacy setting dropped is filed as a TEXT turn under the model that answered', async () => {
     const h = turnHelper(USER);
     const signal = new AbortController().signal;
-    process.env.NATIVELY_DENY_PROVIDER_SCOPES = 'screenshots';
+    process.env.MOCOCUE_DENY_PROVIDER_SCOPES = 'screenshots';
     try {
       const recorded = storeWith({});
       const view = h.textTurn(signal);
@@ -920,7 +920,7 @@ describe('one answer is timed, dispatched and filed for ONE model', () => {
       performanceHooks({ llmHelper: view, hasImages: true, inputTokens: 200 }).observe(OBSERVATION);
       assert.deepEqual(recorded.map((s) => `${s.modelId}:${s.workload}`), ['deepseek-flash:small'], 'filed as a text turn, not vision');
     } finally {
-      delete process.env.NATIVELY_DENY_PROVIDER_SCOPES;
+      delete process.env.MOCOCUE_DENY_PROVIDER_SCOPES;
       __setProviderPerformanceStore(null);
     }
   });
@@ -972,7 +972,7 @@ describe('the three answer surfaces read their deadline through that answer\'s o
   const wta = fs.readFileSync(path.join(root, 'electron/llm/WhatToAnswerLLM.ts'), 'utf8');
   // The reads a deadline / latency map / profile row is built from. Off the bare
   // helper, each re-resolves the pick.
-  const READS = /\b(?:llmHelper|this\.llmHelper as any\))\.(?:isUsingOllama|isUsingCodexCli|isUsingNativelyServerCascade|isUsingUserEndpoint|observedAnswerLatency|recordAnswerFirstToken|hasEngineLevelRetry)\b/;
+  const READS = /\b(?:llmHelper|this\.llmHelper as any\))\.(?:isUsingOllama|isUsingCodexCli|isUsingMocoCueServerCascade|isUsingUserEndpoint|observedAnswerLatency|recordAnswerFirstToken|hasEngineLevelRetry)\b/;
   const between = (src, from, to) => {
     const a = src.indexOf(from);
     const b = src.indexOf(to, a);

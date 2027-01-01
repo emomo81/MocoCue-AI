@@ -1,5 +1,5 @@
 /**
- * Decides when a running meeting is over, so Natively stops by itself the way
+ * Decides when a running meeting is over, so MocoCue AI stops by itself the way
  * the user's Stop does (main: the same endMeeting path, so the notes are
  * written). Layered, cheapest and surest first:
  *
@@ -12,7 +12,7 @@
  *      No answer, a failure or NOT_ENDED: keep going, (d) still applies.
  *   c. The Companion extension's tab for this call is gone: the call is over.
  *   d. Nothing said by anyone for N minutes: a notice in the overlay says
- *      Natively stops in 1 minute, with Keep going; then it stops.
+ *      MocoCue AI stops in 1 minute, with Keep going; then it stops.
  *
  * Never while the user is typing in the overlay, nor within 60 s of Keep
  * going (or any other resume). Every decision is logged with its reasons.
@@ -32,7 +32,7 @@ export type EndCheckVerdict = 'ENDED' | 'NOT_ENDED';
 
 export interface MeetingEndSignals {
     /**
-     * The apps holding a microphone now, minus Natively, as display names
+     * The apps holding a microphone now, minus MocoCue AI, as display names
      * ("Zoom", "Google Chrome"); meeting apps first. null: this OS (or this
      * build) cannot say who holds the microphone.
      */
@@ -46,7 +46,7 @@ export interface MeetingEndSignals {
     /** Display names for the two channels, for the model check ("Evin", "Priya"). */
     speakerNames(): { me: string; them: string };
     /**
-     * A count that grows whenever the user uses Natively in the meeting (an
+     * A count that grows whenever the user uses MocoCue AI in the meeting (an
      * answer asked for, a chat, a screenshot): a change counts as activity, so
      * a meeting used without audio is not "silent".
      */

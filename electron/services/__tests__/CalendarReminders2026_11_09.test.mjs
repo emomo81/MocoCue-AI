@@ -4,7 +4,7 @@
 // list for a day; a reminder is checked against the wall clock when it fires
 // (a Mac asleep does not advance timers); declined meetings and reminders
 // switched Off are not reminded; disconnecting a calendar takes its reminders;
-// no Start during a Natively meeting, nor under a disguise; every reminder on
+// no Start during a MocoCue AI meeting, nor under a disguise; every reminder on
 // screen stays referenced, closes a few minutes into its meeting, and its
 // Start does nothing once the meeting is over.
 //
@@ -162,7 +162,7 @@ const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, '
 
 /** A fresh CalendarManager with a calendar link whose one event starts at `startMs`. */
 function loadManager({ startMs, settings = {} }) {
-    const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-test-reminders-'));
+    const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-test-reminders-'));
     tempDirs.push(userData);
     const originalLoad = Module._load;
     const originalFetch = globalThis.fetch;
@@ -185,8 +185,8 @@ function loadManager({ startMs, settings = {} }) {
         };
         return originalLoad.call(this, request, ...args);
     };
-    const savedSettings = globalThis.__nativelySettingsManagerV1__;
-    globalThis.__nativelySettingsManagerV1__ = { get: (k) => settings[k] };
+    const savedSettings = globalThis.__mocoCueSettingsManagerV1__;
+    globalThis.__mocoCueSettingsManagerV1__ = { get: (k) => settings[k] };
     const start = new Date(startMs);
     const end = new Date(startMs + 30 * MIN);
     globalThis.fetch = async (url) => {
@@ -216,7 +216,7 @@ function loadManager({ startMs, settings = {} }) {
         if (cm.backgroundTimer) clearInterval(cm.backgroundTimer);
         Module._load = originalLoad;
         globalThis.fetch = originalFetch;
-        globalThis.__nativelySettingsManagerV1__ = savedSettings;
+        globalThis.__mocoCueSettingsManagerV1__ = savedSettings;
         delete require.cache[require.resolve(compiled)];
     };
     return { cm, counts, shown, restore };
@@ -296,7 +296,7 @@ for (const platform of ['darwin', 'win32']) {
             assert.equal(shown.length, 1, 'shown');
             const n = shown[0];
             assert.equal(n.opts.title, 'Meeting starting soon');
-            assert.match(n.opts.body, /"Standup" starts in 2 minutes\. Start (?:MocoCue AI|Natively)\?/);
+            assert.match(n.opts.body, /"Standup" starts in 2 minutes\. Start (?:MocoCue AI|MocoCue AI)\?/);
             assert.deepEqual(n.opts.actions.map((a) => a.text), ['Start Meeting', 'Dismiss']);
             assert.ok((n.handlers.failed ?? []).length === 1, 'a failed handler (logs)');
             const key = reminderKey(ev);

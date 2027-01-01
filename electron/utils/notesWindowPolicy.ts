@@ -7,7 +7,7 @@
 //   macOS   an NSPanel (type 'panel' + applyStealthToWindow in the helper), so
 //           it floats over a fullscreen meeting app on every Space, never puts
 //           a tile in the Dock, and clicking into it to type makes it key
-//           WITHOUT activating Natively over the meeting app. Level 'floating',
+//           WITHOUT activating MocoCue AI over the meeting app. Level 'floating',
 //           like the overlay's popovers. Hidden from Mission Control.
 //   Windows skipTaskbar (no taskbar button, like every overlay window) and
 //           level 'screen-saver', the overlay's own, so it stays above a

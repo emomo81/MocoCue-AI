@@ -192,11 +192,11 @@ describe('in the orchestrator', () => {
       assert.ok(['TIMEOUT', 'ERROR'].includes(r.trace.queryRewrite.reason));
     }
   });
-  test('kill switch: NATIVELY_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE=0 → never called', async () => {
-    const calls = []; const prev = process.env.NATIVELY_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE;
-    process.env.NATIVELY_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE = '0';
+  test('kill switch: MOCOCUE_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE=0 → never called', async () => {
+    const calls = []; const prev = process.env.MOCOCUE_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE;
+    process.env.MOCOCUE_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE = '0';
     try { await orchestrate(req(Q, { queryRewriter: rewriter(calls) }), port()); }
-    finally { if (prev === undefined) delete process.env.NATIVELY_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE; else process.env.NATIVELY_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE = prev; }
+    finally { if (prev === undefined) delete process.env.MOCOCUE_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE; else process.env.MOCOCUE_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE = prev; }
     assert.deepEqual(calls, []);
   });
 });

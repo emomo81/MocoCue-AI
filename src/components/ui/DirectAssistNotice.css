@@ -96,8 +96,8 @@
    the muted text token, about 3:1 on the light theme — fine for a one-word
    label, not for a sentence someone reads. Here it rests on the notice's own
    quietest text instead; the bright band is unchanged. */
-.ov-notice .natively-thinking-label {
-  --natively-thinking-base: color-mix(in srgb, var(--overlay-text-primary) 76%, transparent);
+.ov-notice .mococue-thinking-label {
+  --mococue-thinking-base: color-mix(in srgb, var(--overlay-text-primary) 76%, transparent);
 }
 
 /* Required by every recipe used here. With the transitions gone the

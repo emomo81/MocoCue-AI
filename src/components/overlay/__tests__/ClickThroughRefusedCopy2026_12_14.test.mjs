@@ -1,5 +1,5 @@
 // Issue #845: the refusal text must not blame another app on macOS, where a
-// shortcut another app also registered still reaches Natively.
+// shortcut another app also registered still reaches MocoCue AI.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clickThroughRefusedCopy } from '../clickThroughRefusedCopy.mjs';

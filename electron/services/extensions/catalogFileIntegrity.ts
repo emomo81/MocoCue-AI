@@ -102,7 +102,7 @@ export async function verifyStagedFile(partPath: string, file: DeclaredFile): Pr
 
 // ── the install record ───────────────────────────────────────────────────────
 
-export const INSTALL_RECORD_NAME = '.natively-install.json';
+export const INSTALL_RECORD_NAME = '.mococue-install.json';
 
 export interface InstallRecord {
   version: 1;

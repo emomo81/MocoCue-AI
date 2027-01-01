@@ -31,7 +31,7 @@ export type SttErrorCategoryId =
     | 'provider_error';
 
 /**
- * Node's certificate errors when something between Natively and the provider
+ * Node's certificate errors when something between MocoCue AI and the provider
  * re-signs the connection: antivirus HTTPS scanning (Kaspersky, ESET, Avast…)
  * or a corporate TLS-inspection proxy whose root Node does not trust. Messages
  * and codes as Node 24 reports them; main appends the code to the message.
@@ -174,7 +174,7 @@ export function categorizeSttError(rawError: string): SttErrorCategory {
         };
     }
 
-    // 3. Trial expired — NativelyPro fatal code
+    // 3. Trial expired — MocoCuePro fatal code
     if (lower.includes('trial_expired')) {
         return {
             title: 'Trial Expired',
@@ -183,8 +183,8 @@ export function categorizeSttError(rawError: string): SttErrorCategory {
         };
     }
 
-    // 3a. Natively Pro account states the relay ends the stream on
-    // (NativelyProSTT.FATAL_SERVER_ERRORS). Each used to fall through to the
+    // 3a. MocoCue Pro account states the relay ends the stream on
+    // (MocoCueProSTT.FATAL_SERVER_ERRORS). Each used to fall through to the
     // generic provider error.
     if (lower.includes('subscription_inactive')) {
         return {
@@ -228,7 +228,7 @@ export function categorizeSttError(rawError: string): SttErrorCategory {
         };
     }
 
-    // 4a. Unlimited's daily fair-use limit (natively-api lib/dailySttCap.js).
+    // 4a. Unlimited's daily fair-use limit (mococue-api lib/dailySttCap.js).
     // The server sends transcription_quota_exceeded with this message, so it
     // must be matched before the generic quota wording below.
     if (lower.includes('daily fair-use limit')) {
@@ -327,7 +327,7 @@ export function categorizeSttError(rawError: string): SttErrorCategory {
         };
     }
 
-    // 10. Session conflict (NativelyPro specific)
+    // 10. Session conflict (MocoCuePro specific)
     if (lower.includes('concurrent_session_blocked')) {
         return {
             title: 'Session Conflict',

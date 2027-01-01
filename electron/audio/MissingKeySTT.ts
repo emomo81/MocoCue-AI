@@ -22,7 +22,7 @@ export const MISSING_STT_KEY_CODE = 'stt_key_missing';
 
 /** What the overlay shows (src/lib/sttErrorMapper.ts shows it as written). */
 export function missingSttKeyMessage(provider: string): string {
-    const key = provider === 'natively' ? 'MocoCue AI key' : `${sttProviderName(provider)} API key`;
+    const key = provider === 'mococue' ? 'MocoCue AI key' : `${sttProviderName(provider)} API key`;
     return `No ${key} is saved, so nothing is being transcribed. Add it in Settings → Audio, or choose another speech provider there.`;
 }
 

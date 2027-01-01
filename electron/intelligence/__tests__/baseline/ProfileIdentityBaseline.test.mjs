@@ -38,9 +38,9 @@ const PROFILE = {
   education: [{ degree: 'BS', field: 'CS', institution: 'State University' }],
 };
 
-const NATIVELY_LEAK = /\bi'?m natively\b|\bi am natively\b|\ban ai assistant\b|\bas an ai\b/i;
+const MOCOCUE_LEAK = /\bi'?m mococue\b|\bi am mococue\b|\ban ai assistant\b|\bas an ai\b/i;
 
-// The bug list from the prompt: identity questions must NOT answer "I'm Natively".
+// The bug list from the prompt: identity questions must NOT answer "I'm MocoCue AI".
 const IDENTITY_QUESTIONS = [
   'introduce yourself',
   'who are you?',
@@ -76,7 +76,7 @@ describe('PHASE2 baseline — profile identity (candidate voice, no MocoCue AI l
         `"${q}" must ground on the real candidate's name`,
       );
       const rendered = renderJitPrompt(q, route);
-      assert.doesNotMatch(rendered, NATIVELY_LEAK, `"${q}"'s rendered provider prompt leaked assistant identity`);
+      assert.doesNotMatch(rendered, MOCOCUE_LEAK, `"${q}"'s rendered provider prompt leaked assistant identity`);
       assert.match(rendered, /Evin John/, `"${q}"'s rendered provider prompt must reference the candidate`);
     });
   }
@@ -116,6 +116,6 @@ describe('PHASE2 baseline — profile identity (candidate voice, no MocoCue AI l
     });
     assert.ok(route);
     const rendered = renderJitPrompt('what are your projects', route);
-    assert.match(rendered, /(?:MocoCue AI|Natively)/);
+    assert.match(rendered, /(?:MocoCue AI|MocoCue AI)/);
   });
 });

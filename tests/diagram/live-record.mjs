@@ -8,7 +8,7 @@
 // clip-NN-<mode>.webm with a clips.json that says how much page-load to trim
 // from the start of each. Joining the clips is left to the caller.
 //
-// What the video is: the overlay component (NativelyInterface, headless
+// What the video is: the overlay component (MocoCueInterface, headless
 // Chromium, electronAPI stubbed) receiving token streams that were recorded
 // from a real model by live-deepseek.cjs, at the speed the model produced them,
 // including the real wait before its first token. It is NOT a capture of the
@@ -22,8 +22,8 @@ import { tmpdir } from 'node:os';
 import { startOverlayHarness } from './overlayHarness.mjs';
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3);
-const IN_DIR = resolve(arg('in', join(tmpdir(), 'natively-diagram-live')));
-const OUT_DIR = resolve(arg('out', join(tmpdir(), 'natively-diagram-live', 'video')));
+const IN_DIR = resolve(arg('in', join(tmpdir(), 'mococue-diagram-live')));
+const OUT_DIR = resolve(arg('out', join(tmpdir(), 'mococue-diagram-live', 'video')));
 const IDS = arg('ids', 'L2.1,L2.2,L2.3,L2.4,L3,L5,L9,C1').split(',');
 const PLAN = arg('plan', '');
 
@@ -127,10 +127,10 @@ async function play(page, record, modeName = '') {
         await new Promise((r) => setTimeout(r, 50));
         const cards = [...document.querySelectorAll('.ai-response-card:not([data-rec-seen]) figure.diagram-card')];
         const last = cards[cards.length - 1];
-        const streaming = document.querySelectorAll('.natively-streaming-answer').length;
+        const streaming = document.querySelectorAll('.mococue-streaming-answer').length;
         const settled = cards.every((c) => ['ready', 'error', 'cut-off'].includes(c.getAttribute('data-diagram-state')));
         if (drawnAt === null && last && last.getAttribute('data-diagram-state') === 'ready') drawnAt = performance.now() - t0;
-        const log = typeof window.__nativelyDiagramTimings === 'function' ? window.__nativelyDiagramTimings() : [];
+        const log = typeof window.__mocoCueDiagramTimings === 'function' ? window.__mocoCueDiagramTimings() : [];
         const latest = Array.isArray(log) && log.length ? log[log.length - 1] : null;
         if (streaming === 0 && settled && (!latest || latest.answerCompleteMs !== null)) break;
       }

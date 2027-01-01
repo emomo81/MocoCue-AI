@@ -1,7 +1,7 @@
 // electron/audio/__tests__/LocalSttSpeechDuringLoad2026_10_14.test.mjs
 //
 // Three ways the start of a meeting lost speech or corrupted a model, all on a
-// machine that has just installed Natively and picked a local model:
+// machine that has just installed MocoCue AI and picked a local model:
 //
 //  1. NEMOTRON DROPPED EVERYTHING SAID WHILE IT LOADED. dispatchFinal returned
 //     at `if (!this.worker) return;`, and for Nemotron `this.worker` is only
@@ -33,7 +33,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '64';
+process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '64';
 
 class FakeWorker extends EventEmitter {
   constructor(file) {

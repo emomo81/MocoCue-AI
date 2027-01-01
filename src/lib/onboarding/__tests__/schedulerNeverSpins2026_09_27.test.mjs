@@ -89,8 +89,8 @@ function randomUser(r) {
   const planTier = pick(r, ['free', 'pro', 'max', 'ultra', 'other']);
   return {
     permsShown: bool(r, 0.7), permissionsNeedAttention: bool(r, 0.15),
-    hasNativelyKey: bool(r, 0.4), hasOwnAiKey: bool(r, 0.4), isPremium: planTier !== 'free' && bool(r, 0.8),
-    planTier, nativelyQuotaPct: pick(r, [0, 50, 79, 80, 95]), nativelyQuotaResetsAt: Date.now() + 5 * D,
+    hasMocoCueKey: bool(r, 0.4), hasOwnAiKey: bool(r, 0.4), isPremium: planTier !== 'free' && bool(r, 0.8),
+    planTier, mocoCueQuotaPct: pick(r, [0, 50, 79, 80, 95]), mocoCueQuotaResetsAt: Date.now() + 5 * D,
     hasProfile: bool(r), hasJD: bool(r, 0.3), trialClaimed: bool(r, 0.4), hasTrialToken: bool(r, 0.15),
     extensionSupported: bool(r, 0.9), extensionConnected: bool(r, 0.4), adsAvailable: bool(r, 0.8),
     trialEndedOpen: bool(r, 0.05), cardLedger: bool(r, 0.9) ? randomLedger(r) : null,

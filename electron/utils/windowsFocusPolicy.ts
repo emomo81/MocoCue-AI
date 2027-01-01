@@ -3,7 +3,7 @@
 // macOS gets "clicks never steal focus" from the native side: the overlay,
 // pill, toggle and the overlay-anchored popovers are NSPanels with
 // becomesKeyOnlyIfNeeded (+ _setPreventsActivation via applyStealthToWindow),
-// so clicking a button never activates Natively and the user's meeting app
+// so clicking a button never activates MocoCue AI and the user's meeting app
 // keeps frontmost/key status.
 //
 // Windows has no panel concept. The equivalent is the WS_EX_NOACTIVATE
@@ -136,7 +136,7 @@ export interface FocusableTaskbarWindowLike {
  * skipTaskbar windows, and the interaction policy used to call
  * setFocusable(true) on every hover whenever the no-activate policy above was
  * not applied (no stealth hook, or a CJK IME at launch): each call put a
- * Natively button on the taskbar, undetectable mode included. An
+ * MocoCue AI button on the taskbar, undetectable mode included. An
  * already-focusable window is left alone; otherwise the button is removed again
  * straight after. macOS has no taskbar, so only the first half applies there.
  */

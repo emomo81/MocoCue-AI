@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 test('the overlay has a guide fold, asks the picker for it, and marks What to answer', () => {
-  const ov = read('src/components/NativelyInterface.tsx');
+  const ov = read('src/components/MocoCueInterface.tsx');
   assert.ok(ov.includes('testId="fold-guide"'));
   assert.ok(/guide: overlayGuide\.wants,/.test(ov), 'the strip asks the banner picker for a slot');
   const marks = ov.split("data-guide={id === 'what_to_answer' ? 'what-to-answer' : undefined}").length - 1;

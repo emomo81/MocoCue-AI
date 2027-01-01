@@ -57,7 +57,7 @@ function asWindow(win: unknown): WindowLike | null {
   return w as WindowLike;
 }
 
-const ATTACHED_MARKER = '__nativelyStealthProtection';
+const ATTACHED_MARKER = '__mocoCueStealthProtection';
 
 export interface StealthProtectionLoop {
   /** One re-assertion pass. No-op unless undetectable. Never throws. */

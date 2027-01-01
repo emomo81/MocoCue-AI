@@ -6,7 +6,7 @@
 //! MA_NOACTIVATEANDEAT: "do not activate me, and DISCARD this button-down".
 //!
 //! Windows only asks when the click lands on a window that is not the active
-//! window of its thread. While some Natively window is still the thread's
+//! window of its thread. While some MocoCue AI window is still the thread's
 //! active window (a hidden launcher counts) it never asks, so the policy looked
 //! fine. Once nothing of ours is active — the launcher's Start was clicked and
 //! the launcher hid, and a notepad meeting shows only the notes window,

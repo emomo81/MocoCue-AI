@@ -4,7 +4,7 @@ import { clampSizeToAspectRatio } from './launcherAspect';
 type RestoreScreen = Pick<typeof screen,
   'getCursorScreenPoint' | 'getDisplayNearestPoint' | 'getDisplayMatching' | 'getPrimaryDisplay'>;
 
-/** Cursor first; a focused Natively window is the fallback when cursor lookup fails. */
+/** Cursor first; a focused MocoCue AI window is the fallback when cursor lookup fails. */
 export function shortcutRestoreDisplay(
   displays: RestoreScreen,
   focusedWindow: BrowserWindow | null,

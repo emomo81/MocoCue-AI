@@ -17,16 +17,16 @@
 // time as the startup card's second chance (variant="exit": it shows the Light
 // pack alone, after "Continue for free").
 //
-// The same page is the Natively Plans card after getting started
+// The same page is the MocoCue AI Plans card after getting started
 // (onboarding/PlansToaster.tsx): there it has no back arrow, a quiet
 // "Continue for free" in place of the close button, and its own subtitle.
 //
 // Why it exists: "Unlock Pro" used to open the API Max checkout straight away,
-// a $25/month "Natively API Max" page behind a button that said Pro. 6–9% of
+// a $25/month "MocoCue API Max" page behind a button that said Pro. 6–9% of
 // those checkouts were paid, against 21–25% from Settings › Plans & Billing,
 // where the plans are compared first (Oct 7–Nov 5, 2026).
 //
-// Drawn as the website's pricing cards (natively-website
+// Drawn as the website's pricing cards (mococue-website
 // src/components/PricingSection.tsx, `Tier`): an offer tab, a gradient mesh band
 // with the tier's own motif, a white price card floating back up over the band,
 // and a recessed tray of features. Light mode uses the website's values as they
@@ -36,13 +36,13 @@
 //
 // Prices, sale labels and checkout links are the Plans page's own (PLANS,
 // lib/lifetimeSale.mjs, config/urls.ts), never a second copy; the pack's are
-// its Dodo product (DODO_PACK_LIGHT_PRODUCT_ID) and natively-api lib/proPacks.js.
+// its Dodo product (DODO_PACK_LIGHT_PRODUCT_ID) and mococue-api lib/proPacks.js.
 // Checkouts open with the paywall's surface, so the funnel keeps counting them
 // per paywall.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, Check, ChevronRight, X } from 'lucide-react';
-import { PLANS } from '../settings/NativelyApiSettings';
+import { PLANS } from '../settings/MocoCueApiSettings';
 import { CHECKOUT_URLS, PRICING_PAGE_URL } from '../../config/urls';
 import { oneTimeLinkLabel } from '../../lib/wechatCheckout.mjs';
 import { useWeChatBuyer } from '../../hooks/useWeChatBuyer';
@@ -55,10 +55,10 @@ const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text"
 const EASE_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const EASE_FM = [0.22, 1, 0.36, 1] as const;
 
-// The website's lavender (natively-website src/components/site/kit.tsx).
+// The website's lavender (mococue-website src/components/site/kit.tsx).
 const MID = '#AF8CFE';
 const DEEP = '#9C6FF3';
-// natively-website src/components/features/tokens.ts NOISE_URL.
+// mococue-website src/components/features/tokens.ts NOISE_URL.
 const NOISE_URL =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
 
@@ -117,7 +117,7 @@ const LIGHT = {
   tab: { bg: 'linear-gradient(140deg, #FFFFFF, #F1EAFD)', ink: DEEP, shadow: '0 -6px 18px -12px rgba(76,46,122,0.6)' },
   badge: { bg: '#FFFFFF', ink: '#6B5F7D', inkFeatured: DEEP, shadow: '0 2px 7px -2px rgba(76,46,122,0.34)' },
   well: { bg: '#FFFFFF', shadow: 'inset 0 1px 0 rgba(255,255,255,0.9), 0 16px 32px -20px rgba(76,46,122,0.5)' },
-  // .lg-lavender and .lg-paper (natively-website LiquidGlassButton.css), flat.
+  // .lg-lavender and .lg-paper (mococue-website LiquidGlassButton.css), flat.
   pill: {
     sheen: 'linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.10) 18%, rgba(255,255,255,0) 100%)',
     lavender: 'rgba(156,111,243,0.24)', lavenderOn: 'rgba(156,111,243,0.36)', lavenderInk: '#3F2593',
@@ -315,7 +315,7 @@ function buildExitTier(): Tier {
   };
 }
 
-/** The website's CTA arrow (natively-website src/components/site/kit.tsx). */
+/** The website's CTA arrow (mococue-website src/components/site/kit.tsx). */
 const Arrow = () => (
   <svg width="22" height="8" viewBox="0 0 22 8" fill="none" aria-hidden="true">
     <path d="M0 4h20M16.5 1L20 4l-3.5 3" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />

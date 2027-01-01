@@ -22,7 +22,7 @@ import { categorizeSttError, sttLocalModelCause } from '../../lib/sttErrorMapper
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '../..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
-const overlay = read('components/NativelyInterface.tsx');
+const overlay = read('components/MocoCueInterface.tsx');
 
 test('O6: every transcription banner has the ✕, keyed so a new one shows again', () => {
   const start = overlay.indexOf('const sttStatusBanner:');
@@ -39,7 +39,7 @@ test('O6: every transcription banner has the ✕, keyed so a new one shows again
 });
 
 test('O6: closes and once-per-meeting notices reset with the meeting', () => {
-  const reset = overlay.slice(overlay.indexOf("console.log('[NativelyInterface] Resetting session state...');"));
+  const reset = overlay.slice(overlay.indexOf("console.log('[MocoCueInterface] Resetting session state...');"));
   const body = reset.slice(0, reset.indexOf('analytics.trackConversationStarted();'));
   assert.match(body, /setSttBehind\(false\);/);
   assert.match(body, /setSttBannerDismissed\(\[\]\);/);

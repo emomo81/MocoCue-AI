@@ -115,7 +115,7 @@ let STAGES;
 
 // orchestrator.ts imports './persistence.ts' with an explicit .ts extension and
 // stageCatalog imports orchestrator type-only — both are exactly what Node's
-// type stripping resolves natively, so no bundling step is required.
+// type stripping resolves mococue, so no bundling step is required.
 // pathToFileURL, not a bare path: on Windows an absolute path like
 // `D:\...\orchestrator.ts` is not a valid ESM specifier and import() rejects it
 // with ERR_UNSUPPORTED_ESM_URL_SCHEME.
@@ -372,7 +372,7 @@ test('start() rebuilds a stale persisted queue from the catalog', () => {
   mockNow = 0;
   const first = new OnboardingOrchestrator();
   first.start(STAGES);
-  const key = 'natively_onboarding_state_v1';
+  const key = 'mococue_onboarding_state_v1';
   const saved = JSON.parse(localStorage.getItem(key));
   saved.queue = ['permissions', 'legacy_stage_from_an_old_build'];
   localStorage.setItem(key, JSON.stringify(saved));

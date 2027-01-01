@@ -129,7 +129,7 @@ test('untrusted or missing trees read as nobody; a known own name is filtered wi
 
 // ── Which app, which process ────────────────────────────────────────────────
 
-const SELF = { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' };
+const SELF = { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' };
 test('locate: macOS by bundle id, the window owner\'s pid', () => {
     const found = locateDesktopCall('darwin', [{ pid: 900, bundleId: 'us.zoom.xos', path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us' }],
         [{ pid: 900, path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us' }], SELF);
@@ -141,7 +141,7 @@ test('locate: macOS by bundle id, the window owner\'s pid', () => {
 });
 
 test('locate: Windows by exe or package, the pid from the window list', () => {
-    const winSelf = { pid: 1, execPath: 'C:\\Program Files\\Natively\\Natively.exe' };
+    const winSelf = { pid: 1, execPath: 'C:\\Program Files\\MocoCue AI\\MocoCue AI.exe' };
     const zoom = locateDesktopCall('win32', [{ path: 'C:\\Users\\a\\AppData\\Roaming\\Zoom\\bin\\Zoom.exe' }],
         [{ pid: 4321, path: 'C:\\Users\\a\\AppData\\Roaming\\Zoom\\bin\\Zoom.exe' }], winSelf);
     assert.deepEqual(zoom, { app: 'zoom', pid: 4321 });

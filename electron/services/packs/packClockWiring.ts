@@ -12,17 +12,17 @@ import { BrowserWindow } from 'electron';
 import { randomBytes } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { TRIAL_SENTINEL_KEY } from '../../config/constants';
-import { nativelyApiBase } from '../nativelyApiBase';
-import { nativelyIdentityHeaders } from '../nativelyIdentity';
+import { mocoCueApiBase } from '../mocoCueApiBase';
+import { mocoCueIdentityHeaders } from '../mocoCueIdentity';
 import { noteNoticesVersion } from '../notices/noticeHooks';
 import { createPackMeetingClock, type TickAnswer, type TickBody } from './PackMeetingClock';
 
-const API_BASE = nativelyApiBase();
+const API_BASE = mocoCueApiBase();
 
 type Clock = ReturnType<typeof createPackMeetingClock>;
 // One per process, not per bundle (every .ts file is its own esbuild bundle;
-// see nativelyPlanLimitEvents.ts): ipcHandlers.ts reaches main.ts's clock here.
-const CLOCK_KEY = Symbol.for('natively.packMeetingClock');
+// see mocoCuePlanLimitEvents.ts): ipcHandlers.ts reaches main.ts's clock here.
+const CLOCK_KEY = Symbol.for('mococue.packMeetingClock');
 const clockHolder = globalThis as unknown as { [CLOCK_KEY]?: Clock | null };
 
 function broadcast(channel: string, payload: unknown): void {
@@ -34,7 +34,7 @@ function broadcast(channel: string, payload: unknown): void {
 async function postTick(key: string, body: TickBody): Promise<TickAnswer> {
   const res = await fetch(`${API_BASE}/v1/pack/meeting-tick`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...nativelyIdentityHeaders(), 'x-natively-key': key },
+    headers: { 'Content-Type': 'application/json', ...mocoCueIdentityHeaders(), 'x-mococue-key': key },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
   });
@@ -51,7 +51,7 @@ async function postTick(key: string, body: TickBody): Promise<TickAnswer> {
 async function isKeyLive(key: string): Promise<boolean> {
   try {
     const res = await fetch(`${API_BASE}/v1/usage`, {
-      headers: { ...nativelyIdentityHeaders(), 'x-natively-key': key },
+      headers: { ...mocoCueIdentityHeaders(), 'x-mococue-key': key },
       signal: AbortSignal.timeout(10_000),
     });
     noteNoticesVersion(res);
@@ -65,7 +65,7 @@ async function isKeyLive(key: string): Promise<boolean> {
 
 /**
  * A paused meeting's pack is live again. Pro comes back through the usual
- * reconciler (it re-activates a natively_api licence when /v1/usage names a
+ * reconciler (it re-activates a mococue_api licence when /v1/usage names a
  * Pro plan), and the windows drop their "pack ended" notices.
  */
 function packRenewed(): void {
@@ -78,7 +78,7 @@ function packRenewed(): void {
 
 /**
  * The pack has ended. Ask the server whether Pro still holds: isPremiumAsync
- * revokes a natively_api licence only on a confirmed loss (403
+ * revokes a mococue_api licence only on a confirmed loss (403
  * subscription_inactive), keeps it on anything transient, and never touches a
  * lifetime or Dodo licence the user also owns.
  */
@@ -110,13 +110,13 @@ async function recheckPro(reason: string | undefined, onProLost: () => void): Pr
 // The Pro teardown main.ts supplies, kept per process. Only a caller that
 // passes one sets it: other callers (ipcHandlers' checkProNow) ask for the clock
 // with no argument and must not replace the real teardown with nothing.
-const PRO_LOST_KEY = Symbol.for('natively.packProLost');
+const PRO_LOST_KEY = Symbol.for('mococue.packProLost');
 const proLostHolder = globalThis as unknown as { [PRO_LOST_KEY]?: () => void };
 const proLost = (): (() => void) => proLostHolder[PRO_LOST_KEY] ?? (() => {});
 
 /**
  * Re-check Pro now, with the same teardown a pack end gets. For the plan's key
- * coming back after a pack (nativelyPackFallback.ts): no "pack ended" notice,
+ * coming back after a pack (mocoCuePackFallback.ts): no "pack ended" notice,
  * the pack clock says that itself when it is the pack that ended.
  */
 export function recheckProNow(): Promise<void> {
@@ -136,7 +136,7 @@ export function getPackMeetingClock(onProLost?: () => void): Clock {
     getApiKey: () => {
       try {
         const { CredentialsManager } = require('../CredentialsManager');
-        const key = CredentialsManager.getInstance().getNativelyApiKey();
+        const key = CredentialsManager.getInstance().getMocoCueApiKey();
         return key && key !== TRIAL_SENTINEL_KEY ? key : null;
       } catch {
         return null;
@@ -153,14 +153,14 @@ export function getPackMeetingClock(onProLost?: () => void): Clock {
     newMeetingId: () => `mtg_${randomBytes(12).toString('hex')}`,
     onPackEnded: (info) => {
       // A held pack key standing in for a used-up plan: the plan's key goes
-      // back in use (nativelyPackFallback.ts) before Pro is re-checked.
+      // back in use (mocoCuePackFallback.ts) before Pro is re-checked.
       // In that order: the key in use settles first, so Pro is re-checked
       // against what is actually in use. The teardown is read at the time, not
       // from whichever caller created the clock.
       void (async () => {
         try {
-          const { currentNativelyPackFallback } = require('./nativelyPackFallback') as typeof import('./nativelyPackFallback');
-          await currentNativelyPackFallback()?.check('pack_ended');
+          const { currentMocoCuePackFallback } = require('./mocoCuePackFallback') as typeof import('./mocoCuePackFallback');
+          await currentMocoCuePackFallback()?.check('pack_ended');
         } catch { /* no fallback wired */ }
         await recheckPro(info.reason, proLost());
       })();

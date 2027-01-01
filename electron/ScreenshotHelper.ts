@@ -37,9 +37,9 @@ function assertScreenRecordingPermission(): void {
   // capture in every dev build silently skipped the real TCC check, so a dev
   // could never observe the "permission denied" failure a packaged,
   // unauthorized user actually hits). Requires BOTH !app.isPackaged and the
-  // explicit env var — set NATIVELY_DEV_BYPASS_SCREEN_TCC=1 to restore the
+  // explicit env var — set MOCOCUE_DEV_BYPASS_SCREEN_TCC=1 to restore the
   // legacy bypass for local screenshot testing.
-  if (!app.isPackaged && process.env.NATIVELY_DEV_BYPASS_SCREEN_TCC === '1') return;
+  if (!app.isPackaged && process.env.MOCOCUE_DEV_BYPASS_SCREEN_TCC === '1') return;
   const status = systemPreferences.getMediaAccessStatus('screen');
   switch (status) {
     case 'granted':
@@ -448,7 +448,7 @@ async function stitchImages(captures: DisplayCapture[], selection: Electron.Rect
  * (services/meeting/ScreenShareContext.ts), which reads another person's
  * shared screen out of the Zoom / Teams window it is shown in. A window
  * source rather than the whole display: the window is captured even when
- * something covers it, and Natively's own overlay is never in it.
+ * something covers it, and MocoCue AI's own overlay is never in it.
  *
  * Same permission gate as every other screenshot (assertScreenRecordingPermission:
  * macOS Screen Recording must already be granted; it is never asked for from

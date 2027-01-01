@@ -48,9 +48,9 @@ import agentrouterMark from '../../assets/provider-logos/agentrouter.png';
 // recoloured to currentColor like the other inlined monochrome SVGs. See the
 // README's provenance note.
 import opencodeMark from '../../assets/provider-logos/opencode.svg?raw';
-// Our own app icon, for the Natively API row. Raster and full-colour, so it is a
+// Our own app icon, for the MocoCue API row. Raster and full-colour, so it is a
 // URL rendered with <img> for the same reason as litellm.
-import nativelyIcon from '../../../assets/icon-512.png';
+import mocoCueIcon from '../../../assets/icon-512.png';
 
 /**
  * Monogram letters + the tile wash colour, for providers with no vendored mark
@@ -93,7 +93,7 @@ export const AI_PROVIDER_BRANDS: Record<string, { mono: string; brand: string }>
     // black wash is invisible on the dark tile, the exact failure the README's
     // legibility rule describes.
     jina:     { mono: 'JI', brand: '#009191' },
-    natively: { mono: 'NA', brand: '#7C9CF5' },
+    mococue: { mono: 'NA', brand: '#7C9CF5' },
 };
 
 /**
@@ -111,14 +111,14 @@ export const AI_PROVIDER_BRANDS: Record<string, { mono: string; brand: string }>
  * so a constant sharing that prefix is found FIRST and parsed instead of the
  * real map — every provider then reads as having no mark.
  */
-export const WHITE_ON_TRANSPARENT_MARKS = new Set(['natively', 'ninerouter']);
+export const WHITE_ON_TRANSPARENT_MARKS = new Set(['mococue', 'ninerouter']);
 
 /** Raster marks, rendered as <img>. See AI_PROVIDER_MARKS for the inlined SVGs. */
 export const AI_PROVIDER_MARK_IMAGES: Record<string, string> = {
     litellm: litellmMark,
     ninerouter: ninerouterMark,
     agentrouter: agentrouterMark,
-    natively: nativelyIcon,
+    mococue: mocoCueIcon,
 };
 
 /**

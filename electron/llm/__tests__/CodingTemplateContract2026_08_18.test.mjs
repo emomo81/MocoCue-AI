@@ -375,7 +375,7 @@ describe("C3b — a pasted stub must not be mistaken for a source-code-evidence 
     for (const q of [
       'what does your actual retrieval code look like',
       'show me your code',
-      'can you show me the natively code for embeddings',
+      'can you show me the mococue code for embeddings',
       'give me a repo-verifiable snippet',
     ]) {
       assert.equal(plan(q), 'source_code_evidence_answer', `${JSON.stringify(q)} lost its source-evidence route`);

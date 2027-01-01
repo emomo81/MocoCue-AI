@@ -559,7 +559,7 @@ export function migrate(parsed: unknown): PersistedShape | null {
 // inlines this module into several entry bundles, so a module-level `let` would
 // give each bundle its own store and the evidence would silently split.
 
-const GLOBAL_KEY = '__nativelyProviderPerformanceStore__';
+const GLOBAL_KEY = '__mocoCueProviderPerformanceStore__';
 
 export function getProviderPerformanceStore(): ProviderPerformanceStore {
   const g = globalThis as Record<string, unknown>;
@@ -595,7 +595,7 @@ function resolveStorageDir(): string | null {
     if (dir) return dir;
   } catch { /* not in Electron — fall through */ }
   try {
-    return path.join(os.tmpdir(), 'natively-provider-performance');
+    return path.join(os.tmpdir(), 'mococue-provider-performance');
   } catch {
     return null;
   }

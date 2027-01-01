@@ -15,14 +15,14 @@
  *    95%" becomes "That work cut ... and lifted ...").
  * Nothing else is touched: "last year" where the material itself says "last year" for one of the figures, with no figures, with figures the material does not date, in "last year's" or
  * "than last year", or when the material's year IS last year. The stream holds back only from the phrase to the end
- * of its sentence. No "# Today" line in the prompt: nothing is checked. NATIVELY_LAST_YEAR_FIX=0 turns it off.
+ * of its sentence. No "# Today" line in the prompt: nothing is checked. MOCOCUE_LAST_YEAR_FIX=0 turns it off.
  *
  * ONE FIGURE AND ITS THING (2026-12-20). "Ran 36 fabric supplier audits in 2025." became "Last year I also ran 36
  * fabric supplier audits" and "36 audits last year" in a meeting in March 2027, and was then repeated in two later
  * answers of the same recording. One figure alone ties a sentence to nothing; a figure with the thing it counts does
  * ("36 ... audits" in both). So a sentence is also tied to a line when a figure of at least 10 is followed, within a
  * few words, by the same word in both. Not for a line whose year opens or closes a period ("since 2021", "2021 to
- * now"): what holds since 2021 also held last year. NATIVELY_LAST_YEAR_ONE_FIGURE=0 turns this part off.
+ * now"): what holds since 2021 also held last year. MOCOCUE_LAST_YEAR_ONE_FIGURE=0 turns this part off.
  */
 import { wordFigures } from './figureCarriedByMaterial';
 
@@ -73,7 +73,7 @@ const numbersIn = (text: string): number[] => {
 const telling = (v: number): boolean => (v >= 10 || !Number.isInteger(v)) && !(Number.isInteger(v) && v >= 1900 && v <= 2099);
 
 export function lastYearFixContext(...material: Array<string | undefined>): LastYearFixContext | null {
-  if (process.env.NATIVELY_LAST_YEAR_FIX === '0') return null;
+  if (process.env.MOCOCUE_LAST_YEAR_FIX === '0') return null;
   const text = material.filter((m): m is string => typeof m === 'string' && m.length > 0).join('\n');
   const t = TODAY_YEAR_RE.exec(text);
   if (!t) return null;
@@ -84,7 +84,7 @@ export function lastYearFixContext(...material: Array<string | undefined>): Last
   // "Trading since March 2023. ... - Turnover last year: $412,000." would tie the turnover to 2023.
   // The app's own earlier answers ("Assistant: ...") are not the user's wording: a "last year" that slipped through
   // once would otherwise excuse the next one (2026-12-20: "36 audits last year" in three answers of one recording).
-  const own = process.env.NATIVELY_LAST_YEAR_ONE_FIGURE === '0' ? text : text.replace(/^Assistant:.*$/gm, '');
+  const own = process.env.MOCOCUE_LAST_YEAR_ONE_FIGURE === '0' ? text : text.replace(/^Assistant:.*$/gm, '');
   for (const line of own.replace(TODAY_YEAR_RE, '').split(/\n|\s+[-•]\s+(?=\p{Lu})|(?<=[.;!?])\s+/u)) {
     if (/(?<![\p{L}])(?:last|past)\s+year(?![\p{L}])/iu.test(line)) { numbersIn(line).filter(telling).forEach((v) => saidLastYear.add(v)); continue; }
     if (line.length > 600 || /Worked out in code/.test(line)) continue;
@@ -101,7 +101,7 @@ export function lastYearFixContext(...material: Array<string | undefined>): Last
 export function lastYearVerdict(sentence: string, ctx: LastYearFixContext | null): number | 'drop' | null {
   if (!ctx) return null;
   const figures = [...new Set(numbersIn(sentence).filter(telling))];
-  const oneFigure = process.env.NATIVELY_LAST_YEAR_ONE_FIGURE !== '0' && (ctx.counted?.length ?? 0) > 0;
+  const oneFigure = process.env.MOCOCUE_LAST_YEAR_ONE_FIGURE !== '0' && (ctx.counted?.length ?? 0) > 0;
   if (figures.length < (oneFigure ? 1 : 2) || figures.some((v) => ctx.saidLastYear.has(v))) return null;
   const years = new Set<number>(); const dated = new Set<number>();
   for (const line of ctx.lines) {

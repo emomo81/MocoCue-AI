@@ -50,7 +50,7 @@ function recordCard(card: string, outcome: string, meta?: { until?: number }): v
 }
 
 interface HostProps {
-  /** Open a Settings tab (ai-providers, plans, natively-api…). */
+  /** Open a Settings tab (ai-providers, plans, mococue-api…). */
   onOpenSettings?: (tab: string) => void;
   /** Open the Profile manager (résumé / JD). */
   onOpenProfile?: () => void;
@@ -158,7 +158,7 @@ export const OrchestratedToasterHost: React.FC<HostProps> = ({ onOpenSettings, o
       type: 'plans_closed',
       facts: {
         hasOwnAiKey: us.hasOwnAiKey,
-        hasNativelyKey: us.hasNativelyKey,
+        hasMocoCueKey: us.hasMocoCueKey,
         isPremium: us.isPremium,
         launchCount: us.cardLedger?.launchCount ?? 1,
       },
@@ -209,7 +209,7 @@ export const OrchestratedToasterHost: React.FC<HostProps> = ({ onOpenSettings, o
             // launch. A permission that later breaks (either platform) is
             // detected via checkPermissions and re-triggers via the
             // permissionsNeedAttention user-state.
-            try { localStorage.setItem('natively_perms_shown_v1', '1'); } catch {}
+            try { localStorage.setItem('mococue_perms_shown_v1', '1'); } catch {}
             window.electronAPI?.onboardingSetFlag?.('permsShown', true).catch(() => {});
             // Reflect permsShown in the live orchestrator user-state *now*.
             // Without this, `permsShown` stays false in-session (it is only

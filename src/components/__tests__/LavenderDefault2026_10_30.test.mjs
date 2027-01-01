@@ -58,7 +58,7 @@ describe('every window paints the resolved style', () => {
     const app = read('App.tsx');
     assert.match(app, /const paintedInterfaceTheme = resolveMeetingInterfaceTheme\(meetingInterfaceTheme, isLight \? 'light' : 'dark'\)/);
     assert.match(app, /interfaceThemeAttribute = paintedInterfaceTheme === 'default'/);
-    assert.match(app, /<NativelyInterface[\s\S]{0,200}?interfaceTheme=\{paintedInterfaceTheme\}/);
+    assert.match(app, /<MocoCueInterface[\s\S]{0,200}?interfaceTheme=\{paintedInterfaceTheme\}/);
   });
 
   test('AuxRoot: the panel shell around the split popup routes', () => {
@@ -77,12 +77,12 @@ describe('every window paints the resolved style', () => {
     assert.match(overlaySettings, /const paintedTheme = resolveMeetingInterfaceTheme\(theme, useResolvedTheme\(\)\)/);
     assert.match(overlaySettings, /<Preview opacity=\{opacity\} theme=\{paintedTheme\} \/>/);
     assert.match(overlaySettings, /<StylePicker theme=\{theme\} /);
-    assert.match(read('components/SettingsOverlay.tsx'), /<MockupNativelyInterface opacity=\{previewOverlayOpacity\} theme=\{resolveMeetingInterfaceTheme\(meetingInterfaceTheme, resolvedTheme\)\} \/>/);
+    assert.match(read('components/SettingsOverlay.tsx'), /<MockupMocoCueInterface opacity=\{previewOverlayOpacity\} theme=\{resolveMeetingInterfaceTheme\(meetingInterfaceTheme, resolvedTheme\)\} \/>/);
   });
 });
 
 describe('the overlay shows its controls in every style', () => {
-  const overlay = read('components/NativelyInterface.tsx');
+  const overlay = read('components/MocoCueInterface.tsx');
 
   test('click-through is not gated on Lavender', () => {
     assert.doesNotMatch(overlay, /!isLavenderTheme && \(<>/);

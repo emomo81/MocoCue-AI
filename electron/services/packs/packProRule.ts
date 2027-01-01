@@ -1,13 +1,13 @@
 /**
- * A Pro pack unlocks Natively Pro only while the meeting runs on Natively API
+ * A Pro pack unlocks MocoCue Pro only while the meeting runs on MocoCue API
  * for BOTH the AI and speech-to-text.
  *
- * WHY (2026-11-16, Evin). A pack is sold as meeting hours of Natively API with
+ * WHY (2026-11-16, Evin). A pack is sold as meeting hours of MocoCue API with
  * Pro on top. A pack holder who moves the AI or the speech-to-text to their own
  * provider could stretch the pack's days into a cheap Pro licence. So:
- *   - both on Natively API      → Pro on, the pack's meeting hours count down
+ *   - both on MocoCue API      → Pro on, the pack's meeting hours count down
  *   - either on another provider → Pro off; the pack keeps working for the
- *     part still on Natively API, and only that part's allowance is used
+ *     part still on MocoCue API, and only that part's allowance is used
  *     (AI tokens for the AI, voice minutes for speech-to-text). The meeting
  *     hours do not count down, since no Pro is being given.
  * Switching back turns Pro on again. The licence stays stored throughout; the
@@ -21,40 +21,40 @@
  * test imports this file with no build step.
  */
 
-/** Mirrors natively-api lib/plans.js PACK_PLANS. */
+/** Mirrors mococue-api lib/plans.js PACK_PLANS. */
 export const PACK_LICENCE_PLANS: ReadonlySet<string> = new Set(['pack_light', 'pack_heavy']);
 
-/** Which provider(s) moved off Natively API. null: nothing blocks Pro. */
+/** Which provider(s) moved off MocoCue API. null: nothing blocks Pro. */
 export type PackProBlock = null | 'ai' | 'stt' | 'both';
 
 export interface PackProFacts {
-  /** The stored licence: its provider ('natively_api' for an API key) and plan. */
+  /** The stored licence: its provider ('mococue_api' for an API key) and plan. */
   licenceProvider?: string | null;
   licencePlan?: string | null;
-  /** The AI model answering (live id; 'natively' is Natively API). */
+  /** The AI model answering (live id; 'mococue' is MocoCue API). */
   defaultModel?: string | null;
   /**
    * The provider family Fast Response answers text turns with right now, or
    * null when it is off or the main model answers. Fast Response can run on the
-   * user's own provider while the main model is Natively API, so it counts.
+   * user's own provider while the main model is MocoCue API, so it counts.
    */
   fastFamily?: string | null;
-  /** CredentialsManager.getSttProvider(): 'natively' is Natively API. */
+  /** CredentialsManager.getSttProvider(): 'mococue' is MocoCue API. */
   sttProvider?: string | null;
 }
 
 export function isPackLicence(provider: string | null | undefined, plan: string | null | undefined): boolean {
-  return provider === 'natively_api' && typeof plan === 'string' && PACK_LICENCE_PLANS.has(plan);
+  return provider === 'mococue_api' && typeof plan === 'string' && PACK_LICENCE_PLANS.has(plan);
 }
 
 /**
  * Is a pack licence's Pro switched off by the providers? Not a pack licence →
- * null. An unknown provider value reads as not Natively API.
+ * null. An unknown provider value reads as not MocoCue API.
  */
 export function packProBlock(f: PackProFacts): PackProBlock {
   if (!isPackLicence(f.licenceProvider, f.licencePlan)) return null;
-  const aiOff = !aiOnNatively(f.defaultModel, f.fastFamily);
-  const sttOff = f.sttProvider !== 'natively';
+  const aiOff = !aiOnMocoCue(f.defaultModel, f.fastFamily);
+  const sttOff = f.sttProvider !== 'mococue';
   if (aiOff && sttOff) return 'both';
   if (aiOff) return 'ai';
   if (sttOff) return 'stt';
@@ -71,25 +71,25 @@ export function packProBlock(f: PackProFacts): PackProBlock {
  * packProBlock, so the two never disagree.
  */
 export interface PackProCauses {
-  /** The main AI model is not Natively API. */
+  /** The main AI model is not MocoCue API. */
   model: boolean;
-  /** Fast Response answers on a provider that is not Natively API. */
+  /** Fast Response answers on a provider that is not MocoCue API. */
   fast: boolean;
-  /** Speech-to-text is not Natively API. */
+  /** Speech-to-text is not MocoCue API. */
   stt: boolean;
 }
 
 export function packProCauses(f: PackProFacts): PackProCauses | null {
   if (!isPackLicence(f.licenceProvider, f.licencePlan)) return null;
-  const model = f.defaultModel !== 'natively';
-  const fast = f.fastFamily != null && f.fastFamily !== 'natively';
-  const stt = f.sttProvider !== 'natively';
+  const model = f.defaultModel !== 'mococue';
+  const fast = f.fastFamily != null && f.fastFamily !== 'mococue';
+  const stt = f.sttProvider !== 'mococue';
   return model || fast || stt ? { model, fast, stt } : null;
 }
 
 /**
  * Should the pack meeting clock count this minute? Only while both the AI and
- * speech-to-text are on Natively API. The clock runs only for a pack key (the
+ * speech-to-text are on MocoCue API. The clock runs only for a pack key (the
  * server answers { metered: false } to any other), so no licence check here.
  */
 export function packHoursCount(
@@ -97,17 +97,17 @@ export function packHoursCount(
   sttProvider: string | null | undefined,
   fastFamily: string | null | undefined = null,
 ): boolean {
-  return aiOnNatively(defaultModel, fastFamily) && sttProvider === 'natively';
+  return aiOnMocoCue(defaultModel, fastFamily) && sttProvider === 'mococue';
 }
 
-/** The AI is on Natively API: the main model, and Fast Response if it answers. */
-function aiOnNatively(model: string | null | undefined, fastFamily: string | null | undefined): boolean {
-  return model === 'natively' && (fastFamily == null || fastFamily === 'natively');
+/** The AI is on MocoCue API: the main model, and Fast Response if it answers. */
+function aiOnMocoCue(model: string | null | undefined, fastFamily: string | null | undefined): boolean {
+  return model === 'mococue' && (fastFamily == null || fastFamily === 'mococue');
 }
 
 /**
  * Pro is back: put back what the stand-down switched off (2026-11-16), so a
- * Pro pack owner who moved a provider off Natively API and back finds things
+ * Pro pack owner who moved a provider off MocoCue API and back finds things
  * as they left them.
  *   - Profile Intelligence: a stand-down clears only the live switch, never the
  *     saved setting; launch restores it from the setting when Pro is there, and

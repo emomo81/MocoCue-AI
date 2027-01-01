@@ -22,7 +22,7 @@ import path from 'node:path';
 import { VISION_TEST_FRESH_MS } from './visionProbeOutcome';
 
 const SCHEMA_VERSION = 1;
-const GLOBAL_KEY = '__nativelyVisionCapabilityStore';
+const GLOBAL_KEY = '__mocoCueVisionCapabilityStore';
 
 interface ProviderCatalogue { fetchedAt: number; models: Record<string, boolean> }
 interface TestResult { reads: boolean; at: number }

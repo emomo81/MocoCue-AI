@@ -3,13 +3,13 @@
 // Every provider's isAvailable() used to `catch { return false }`. The resolver
 // could then only print "probe 1/3 failed", a session was demoted to the bundled
 // model (new uploads left `lexical_only`, every query lexical), and nothing
-// anywhere recorded WHAT failed. Found live 2026-09-19: natively /v1/embed was
+// anywhere recorded WHAT failed. Found live 2026-09-19: mococue /v1/embed was
 // answering 503 auth_unavailable for hours and the log held not one word of it.
 
 /** Anything shaped like a credential. Some SDKs echo part of the key back in the message. */
 // No leading \b: "x_api_key_sk-…" has an underscore before the key, and \b does
 // not break there (review finding). Prefixes are distinctive enough without it.
-const KEY_LIKE_RE = /(sk-(?:or-|ant-|proj-)?|natively_sk_|pa-|AIza|gsk_|xai-|jina_|hf_|nvapi-|r8_|pplx-)[A-Za-z0-9_-]{6,}/g;
+const KEY_LIKE_RE = /(sk-(?:or-|ant-|proj-)?|mococue_sk_|pa-|AIza|gsk_|xai-|jina_|hf_|nvapi-|r8_|pplx-)[A-Za-z0-9_-]{6,}/g;
 /** "Bearer <anything>", JWTs, and bare long hex/base64url tokens that carry no prefix at all. */
 const BEARER_RE = /\b(Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{8,}/gi;
 const JWT_RE = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}/g;

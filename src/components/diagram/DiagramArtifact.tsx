@@ -1,5 +1,5 @@
 // A visual block shown as a card: a Mermaid diagram, a chart
-// (`natively-chart`) or a notation diagram (`natively-diagram`: Chen ER, a
+// (`mococue-chart`) or a notation diagram (`mococue-diagram`: Chen ER, a
 // formal automaton). One shell for all three — the same tabs, zoom, copy,
 // export and states — because to the reader they are the same thing: a
 // picture in the answer, with what it was drawn from one tap away.
@@ -862,7 +862,7 @@ function DiagramArtifactImpl({
         {updating ? (
           <div className="diagram-card__status diagram-card__status--over">
             <div className="diagram-card__status-plate">
-              <span className="natively-thinking-label diagram-card__status-text">{t('Updating diagram…')}</span>
+              <span className="mococue-thinking-label diagram-card__status-text">{t('Updating diagram…')}</span>
             </div>
           </div>
         ) : null}
@@ -871,7 +871,7 @@ function DiagramArtifactImpl({
   } else if (generating || state.status === 'rendering' || state.status === 'repairing' || ((complete || salvaging) && state.status === 'idle' && tab === 'diagram')) {
     body = (
       <div ref={viewportRef} className="diagram-card__status" role="status">
-        <span className="natively-thinking-label diagram-card__status-text">
+        <span className="mococue-thinking-label diagram-card__status-text">
           {state.status === 'repairing' ? t('Fixing diagram…') : generating ? t(kind === 'chart' ? 'Generating chart…' : 'Generating diagram…') : t(kind === 'chart' ? 'Drawing chart…' : 'Drawing diagram…')}
         </span>
       </div>

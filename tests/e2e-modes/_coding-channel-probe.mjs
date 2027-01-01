@@ -43,10 +43,10 @@ fs.writeFileSync(stubPng, await sharp(Buffer.from(svg)).png().toBuffer());
 // ── launch the real app ─────────────────────────────────────────────────────
 const env = {
   ...process.env,
-  NATIVELY_E2E: '1',
+  MOCOCUE_E2E: '1',
   NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1',
-  NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1',
+  MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
   OLLAMA_URL: 'http://127.0.0.1:1',
 };
 const app = await electron.launch({ args: ['dist-electron/electron/main.js'], env, timeout: 60000, cwd: ROOT });

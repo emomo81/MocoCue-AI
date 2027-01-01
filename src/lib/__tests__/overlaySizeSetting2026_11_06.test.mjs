@@ -91,8 +91,8 @@ test('unreadable storage keeps the size (the default)', () => {
 });
 
 test('wiring: the overlay follows the switch; the A/B toggle is gone', () => {
-  const overlay = read('src/components/NativelyInterface.tsx');
-  assert.doesNotMatch(overlay, /AB-TEMP|natively\.overlaySizeAB/);
+  const overlay = read('src/components/MocoCueInterface.tsx');
+  assert.doesNotMatch(overlay, /AB-TEMP|mococue\.overlaySizeAB/);
   assert.match(overlay, /const holdOverlaySizeRef = useRef<boolean>\(isKeepOverlaySizeEnabled\(\)\);/);
   assert.match(overlay, /return subscribeKeepOverlaySize\(follow\);/);
   // The three places the size is held still read it.

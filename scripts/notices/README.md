@@ -17,7 +17,7 @@ offline backup and do not use it unless rank 1 leaks.
 
 Each run does two things:
 
-1. It writes the private key to `key-<id>.pem` inside `~/.natively-notices`
+1. It writes the private key to `key-<id>.pem` inside `~/.mococue-notices`
    (on Windows, the same folder name inside your user profile). It never
    overwrites an existing key file. To use another folder, add `--dir <folder>`.
 2. It prints one line such as `{"id":"3f9c...","rank":1,"x":"..."}`. That is the
@@ -88,16 +88,16 @@ uploaded and the page is dev-only (not part of the build).
 Pictures are served from the Supabase Storage bucket `notice-images`. Create it
 once, by hand, in the Supabase dashboard of the project in `NOTICE_IMAGE_BASE`
 (`src/lib/notices/noticeKeys.mjs`, project `fvflvlobvwbywjhzifng`): Storage, New
-bucket, name `notice-images`, **Public** on. natively-api uploads into the
+bucket, name `notice-images`, **Public** on. mococue-api uploads into the
 project its `SUPABASE_URL` names, so Railway's `SUPABASE_URL` must be that same
 project. If the two differ, uploads succeed but the app never finds the
 pictures. Stored names are `<sha256>.png|jpg|webp` by the picture's real type.
 
 ## Send and manage notices
 
-`notice.mjs` talks to the server's admin API. It needs `NATIVELY_ADMIN_SECRET`
-in the environment (it never prints it) and uses `NATIVELY_API_URL` (default
-`https://api.natively.software`; plain http only for localhost).
+`notice.mjs` talks to the server's admin API. It needs `MOCOCUE_ADMIN_SECRET`
+in the environment (it never prints it) and uses `MOCOCUE_API_URL` (default
+`https://api.mococue-ai.vercel.app`; plain http only for localhost).
 
     node scripts/notices/notice.mjs upload-image hero.png
     node scripts/notices/notice.mjs create envelope.json audience.json [--test]
@@ -117,5 +117,5 @@ The step-by-step flow, including Evin's yes before `live`, is in
 
 Serves `GET /v1/notices` (with ETag and 304) from every `*.json` envelope in the
 folder and accepts `POST /v1/notices/events` (printed to stdout). Run the dev app
-with `NATIVELY_NOTICES_URL=http://127.0.0.1:<port>/v1/notices`. Pictures are not
+with `MOCOCUE_NOTICES_URL=http://127.0.0.1:<port>/v1/notices`. Pictures are not
 served: the app loads them only from the one allowed bucket.

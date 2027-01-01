@@ -388,9 +388,9 @@ describe('the vision gates count the ACTIVE custom provider, not every saved one
   const local = { id: 'l', name: 'local', curlCommand: `curl http://127.0.0.1:1234/v1/chat -d '{"messages":[{"role":"user","content":"{{TEXT}}"}]}'` };
   const withActive = (provider, fn) => {
     const g = globalThis;
-    const prev = g.__nativelyGetLLMHelper;
-    g.__nativelyGetLLMHelper = () => ({ getActiveCustomProvider: () => provider });
-    try { return fn(); } finally { g.__nativelyGetLLMHelper = prev; }
+    const prev = g.__mocoCueGetLLMHelper;
+    g.__mocoCueGetLLMHelper = () => ({ getActiveCustomProvider: () => provider });
+    try { return fn(); } finally { g.__mocoCueGetLLMHelper = prev; }
   };
 
   test('reads the active provider', () => {
@@ -405,9 +405,9 @@ describe('the vision gates count the ACTIVE custom provider, not every saved one
 
   test('and null when no helper is up at all', () => {
     const g = globalThis;
-    const prev = g.__nativelyGetLLMHelper;
-    delete g.__nativelyGetLLMHelper;
-    try { assert.equal(readActiveCustomProvider(), null); } finally { g.__nativelyGetLLMHelper = prev; }
+    const prev = g.__mocoCueGetLLMHelper;
+    delete g.__mocoCueGetLLMHelper;
+    try { assert.equal(readActiveCustomProvider(), null); } finally { g.__mocoCueGetLLMHelper = prev; }
   });
 });
 

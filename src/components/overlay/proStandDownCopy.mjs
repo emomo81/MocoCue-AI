@@ -8,7 +8,7 @@
 //
 // Three cases:
 //   - a Pro pack's Pro paused because the AI, speech-to-text or both left
-//     Natively API: the mode comes back when both are on it again, so the
+//     MocoCue API: the mode comes back when both are on it again, so the
 //     banner points at that setting (AI Providers, or Audio for speech-to-text),
 //     never at a plan the user already paid for;
 //   - a Pro mode is off: answers use General; plans;

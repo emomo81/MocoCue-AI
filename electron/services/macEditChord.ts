@@ -3,7 +3,7 @@
  * (2026-10-26, PR #633).
  *
  * While stealth typing, the tap keeps Cmd+A/C/V/X from the meeting app and
- * runs them in Natively's text box (native-module/src/edit_shortcut.rs). The
+ * runs them in MocoCue AI's text box (native-module/src/edit_shortcut.rs). The
  * tap sees keys before the app's Carbon hot keys do (checked with real key
  * events: Cmd+V bound to an action fired it with no session, and only pasted
  * while one ran), so a user who bound one of those four lost the shortcut

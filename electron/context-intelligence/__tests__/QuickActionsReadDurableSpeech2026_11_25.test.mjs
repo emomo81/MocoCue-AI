@@ -103,8 +103,8 @@ describe('quick actions are handed the setup said more than 180 s ago', () => {
   });
 
   test('typed chat lines are kept (Chat history off): a typed-only chat still has something to recap', async () => {
-    const prev = process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN;
-    process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN = '0';
+    const prev = process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN;
+    process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN = '0';
     try {
       const s = new SessionTracker();
       s.addTranscript({ speaker: 'user', text: 'Typed setup: the queue is called ID-TYPED.', timestamp: Date.now() - 30_000, final: true, confidence: 1, origin: 'manual_chat' });
@@ -118,7 +118,7 @@ describe('quick actions are handed the setup said more than 180 s ago', () => {
       assert.match(String(seen), /\[ME TYPED\]: Typed setup: the queue is called ID-TYPED\./);
       assert.doesNotMatch(String(seen), /ASSISTANT \(PREVIOUS SUGGESTION\)/);
     } finally {
-      if (prev === undefined) delete process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN; else process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN = prev;
+      if (prev === undefined) delete process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN; else process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN = prev;
     }
   });
 
@@ -143,9 +143,9 @@ describe('typed chat fallback (V3 composed nothing) still sees the previous answ
   beforeEach(() => { setScopes({}); fakeCredentials(); clearConversationState(SESSION); });
 
   const run = async (historyEnv) => {
-    const prev = process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN;
-    if (historyEnv === undefined) delete process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN;
-    else process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN = historyEnv;
+    const prev = process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN;
+    if (historyEnv === undefined) delete process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN;
+    else process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN = historyEnv;
     try {
       recordAnswerSummary(SESSION, 'Use a token bucket per user, refilled every second, PREV-ANSWER.', undefined, 'How do I rate limit the API?');
       let seen = null;
@@ -159,7 +159,7 @@ describe('typed chat fallback (V3 composed nothing) still sees the previous answ
       await e.runManualAnswer('make it shorter');
       return String(seen);
     } finally {
-      if (prev === undefined) delete process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN; else process.env.NATIVELY_CHAT_HISTORY_MULTI_TURN = prev;
+      if (prev === undefined) delete process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN; else process.env.MOCOCUE_CHAT_HISTORY_MULTI_TURN = prev;
     }
   };
 

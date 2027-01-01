@@ -58,7 +58,7 @@ describe('recordLiveTurn', () => {
   const cloudless = () => {
     globalThis[CRED_SLOT] = {
       getDisabledProviders: () => [], anyVisionProviderConfigured: () => true, anyLocalVisionProviderConfigured: () => false,
-      getNativelyApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => undefined, getClaudeApiKey: () => undefined,
+      getMocoCueApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => undefined, getClaudeApiKey: () => undefined,
       getGroqApiKey: () => undefined, getDeepseekApiKey: () => undefined, getOpenrouterApiKey: () => undefined, getNvidiaNimApiKey: () => undefined,
       getFluxionApiKey: () => undefined, getAgentRouterApiKey: () => undefined, getLitellmBaseURL: () => undefined, getNinerouterBaseURL: () => undefined,
       getNinerouterVisionModels: () => [], getAllCredentials: () => ({}),
@@ -67,12 +67,12 @@ describe('recordLiveTurn', () => {
   const engine = () => Object.assign(Object.create(IntelligenceEngine.prototype), { conversationSessionId: () => SESSION });
   const shot = () => { const p = path.join(userData, `live-${++n}.png`); fs.writeFileSync(p, renderDigitsPng(String(3000 + n))); return p; };
   beforeEach(() => { fakeCredentials(); cloudless(); setScopes({}); setMode('vision_first'); clearConversationState(SESSION); getScreenUnderstandingService().rungHealth.clear(); });
-  afterEach(async () => { delete globalThis.__nativelyGetLLMHelper; await ollama?.stop(); ollama = null; });
+  afterEach(async () => { delete globalThis.__mocoCueGetLLMHelper; await ollama?.stop(); ollama = null; });
 
   test('the answer is in history at once, while a slow local record is still being written', async () => {
     ollama = fakeOllama({ 'llava:7b': true }, { holdChat: true });        // the record request is accepted and held open
     const h = helper(await ollama.start(), 'llava:7b');
-    globalThis.__nativelyGetLLMHelper = () => h;
+    globalThis.__mocoCueGetLLMHelper = () => h;
     engine().recordLiveTurn('Your disk is full; free some space.', undefined, 'what is this error?', 1, [shot()]);
     assert.equal(await until(() => turns().length === 1, 500), true, 'the turn was not recorded until the screen record finished');
     assert.equal(turns()[0].a, 'Your disk is full; free some space.');
@@ -93,7 +93,7 @@ describe('recordLiveTurn', () => {
   test('when the record arrives it is attached to that turn, even after a later turn was recorded', async () => {
     ollama = fakeOllama({ 'llava:7b': true }, { reply: 'FATAL E4012: disk quota exceeded' });
     const h = helper(await ollama.start(), 'llava:7b');
-    globalThis.__nativelyGetLLMHelper = () => h;
+    globalThis.__mocoCueGetLLMHelper = () => h;
     const e = engine();
     e.recordLiveTurn('Your disk is full; free some space.', undefined, 'what is this error?', 1, [shot()]);
     recordAnswerSummary(SESSION, 'Delete old build caches.', undefined, 'how do I fix it?');
@@ -110,7 +110,7 @@ describe('recordLiveTurn', () => {
     const { hasOnDeviceScreenText, ON_DEVICE_SCREEN_MARK } = require(dist('context-intelligence/question/on-device-screen.js'));
     ollama = fakeOllama({ 'llava:7b': true }, { reply: 'FATAL E4012: disk quota exceeded' });
     const h = helper(await ollama.start(), 'llava:7b');
-    globalThis.__nativelyGetLLMHelper = () => h;
+    globalThis.__mocoCueGetLLMHelper = () => h;
     setMode('private_vision');
     engine().recordLiveTurn('Your disk is full.', undefined, 'what is this error?', 1, [shot()]);
     assert.equal(await until(() => /E4012/.test(turns()[0]?.screen ?? ''), 4000), true, `never attached: ${JSON.stringify(turns())}`);
@@ -126,7 +126,7 @@ describe('recordLiveTurn', () => {
   test('the read FAILS: the turn then says it could not be transcribed, not that it is still being read', async () => {
     ollama = fakeOllama({ 'llava:7b': true }, { reply: '' });               // the local model answers nothing
     const h = helper(await ollama.start(), 'llava:7b');
-    globalThis.__nativelyGetLLMHelper = () => h;
+    globalThis.__mocoCueGetLLMHelper = () => h;
     engine().recordLiveTurn('Your disk is full; free some space.', undefined, 'what is this error?', 1, [shot()]);
     assert.equal(await until(() => turns()[0]?.screen === SCREEN_NOT_TRANSCRIBED, 4000), true, `left as: ${JSON.stringify(turns()[0]?.screen)}`);
   });

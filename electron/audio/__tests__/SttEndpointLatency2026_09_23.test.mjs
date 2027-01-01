@@ -4,7 +4,7 @@
 // provider. The audit (2026-09-23) found, besides the shared keepalive stretch
 // that RealtimeSilenceTail fixes:
 //   - ElevenLabs BYOK never committed and ran the default MANUAL strategy, so
-//     finals arrived once per ~36 s of audio (the natively-api relay has always
+//     finals arrived once per ~36 s of audio (the mococue-api relay has always
 //     sent commit_strategy=vad).
 //   - OpenAI ran gpt-4o-transcribe, whose deltas exist only after a server-VAD
 //     commit; gpt-live-transcribe streams while the person speaks.

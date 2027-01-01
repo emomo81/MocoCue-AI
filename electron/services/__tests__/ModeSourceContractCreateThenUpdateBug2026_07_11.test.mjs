@@ -41,7 +41,7 @@ let tmpDir;
 describe('ModesManager.getOrMigrateSourceContract — create-then-update migration timing bug (2026-07-11)', () => {
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'modes-manager-migration-bug-test-'));
-    process.env.NATIVELY_TEST_USERDATA = tmpDir;
+    process.env.MOCOCUE_TEST_USERDATA = tmpDir;
     try { delete require.cache[DB_PATH]; } catch {}
     try { delete require.cache[MODES_PATH]; } catch {}
     DatabaseManager = require(DB_PATH).DatabaseManager;
@@ -54,7 +54,7 @@ describe('ModesManager.getOrMigrateSourceContract — create-then-update migrati
     try { dbMgr?.close?.(); } catch {}
     try { delete require.cache[DB_PATH]; } catch {}
     try { delete require.cache[MODES_PATH]; } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
   });
 

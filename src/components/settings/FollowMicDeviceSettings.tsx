@@ -1,7 +1,7 @@
 // Settings › Audio: "Use the meeting app's microphone". Off by default. When
-// on, and you have not pinned a microphone of your own, Natively captures from
+// on, and you have not pinned a microphone of your own, MocoCue AI captures from
 // the same input device the call app (Zoom, Teams, a browser in a call) is
-// using, so the headset you picked there is the one Natively records. Takes
+// using, so the headset you picked there is the one MocoCue AI records. Takes
 // effect at the next meeting. macOS 14+ only: the OS names the app's device
 // there; elsewhere the row stays available but does nothing.
 import React, { useEffect, useState } from 'react';

@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const src = path.resolve(__dirname, '../..');
-const overlay = fs.readFileSync(path.join(src, 'components/NativelyInterface.tsx'), 'utf8');
+const overlay = fs.readFileSync(path.join(src, 'components/MocoCueInterface.tsx'), 'utf8');
 const css = fs.readFileSync(path.join(src, 'index.css'), 'utf8');
 
 test('the answer scroller carries the fade', () => {

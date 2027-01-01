@@ -84,7 +84,7 @@ function normalizeSpeaker(speaker: string): string {
     if (lower === 'user' || lower === 'me') {
         return 'You';
     }
-    if (lower === 'assistant' || lower === 'natively' || lower === 'mococue ai') {
+    if (lower === 'assistant' || lower === 'mococue' || lower === 'mococue ai') {
         return 'MocoCue AI';
     }
     // Keep original if it looks like a name

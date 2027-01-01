@@ -49,7 +49,7 @@ export function looksLikeMainlandChina({ timeZone = null, languages = null, over
 }
 
 /** localStorage key that forces the links on or off ('on' | 'off'), for support and testing. */
-export const WECHAT_OVERRIDE_KEY = 'natively.wechatCheckout';
+export const WECHAT_OVERRIDE_KEY = 'mococue.wechatCheckout';
 
 /** Reads this computer's time zone and languages. Never throws. */
 export function detectWeChatBuyer() {

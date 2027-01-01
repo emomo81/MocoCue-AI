@@ -29,7 +29,7 @@ function cloudHelper(model, state = {}) {
     litellmBaseURL: 'http://localhost:4000/v1', ninerouterBaseURL: 'http://localhost:20128/v1',
     visionHealth: new Map(), modelVersionManager: { getAllVisionTiers: () => TIERS },
     codexCliConfig: { enabled: false, model: 'gpt-5.5' }, isCodexAvailable: () => false, antigravityFallbackModel: () => null,
-    hasNatively: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
+    hasMocoCue: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
     maybeProbeSelectedVision: () => {}, refreshOpenRouterVisionData: async () => {},
     ...state,
   });
@@ -59,7 +59,7 @@ describe('switching between Ollama models in the picker', () => {
     ollama = fakeOllama({ 'qwen2.5:4b': false, 'llava:7b': true, 'llama3.2-vision:11b': true });
     const h = Object.assign(helper(await ollama.start(), 'qwen2.5:4b'), {
       modelVersionManager: { getAllVisionTiers: () => TIERS }, maybeProbeSelectedVision: () => {}, isCodexAvailable: () => false,
-      antigravityFallbackModel: () => null, hasNatively: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
+      antigravityFallbackModel: () => null, hasMocoCue: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
       codexCliConfig: { model: 'x' }, ninerouterVisionModels: new Set(), deepseekPermanentlyDead: false, isProviderDisabled: () => false,
     });
     assert.match((await h.buildVisionChain(REQ))[0].name, /llava:7b/);
@@ -119,7 +119,7 @@ describe('a selected Groq vision model that Groq has retired', () => {
 
 describe('a gateway model the one-time test found text-only, with nothing else configured', () => {
   // The message said "check the proxy is reachable and the model is still
-  // configured" — wrong advice for a model Natively itself tested and found
+  // configured" — wrong advice for a model MocoCue AI itself tested and found
   // unable to read images.
   beforeEach(() => { __setVisionCapabilityStore(new VisionCapabilityStore({ filePath: null })); });
   for (const [model, provider, state] of [
@@ -150,16 +150,16 @@ describe('Ollama selected but no model named yet (startup, or nothing installed)
   // then saw "no selection" and sent the screenshot to cloud providers.
   const { buildVisionProviders } = require(dist('services/screen/VisionProviderRegistry.js'));
   const creds = {
-    getNativelyApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => 'key', getClaudeApiKey: () => undefined,
+    getMocoCueApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => 'key', getClaudeApiKey: () => undefined,
     getGroqApiKey: () => undefined, getDeepseekApiKey: () => undefined, getOpenrouterApiKey: () => undefined, getNvidiaNimApiKey: () => undefined,
     getFluxionApiKey: () => undefined, getAgentRouterApiKey: () => undefined, getLitellmBaseURL: () => undefined, getNinerouterBaseURL: () => undefined,
     getNinerouterVisionModels: () => [], getAllCredentials: () => ({}),
   };
-  afterEach(() => { delete globalThis.__nativelyGetLLMHelper; });
+  afterEach(() => { delete globalThis.__mocoCueGetLLMHelper; });
   test('the pre-pass still stays off the cloud', () => {
     const h = helper('http://127.0.0.1:1', '');                       // useOllama: true, ollamaModel: ''
     assert.throws(() => h.getDirectAssistSelection(), /No model is selected/);
-    globalThis.__nativelyGetLLMHelper = () => h;
+    globalThis.__mocoCueGetLLMHelper = () => h;
     const eligible = buildVisionProviders({ mode: 'vision_first', localOnly: false, scopeAllowsScreenshots: true, purpose: 'prepass' }, creds)
       .filter((p) => p.isConfigured && p.supportsVision).map((p) => p.id);
     assert.deepEqual(eligible, [], `the screenshot would go to: ${eligible.join(', ')}`);

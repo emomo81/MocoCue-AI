@@ -14,7 +14,7 @@
 
 - **Defect 6 is void.** The cURL lane (`activeCurlProvider`) cannot be selected in the running app: only the `switch-to-curl-provider` IPC sets it, the preload does not expose that channel, and nothing in the renderer calls it. Saved cURL providers are merged into the custom lane at startup (`ProcessingHelper.ts`) and by `switch-to-custom-provider`, so they reach the screenshot chain through the existing `custom` rung. No cURL rung is built. The 5b pre-pass `curl` rung is therefore unreachable too; it stays, annotated.
 - **A local custom endpoint is refused in keep-on-device mode.** `resolveOutboundVisionDecision` counts only Ollama as local vision, and the `local_only` branch dispatches only to `streamWithOllama`. The pre-pass (5b) already treats a local custom endpoint as local.
-- **Retries.** The engine retries a transient failure up to `maxAttempts` (3) per rung and opens the breaker only on the last attempt. Measured in 5a with Natively unreachable: 3 × 4 s connect timeouts ≈ 16 s before the fallback.
+- **Retries.** The engine retries a transient failure up to `maxAttempts` (3) per rung and opens the breaker only on the last attempt. Measured in 5a with MocoCue AI unreachable: 3 × 4 s connect timeouts ≈ 16 s before the fallback.
 - **The chain can only be empty for an untested selection** with a DeepSeek id that is not Flash by name, or an AgentRouter id the name list does not know: a keyed direct vendor always has its fixed rung, and the other gateways seat on unknown.
 
 ## Global Constraints
@@ -57,9 +57,9 @@
 
 **Rule:** after ordering, when the chain has more than one rung: a leading `<vendor>_selected` rung gets `maxAttempts: 1` (the vendor's fixed rung follows on the same key); any other rung the selection front-loaded gets `maxAttempts: 2`. A chain of one rung is left at the engine default. Fallback rungs are untouched.
 
-- [ ] **Step 1: Failing tests**: `maxAttempts` per case from `buildVisionChain` (`gpt-5.5` + vendors → 1 on `openai_selected`, undefined on `openai`; `natively` + vendors → 2; `openrouter/...` + everything → 2; `deepseek-v4-flash` with only the DeepSeek key → undefined); and one engine-level run: a leading rung that always times out is tried the capped number of times, then the next rung answers.
+- [ ] **Step 1: Failing tests**: `maxAttempts` per case from `buildVisionChain` (`gpt-5.5` + vendors → 1 on `openai_selected`, undefined on `openai`; `mococue` + vendors → 2; `openrouter/...` + everything → 2; `deepseek-v4-flash` with only the DeepSeek key → undefined); and one engine-level run: a leading rung that always times out is tried the capped number of times, then the next rung answers.
 - [ ] **Step 2: Implement**, rebuild, GREEN; the 5a order baseline passes untouched (ids only).
-- [ ] **Step 3: Live** if `api.natively.software` is still unreachable: Natively selected + Gemini key, before and after. Otherwise record that it could not be reproduced.
+- [ ] **Step 3: Live** if `api.mococue-ai.vercel.app` is still unreachable: MocoCue AI selected + Gemini key, before and after. Otherwise record that it could not be reproduced.
 - [ ] **Step 4: Commit** `perf(vision): a leading selected rung is retried once, not twice, before the fallback`.
 
 ### Task 3: Test the selected model on the spot when nothing else can read the screenshot

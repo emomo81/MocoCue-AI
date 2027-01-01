@@ -55,8 +55,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({ currentModel, onSe
                 const liveCatalogues = (await window.electronAPI?.getCloudFetchedModels?.().catch(() => null))?.models ?? null;
                 const cModels: { id: string; name: string; desc: string; provider: string }[] = [];
 
-                if (creds?.hasNativelyKey) {
-                    cModels.push({ id: 'natively', name: 'MocoCue AI API', desc: t('Managed AI • Fast execution'), provider: 'natively' });
+                if (creds?.hasMocoCueKey) {
+                    cModels.push({ id: 'mococue', name: 'MocoCue AI API', desc: t('Managed AI • Fast execution'), provider: 'mococue' });
                 }
                 for (const [prov, cfg] of Object.entries(STANDARD_CLOUD_MODELS)) {
                     if (!cfg.hasKeyCheck(creds)) continue;

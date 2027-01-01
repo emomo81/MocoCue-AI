@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 
 import { buildRequest, sniffImageType, MAX_IMAGE_BYTES } from '../notices/notice.mjs';
 
-const ENV = { NATIVELY_ADMIN_SECRET: 's3cret-value', NATIVELY_API_URL: 'https://api.example.test' };
+const ENV = { MOCOCUE_ADMIN_SECRET: 's3cret-value', MOCOCUE_API_URL: 'https://api.example.test' };
 
 function scratch() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'notices-cli-'));
@@ -35,27 +35,27 @@ describe('buildRequest: status', () => {
 });
 
 describe('buildRequest: environment', () => {
-  test('refuses when NATIVELY_ADMIN_SECRET is unset or empty', () => {
-    assert.throws(() => buildRequest('list', [], { NATIVELY_API_URL: ENV.NATIVELY_API_URL }), /NATIVELY_ADMIN_SECRET/);
-    assert.throws(() => buildRequest('list', [], { ...ENV, NATIVELY_ADMIN_SECRET: '  ' }), /NATIVELY_ADMIN_SECRET/);
+  test('refuses when MOCOCUE_ADMIN_SECRET is unset or empty', () => {
+    assert.throws(() => buildRequest('list', [], { MOCOCUE_API_URL: ENV.MOCOCUE_API_URL }), /MOCOCUE_ADMIN_SECRET/);
+    assert.throws(() => buildRequest('list', [], { ...ENV, MOCOCUE_ADMIN_SECRET: '  ' }), /MOCOCUE_ADMIN_SECRET/);
   });
 
-  test('defaults the API address to https://api.natively.software', () => {
-    const r = buildRequest('list', [], { NATIVELY_ADMIN_SECRET: 'x' });
-    assert.equal(r.url, 'https://api.natively.software/admin/notices');
+  test('defaults the API address to https://api.mococue-ai.vercel.app', () => {
+    const r = buildRequest('list', [], { MOCOCUE_ADMIN_SECRET: 'x' });
+    assert.equal(r.url, 'https://api.mococue-ai.vercel.app/admin/notices');
     assert.equal(r.method, 'GET');
     assert.equal(r.body, null);
   });
 
   test('trailing slashes on the address do not double up', () => {
-    const r = buildRequest('list', [], { ...ENV, NATIVELY_API_URL: 'https://api.example.test//' });
+    const r = buildRequest('list', [], { ...ENV, MOCOCUE_API_URL: 'https://api.example.test//' });
     assert.equal(r.url, 'https://api.example.test/admin/notices');
   });
 
   test('plain http only for this machine, so the secret never crosses a network in clear', () => {
-    assert.throws(() => buildRequest('list', [], { ...ENV, NATIVELY_API_URL: 'http://api.example.test' }), /https/);
-    assert.equal(buildRequest('list', [], { ...ENV, NATIVELY_API_URL: 'http://127.0.0.1:8080' }).url, 'http://127.0.0.1:8080/admin/notices');
-    assert.equal(buildRequest('list', [], { ...ENV, NATIVELY_API_URL: 'http://localhost:8080' }).url, 'http://localhost:8080/admin/notices');
+    assert.throws(() => buildRequest('list', [], { ...ENV, MOCOCUE_API_URL: 'http://api.example.test' }), /https/);
+    assert.equal(buildRequest('list', [], { ...ENV, MOCOCUE_API_URL: 'http://127.0.0.1:8080' }).url, 'http://127.0.0.1:8080/admin/notices');
+    assert.equal(buildRequest('list', [], { ...ENV, MOCOCUE_API_URL: 'http://localhost:8080' }).url, 'http://localhost:8080/admin/notices');
   });
 
   test('an unknown command is refused', () => {
@@ -180,7 +180,7 @@ describe('buildRequest: upload-image', () => {
 describe('the secret stays out of everything the CLI could print', () => {
   test('error messages never contain the secret', () => {
     const secret = crypto.randomBytes(12).toString('hex');
-    const env = { NATIVELY_ADMIN_SECRET: secret, NATIVELY_API_URL: 'http://evil.example.test' };
+    const env = { MOCOCUE_ADMIN_SECRET: secret, MOCOCUE_API_URL: 'http://evil.example.test' };
     try {
       buildRequest('list', [], env);
       assert.fail('should throw');

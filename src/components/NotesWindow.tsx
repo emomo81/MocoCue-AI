@@ -57,7 +57,7 @@ import { NOTEPAD_DEMO_STILL_MS, notepadDemoFrame, sameDemoContent, type NotepadD
  * the sender), the click's focus is blocked, and the hook's keys go to the
  * field clicked last. The meeting app keeps focus. With no hook (none built, a
  * CJK keyboard, no Accessibility yet on macOS) the fields are typed into by
- * focus as before. The same gates as the overlay's (NativelyInterface).
+ * focus as before. The same gates as the overlay's (MocoCueInterface).
  *
  * A light route (AuxRoot): no i18n here, like the other overlay panels.
  *
@@ -1582,7 +1582,7 @@ const NotesWindow: React.FC<{ preview?: NotesWindowPreview }> = ({ preview }) =>
                                                                 <NotepadAnswer text={turn.text} />
                                                             ) : (
                                                                 <p className="mt-3 text-[14px] leading-[1.58]">
-                                                                    <span className="natively-thinking-label np-thinking">Thinking</span>
+                                                                    <span className="mococue-thinking-label np-thinking">Thinking</span>
                                                                 </p>
                                                             )}
                                                             {turn.status === 'done' && sources.length > 0 && (

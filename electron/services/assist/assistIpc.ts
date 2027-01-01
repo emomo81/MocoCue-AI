@@ -8,7 +8,7 @@
 // The one OS call is opening a mail draft: only a `mailto:` link built by the
 // renderer's reminder drafts (src/lib/reminderDrafts.mjs), short enough for
 // the mail client on Windows (which cuts long mailto links), opened in the
-// user's mail app. Natively never sends mail itself.
+// user's mail app. MocoCue AI never sends mail itself.
 
 import { getAssistService } from './AssistService';
 

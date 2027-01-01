@@ -53,7 +53,7 @@ export interface VisibilitySource {
 }
 
 /**
- * Natively as the user sees it. In overlay mode Toggle Visibility collapses
+ * MocoCue AI as the user sees it. In overlay mode Toggle Visibility collapses
  * the overlay and hides its window 400 ms later; from the collapse it is
  * gone. Reading the window alone, a Hide tapped in those 400 ms (after
  * Cmd/Ctrl+B on the computer) toggled again and brought the overlay back.
@@ -102,7 +102,7 @@ export function createPhoneVisibilityController(opts: PhoneVisibilityControllerO
    * the capture, seconds when it fails, as long as the user takes to draw a
    * crop) and restores them. Between holdStart and holdEnd the phones hear
    * nothing, and a tap waits until the windows are back, so Show never puts
-   * Natively into the screenshot. A tap that has waited
+   * MocoCue AI into the screenshot. A tap that has waited
    * REMOTE_VISIBILITY_SETTLE_MS is dropped and answered with the state the
    * capture will restore: nothing happens seconds after the phone gave up.
    * Not for the presentation-mirror hide (#630): that one is real, the

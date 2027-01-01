@@ -17,26 +17,26 @@ const { describeLoadFailure } = await import(pathToFileURL(loaderPath).href);
 
 test('macOS: keeps dlopen reason, drops the Require stack, redacts the home directory', () => {
   const line = describeLoadFailure(
-    '/Users/jane/Applications/Natively.app/Contents/Resources/app.asar.unpacked/native-module/index.darwin-arm64.node',
-    "dlopen(/Users/jane/Applications/Natively.app/x.node, 0x0001): Symbol not found: _AudioHardwareCreateProcessTap\n" +
-      'Require stack:\n- /Users/jane/Applications/Natively.app/Contents/Resources/app.asar/dist-electron/main.js',
+    '/Users/jane/Applications/MocoCue AI.app/Contents/Resources/app.asar.unpacked/native-module/index.darwin-arm64.node',
+    "dlopen(/Users/jane/Applications/MocoCue AI.app/x.node, 0x0001): Symbol not found: _AudioHardwareCreateProcessTap\n" +
+      'Require stack:\n- /Users/jane/Applications/MocoCue AI.app/Contents/Resources/app.asar/dist-electron/main.js',
     '/Users/jane',
   );
   assert.equal(line.includes('\n'), false);
   assert.equal(line.includes('jane'), false);
-  assert.match(line, /^~\/Applications\/(?:MocoCue AI|Natively)\.app\/.*index\.darwin-arm64\.node: dlopen\(~\/Applications/);
+  assert.match(line, /^~\/Applications\/(?:MocoCue AI|MocoCue AI)\.app\/.*index\.darwin-arm64\.node: dlopen\(~\/Applications/);
   assert.match(line, /Symbol not found: _AudioHardwareCreateProcessTap$/);
 });
 
 test('Windows: keeps the module-not-found reason with a backslash home directory', () => {
   const line = describeLoadFailure(
-    'C:\\Users\\Jane Doe\\AppData\\Local\\Programs\\Natively\\resources\\app.asar.unpacked\\native-module\\index.win32-x64-msvc.node',
-    '\\\\?\\C:\\Users\\Jane Doe\\AppData\\Local\\Programs\\Natively\\x.node is not a valid Win32 application.\r\nRequire stack:\r\n- C:\\x',
+    'C:\\Users\\Jane Doe\\AppData\\Local\\Programs\\MocoCue AI\\resources\\app.asar.unpacked\\native-module\\index.win32-x64-msvc.node',
+    '\\\\?\\C:\\Users\\Jane Doe\\AppData\\Local\\Programs\\MocoCue AI\\x.node is not a valid Win32 application.\r\nRequire stack:\r\n- C:\\x',
     'C:\\Users\\Jane Doe',
   );
   assert.equal(line.includes('Jane'), false);
   assert.equal(line.includes('Require stack'), false);
-  assert.match(line, /^~\\AppData\\Local\\Programs\\(?:MocoCue AI|Natively)\\.*index\.win32-x64-msvc\.node: /);
+  assert.match(line, /^~\\AppData\\Local\\Programs\\(?:MocoCue AI|MocoCue AI)\\.*index\.win32-x64-msvc\.node: /);
   assert.match(line, /is not a valid Win32 application\.$/);
 });
 

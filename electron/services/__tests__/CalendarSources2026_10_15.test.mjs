@@ -27,7 +27,7 @@ const { AppleCalendarProvider, CALENDAR_SOURCES_FILE } = require(path.join(dist,
 const tempDirs = [];
 after(() => { for (const d of tempDirs) fs.rmSync(d, { recursive: true, force: true }); });
 const tempDir = (tag) => {
-    const d = fs.mkdtempSync(path.join(os.tmpdir(), `natively-test-${tag}-`));
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), `mococue-test-${tag}-`));
     tempDirs.push(d);
     return d;
 };

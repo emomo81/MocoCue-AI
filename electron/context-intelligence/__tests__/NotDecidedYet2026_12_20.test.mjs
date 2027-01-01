@@ -4,7 +4,7 @@
 // A question about the user's own plans gets two options when nothing states their answer. Here something does, and
 // it still came back as two options, one of them a yes the record does not give: 1 of 2 recordings, 36 of 36 replays.
 // With the record's own line under the question 33 of 36 say it is not decided and offer nothing else.
-// NATIVELY_NOT_DECIDED_YET=0 turns it off.
+// MOCOCUE_NOT_DECIDED_YET=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -50,7 +50,7 @@ describe('left alone', () => {
   test('other modes, a typed question, the switch', () => {
     for (const modeId of ['general', 'sales', 'recruiting', 'team-meet', 'call-center', 'lecture', 'seminar', undefined]) assert.equal(note(Q, { modeId }), '', String(modeId));
     assert.equal(note(Q, { heard: false }), '');
-    process.env.NATIVELY_NOT_DECIDED_YET = '0';
-    try { assert.equal(note(Q), ''); } finally { delete process.env.NATIVELY_NOT_DECIDED_YET; }
+    process.env.MOCOCUE_NOT_DECIDED_YET = '0';
+    try { assert.equal(note(Q), ''); } finally { delete process.env.MOCOCUE_NOT_DECIDED_YET; }
   });
 });

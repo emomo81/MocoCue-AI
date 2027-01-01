@@ -12,7 +12,7 @@
 //   - not a name in running text: "Ingrid from Acme wants a discount" may be another Ingrid
 //   - not a heading ("# Monday meeting, my notes (Ingrid)"): nothing went wrong with those
 //   - the notes only, never the résumé or what was said
-//   - NATIVELY_USER_NAMED_IN_NOTES=0 turns it off
+//   - MOCOCUE_USER_NAMED_IN_NOTES=0 turns it off
 // Known limit: a namesake alone after a colon ("Contact: Ingrid." for a customer called Ingrid) would also count.
 // On the opening turn the line changes what goes wrong, not only how often: without it 12 to 14 of 16 openings spoke
 // of the user by name; with it none did, and about 10 of 16 added a next step of their own ("I'll get that payment
@@ -29,19 +29,19 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'user-named-in-notes-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'user-named-in-notes-'));
 const require = createRequire(import.meta.url);
 const dist = (p) => path.join(process.cwd(), 'dist-electron/electron', p);
 const electronPath = require.resolve('electron');
 require.cache[electronPath] = {
   id: electronPath, filename: electronPath, loaded: true,
-  exports: { app: { isReady: () => true, getPath: () => process.env.NATIVELY_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
+  exports: { app: { isReady: () => true, getPath: () => process.env.MOCOCUE_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
     BrowserWindow: { getAllWindows: () => [] } },
 };
 const { userNamedInNotesNote, notesGiveTheNameAnItem } = await import(pathToFileURL(dist('context-intelligence/generation/prompt-composer.js')).href);
 
-const SWITCH = 'NATIVELY_USER_NAMED_IN_NOTES';
-afterEach(() => { delete process.env[SWITCH]; delete process.env.NATIVELY_KNOWN_USER_NAME; });
+const SWITCH = 'MOCOCUE_USER_NAMED_IN_NOTES';
+afterEach(() => { delete process.env[SWITCH]; delete process.env.MOCOCUE_KNOWN_USER_NAME; });
 
 const TRACKER = '# Customer day, tracker\n- Venue and budget: Ingrid. Deposit of 4,500 paid.\n- Catering. Owner Pavel.\n- Speakers: Dalia owns it.';
 
@@ -61,7 +61,7 @@ describe('the line', () => {
     for (const name of [undefined, '', 'ingrid@example.com', 'user 42']) assert.equal(userNamedInNotesNote(TRACKER, name), '', String(name));
   });
   test('nothing when the app is told not to use the name it has', () => {
-    process.env.NATIVELY_KNOWN_USER_NAME = '0';
+    process.env.MOCOCUE_KNOWN_USER_NAME = '0';
     assert.equal(userNamedInNotesNote(TRACKER, 'Ingrid Solberg'), '');
   });
   test('nothing for a colleague\'s name: the line is only ever about the user', () => {

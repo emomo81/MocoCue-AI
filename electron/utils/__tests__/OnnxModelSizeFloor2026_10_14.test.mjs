@@ -24,8 +24,8 @@ const gate = await import(pathToFileURL(path.resolve(__dirname, '../../../dist-e
 const { getMinFreeGBForModelSize, hasEnoughMemoryForModelSize, hasEnoughMemoryForOnnxSession, getMinFreeGBForOnnxSession, checkMemoryForModelSize, describeModelMemoryShortfall } = gate;
 
 afterEach(() => {
-  delete process.env.NATIVELY_ONNX_MIN_FREE_GB;
-  delete process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB;
+  delete process.env.MOCOCUE_ONNX_MIN_FREE_GB;
+  delete process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB;
 });
 
 test('small models need far less than the shared floor', () => {
@@ -50,7 +50,7 @@ test('an unknown size falls back to the shared floor, not to zero', () => {
 });
 
 test('RED STATE then FIX: 1.2 GB available refused every model; now it admits the small ones', () => {
-  process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '1.2';
+  process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '1.2';
   assert.equal(hasEnoughMemoryForOnnxSession(), false, 'the flat gate refuses');
   assert.equal(hasEnoughMemoryForModelSize(26), true, 'Moonshine Tiny runs');
   assert.equal(hasEnoughMemoryForModelSize(60), true, 'Moonshine Base runs');
@@ -59,15 +59,15 @@ test('RED STATE then FIX: 1.2 GB available refused every model; now it admits th
 });
 
 test('a machine that really is out of memory is still refused', () => {
-  process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '0.3';
+  process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '0.3';
   assert.equal(hasEnoughMemoryForModelSize(26), false);
 });
 
 test('the operator override still sets the ceiling, including "off"', () => {
-  process.env.NATIVELY_ONNX_MIN_FREE_GB = '0';
+  process.env.MOCOCUE_ONNX_MIN_FREE_GB = '0';
   assert.equal(getMinFreeGBForModelSize(1031), 0);
   assert.equal(getMinFreeGBForModelSize(26), 0);
-  process.env.NATIVELY_ONNX_MIN_FREE_GB = '1';
+  process.env.MOCOCUE_ONNX_MIN_FREE_GB = '1';
   assert.equal(getMinFreeGBForModelSize(26), 0.55);
   assert.equal(getMinFreeGBForModelSize(1031), 1);
 });
@@ -76,10 +76,10 @@ test('the operator override still sets the ceiling, including "off"', () => {
 // figure that looks like enough. The check hands back that reading, so the
 // message cannot drift from it when the 1s measurement cache expires.
 test('the check returns the reading it decided on and the floor it used', () => {
-  process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '0.6151';
+  process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '0.6151';
   assert.deepEqual(checkMemoryForModelSize(60), { ok: false, availableGB: 0.6151, source: 'override', floorGB: 0.62 });
   assert.equal(hasEnoughMemoryForModelSize(60), false);
-  process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '0.62';
+  process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '0.62';
   assert.equal(checkMemoryForModelSize(60).ok, true, 'exactly the floor is enough');
 });
 

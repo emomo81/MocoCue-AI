@@ -3,7 +3,7 @@
 //
 // 'delete-screenshot' only checked that the path started with the userData
 // folder, so any renderer code (or an outside page that reached the preload)
-// could delete natively.db, the credentials or the settings file. And on
+// could delete mococue.db, the credentials or the settings file. And on
 // Windows the startsWith test was case-sensitive, so a real screenshot path
 // whose drive letter or folder case differed from app.getPath('userData') was
 // refused.

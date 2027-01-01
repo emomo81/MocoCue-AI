@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-// The build `npm test` makes. NATIVELY_TEST_IPC_BUNDLE points a local run at a
+// The build `npm test` makes. MOCOCUE_TEST_IPC_BUNDLE points a local run at a
 // bundle built elsewhere, so it need not overwrite a build another run is using.
-const COMPILED = process.env.NATIVELY_TEST_IPC_BUNDLE || path.join(ROOT, 'dist-electron/electron/ipcHandlers.js');
+const COMPILED = process.env.MOCOCUE_TEST_IPC_BUNDLE || path.join(ROOT, 'dist-electron/electron/ipcHandlers.js');
 
 export const LIVE_TRIAL = () => ({
   ok: true,
@@ -27,7 +27,7 @@ export const LIVE_TRIAL = () => ({
 
 export function loadIpcHandlers(label) {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), `${label}-`));
-  process.env.NATIVELY_TEST_USERDATA = userData;
+  process.env.MOCOCUE_TEST_USERDATA = userData;
   const handlers = new Map();
   const sends = [];
   const trialStartCalls = [];
@@ -38,7 +38,7 @@ export function loadIpcHandlers(label) {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(), isReady: () => true,
     },

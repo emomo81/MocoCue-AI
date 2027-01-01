@@ -15,7 +15,7 @@
  *   - nothing the user said aloud holds the step's verb or one that says the same ("file" for "log").
  * The figures and facts of the suggestion stay, so "that one" and "the second one" still resolve. Nothing shown to the
  * user changes: this is the history inside the next prompt. Text only, the same on macOS and Windows.
- * NATIVELY_UNSAID_COMMITMENTS=0 turns it off.
+ * MOCOCUE_UNSAID_COMMITMENTS=0 turns it off.
  */
 
 const BLOCK_START_RE = /^(?:Question heard in the meeting:|Assistant:|User:|\[[^\]\n]{1,40}\]:)/;
@@ -109,7 +109,7 @@ function cutSteps(text: string, own: Set<string>): string | null {
 
 /** The conversation text with the unsaid first-person steps of answered suggestions cut. */
 export function withoutUnsaidCommitments(conversation: string | undefined): string | undefined {
-  if (!conversation || process.env.NATIVELY_UNSAID_COMMITMENTS === '0') return conversation;
+  if (!conversation || process.env.MOCOCUE_UNSAID_COMMITMENTS === '0') return conversation;
   if (!/^Assistant:/m.test(conversation) || !/^\[ME\]:/m.test(conversation)) return conversation;
   const lines = conversation.split('\n');
   const speech: Array<{ who: string; text: string }> = [];

@@ -20,7 +20,7 @@ const dist = (p) => pathToFileURL(path.join(repoRoot, 'dist-electron/electron', 
 
 // A throwaway userData so SettingsManager can run under ELECTRON_RUN_AS_NODE,
 // where the real `electron` export has no `app`.
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pr582-fixes-'));
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pr582-fixes-'));
 const origLoad = Module._load;
 Module._load = function patched(request) {
   if (request === 'electron') {

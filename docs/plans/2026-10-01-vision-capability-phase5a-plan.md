@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** In the chat screenshot path, a selected OpenAI, Claude, Gemini, Groq, Natively or Antigravity model reads its own screenshot first when Natively knows it reads images. Each vendor's fixed vision model stays as a fallback. Today whichever key sorts first (usually OpenAI) answers another vendor's screenshot.
+**Goal:** In the chat screenshot path, a selected OpenAI, Claude, Gemini, Groq, MocoCue AI or Antigravity model reads its own screenshot first when MocoCue AI knows it reads images. Each vendor's fixed vision model stays as a fallback. Today whichever key sorts first (usually OpenAI) answers another vendor's screenshot.
 
 **Architecture:** The chain's seat building and ordering move out of `streamVisionWithFallback` into `buildVisionChain`, so the order can be recorded and compared. A pure function, `orderVisionCandidates` (`electron/llm/visionOrdering.ts`), decides the order: the selection's rung leads unless its circuit breaker is open, then health-ordered cloud rungs, then local ones. Phase 5b gives the screen-reading path the same function. Direct vendors gain a rung for the selected model. The Claude adapters stop sending a thinking setting to models that reject it.
 
@@ -147,18 +147,18 @@ const TIERS = [
 // Which providers have a key. Each name maps to the state that makes its rung possible.
 const KEYS = {
   openai: { _openaiClient: {} }, claude: { _claudeClient: {} }, gemini: { _client: {} }, groq: { _groqClient: {} },
-  natively: { hasNatively: () => true }, deepseek: { _deepseekClient: {} }, openrouter: { _openrouterClient: {} },
+  mococue: { hasMocoCue: () => true }, deepseek: { _deepseekClient: {} }, openrouter: { _openrouterClient: {} },
   litellm: { _litellmClient: {} }, nvidia_nim: { _nvidiaNimClient: {} }, ninerouter: { _ninerouterClient: {} },
   fluxion: { hasFluxionCredential: () => true }, agentrouter: { hasAgentRouterCredential: () => true },
 };
 const KEY_SETS = [
   [], ['gemini'], ['openai'], ['claude'], ['deepseek'], ['openai', 'gemini'], ['claude', 'gemini'],
-  ['openai', 'claude', 'gemini', 'groq', 'natively'],
-  ['openai', 'claude', 'gemini', 'groq', 'natively', 'deepseek', 'openrouter', 'litellm', 'nvidia_nim', 'ninerouter', 'fluxion', 'agentrouter'],
+  ['openai', 'claude', 'gemini', 'groq', 'mococue'],
+  ['openai', 'claude', 'gemini', 'groq', 'mococue', 'deepseek', 'openrouter', 'litellm', 'nvidia_nim', 'ninerouter', 'fluxion', 'agentrouter'],
 ];
 const SELECTIONS = [
   'gpt-5.4', 'gpt-5.5', 'o3', 'gpt-3.5-turbo', 'claude-sonnet-4-6', 'claude-opus-5', 'gemini-3.1-flash-lite', 'gemini-3.8-flash',
-  'gemini-3.1-pro-preview', 'gemini-2.5-flash', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile', 'natively', 'deepseek-v4-flash',
+  'gemini-3.1-pro-preview', 'gemini-2.5-flash', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile', 'mococue', 'deepseek-v4-flash',
   'deepseek-v4-pro', 'openrouter/openai/gpt-4o', 'fluxion/claude-opus-5', 'agentrouter/gpt-6-astra', 'litellm/internal-model',
   'nvidia_nim/meta/llama-3.2-90b-vision-instruct', 'ninerouter/openai/gpt-5',
 ];
@@ -172,7 +172,7 @@ function helper(keys, model) {
     litellmBaseURL: 'http://localhost:4000/v1', ninerouterBaseURL: 'http://localhost:20128/v1',
     visionHealth: new Map(), modelVersionManager: { getAllVisionTiers: () => TIERS },
     codexCliConfig: { enabled: false, model: 'gpt-5.5' }, isCodexAvailable: () => false, antigravityFallbackModel: () => null,
-    hasNatively: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
+    hasMocoCue: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
   });
   for (const k of keys) Object.assign(h, KEYS[k]);
   return h;
@@ -196,7 +196,7 @@ function ownRungs(model) {
   if (/^(?:gpt-|o\d)/.test(model)) return ['openai_selected', 'openai'];
   if (model.startsWith('claude-')) return ['claude_selected', 'claude'];
   if (model.startsWith('gemini-')) return ['gemini_selected', 'gemini_flash_lite', 'gemini_flash', 'gemini_pro'];
-  if (model === 'natively') return ['natively'];
+  if (model === 'mococue') return ['mococue'];
   if (model.startsWith('qwen/') || model.startsWith('llama-')) return ['groq'];
   return [];
 }
@@ -415,7 +415,7 @@ const first = async (keys, model, state = {}) => {
   const chain = await h.buildVisionChain({ userContent: 'u', message: 'm', imagePaths: ['/tmp/x.png'], systemPrompt: 's' });
   return { ids: chain.map((p) => p.id), names: chain.map((p) => p.name), chain };
 };
-const ALL = ['openai', 'claude', 'gemini', 'groq', 'natively'];
+const ALL = ['openai', 'claude', 'gemini', 'groq', 'mococue'];
 
 test('a selected Gemini model leads even when an OpenAI key exists (defect 10)', async () => {
   assert.equal((await first(['openai', 'gemini'], 'gemini-3.8-flash')).ids[0], 'gemini_flash');
@@ -457,8 +457,8 @@ test('a model nothing is known about gets no rung of its own until its test pass
   assert.equal((await first(ALL, 'gpt-next-unknown')).ids[0], 'openai_selected');
   __setVisionCapabilityStore(new VisionCapabilityStore({ filePath: null }));
 });
-test('Natively selected leads; a Groq vision model selected leads with that model', async () => {
-  assert.equal((await first(ALL, 'natively')).ids[0], 'natively');
+test('MocoCue AI selected leads; a Groq vision model selected leads with that model', async () => {
+  assert.equal((await first(ALL, 'mococue')).ids[0], 'mococue');
   const g = await first(ALL, 'qwen/qwen3.8-27b');
   assert.equal(g.ids[0], 'groq');
   assert.match(g.names[0], /qwen3\.8-27b/);
@@ -546,7 +546,7 @@ In the `front` block, after the DeepSeek line, add:
         : g === GEMINI_FLASH_LITE_MODEL ? 'gemini_flash_lite'
         : g === (tierModel(ModelFamily.GEMINI_PRO, 1) || GEMINI_PRO_MODEL) ? 'gemini_pro' : 'gemini_flash');
       if (selectedDirect('groq')) lead('groq');
-      if (sel?.provider === 'natively') lead('natively');
+      if (sel?.provider === 'mococue') lead('mococue');
       if (sel?.provider === 'antigravity') lead('antigravity');
 ```
 
@@ -567,7 +567,7 @@ node -e "…load the test's orders() the way the test does, diff against the fix
 ```bash
 npm run typecheck:electron
 git add electron/LLMHelper.ts electron/services/__tests__/VisionChainOrder2026_10_01.test.mjs
-git commit -m "feat(vision): a selected OpenAI, Claude, Gemini, Groq, Natively or Antigravity model reads its own screenshot first
+git commit -m "feat(vision): a selected OpenAI, Claude, Gemini, Groq, MocoCue AI or Antigravity model reads its own screenshot first
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ```
@@ -596,7 +596,7 @@ Omitting the field is valid for every model, so it is sent only where it is know
 ```js
 /**
  * `thinking: { type: 'disabled' }` goes only to Claude models known to accept it
- * (2026-10-01). Natively sent it on every native Claude request. Anthropic's
+ * (2026-10-01). MocoCue AI sent it on every native Claude request. Anthropic's
  * docs: Fable 5 and Mythos 5 reject ANY thinking setting with a 400; Opus 5 and
  * Sonnet 5 accept "disabled" at high effort or below; nothing is documented for
  * the 5.5 models. Omitting the field is valid everywhere, so unknown ids omit.
@@ -604,7 +604,7 @@ Omitting the field is valid for every model, so it is sent only where it is know
  * screenshot, so a rejected parameter would fail every screenshot on it.
  *
  * NOT EXECUTED against Anthropic (no key in this environment): these pin the
- * request Natively builds.
+ * request MocoCue AI builds.
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -669,7 +669,7 @@ describe('the image adapter builds the request accordingly', () => {
  * valid for every model, while SENDING it to one that rejects it fails every
  * answer. Anthropic's docs (checked 2026-10-01): Fable 5 and Mythos 5 reject
  * any thinking setting with a 400; Opus 5 and Sonnet 5 accept "disabled" at
- * high effort or below (Natively sets no effort); the 5.5 models are not
+ * high effort or below (MocoCue AI sets no effort); the 5.5 models are not
  * documented either way, so they omit. Claude 3 and 4.0–4.6 have always taken
  * it. Unknown and future ids omit.
  */

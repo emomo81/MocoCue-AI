@@ -16,7 +16,7 @@
 // unsigned-macOS release-page path and the Windows installer path are
 // UpdateBanner's and unchanged).
 
-export const UPDATE_DISMISSAL_KEY = 'natively_update_dismissed_v1';
+export const UPDATE_DISMISSAL_KEY = 'mococue_update_dismissed_v1';
 
 /** A closed version stays closed this long. */
 export const UPDATE_DISMISS_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;

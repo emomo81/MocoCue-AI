@@ -12,7 +12,7 @@
 /** Selector id — the string an operator switches the provider off with. */
 export const OPENCODE_PROVIDER_ID = 'opencode';
 
-/** Natively's routing prefix. NEVER optional: OpenCode's ids are the vendors'
+/** MocoCue AI's routing prefix. NEVER optional: OpenCode's ids are the vendors'
  *  own (`claude-sonnet-5-5`, `gpt-6.1-sol`, `gemini-3.8-flash`), so an
  *  unprefixed id is claimed by — and billed to — the user's own vendor key. */
 export const OPENCODE_ROUTING_PREFIX = 'opencode/';
@@ -47,7 +47,7 @@ export const OPENCODE_GO_OPENAI_BASE = `${OPENCODE_INFERENCE_BASE}/go/openai/v1`
 export const OPENCODE_GO_USAGE_URL = `${OPENCODE_INFERENCE_BASE}/go/v1/usage`;
 
 /** Deliberately unroutable id for Test Connection. */
-export const OPENCODE_PROBE_MODEL = '__natively_connection_probe__';
+export const OPENCODE_PROBE_MODEL = '__mococue_connection_probe__';
 
 /** The app's shared output ceiling (MAX_OUTPUT_TOKENS in LLMHelper). Held here
  *  so these pure modules never have to import the 15k-line helper. */

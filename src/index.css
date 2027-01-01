@@ -43,7 +43,7 @@
    must render it offline. Scripts the face lacks (CJK, Arabic, Hindi…) fall
    back through --font-title. */
 @font-face {
-  font-family: 'Natively Title';
+  font-family: 'MocoCue AI Title';
   src: url('./font/Inter-4.1/web/InterVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
@@ -120,7 +120,7 @@
   /* System Fonts - SF Pro */
   --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   /* Settings card titles: Inter (bundled), then the system stack for scripts it lacks. */
-  --font-title: "Natively Title", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-title: "MocoCue AI Title", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   /* ─── PERIWINKLE PALETTE — single canonical source of truth ──────────────
      The 10-step scale, defined ONCE here at :root so it's available to any
@@ -379,7 +379,7 @@
   --btn-primary-shadow-color: color-mix(in srgb, var(--periwinkle-500) 20%, transparent);
 }
 
-/* Natively light theme, Apple-style revision.
+/* MocoCue AI light theme, Apple-style revision.
    Built on Apple's own light system values: grouped background #F2F2F7,
    apple.com surfaces #F5F5F7 / #FBFBFD, label #1D1D1F, separator hue rgb(60,60,67).
    Large areas sit on soft cool gray; cards are near white islands, never #FFFFFF.
@@ -552,7 +552,7 @@
    Black on a pale pill read thin beside the Hide label; same outline, only
    the ring, bars and diagonal are thicker. */
 [data-theme='light'] [data-interface-theme='default'] .top-pill-logo {
-  content: url('./components/ui/natively-mark-bold.svg');
+  content: url('./components/ui/mococue-mark-bold.svg');
 }
 
 /* liquid-glass and modern themes always have a dark background panel,
@@ -566,12 +566,12 @@
   filter: brightness(0) invert(1) !important;
 }
 
-/* The Natively raster mark (assets/icon-512.png), as rendered by <img> in the
+/* The MocoCue AI raster mark (assets/icon-512.png), as rendered by <img> in the
    two provider tiles that carry it: Settings > Audio's speech-provider selector
    (via <BrandMark>) and Settings > Retrieval's Embeddings + Reranker rows (via
    <AipProviderMark>). Note that AI Providers itself never renders this mark —
-   CLOUD_PROVIDERS has no `natively` entry, and the sidebar's Natively API item
-   uses the <NativelyLogoMark> SVG. The app icon is a WHITE monochrome glyph on
+   CLOUD_PROVIDERS has no `mococue` entry, and the sidebar's MocoCue API item
+   uses the <MocoCueLogoMark> SVG. The app icon is a WHITE monochrome glyph on
    transparency, drawn for the dark theme, and an <img> cannot take the tile's
    own ink the way a CSS mask can. On the pale light
    tile it was therefore an invisible ghost. Light theme flattens it to black;
@@ -579,7 +579,7 @@
 
    Deliberately NOT `.force-black-icon`: that class carries
    [data-interface-theme="liquid-glass"|"modern"] overrides that force white in
-   BOTH themes, and NativelyApiSettings/NativelyProSettings each set that
+   BOTH themes, and MocoCueApiSettings/MocoCueProSettings each set that
    attribute on a settings subtree — reusing it would reinstate the bug
    wherever a provider tile renders inside one. */
 .brand-mark-raster {
@@ -604,7 +604,7 @@
 
 /* ── Meeting Interface: Liquid Glass Theme ──────────────────────────────────
    Inspired by Apple's visionOS / macOS Sequoia liquid glass aesthetic.
-   Applied via data-interface-theme="liquid-glass" on the NativelyInterface
+   Applied via data-interface-theme="liquid-glass" on the MocoCueInterface
    outer container. Works by overriding CSS variables so all overlay-* classes
    automatically adopt the glass look without changing their definitions.
    The transparent-window Electron context means backdrop-filter shows real
@@ -1669,10 +1669,10 @@
 
 /* ── Meeting Interface: Modern Theme ────────────────────────────────────────
    Polished dark slate/graphite glass with white gloss highlights and a cobalt
-   blue primary action. Modeled after the marketing-site NativelyInterfaceCard
+   blue primary action. Modeled after the marketing-site MocoCueInterfaceCard
    (DARK_GLASS recipe). Distinct from liquid-glass: this panel is intentionally
    opaque-ish (low backdrop blur, 0.88–0.97 alpha base) rather than refractive.
-   Applied via data-interface-theme="modern" on the NativelyInterface outer
+   Applied via data-interface-theme="modern" on the MocoCueInterface outer
    container. CSS variables drive everything else; per-surface jelly recipes
    below mirror the website card's gloss-strip pattern.
    ─────────────────────────────────────────────────────────────────────── */
@@ -2688,9 +2688,9 @@ body {
    of band, and its own comment forbids any isThinking-conditional class on the
    node, since it would freeze at whatever value was present on first paint.
 
-   Mounted in three places (see NativelyInterface.tsx) — only ever one at a
+   Mounted in three places (see MocoCueInterface.tsx) — only ever one at a
    time, so all three must stay visually identical. */
-.natively-thinking-label {
+.mococue-thinking-label {
   /* Derived from the overlay text tokens, NOT from a hand-picked light/dark
      pair. liquid-glass and modern paint a DARK panel even under
      [data-theme='light'] and therefore force WHITE text in both colour themes
@@ -2699,8 +2699,8 @@ body {
      an earlier draft of this rule used dark slate on light, and the harness
      showed it washing out on light+liquid-glass and light+modern. The tokens
      already encode the right answer for all six, so defer to them. */
-  --natively-thinking-base: var(--overlay-text-muted, rgba(255, 255, 255, 0.7));
-  --natively-thinking-sweep: var(--overlay-text-strong, #ffffff);
+  --mococue-thinking-base: var(--overlay-text-muted, rgba(255, 255, 255, 0.7));
+  --mococue-thinking-sweep: var(--overlay-text-strong, #ffffff);
   display: inline-block;
   /* The highlight occupies the 40%–60% band of an image 2.5x the element's
      width, so the visible slice (1 / 2.5 = 40% of the image) contains only
@@ -2708,11 +2708,11 @@ body {
      base → base with no visible jump, and needs no alternate direction. */
   background-image: linear-gradient(
     90deg,
-    var(--natively-thinking-base) 0%,
-    var(--natively-thinking-base) 40%,
-    var(--natively-thinking-sweep) 50%,
-    var(--natively-thinking-base) 60%,
-    var(--natively-thinking-base) 100%
+    var(--mococue-thinking-base) 0%,
+    var(--mococue-thinking-base) 40%,
+    var(--mococue-thinking-sweep) 50%,
+    var(--mococue-thinking-base) 60%,
+    var(--mococue-thinking-base) 100%
   );
   background-size: 250% 100%;
   background-repeat: no-repeat;
@@ -2723,7 +2723,7 @@ body {
   /* ease-in-out reads as a deliberate pass rather than a metronome: the slow
      ends of the curve happen while the highlight is off the letters, so what
      you see is a sweep followed by a short rest. */
-  animation: natively-thinking-sweep 1.6s ease-in-out infinite;
+  animation: mococue-thinking-sweep 1.6s ease-in-out infinite;
   will-change: background-position;
 }
 
@@ -2731,7 +2731,7 @@ body {
    element, a rising background-position slides the image LEFT, so 0% → 100%
    ran the band right-to-left; 100% → 0% is the reading-direction pass.
    Shared with .settings-listening; phoneMirrorClient.ts keeps its own copy. */
-@keyframes natively-thinking-sweep {
+@keyframes mococue-thinking-sweep {
   0% { background-position: 100% 0; }
   100% { background-position: 0% 0; }
 }
@@ -2741,11 +2741,11 @@ body {
      no siblings reads as a stray artifact rather than as progress. A word does
      not have that problem — "Thinking..." says so on its own — so this branch
      drops the gradient entirely and paints flat base colour. */
-  .natively-thinking-label {
+  .mococue-thinking-label {
     animation: none;
     background-image: none;
-    color: var(--natively-thinking-base);
-    -webkit-text-fill-color: var(--natively-thinking-base);
+    color: var(--mococue-thinking-base);
+    -webkit-text-fill-color: var(--mococue-thinking-base);
   }
 }
 /* @thinking-label:end */
@@ -2753,7 +2753,7 @@ body {
 /* ─── Word-level reveal entrance (premium "typing" feel) ──────────────────
    Each newly-revealed word — the imperative reveal-tail path
    (paintRevealedNow/appendRevealTailDelta) AND the JIT-RAG plain-text bubble
-   (renderMessageText), NativelyInterface.tsx — gets wrapped in its own span
+   (renderMessageText), MocoCueInterface.tsx — gets wrapped in its own span
    with this class the FIRST time it is inserted into the DOM.
    @starting-style fires exactly once, at insertion; a later class/prop
    update on the same DOM node (e.g. React re-rendering with the same key, or
@@ -2797,7 +2797,7 @@ body {
 
 /* ─── Streaming code: per-line reveal entrance ────────────────────────────
    Applied to each completed line row inside StreamingHighlightedCode
-   (NativelyInterface.tsx) — the code-block equivalent of .reveal-word-in
+   (MocoCueInterface.tsx) — the code-block equivalent of .reveal-word-in
    above, at line granularity instead of word granularity because a
    syntax-highlighted line is the smallest unit that can be safely animated
    without fighting Prism's re-tokenization (see the block comment above
@@ -3555,7 +3555,7 @@ body {
   color: var(--hotword-color, #A9C0FB);
 }
 
-.natively-streaming-answer strong {
+.mococue-streaming-answer strong {
   color: var(--hotword-color, #A9C0FB);
   font-weight: 600;
 }
@@ -3634,7 +3634,7 @@ body {
   to   { opacity: 1; }
 }
 
-.natively-reveal-block-fade {
+.mococue-reveal-block-fade {
   animation: reveal-block-in 140ms ease forwards;
 }
 
@@ -3871,7 +3871,7 @@ a,
    Pinned in both directions by tests/css/resize-handle-cursor.check.mjs, which
    resolves the real cascade in Electron rather than grepping for `!important`
    — reading the rule is what missed this the first time. */
-/* Gated on undetectable mode (NativelyInterface mirrors it onto the root as
+/* Gated on undetectable mode (MocoCueInterface mirrors it onto the root as
    data-undetectable). Content protection keeps the window's PIXELS out of a
    capture, but the pointer is drawn by the OS and captured regardless — a
    resize cursor over apparently empty desktop is a tell. With the mode on the
@@ -4058,7 +4058,7 @@ html[data-platform="linux"] body {
   overflow: hidden;
 }
 
-/* The launcher matches the 16px macOS gives its window natively (where the
+/* The launcher matches the 16px macOS gives its window mococue (where the
    rounding comes from the OS, not from CSS — nothing to change there). Only
    the launcher: the aux windows keep 8px.
 
@@ -4092,7 +4092,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    ramp is already at 50% by 12px in, well clear of the 1.5px border and the rim
    hairline inside it. The bands are static, so this is one alpha multiply per
    raster, not per-frame work. */
-.natively-interactive-glow {
+.mococue-interactive-glow {
   border-radius: inherit;
   -webkit-mask-image:
     linear-gradient(to right,  transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%),
@@ -4109,13 +4109,13 @@ html[data-platform="linux"][data-window="launcher"] body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .group:hover > .natively-interactive-glow {
+  .group:hover > .mococue-interactive-glow {
     transition: opacity 260ms cubic-bezier(0.32, 0.72, 0, 1) !important;
   }
 }
 
 /* ───────────────────────────────────────────────────────────────────────
-   Natively Pro Purchase UI Redesign (Tactile 3D Jelly-Clay / Liquid-Glass)
+   MocoCue Pro Purchase UI Redesign (Tactile 3D Jelly-Clay / Liquid-Glass)
    ─────────────────────────────────────────────────────────────────────── */
 
 .perspective-1000 {
@@ -4154,7 +4154,7 @@ html[data-platform="linux"][data-window="launcher"] body {
 
 /* ───────────────────────────────────────────────────────────────────────
    Pro teaser plaque — the always-visible summary row that reveals the
-   Yearly/Lifetime grid (NativelyProSettings.tsx).
+   Yearly/Lifetime grid (MocoCueProSettings.tsx).
 
    Deliberately a smaller sibling of the two pricing cards, not a third
    pricing card: same violet family and the same jelly construction
@@ -4162,7 +4162,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    20px radius against their 28px, roughly a third of their height, and
    only one piece of high-contrast ink in it (the CTA pill). It must be
    impossible to mistake for a footnote and impossible to mistake for the
-   primary Natively API card directly above it.
+   primary MocoCue API card directly above it.
    ─────────────────────────────────────────────────────────────────────── */
 [data-interface-theme="liquid-glass"] .pro-teaser,
 [data-interface-theme="modern"] .pro-teaser {
@@ -5304,7 +5304,7 @@ html[data-platform="linux"][data-window="launcher"] body {
              black pill CTA                        → .plan-tier-* below
      Ref B — soft blurred colour bleeding in from the card edges — built as
              .trial-bleed-card for the active-trial box and REMOVED with it:
-             that box now wears .natively-key-card, the same plaque as the
+             that box now wears .mococue-key-card, the same plaque as the
              key card and the offer card it sits between. Ref B's haze was
              the only weather in that column and read as a foreign part.
      Ref C — saturated periwinkle fill / frosted smoky glass, strikethrough
@@ -5574,7 +5574,7 @@ html[data-platform="linux"][data-window="launcher"] body {
 }
 
 /* ─── Pro teaser plaque: light mode ────────────────────────────────────
-   Follows the convention the light Natively API card already sets: a pale
+   Follows the convention the light MocoCue API card already sets: a pale
    tinted fill with dark ink and one near-black action, rather than the
    saturated fill used in dark mode. Going saturated here would have made
    the secondary option louder than the primary product above it. */
@@ -5649,23 +5649,23 @@ html[data-platform="linux"][data-window="launcher"] body {
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   ──── Natively key card: tactile credential plaque (Plans & Billing) ──────
+   ──── MocoCue AI key card: tactile credential plaque (Plans & Billing) ──────
    ══════════════════════════════════════════════════════════════════════════
 
    THE PROBLEM THIS SOLVES: everything else on the Plans & Billing tab is
    built out of one material — layered (never flat) fills, a specular top
    hairline, generous radii, and buttons that lift on hover and compress on
-   press. The "Natively key" card was a flat neutral box holding a flat
+   press. The "MocoCue AI key" card was a flat neutral box holding a flat
    hairline input and a flat solid button, so it read as a different design
    system parked above the plan chooser.
 
-   THE HUE: periwinkle/indigo, anchored on `.natively-api-detail-card-max`
+   THE HUE: periwinkle/indigo, anchored on `.mococue-api-detail-card-max`
    (#2C4EAE → #3F68CE). Borrowing an existing tier family instead of inventing
    a new hue is what makes this card read as part of the same product surface.
 
    Max is no longer an anchor either — this button KEEPS 236° while the whole
    tier family has moved, repeatedly. The block originally cited
-   `.natively-api-detail-card-pro` (#454FB8 → #5762CE) alongside Max, but Pro
+   `.mococue-api-detail-card-pro` (#454FB8 → #5762CE) alongside Max, but Pro
    moved away — magenta, then gold, then a 196° teal ramp — precisely because
    this button's 236° made the old Pro/Max/pill cluster read as one colour.
 
@@ -5711,7 +5711,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    feeling flat and out of place next to the pricing surfaces; the tint was
    never doing that work. Shadows are black now rather than indigo, since a
    tinted shadow under an untinted card reads as a colour cast. */
-.natively-key-card {
+.mococue-key-card {
   background: linear-gradient(180deg, #313134 0%, #232326 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.10) !important;
   border-radius: 22px !important;
@@ -5729,7 +5729,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    word), which the dark card hides. Now it stays near-white top to bottom, the
    inner bottom shade is gone, and the floor is a crisp contact shadow plus a
    faint lift, so the edge reads as an edge. */
-[data-theme='light'] .natively-key-card {
+[data-theme='light'] .mococue-key-card {
   background: linear-gradient(180deg, #FFFFFF 0%, #F8F8FA 100%) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
   box-shadow:
@@ -5779,7 +5779,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    A hairline box on a flat card was the flattest thing on the flattest
    surface. Sinking it gives the plaque somewhere for the credential to go,
    and it is the same inset-shadow vocabulary as the jelly controls. */
-.natively-key-input {
+.mococue-key-input {
   background: linear-gradient(180deg, #161618 0%, #1C1C1F 100%) !important;
   border: 1px solid rgba(0, 0, 0, 0.55) !important;
   border-radius: 14px !important;
@@ -5799,14 +5799,14 @@ html[data-platform="linux"][data-window="launcher"] body {
    see where focus landed. */
 /* Focus: the edge brightens, nothing outside it (no grey halo), same as the
    "Lost your key?" pill above it. */
-.natively-key-input:focus {
+.mococue-key-input:focus {
   outline: none !important;
   border-color: rgba(255, 255, 255, 0.30) !important;
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.50) !important;
 }
 
-[data-theme='light'] .natively-key-input {
+[data-theme='light'] .mococue-key-input {
   background: linear-gradient(180deg, #EFEFF1 0%, #FDFDFD 100%) !important;
   border: 1px solid rgba(0, 0, 0, 0.12) !important;
   box-shadow:
@@ -5814,7 +5814,7 @@ html[data-platform="linux"][data-window="launcher"] body {
     inset 0 -1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 
-[data-theme='light'] .natively-key-input:focus {
+[data-theme='light'] .mococue-key-input:focus {
   border-color: rgba(0, 0, 0, 0.34) !important;
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.06) !important;
@@ -5823,8 +5823,8 @@ html[data-platform="linux"][data-window="launcher"] body {
 /* Last, and at (0,3,0): the per-theme rules above use the `border` shorthand,
    which resets border-color, so an invalid-state rule declared before them
    would lose the red edge in light theme even though it matched. */
-.natively-key-input[data-invalid='true'],
-[data-theme] .natively-key-input[data-invalid='true'] {
+.mococue-key-input[data-invalid='true'],
+[data-theme] .mococue-key-input[data-invalid='true'] {
   border-color: var(--text-danger) !important;
 }
 
@@ -5843,7 +5843,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    the tier Pro fill's own top stop) and the result was a navy slab — the
    heaviest object on a pale card, reading as a modal's confirm button rather
    than as this card's action. Light now does what the light TIER CARDS do
-   (see `[data-theme='light'] .natively-api-detail-card-pro`): a LIGHTER step
+   (see `[data-theme='light'] .mococue-api-detail-card-pro`): a LIGHTER step
    of the same hue, a tinted edge, and deep indigo ink. Per the
    light-body inversion in src/ui-components/design.md, a light body moves the
    specular onto the TOP face only, darkens the underside, and hands the
@@ -5861,7 +5861,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    `data-state` mirrors the four states the button already had (idle / ready /
    saving / done) — it is derived from the existing booleans in the JSX and
    drives nothing but paint. */
-.natively-key-cta {
+.mococue-key-cta {
   border: 1px solid transparent !important;
   border-radius: 9999px !important;
   transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -5888,7 +5888,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    dies away across the caps, which is what stops a pill reading as a capsule.
    The label band is untouched by any of it, so the measured white-on-#5C65DB
    contrast is unchanged. */
-.natively-key-cta[data-state='ready'] {
+.mococue-key-cta[data-state='ready'] {
   position: relative;
   isolation: isolate;
   background:
@@ -5904,8 +5904,8 @@ html[data-platform="linux"][data-window="launcher"] body {
 /* z-index:-1 keeps the rim above the fill but behind the button's own text,
    which is a bare child here and cannot be raised the way the component's
    content span is. */
-.natively-key-cta[data-state='ready']::before,
-.natively-key-cta[data-state='done']::before {
+.mococue-key-cta[data-state='ready']::before,
+.mococue-key-cta[data-state='done']::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -5929,8 +5929,8 @@ html[data-platform="linux"][data-window="launcher"] body {
 @media (hover: hover) and (pointer: fine) {
   /* `secondary` shares this hover paint by SELECTOR rather than by a copy of
      the declarations — see the SECONDARY block below for what it rests as. */
-  .natively-key-cta[data-state='ready']:hover,
-  .natively-key-cta[data-state='secondary']:hover {
+  .mococue-key-cta[data-state='ready']:hover,
+  .mococue-key-cta[data-state='secondary']:hover {
     background-color: #656EE4 !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 7px 20px rgba(69, 79, 184, 0.55) !important;
@@ -5940,8 +5940,8 @@ html[data-platform="linux"][data-window="launcher"] body {
 /* --lgc-z is only defined on the Pro pricing CTAs. Without the 0px fallback the
    whole transform was invalid at computed-value time here, so Activate / Start
    free trial / See your options never pressed: they just lost the hover lift. */
-.natively-key-cta[data-state='ready']:active,
-.natively-key-cta[data-state='secondary']:active {
+.mococue-key-cta[data-state='ready']:active,
+.mococue-key-cta[data-state='secondary']:active {
   transform: translateZ(var(--lgc-z, 0px)) scale(0.985) !important;
   box-shadow: 0 2px 6px rgba(69, 79, 184, 0.24) !important;
 }
@@ -5952,7 +5952,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    Against `idle` (rgba(0,0,0,0.05) with 0.45 grey ink, further down) it wins
    on colour, not darkness: a clearly periwinkle body, indigo ink, an edge that
    is the accent at 0.50, and the only coloured contact shadow on the card. */
-[data-theme='light'] .natively-key-cta[data-state='ready'] {
+[data-theme='light'] .mococue-key-cta[data-state='ready'] {
   background:
     radial-gradient(circle at 50% 0%, rgba(92, 101, 219, 0.26) 0%, transparent 68%),
     linear-gradient(180deg, #BFC5F7 0%, #9EA6EE 100%) !important;
@@ -5968,11 +5968,11 @@ html[data-platform="linux"][data-window="launcher"] body {
    dark-theme body, where they sit top AND bottom; on this lighter body the
    bottom ring reads as a washed-out lower edge. Scoped to `ready` ONLY: `done` stays the emerald slab in both
    themes and keeps the shared rim.
-   Top face only, same construction as `.natively-api-pricing-cta-neutral`'s
+   Top face only, same construction as `.mococue-api-pricing-cta-neutral`'s
    rim: on a light body there is no bounce to pick up underneath, so the
    bottom half of the vertical mask is dropped and the underside darkening in
    the rule above does that work instead. */
-[data-theme='light'] .natively-key-cta[data-state='ready']::before {
+[data-theme='light'] .mococue-key-cta[data-state='ready']::before {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.70),
     inset 0 0 0 2px rgba(255, 255, 255, 0.28);
@@ -5991,7 +5991,7 @@ html[data-platform="linux"][data-window="launcher"] body {
      to deepen one step. Restating the WHOLE `background`, not a `background-color`: this
      body is a fully opaque gradient stack, so a base-colour swap would paint
      under it and show nothing. */
-  [data-theme='light'] .natively-key-cta[data-state='ready']:hover {
+  [data-theme='light'] .mococue-key-cta[data-state='ready']:hover {
     background:
       radial-gradient(circle at 50% 0%, rgba(92, 101, 219, 0.30) 0%, transparent 70%),
       linear-gradient(180deg, #B3BAF5 0%, #9099EA 100%) !important;
@@ -6002,7 +6002,7 @@ html[data-platform="linux"][data-window="launcher"] body {
       0 8px 20px rgba(69, 79, 184, 0.34) !important;
   }
 
-  [data-theme='light'] .natively-key-cta[data-state='secondary']:hover {
+  [data-theme='light'] .mococue-key-cta[data-state='secondary']:hover {
     background-color: #3E47AC !important;
     box-shadow: 0 7px 20px rgba(69, 79, 184, 0.42) !important;
   }
@@ -6010,7 +6010,7 @@ html[data-platform="linux"][data-window="launcher"] body {
 
 /* The active press shares the dark rule's scale, but not its glow — a
    coloured drop shadow that deep under a pale body reads as a smudge. */
-[data-theme='light'] .natively-key-cta[data-state='ready']:active {
+[data-theme='light'] .mococue-key-cta[data-state='ready']:active {
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
     inset 0 -1px 3px rgba(69, 79, 184, 0.14),
@@ -6026,15 +6026,15 @@ html[data-platform="linux"][data-window="launcher"] body {
    the accent was always faintly present and therefore signalled nothing. With
    this neutral, colour arrives exactly when `ready` does — when there is
    actually something to press. */
-.natively-key-cta[data-state='idle'],
-.natively-key-cta[data-state='saving'] {
+.mococue-key-cta[data-state='idle'],
+.mococue-key-cta[data-state='saving'] {
   background: rgba(255, 255, 255, 0.07) !important;
   border-color: rgba(255, 255, 255, 0.13) !important;
   color: rgba(255, 255, 255, 0.50) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
 
-.natively-key-cta[data-state='saving'] {
+.mococue-key-cta[data-state='saving'] {
   color: rgba(255, 255, 255, 0.78) !important;
 }
 
@@ -6049,14 +6049,14 @@ html[data-platform="linux"][data-window="launcher"] body {
    The colour and edge live here because those hover rules only carry
    background, transform and box-shadow — `ready` gets its white ink from its
    own rest rule, which `secondary` deliberately does not share. */
-.natively-key-cta[data-state='secondary'] {
+.mococue-key-cta[data-state='secondary'] {
   background: rgba(255, 255, 255, 0.07) !important;
   border-color: rgba(255, 255, 255, 0.13) !important;
   color: rgba(255, 255, 255, 0.86) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
 
-[data-theme='light'] .natively-key-cta[data-state='secondary'] {
+[data-theme='light'] .mococue-key-cta[data-state='secondary'] {
   background: rgba(0, 0, 0, 0.05) !important;
   border-color: rgba(0, 0, 0, 0.14) !important;
   color: rgba(0, 0, 0, 0.78) !important;
@@ -6064,11 +6064,11 @@ html[data-platform="linux"][data-window="launcher"] body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .natively-key-cta[data-state='secondary']:hover {
+  .mococue-key-cta[data-state='secondary']:hover {
     color: #FFFFFF !important;
     border-color: rgba(255, 255, 255, 0.22) !important;
   }
-  [data-theme='light'] .natively-key-cta[data-state='secondary']:hover {
+  [data-theme='light'] .mococue-key-cta[data-state='secondary']:hover {
     border-color: rgba(255, 255, 255, 0.26) !important;
   }
 }
@@ -6082,7 +6082,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    this measures 5.48:1. Dark enough to hold white ink under both themes, so it
    needs no light-theme counterpart — the override that used to sit further
    down was deleted with this change. */
-.natively-key-cta[data-state='done'] {
+.mococue-key-cta[data-state='done'] {
   position: relative;
   isolation: isolate;
   background:
@@ -6095,15 +6095,15 @@ html[data-platform="linux"][data-window="launcher"] body {
   box-shadow: 0 4px 14px rgba(4, 120, 87, 0.40) !important;
 }
 
-[data-theme='light'] .natively-key-cta[data-state='idle'],
-[data-theme='light'] .natively-key-cta[data-state='saving'] {
+[data-theme='light'] .mococue-key-cta[data-state='idle'],
+[data-theme='light'] .mococue-key-cta[data-state='saving'] {
   background: rgba(0, 0, 0, 0.05) !important;
   border-color: rgba(0, 0, 0, 0.14) !important;
   color: rgba(0, 0, 0, 0.45) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
 }
 
-[data-theme='light'] .natively-key-cta[data-state='saving'] {
+[data-theme='light'] .mococue-key-cta[data-state='saving'] {
   color: rgba(0, 0, 0, 0.68) !important;
 }
 
@@ -6118,18 +6118,18 @@ html[data-platform="linux"][data-window="launcher"] body {
      sent         a quiet glass chip: .lg-chip's edge in the Activate
                   periwinkle on a faint fill
      open         the capsule as a recessed WELL, the key field's own
-                  recipe (.natively-key-input), holding the address and a
-                  round .natively-key-cta send button
+                  recipe (.mococue-key-input), holding the address and a
+                  round .mococue-key-cta send button
    A label is a chip and a field is a well, here and everywhere on this tab.
    The capsule's resize is framer `layout`; nothing here transitions size. */
-.natively-key-resend {
+.mococue-key-resend {
   --lg-chip-tint: #5C65DB;
   background: rgba(255, 255, 255, 0.035);
   transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-[data-theme='light'] .natively-key-resend { background: rgba(0, 0, 0, 0.028); }
+[data-theme='light'] .mococue-key-resend { background: rgba(0, 0, 0, 0.028); }
 
-.natively-key-resend[data-state='open'] {
+.mococue-key-resend[data-state='open'] {
   width: 100%;
   background: linear-gradient(180deg, #161618 0%, #1C1C1F 100%);
   box-shadow:
@@ -6138,26 +6138,26 @@ html[data-platform="linux"][data-window="launcher"] body {
     inset 0 -1px 0 rgba(255, 255, 255, 0.05);
 }
 /* Focus: the edge brightens, nothing outside it (no grey halo). */
-.natively-key-resend[data-state='open']:focus-within {
+.mococue-key-resend[data-state='open']:focus-within {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.30),
     inset 0 2px 5px rgba(0, 0, 0, 0.50);
 }
-[data-theme='light'] .natively-key-resend[data-state='open'] {
+[data-theme='light'] .mococue-key-resend[data-state='open'] {
   background: linear-gradient(180deg, #EFEFF1 0%, #FDFDFD 100%);
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.12),
     inset 0 2px 4px rgba(0, 0, 0, 0.06),
     inset 0 -1px 0 rgba(255, 255, 255, 0.9);
 }
-[data-theme='light'] .natively-key-resend[data-state='open']:focus-within {
+[data-theme='light'] .mococue-key-resend[data-state='open']:focus-within {
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.34),
     inset 0 2px 4px rgba(0, 0, 0, 0.06);
 }
 
 /* sent: one line of 11px copy, 6px × 14px inside the capsule. */
-.natively-key-resend-line {
+.mococue-key-resend-line {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -6169,14 +6169,14 @@ html[data-platform="linux"][data-window="launcher"] body {
   text-align: left;
   text-wrap: balance;
 }
-.natively-key-resend-icon { flex-shrink: 0; color: var(--text-tertiary); opacity: 0.85; }
+.mococue-key-resend-icon { flex-shrink: 0; color: var(--text-tertiary); opacity: 0.85; }
 
 /* The trigger: grey 12px text at the right of the card's heading row, the
    heading's own size, one step quieter. No underline: it sits in a heading
    row, not in a sentence. Brightens on hover; holds the secondary ink while the
    pill is open, as a pressed state. A 4px × 2px pad (cancelled by margin)
    gives the click and the focus ring some room. */
-.natively-key-resend-link {
+.mococue-key-resend-link {
   flex-shrink: 0;
   white-space: nowrap;
   padding: 2px 4px;
@@ -6188,20 +6188,20 @@ html[data-platform="linux"][data-window="launcher"] body {
   cursor: pointer;
   transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.natively-key-resend-link[aria-expanded='true'] { color: var(--text-secondary); }
+.mococue-key-resend-link[aria-expanded='true'] { color: var(--text-secondary); }
 @media (hover: hover) and (pointer: fine) {
-  .natively-key-resend-link:hover { color: var(--text-primary); }
+  .mococue-key-resend-link:hover { color: var(--text-primary); }
 }
-.natively-key-resend-link:focus-visible {
+.mococue-key-resend-link:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px rgba(163, 170, 245, 0.45);
 }
 @media (prefers-reduced-motion: reduce) {
-  .natively-key-resend-link { transition: none; }
+  .mococue-key-resend-link { transition: none; }
 }
 
 /* Sent: a small emerald disc, the Activate button's `done` green. */
-.natively-key-resend-check {
+.mococue-key-resend-check {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
@@ -6213,14 +6213,14 @@ html[data-platform="linux"][data-window="launcher"] body {
 }
 
 /* open: [mail] [address ............] [×] (→) */
-.natively-key-resend-form {
+.mococue-key-resend-form {
   display: flex;
   align-items: center;
   gap: 6px;
   height: 36px;
   padding: 0 5px 0 12px;
 }
-.natively-key-resend-input {
+.mococue-key-resend-input {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -6230,9 +6230,9 @@ html[data-platform="linux"][data-window="launcher"] body {
   font-size: 12px;
   color: var(--text-primary);
 }
-.natively-key-resend-input::placeholder { color: var(--text-tertiary); }
+.mococue-key-resend-input::placeholder { color: var(--text-tertiary); }
 
-.natively-key-resend-dismiss {
+.mococue-key-resend-dismiss {
   display: grid;
   place-items: center;
   width: 22px;
@@ -6243,14 +6243,14 @@ html[data-platform="linux"][data-window="launcher"] body {
   transition: color 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 @media (hover: hover) and (pointer: fine) {
-  .natively-key-resend-dismiss:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
-  [data-theme='light'] .natively-key-resend-dismiss:hover { background: rgba(0, 0, 0, 0.05); }
+  .mococue-key-resend-dismiss:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.06); }
+  [data-theme='light'] .mococue-key-resend-dismiss:hover { background: rgba(0, 0, 0, 0.05); }
 }
-.natively-key-resend-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); }
+.mococue-key-resend-dismiss:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); }
 
-/* The send button is .natively-key-cta (idle / ready / saving), sized to sit
+/* The send button is .mococue-key-cta (idle / ready / saving), sized to sit
    inside the well with 4px of well showing round it. */
-.natively-key-resend-send {
+.mococue-key-resend-send {
   display: grid !important;
   place-items: center;
   width: 26px;
@@ -6260,7 +6260,7 @@ html[data-platform="linux"][data-window="launcher"] body {
 }
 
 @media (prefers-contrast: more) {
-  .natively-key-resend { box-shadow: inset 0 0 0 1px currentColor; }
+  .mococue-key-resend { box-shadow: inset 0 0 0 1px currentColor; }
 }
 
 /* ── 4. Supporting copy ───────────────────────────────────────────────────
@@ -6273,11 +6273,11 @@ html[data-platform="linux"][data-window="launcher"] body {
    Dark keeps an explicit alpha rather than the token: white at 0.74 over the
    #313134 top stop resolves to ~#CACACA for 8.9:1, comfortably clear, and an
    alpha ink stays correct across the gradient in a way a fixed hex would not. */
-.natively-key-sub {
+.mococue-key-sub {
   color: rgba(255, 255, 255, 0.74) !important;
 }
 
-[data-theme='light'] .natively-key-sub {
+[data-theme='light'] .mococue-key-sub {
   color: var(--text-secondary) !important;
 }
 
@@ -6289,7 +6289,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    inset crown, coloured drop shadow, lift on hover, compress on press).
 
    Emerald rather than the Pro tier's periwinkle for one reason: this card sits
-   directly under the Natively key plaque, whose Activate button is periwinkle
+   directly under the MocoCue AI key plaque, whose Activate button is periwinkle
    jelly. Two saturated periwinkle objects stacked would read as one region.
    Emerald also happens to be what a confirmation wants.
 
@@ -6349,7 +6349,7 @@ html[data-platform="linux"][data-window="launcher"] body {
   z-index: 3 !important;
 }
 
-/* Jelly clay, same construction as .natively-key-cta[data-state='ready'] but
+/* Jelly clay, same construction as .mococue-key-cta[data-state='ready'] but
    in near-black: on a saturated slab the pricing cards make their CTA the one
    near-neutral object, and a green button on a green card would have no edge.
    Rest is neutral for the reason it always was — a destructive control should
@@ -6464,15 +6464,15 @@ html[data-platform="linux"][data-window="launcher"] body {
     animation-duration: 1100ms !important;
   }
 
-  .natively-key-input,
-  .natively-key-cta {
+  .mococue-key-input,
+  .mococue-key-cta {
     transition: none !important;
   }
 
-  .natively-key-cta[data-state='ready']:hover,
-  .natively-key-cta[data-state='ready']:active,
-  .natively-key-cta[data-state='secondary']:hover,
-  .natively-key-cta[data-state='secondary']:active {
+  .mococue-key-cta[data-state='ready']:hover,
+  .mococue-key-cta[data-state='ready']:active,
+  .mococue-key-cta[data-state='secondary']:hover,
+  .mococue-key-cta[data-state='secondary']:active {
     transform: none !important;
   }
 }
@@ -6497,7 +6497,7 @@ html[data-platform="linux"][data-window="launcher"] body {
       editing a skill or refreshing a list cannot replay it. Variants would
       have needed an explicit guard for the same result.
    2. It composes with the sections that already animate. Several of these
-      files (HelpSettings, IntelligenceSettings, NativelyApi/Pro) own rich
+      files (HelpSettings, IntelligenceSettings, MocoCueApi/Pro) own rich
       interaction motion; the attribute is only ever placed on containers
       whose direct children are plain elements, so the two never meet.
    3. It runs off the main thread and costs nothing on a panel that can
@@ -6606,7 +6606,7 @@ html[data-platform="linux"][data-window="launcher"] body {
 /* Settings — a control that is LISTENING for input: the shortcut recorder's
    "Press keys…". It was a static label, so an armed recorder read like a
    frozen one. It borrows the overlay Thinking label's sweep (the
-   natively-thinking-sweep keyframes): the transitions.dev "shimmer text"
+   mococue-thinking-sweep keyframes): the transitions.dev "shimmer text"
    move, without a second shimmer.
    The label RESTS at full accent, exactly as the static one did, and the sweep
    moves TOWARD the text colour, so it only ever gains contrast. Dimming the
@@ -6630,7 +6630,7 @@ html[data-platform="linux"][data-window="launcher"] body {
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  animation: natively-thinking-sweep 1.6s ease-in-out infinite;
+  animation: mococue-thinking-sweep 1.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .settings-listening {
@@ -8359,7 +8359,7 @@ html[data-platform="linux"][data-window="launcher"] body {
 
      the track is a RECESS — light from above means the upper inner wall is in
      shadow and the lower lip catches it. That is the groove
-     `.natively-api-selector-bar` already uses (inset 0 1px 2px rgba(0,0,0,.4)),
+     `.mococue-api-selector-bar` already uses (inset 0 1px 2px rgba(0,0,0,.4)),
      so the meter and the plan switcher read as the same material.
 
      the fill is a LIT BODY — flat colour, specular on the top face only, and a
@@ -8385,7 +8385,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    its own right, so the clip was never what rounded its leading edge.
    ═════════════════════════════════════════════════════════════════════════ */
 
-.natively-meter-track {
+.mococue-meter-track {
   position: relative;
   width: 100%;
   border-radius: 999px;
@@ -8401,7 +8401,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    dies by the middle, a crisp top rim, and a faint underside. At 6px (4px for
    the Knowledge sub-rows) the sheen reads as glass; at the old 3px it could
    only be a line. */
-.natively-meter-fill {
+.mococue-meter-fill {
   height: 100%;
   border-radius: 999px;
   background:
@@ -8452,22 +8452,22 @@ html[data-platform="linux"][data-window="launcher"] body {
    (--toggle-on, #6688F5, the same in both themes), so a meter reads as the
    same control family as every switch in Settings. It still leaves amber the
    loudest thing on the bar: relative luminance 0.27 against amber's 0.44. */
-.natively-meter-fill { --meter-hue: var(--toggle-on); }
-.natively-meter-fill--high { --meter-hue: #f59e0b; }
-.natively-meter-fill--over { --meter-hue: #ef4444; }
+.mococue-meter-fill { --meter-hue: var(--toggle-on); }
+.mococue-meter-fill--high { --meter-hue: #f59e0b; }
+.mococue-meter-fill--over { --meter-hue: #ef4444; }
 
 /* Light: the recess inverts — the shadow stays on the upper wall, but the lip
    that catches the light is white rather than a dim grey, and the bloom goes
    because a coloured glow on a white page reads as a blur rather than as
    light. The fill gains the underside it lacks in dark, where the page is
    darker than the bar and there is nothing to darken against. */
-[data-theme='light'] .natively-meter-track {
+[data-theme='light'] .mococue-meter-track {
   background: rgba(16, 22, 43, 0.10);
   box-shadow:
     inset 0 1px 1.5px rgba(16, 22, 43, 0.18),
     inset 0 -1px 0 rgba(255, 255, 255, 0.65);
 }
-[data-theme='light'] .natively-meter-fill {
+[data-theme='light'] .mococue-meter-fill {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 -1px 0 rgba(16, 22, 43, 0.14);
@@ -8478,7 +8478,7 @@ html[data-platform="linux"][data-window="launcher"] body {
    looks dead even though keystrokes ARE being delivered through
    StealthKeyboardManager. That ambiguity is the "it didn't take charge"
    confusion. This mirrors the input's text invisibly (to occupy the same
-   width) and draws a blinking pipe right after it, so "Natively has your
+   width) and draws a blinking pipe right after it, so "MocoCue AI has your
    keystrokes" is visible. macOS takes real DOM focus and gets the native
    caret, so this only renders while stealthTapActive. */
 .nat-caret-mirror {
@@ -8872,7 +8872,7 @@ html[data-tooltips='off'] .t-tt {
 }
 
 /* A label drawn by CSS for a layout-only copy: sized like the text it names,
-   but not in the DOM's text (NativelyInterface `ghost`). */
+   but not in the DOM's text (MocoCueInterface `ghost`). */
 .ov-ghost-label::before {
   content: attr(data-label);
 }
@@ -9008,7 +9008,7 @@ html[data-tooltips='off'] .t-tt {
 @keyframes notes-hook-caret { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .notes-editor .notes-hook-caret { animation: none; } }
 
-/* ── The notepad in Natively's colours (2026-10-30) ─────────────────────────
+/* ── The notepad in MocoCue AI's colours (2026-10-30) ─────────────────────────
    Was Granola's cream and olive (2026-10-20). Layout and sizes are unchanged;
    only the tokens moved, so every part of the notepad follows from here.
    Both modes are NEUTRAL: the owner rejected lavender-tinted surfaces in dark,
@@ -9197,8 +9197,8 @@ html[data-tooltips='off'] .t-tt {
 .np-md .np-md-table { border-collapse: collapse; }
 .np-md .np-md-table th, .np-md .np-md-table td { padding: 4px 10px 4px 0; text-align: left; border-bottom: 0.5px solid var(--np-hairline); vertical-align: top; }
 .np-md .np-md-table th { font-weight: 600; color: var(--np-ink-strong); }
-/* Ask's "Thinking": the overlay's sweep (.natively-thinking-label), in notepad ink. No dots. */
-.natively-thinking-label.np-thinking { --natively-thinking-base: var(--np-ink-tertiary); --natively-thinking-sweep: var(--np-ink); }
+/* Ask's "Thinking": the overlay's sweep (.mococue-thinking-label), in notepad ink. No dots. */
+.mococue-thinking-label.np-thinking { --mococue-thinking-base: var(--np-ink-tertiary); --mococue-thinking-sweep: var(--np-ink); }
 /* A new question or answer arrives from 10px below. */
 .np-arrive { animation: np-arrive 200ms ease-out; }
 @keyframes np-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

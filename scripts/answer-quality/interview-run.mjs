@@ -28,7 +28,7 @@
 // record of how the with/without-intent comparison was produced.
 import { existsSync as __exists } from 'node:fs';
 if (!__exists(new URL('../../dist-electron/electron/llm/IntentClassifier.js', import.meta.url))) {
-  console.error('historical harness: electron/llm/IntentClassifier.ts was removed on 2026-09-05; see docs/natively-router-final-answer-2026-09-05.md');
+  console.error('historical harness: electron/llm/IntentClassifier.ts was removed on 2026-09-05; see docs/mococue-router-final-answer-2026-09-05.md');
   process.exit(2);
 }
 import fs from 'node:fs';
@@ -37,9 +37,9 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../..');
-const API = process.env.NATIVELY_API_URL || 'http://127.0.0.1:8788';
+const API = process.env.MOCOCUE_API_URL || 'http://127.0.0.1:8788';
 const KEY = fs.readFileSync(path.join(repoRoot, '.env'), 'utf8')
-  .split('\n').find((l) => l.startsWith('NATIVELY_API_KEY=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g, '');
+  .split('\n').find((l) => l.startsWith('MOCOCUE_API_KEY=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g, '');
 
 // The REAL classifier, out of the compiled bundle. Not a reimplementation.
 process.resourcesPath ||= path.join(repoRoot, 'resources');
@@ -60,7 +60,7 @@ The interviewer just asked: "${question}"${shapeLine}
 Give the candidate what to say.`;
   const r = await fetch(`${API}/v1/chat`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-natively-key': KEY },
+    headers: { 'Content-Type': 'application/json', 'x-mococue-key': KEY },
     body: JSON.stringify({ messages: [{ role: 'user', content }] }),
   });
   if (!r.ok) throw new Error(`${r.status}`);
@@ -105,7 +105,7 @@ ${Y.slice(0, 2200)}
 Which helps the candidate more in that live moment? Consider correctness and whether it can be used while talking. Reply with exactly: 1, 2, or TIE.`;
   try {
     const res = await fetch(`${API}/v1/chat`, { method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-natively-key': KEY },
+      headers: { 'Content-Type': 'application/json', 'x-mococue-key': KEY },
       body: JSON.stringify({ messages: [{ role: 'user', content: prompt }] }) });
     const v = ((await res.json()).content ?? '').trim().toUpperCase();
     const win = v.startsWith('1') ? (flip ? 'without' : 'with') : v.startsWith('2') ? (flip ? 'with' : 'without') : 'tie';

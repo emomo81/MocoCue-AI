@@ -53,7 +53,7 @@ const GATEWAYS_NOW_DISPATCHABLE = [
 
 // Still no branch, and the picker must not offer these.
 const NOT_DISPATCHABLE = [
-  'natively',
+  'mococue',
   'ollama-llama3',
   'some-retired-model',
 ];

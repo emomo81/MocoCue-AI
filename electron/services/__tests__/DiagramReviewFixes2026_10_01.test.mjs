@@ -12,8 +12,8 @@ import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Module, { createRequire } from 'node:module';
 
-process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
+process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../../..');
@@ -23,7 +23,7 @@ const cjs = createRequire(path.join(root, 'package.json'));
 const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'diagram-review-test-'));
 const electronStub = new Module('electron');
 electronStub.exports = {
-  app: { isReady: () => true, getPath: (n) => (n === 'userData' ? tmpUserData : os.tmpdir()), getAppPath: () => root, getName: () => 'natively-test', getVersion: () => '0.0.0-test', isPackaged: false, on: () => {} },
+  app: { isReady: () => true, getPath: (n) => (n === 'userData' ? tmpUserData : os.tmpdir()), getAppPath: () => root, getName: () => 'mococue-test', getVersion: () => '0.0.0-test', isPackaged: false, on: () => {} },
   shell: { openPath: async () => '' },
   safeStorage: { isEncryptionAvailable: () => false },
   ipcMain: { on: () => {}, handle: () => {}, removeAllListeners: () => {} },
@@ -377,7 +377,7 @@ describe('Direct Assist', () => {
     // whose prompt is full has about 2,900 left after Direct Assist's own.
     const chartHistory = [
       { role: 'user', content: 'Plot orders by quarter: 10, 20, 30, 40.' },
-      { role: 'assistant', content: 'Here it is.\n\n```natively-chart\n{"v":1,"type":"bar","title":"Orders by quarter","x":{"label":"Quarter","values":["Q1","Q2","Q3","Q4"]},"y":{"label":"Orders"},"series":[{"name":"Orders","values":[10,20,30,40],"status":"illustrative"}]}\n```' },
+      { role: 'assistant', content: 'Here it is.\n\n```mococue-chart\n{"v":1,"type":"bar","title":"Orders by quarter","x":{"label":"Quarter","values":["Q1","Q2","Q3","Q4"]},"y":{"label":"Orders"},"series":[{"name":"Orders","values":[10,20,30,40],"status":"illustrative"}]}\n```' },
     ];
     const chartEdit = { source: 'typed', currentRequest: 'Change the chart to a line chart.', history: chartHistory };
 
@@ -644,7 +644,7 @@ describe('the phone: a finished answer whose block never closed', async () => {
       assert.doesNotMatch(done, /Generating diagram/);
       const streaming = renderPhoneAnswer(cut, { streaming: true }).html;
       assert.match(streaming, /Generating diagram/);
-      const chart = renderPhoneAnswer('x\n\n```natively-chart\n{"v":1,"type":"bar"').html;
+      const chart = renderPhoneAnswer('x\n\n```mococue-chart\n{"v":1,"type":"bar"').html;
       assert.match(chart, /The chart was cut off before it finished\./);
     } finally {
       setPhoneDiagramProvider(null);
@@ -672,7 +672,7 @@ describe('repair prompts keep the contract inside a v2 base', () => {
 // in a meeting with indexed chunks the meeting search answered a drawing
 // request in prose, from a prompt with no contract at all.
 describe("the overlay's spoken question is a turn of the session", () => {
-  const ui = fs.readFileSync(path.join(root, 'src/components/NativelyInterface.tsx'), 'utf8');
+  const ui = fs.readFileSync(path.join(root, 'src/components/MocoCueInterface.tsx'), 'utf8');
   const ipc = fs.readFileSync(path.join(root, 'electron/ipcHandlers.ts'), 'utf8');
   const llm = fs.readFileSync(path.join(root, 'electron/LLMHelper.ts'), 'utf8');
 
@@ -908,7 +908,7 @@ describe('a spoken request for a drawing of the conversation is handed the conve
 // from a model on this device too, which the transport would have sent them.
 describe('a model on this device is sent the design and what was said', async () => {
   const scope = await import(dist('context-intelligence/policies/provider-scope-policy.js'));
-  const DENY = 'NATIVELY_DENY_PROVIDER_SCOPES';
+  const DENY = 'MOCOCUE_DENY_PROVIDER_SCOPES';
   const SAID = '[ME]: the gateway sits in front of two services\n[THEM]: and both write to one orders database';
   const design = { artifactId: 'a.v1', artifact: 'mermaid', view: 'architecture', version: 1, foreground: true, source: ARCH_SOURCE, question: 'Design a notification service' };
   const drawTurn = () => dps.resolveDiagramTurn({ question: 'Draw what we discussed', speculative: false, featureEnabled: true });

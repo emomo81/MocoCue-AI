@@ -11,15 +11,15 @@ import { createActiveDesignState, latestDiagramInAnswer, activeDesignFromHistory
 
 const fence = (tag, body) => '```' + tag + '\n' + body + '\n```';
 const chartJson = (ratePercent, title = 'Monthly revenue') => JSON.stringify({ v: 1, type: 'line', title, y: { label: 'Revenue', unit: 'USD' }, compute: { kind: 'compound_growth', baseline: 10000, ratePercent, period: 'month', periods: 3 } });
-const CHART = fence('natively-chart', chartJson(5));
-const CHEN = fence('natively-diagram', JSON.stringify({ kind: 'chen-er', entities: ['Customer', 'Order'], relationships: [{ name: 'places', participants: [{ entity: 'Customer', cardinality: '1' }, { entity: 'Order', cardinality: 'N' }] }] }));
+const CHART = fence('mococue-chart', chartJson(5));
+const CHEN = fence('mococue-diagram', JSON.stringify({ kind: 'chen-er', entities: ['Customer', 'Order'], relationships: [{ name: 'places', participants: [{ entity: 'Customer', cardinality: '1' }, { entity: 'Order', cardinality: 'N' }] }] }));
 const MERMAID = fence('mermaid', 'flowchart LR\n    a["API"] --> b["Queue"]');
 const ANSWER = `A scenario at 5%.\n\n${CHART}\n\nIt rests on one assumption.`;
 
 describe('the fence scanner', () => {
   test('three tags are visual artifacts; everything else is code', () => {
-    assert.deepEqual(VISUAL_FENCE_LANGS, { mermaid: 'mermaid', 'natively-chart': 'chart', 'natively-diagram': 'notation' });
-    assert.deepEqual(VISUAL_FENCE_TAG, { mermaid: 'mermaid', chart: 'natively-chart', notation: 'natively-diagram' });
+    assert.deepEqual(VISUAL_FENCE_LANGS, { mermaid: 'mermaid', 'mococue-chart': 'chart', 'mococue-diagram': 'notation' });
+    assert.deepEqual(VISUAL_FENCE_TAG, { mermaid: 'mermaid', chart: 'mococue-chart', notation: 'mococue-diagram' });
     const kinds = (text) => parseFencedBlocks(text).blocks.filter((b) => b.kind !== 'prose').map((b) => b.kind);
     assert.deepEqual(kinds(`${CHART}\n\n${CHEN}\n\n${MERMAID}\n\n${fence('json', '{"a":1}')}\n\n${fence('', 'x')}`), ['chart', 'notation', 'mermaid', 'code', 'code']);
   });
@@ -28,7 +28,7 @@ describe('the fence scanner', () => {
     const blocks = parseFencedBlocks(fence('json', chartJson(5))).blocks;
     assert.equal(blocks[0].kind, 'code');
     assert.equal(hasVisualFence(fence('json', chartJson(5))), false);
-    assert.equal(parseFencedBlocks(fence('natively-charts', '{}')).blocks[0].kind, 'code', 'a near-miss tag is not a chart');
+    assert.equal(parseFencedBlocks(fence('mococue-charts', '{}')).blocks[0].kind, 'code', 'a near-miss tag is not a chart');
   });
 
   test('visual blocks share one ordinal; ordinary code has none', () => {
@@ -43,8 +43,8 @@ describe('the fence scanner', () => {
     assert.equal(extractVisualBlocks(ANSWER).length, 1);
     assert.equal(extractMermaidBlocks(ANSWER).length, 0);
     assert.equal(mentionsVisualTag('no fences here'), false);
-    assert.equal(mentionsVisualTag('talks about natively-chart in prose'), true);
-    assert.equal(hasVisualFence('talks about natively-chart in prose'), false);
+    assert.equal(mentionsVisualTag('talks about mococue-chart in prose'), true);
+    assert.equal(hasVisualFence('talks about mococue-chart in prose'), false);
   });
 
   test('a chart split at every possible chunk boundary is one closed block with the same bytes', () => {
@@ -59,7 +59,7 @@ describe('the fence scanner', () => {
   });
 
   test('a chart is never treated as complete before its closing fence has arrived', () => {
-    const open = ANSWER.indexOf('```natively-chart');
+    const open = ANSWER.indexOf('```mococue-chart');
     const close = ANSWER.indexOf('```', open + 5);
     for (let cut = open + 20; cut <= close + 2; cut += 1) {
       const block = parseFencedBlocks(ANSWER.slice(0, cut), { final: false }).blocks.find((b) => b.kind === 'chart');
@@ -70,21 +70,21 @@ describe('the fence scanner', () => {
 
 describe('the streaming gates', () => {
   test('an opening chart or notation fence switches the stream to the card path', () => {
-    assert.equal(hasOpeningMermaidFence('Here it is.\n\n```natively-chart\n{'), true);
-    assert.equal(hasOpeningMermaidFence('Here it is.\n\n```natively-diagram\n{'), true);
+    assert.equal(hasOpeningMermaidFence('Here it is.\n\n```mococue-chart\n{'), true);
+    assert.equal(hasOpeningMermaidFence('Here it is.\n\n```mococue-diagram\n{'), true);
     assert.equal(hasOpeningMermaidFence('Here it is.\n\n```json\n{'), false);
-    assert.equal(hasOpeningMermaidFence('we could use natively-chart for this'), false, 'the tag in prose is not a fence');
-    assert.equal(shouldUseStreamingDiagramUi('-chart\n', 'Scenario.\n\n```natively'), true);
+    assert.equal(hasOpeningMermaidFence('we could use mococue-chart for this'), false, 'the tag in prose is not a fence');
+    assert.equal(shouldUseStreamingDiagramUi('-chart\n', 'Scenario.\n\n```mococue'), true);
     assert.equal(shouldUseStreamingDiagramUi('on\n', 'Code.\n\n```pyth'), false);
   });
 
   test('a fence line that is turning into a visual tag stays hidden; any other shows at once', () => {
     const tail = (text) => parseFencedBlocks(text, { final: false }).tail;
-    for (const partial of ['```n', '```nat', '```natively', '```natively-', '```natively-c', '```natively-d', '```m', '```merm']) {
+    for (const partial of ['```n', '```nat', '```mococue', '```mococue-', '```mococue-c', '```mococue-d', '```m', '```merm']) {
       assert.equal(isMermaidOpeningTail(tail(`Lead.\n\n${partial}`)), true, partial);
       assert.equal(mayHoldMermaidFence(`Lead.\n\n${partial}`, true), true, partial);
     }
-    for (const partial of ['```p', '```json', '```native', '```natively-x', '```nix']) {
+    for (const partial of ['```p', '```json', '```native', '```mococue-x', '```nix']) {
       assert.equal(isMermaidOpeningTail(tail(`Lead.\n\n${partial}`)), partial === '```native' ? true : false, partial);
     }
     assert.equal(mayHoldMermaidFence('Lead.\n\n```py', true), false);
@@ -119,7 +119,7 @@ describe('saved answers and meeting chat', () => {
   });
 
   test('an answer with none is one untouched chunk', () => {
-    const text = 'Plain answer with `natively-chart` mentioned in prose and a ```json\n{}\n``` block.';
+    const text = 'Plain answer with `mococue-chart` mentioned in prose and a ```json\n{}\n``` block.';
     assert.deepEqual(splitAnswerForDiagrams(text), [{ type: 'markdown', key: 'm0', text }]);
   });
 });
@@ -141,11 +141,11 @@ describe('rewording an answer leaves its numbers and its notation alone', () => 
   });
 
   test('a shortened answer that changed the rate gets the original chart back', () => {
-    const refined = `Scenario at 5%.\n\n${fence('natively-chart', chartJson(6))}\n\nOne assumption.`;
+    const refined = `Scenario at 5%.\n\n${fence('mococue-chart', chartJson(6))}\n\nOne assumption.`;
     const out = preserveDiagramsInRefinement(ANSWER, refined);
     assert.equal(out.changed, true);
     assert.equal(extractVisualBlocks(out.text)[0].source, chartJson(5));
-    assert.ok(out.text.includes('```natively-chart\n'), 'restored under its own tag');
+    assert.ok(out.text.includes('```mococue-chart\n'), 'restored under its own tag');
     assert.ok(out.text.startsWith('Scenario at 5%.'));
   });
 
@@ -171,16 +171,16 @@ describe('the artifact on the table', () => {
   });
 
   test('a chart that fails its own checks never becomes the active artifact', () => {
-    const noBaseline = fence('natively-chart', JSON.stringify({ v: 1, type: 'line', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }));
+    const noBaseline = fence('mococue-chart', JSON.stringify({ v: 1, type: 'line', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }));
     assert.equal(latestDiagramInAnswer(`x\n\n${noBaseline}`), null);
-    assert.equal(latestDiagramInAnswer(`x\n\n\`\`\`natively-chart\n${chartJson(5)}`), null, 'an unclosed block is not an artifact');
+    assert.equal(latestDiagramInAnswer(`x\n\n\`\`\`mococue-chart\n${chartJson(5)}`), null, 'an unclosed block is not an artifact');
   });
 
   test('"make it 3%" is version 2 of the same chart, pointing at version 1', () => {
     const state = createActiveDesignState();
     const v1 = state.observeAnswer(ANSWER);
     assert.deepEqual([v1.artifactId, v1.version, v1.artifact, v1.view], ['design-1.v1', 1, 'chart', 'chart']);
-    const v2 = state.observeAnswer(`Now at 3%.\n\n${fence('natively-chart', chartJson(3, 'Monthly revenue at 3%'))}`);
+    const v2 = state.observeAnswer(`Now at 3%.\n\n${fence('mococue-chart', chartJson(3, 'Monthly revenue at 3%'))}`);
     assert.deepEqual([v2.artifactId, v2.version, v2.parentArtifactId], ['design-1.v2', 2, 'design-1.v1']);
     assert.ok(v2.source.includes('"ratePercent":3'));
   });
@@ -196,7 +196,7 @@ describe('the artifact on the table', () => {
     const state = createActiveDesignState();
     state.observeAnswer(ANSWER);
     state.noteDesignQuestion('Show the hiring funnel for the Berlin office.');
-    const next = state.observeAnswer(`Stages.\n\n${fence('natively-chart', JSON.stringify({ v: 1, type: 'funnel', title: 'Berlin hiring', status: 'observed', sources: ['ATS export'], cohort: 'applicants in Q3', stages: [{ label: 'Applied', value: 90 }, { label: 'Hired', value: 4 }] }))}`);
+    const next = state.observeAnswer(`Stages.\n\n${fence('mococue-chart', JSON.stringify({ v: 1, type: 'funnel', title: 'Berlin hiring', status: 'observed', sources: ['ATS export'], cohort: 'applicants in Q3', stages: [{ label: 'Applied', value: 90 }, { label: 'Hired', value: 4 }] }))}`);
     assert.deepEqual([next.artifactId, next.version], ['design-2.v1', 1]);
     assert.equal(next.question, 'Show the hiring funnel for the Berlin office.');
   });
@@ -228,7 +228,7 @@ describe('the artifact on the table', () => {
       { role: 'user', content: 'forecast at 5%' },
       { role: 'assistant', content: ANSWER },
       { role: 'user', content: 'make it 3%' },
-      { role: 'assistant', content: `Now 3%.\n\n${fence('natively-chart', chartJson(3))}` },
+      { role: 'assistant', content: `Now 3%.\n\n${fence('mococue-chart', chartJson(3))}` },
     ]);
     assert.deepEqual([derived.artifact, derived.view, derived.version, derived.foreground], ['chart', 'chart', 2, true]);
     assert.ok(derived.source.includes('"ratePercent":3'));

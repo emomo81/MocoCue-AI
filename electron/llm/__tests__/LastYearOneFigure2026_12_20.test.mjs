@@ -4,7 +4,7 @@
 // check that runs before an answer is shown asked for two figures shared with a dated line; this sentence has one,
 // so it went through, and "36 audits last year" was then repeated in two later answers of the same recording. A
 // figure together with the thing it counts ties a sentence to a line as well ("36 ... audits" in both).
-// NATIVELY_LAST_YEAR_ONE_FIGURE=0 turns this part off.
+// MOCOCUE_LAST_YEAR_ONE_FIGURE=0 turns this part off.
 // String work only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { lastYearFixContext, fixLastYear, countedThings, StreamingLastYearFixer } = await import(pathToFileURL(path.join(dist, 'llm/lastYearFix.js')).href);
-const off = (fn) => { process.env.NATIVELY_LAST_YEAR_ONE_FIGURE = '0'; try { return fn(); } finally { delete process.env.NATIVELY_LAST_YEAR_ONE_FIGURE; } };
+const off = (fn) => { process.env.MOCOCUE_LAST_YEAR_ONE_FIGURE = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_LAST_YEAR_ONE_FIGURE; } };
 
 const TODAY = '# Today\nIt is Thursday 11 March 2027 where the user is. Read validity dates against it.';
 const RESUME = ['- QA Lead, Kelani Knitwear, 2021 to now: quality for 2 factories, leading 12 inline and final inspectors.', '- Ran 36 fabric supplier audits in 2025.', '- Certificate: ISO 9001 Internal Auditor, Lanka Quality Institute, 2020.', '- Trained 40 new operators in 2026.'].join('\n');

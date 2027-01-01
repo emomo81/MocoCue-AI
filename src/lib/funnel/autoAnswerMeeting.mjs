@@ -26,7 +26,7 @@
 // Sent only for a meeting in which Auto Answer considered a question or missed one.
 // Never the question, the answer or a mode's name.
 //
-// Success, as natively-api's scripts/auto-answer-report.mjs reads it:
+// Success, as mococue-api's scripts/auto-answer-report.mjs reads it:
 //   (kept + replaced) / (kept + replaced + superseded + missed)
 // A behaviour measure (the user did not have to step in), not a check that the
 // answer was right.

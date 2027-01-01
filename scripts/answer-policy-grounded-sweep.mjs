@@ -23,7 +23,7 @@
 //      A prompt-level assertion cannot tell you the model obeys it.
 //
 // Route: direct to the vendor (--provider deepseek|minimax), never through
-// natively-api/server.js — that path authenticates against the PRODUCTION
+// mococue-api/server.js — that path authenticates against the PRODUCTION
 // Supabase and writes a usage row per call.
 //
 // Usage:
@@ -184,7 +184,7 @@ async function call(system, user, attempt = 0) {
 
 // ── V3 path ─────────────────────────────────────────────────────────────────
 const USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'grounded-'));
-process.env.NATIVELY_TEST_USERDATA = USERDATA;
+process.env.MOCOCUE_TEST_USERDATA = USERDATA;
 const ciBase = path.join(repoRoot, 'dist-electron/electron/context-intelligence');
 const { buildV3Prompt } = await import(pathToFileURL(path.join(ciBase, 'orchestration/engine-bridge.js')).href);
 const { CONTEXT_INTELLIGENCE_V3_ENV_KEY } = await import(pathToFileURL(path.join(ciBase, 'contracts/flag.js')).href);

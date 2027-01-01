@@ -262,8 +262,8 @@ test('substantial transcript context wins over recent manual fallback', async ()
 // "&amp;lt;user_question&amp;gt;what&amp;#39;s ...". The tests above stub the two classes
 // and could not see it; this one sends through the real ones.
 test('the typed-turn fallback reaches the model escaped once, through the real Clarify and Follow-up classes', async () => {
-  const saved = process.env.NATIVELY_PROMPT_SYSTEM_V2;
-  process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
+  const saved = process.env.MOCOCUE_PROMPT_SYSTEM_V2;
+  process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
   try {
     const { engine, session } = await makeEngine();
     const llmDir = path.resolve(__dirname, '../../../dist-electron/electron/llm');
@@ -292,6 +292,6 @@ test('the typed-turn fallback reaches the model escaped once, through the real C
     assert.match(sent[0], /<task>\nGive me one clarifying question/);
     assert.match(sent[1], /<task>\nSuggest three follow-up questions/);
   } finally {
-    if (saved === undefined) delete process.env.NATIVELY_PROMPT_SYSTEM_V2; else process.env.NATIVELY_PROMPT_SYSTEM_V2 = saved;
+    if (saved === undefined) delete process.env.MOCOCUE_PROMPT_SYSTEM_V2; else process.env.MOCOCUE_PROMPT_SYSTEM_V2 = saved;
   }
 });

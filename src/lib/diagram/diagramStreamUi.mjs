@@ -25,7 +25,7 @@ import { designOverlap, SAME_DESIGN_OVERLAP, artifactVocabulary } from './active
 import { isVisualBlock, mentionsVisualTag, VISUAL_FENCE_LANGS } from './fencedBlocks.mjs';
 
 // "Mermaid" in the names below is historical: every function here treats the
-// three visual fence tags alike (mermaid, natively-chart, natively-diagram).
+// three visual fence tags alike (mermaid, mococue-chart, mococue-diagram).
 const VISUAL_TAGS = Object.keys(VISUAL_FENCE_LANGS);
 
 // An opening fence line that already reads a visual tag (the newline may not
@@ -37,7 +37,7 @@ const VISUAL_TAGS = Object.keys(VISUAL_FENCE_LANGS);
 // diagram to the scanner with no live card, "```Mermaid" got the wide row and
 // no card, and "```mermaid " showed an empty code card first.
 const FENCE_LEAD = String.raw` *(?:(?:[-*+]|\d{1,9}[.)]) +)?(?:\`{3,}|~{3,})[ \t\u00a0]*`;
-const MERMAID_OPENING_RE = new RegExp(String.raw`(?:^|\n)${FENCE_LEAD}(?:mermaid|natively-chart|natively-diagram)(?![\w-])`, 'i');
+const MERMAID_OPENING_RE = new RegExp(String.raw`(?:^|\n)${FENCE_LEAD}(?:mermaid|mococue-chart|mococue-diagram)(?![\w-])`, 'i');
 // A fence line still being typed: its tag so far, and whatever follows it.
 const FENCE_TAIL_TAG_RE = new RegExp(String.raw`^${FENCE_LEAD}([a-z-]+)([^\n]*)$`, 'i');
 

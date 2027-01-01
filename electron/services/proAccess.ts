@@ -10,9 +10,9 @@
  * research, Cue Cards, "About you").
  */
 export function isProOrTrialActive(): boolean {
-  // 1. Full premium license (Dodo / Gumroad / Natively API subscription). A
+  // 1. Full premium license (Dodo / Gumroad / MocoCue API subscription). A
   //    Pro pack's licence counts only while the AI and speech-to-text both run
-  //    on Natively API (packs/packProRule.ts).
+  //    on MocoCue API (packs/packProRule.ts).
   if (isLicencePremium()) return true;
 
   // 2. Active free trial (token present, not ended, not past its expiry by
@@ -99,7 +99,7 @@ export function packHoursCountNow(): boolean {
 
 /**
  * Which provider stops a Pro pack's Pro right now, or null when nothing does
- * (both on Natively API, or the licence is not a pack). Any failure reads as
+ * (both on MocoCue API, or the licence is not a pack). Any failure reads as
  * null: the rule never takes Pro from a licence it cannot read.
  */
 export function currentPackProBlock(): import('./packs/packProRule').PackProBlock {

@@ -52,7 +52,7 @@ test('the guide presses What to answer 15 s after the film is first heard, once,
   assert.ok(g.includes('heardAt + DEMO_FILM_ANSWER_AFTER_MS - Date.now()'));
   assert.ok(g.includes("if (step === 'overlay') { dispatch({ type: 'overlay_next' }); return; }"), 'step 2 moves on first');
   assert.ok(g.includes('autoAnswered.current = true;') && g.includes('if (filmFrom === null'), 'once, and only in the film meeting');
-  assert.ok(read('src/components/NativelyInterface.tsx').includes('useOverlayGuide({ whatToAnswer: () => handlersRef.current.handleWhatToSay() })'), 'the chip\'s own handler');
+  assert.ok(read('src/components/MocoCueInterface.tsx').includes('useOverlayGuide({ whatToAnswer: () => handlersRef.current.handleWhatToSay() })'), 'the chip\'s own handler');
   assert.ok(read('src/lib/demoVideoUrl.ts').includes('DEMO_FILM_ANSWER_AFTER_MS = 15_000'));
 });
 

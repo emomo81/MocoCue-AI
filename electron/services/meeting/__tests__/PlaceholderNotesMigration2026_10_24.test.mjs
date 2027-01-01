@@ -122,8 +122,8 @@ describe('a #662 meeting already in the database', () => {
   let DatabaseManager;
   const originalLoad = Module._load;
   before(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-placeholder-notes-'));
-    process.env.NATIVELY_TEST_USERDATA = tmpDir;
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-placeholder-notes-'));
+    process.env.MOCOCUE_TEST_USERDATA = tmpDir;
     const electronStub = {
       app: { getPath: () => tmpDir, isPackaged: false, getVersion: () => '0.0.0', on: () => {}, whenReady: () => Promise.resolve() },
       BrowserWindow: { getAllWindows: () => [] },

@@ -10,7 +10,7 @@
 // Pure: no electron, no native module. The platform is an argument.
 
 /** Software devices, on both systems. */
-const VIRTUAL = /\b(?:virtual|vb-audio|voicemeeter|vaio|blackhole|soundflower|loopback|obs|krisp|voicemod|nvidia broadcast|zoomaudiodevice|microsoft teams audio|steam streaming|aggregate device|multi-output device|ndi|ishowu)\b|\bcable (?:input|output)\b|natively/
+const VIRTUAL = /\b(?:virtual|vb-audio|voicemeeter|vaio|blackhole|soundflower|loopback|obs|krisp|voicemod|nvidia broadcast|zoomaudiodevice|microsoft teams audio|steam streaming|aggregate device|multi-output device|ndi|ishowu)\b|\bcable (?:input|output)\b|mococue/
 /** A Bluetooth headset's own USB receiver: the computer sees a USB device. */
 const USB_RECEIVER = /\b(?:usb|dongle|jabra link|receiver)\b/
 const BLUETOOTH = /hands-?free|\bhfp\b|\ba2dp\b|\bbluetooth\b|airpods|\bbeats\b|\bbose\b|\bsony w[hf]\b|\bw[hf]-\d{3,4}|\b(?:galaxy|pixel|nothing|redmi|oneplus) ?buds|\bear(?:buds?|pods pro)\b|\bsoundcore\b|\bjbl\b|\btws\b/

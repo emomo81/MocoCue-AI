@@ -65,5 +65,5 @@ test('the esbuild define in build-electron.js reaches what CalendarManager reads
         define: { [lib.BAKED_EXPRESSION]: JSON.stringify('probe-secret-value') },
     }).outputFiles[0].text;
     assert.ok(out.includes('"probe-secret-value"'), 'the baked value must land in the compiled calendar code');
-    assert.equal(out.includes('NATIVELY_BAKED_CALENDAR_CLIENT_SECRET'), false, 'no unreplaced env read may remain');
+    assert.equal(out.includes('MOCOCUE_BAKED_CALENDAR_CLIENT_SECRET'), false, 'no unreplaced env read may remain');
 });

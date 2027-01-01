@@ -1,8 +1,8 @@
 // The MCP section, laid out like Granola's card in Settings' own parts: who it
-// connects (Natively's app icon, then the AI apps), a bold heading, three
+// connects (MocoCue AI's app icon, then the AI apps), a bold heading, three
 // numbered steps with the address as an accent chip, and Liquid Glass pills to
 // act ("Turn on" in the lavender glass, "Turn off" and "New token" clear). Granola's address is
-// public and signs in through the browser; Natively's server is local
+// public and signs in through the browser; MocoCue AI's server is local
 // (127.0.0.1 with a token), so turning it on reveals the setup for each app,
 // token included, in a quiet code block under the steps.
 

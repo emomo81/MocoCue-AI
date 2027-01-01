@@ -46,7 +46,7 @@ describe('flag gate', () => {
     // Not "off" — the value moved at rollout. The invariant is that no
     // environment marker changes the answer (F5).
     const baseline = isContextIntelligenceV3Enabled({ env: {} });
-    for (const env of [{}, { NODE_ENV: 'test' }, { NODE_ENV: 'production' }, { NATIVELY_INTERNAL: '1' }]) {
+    for (const env of [{}, { NODE_ENV: 'test' }, { NODE_ENV: 'production' }, { MOCOCUE_INTERNAL: '1' }]) {
       assert.equal(isContextIntelligenceV3Enabled({ env }), baseline, JSON.stringify(env));
     }
   });

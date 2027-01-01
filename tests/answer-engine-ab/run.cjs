@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-ab-run-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-ab-run-'));
 const electron = require('electron'); // path to the binary under plain node; the running binary otherwise
 const exe = typeof electron === 'string' ? electron : process.execPath;
 

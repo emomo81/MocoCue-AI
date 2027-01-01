@@ -299,7 +299,7 @@ export function resolveAntigravityClientVersion(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
 ): string {
-  const override = env.NATIVELY_ANTIGRAVITY_CLIENT_VERSION?.trim();
+  const override = env.MOCOCUE_ANTIGRAVITY_CLIENT_VERSION?.trim();
   if (override && parseSemverTuple(override)) return override;
 
   let best = DEFAULT_ANTIGRAVITY_CLIENT_VERSION;
@@ -732,8 +732,8 @@ export class AntigravityService extends EventEmitter {
 
   public static getInstance(): AntigravityService {
     const global = globalThis as unknown as Record<string, AntigravityService | undefined>;
-    if (!global.__nativelyAntigravityServiceV1__) global.__nativelyAntigravityServiceV1__ = new AntigravityService();
-    return global.__nativelyAntigravityServiceV1__;
+    if (!global.__mocoCueAntigravityServiceV1__) global.__mocoCueAntigravityServiceV1__ = new AntigravityService();
+    return global.__mocoCueAntigravityServiceV1__;
   }
 
   public initialize(): void {

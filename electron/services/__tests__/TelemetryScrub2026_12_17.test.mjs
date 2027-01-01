@@ -1,11 +1,11 @@
 // scrubDiagnosticText and errorFields (electron/services/telemetry/scrubCore.mjs).
 //
-// The first part is natively-api tests/scrubDiagnostic.test.mjs at commit
+// The first part is mococue-api tests/scrubDiagnostic.test.mjs at commit
 // 70fb98b, copied verbatim with only the import changed: the app scrubs error
 // text with the server's exact rules, so the same inputs must give the same
 // outputs. Then: the Gumroad key shape from the server's desktopTelemetry test
 // (final review I2), a parity run against the server's own function when
-// NATIVELY_API_DIR points at a natively-api checkout, and errorFields on the
+// MOCOCUE_API_DIR points at a mococue-api checkout, and errorFields on the
 // stack frames a packaged and a dev build really produce, on macOS and Windows.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -14,7 +14,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { scrubDiagnosticText, errorFields } from '../telemetry/scrubCore.mjs'
 
-// ── natively-api tests/scrubDiagnostic.test.mjs @ 70fb98b (verbatim from here) ──
+// ── mococue-api tests/scrubDiagnostic.test.mjs @ 70fb98b (verbatim from here) ──
 test('identifying text is scrubbed from an error message', () => {
   const s = scrubDiagnosticText('ENOENT C:\\Users\\Zoë Müller\\AppData\\x.json \\\\srv\\share\\a.txt /Users/jo/Library/y.db from 10.0.0.12 and fe80::1ff:fe23:4567:890a for jo@example.com at https://api.x.com/v1?key=abc&user=jo')
   for (const bad of ['Zoë', 'Müller', 'srv', '/Users/jo', '10.0.0.12', 'fe80::', 'jo@example.com', 'user=jo', 'abc']) assert.ok(!s.includes(bad), bad)
@@ -25,12 +25,12 @@ test('identifying text is scrubbed from an error message', () => {
 // [input, exact output]
 const SCRUBBED = [
   // Windows: a folder name with spaces and non-ASCII letters, quoted by Node.
-  ["open 'C:\\Users\\Zoë Müller\\AppData\\Roaming\\Natively\\settings.json'", "open '[path].json'"],
+  ["open 'C:\\Users\\Zoë Müller\\AppData\\Roaming\\MocoCue AI\\settings.json'", "open '[path].json'"],
   // JSON-escaped text doubles every backslash.
   ['"C:\\\\Users\\\\jo\\\\AppData\\\\x.json"', '"[path].json"'],
   // Forward slashes after a drive.
   ['C:/Users/Zoë Müller/Documents/notes.txt failed', '[path].txt failed'],
-  ['C:\\Program Files (x86)\\Natively\\natively.exe crashed', '[path].exe crashed'],
+  ['C:\\Program Files (x86)\\MocoCue AI\\mococue.exe crashed', '[path].exe crashed'],
   ["C:\\Users\\O'Brien\\x.json", '[path].json'],
   // A stack frame keeps its line and column.
   ['at load (C:\\Users\\jo\\app\\main.js:12:5)', 'at load ([path].js:12:5)'],
@@ -47,9 +47,9 @@ const SCRUBBED = [
   ["rename 'C:\\a b\\x.tmp' -> 'C:\\a b\\y.json'", "rename '[path].tmp' -> '[path].json'"],
   ["open 'C:\\Users\\O'Brien\\x.json'", "open '[path].json'"],
   // macOS home paths, folders with spaces, as file URLs.
-  ['/Users/jo/Library/Application Support/natively/x.db', '[path].db'],
+  ['/Users/jo/Library/Application Support/mococue/x.db', '[path].db'],
   ['file:///Users/jo/x.db', 'file://[path].db'],
-  ['see /home/jo/.config/natively/log.txt.', 'see [path].txt.'],
+  ['see /home/jo/.config/mococue/log.txt.', 'see [path].txt.'],
   // Query strings, any scheme, and relative URLs.
   ['wss://host/v1/stt?token=x&user=jo', 'wss://host/v1/stt?[query]'],
   ['https://x.com/a?jo', 'https://x.com/a?[query]'],
@@ -97,10 +97,10 @@ const UNCHANGED = [
   'Failed to open the Users folder at home; retry?',
   'C: drive is full',
   'ratio 3:2',
-  'https://api.natively.software/v1/chat',
+  'https://api.mococue-ai.vercel.app/v1/chat',
   'POST /v1/stt/relays answered 503',
   'ENOENT: no such file or directory',
-  '/tmp/natively/x.json',
+  '/tmp/mococue/x.json',
   'https://app.example.com/home/feed',
 ]
 
@@ -276,12 +276,12 @@ test('an ASCII email is [REDACTED] (the server\'s key sweep takes it first), a n
   assert.equal(scrubDiagnosticText('for zoë.m@example.com'), 'for [email]')
 })
 
-// ── Parity with the server's function, when a natively-api checkout is given ──
-const apiDir = process.env.NATIVELY_API_DIR ? path.resolve(process.env.NATIVELY_API_DIR) : ''
+// ── Parity with the server's function, when a mococue-api checkout is given ──
+const apiDir = process.env.MOCOCUE_API_DIR ? path.resolve(process.env.MOCOCUE_API_DIR) : ''
 const serverLib = apiDir ? path.join(apiDir, 'lib', 'serverErrorReport.js') : ''
 const haveServer = Boolean(serverLib && fs.existsSync(serverLib))
 
-test('every vector gives the same output as the server\'s scrubDiagnosticText', { skip: haveServer ? false : 'set NATIVELY_API_DIR to a natively-api checkout' }, async () => {
+test('every vector gives the same output as the server\'s scrubDiagnosticText', { skip: haveServer ? false : 'set MOCOCUE_API_DIR to a mococue-api checkout' }, async () => {
   const server = await import(pathToFileURL(serverLib).href)
   const inputs = [
     'ENOENT C:\\Users\\Zoë Müller\\AppData\\x.json \\\\srv\\share\\a.txt /Users/jo/Library/y.db from 10.0.0.12 and fe80::1ff:fe23:4567:890a for jo@example.com at https://api.x.com/v1?key=abc&user=jo',
@@ -300,8 +300,8 @@ const withStack = (name, message, stack, extra = {}) => Object.assign(Object.ass
 test('error_where is a file and line, never a path (macOS dev frame)', () => {
   const err = withStack('TypeError', 'x is undefined', [
     '    at Object.next (node:internal/streams/x:1:1)',
-    '    at LLMHelper.streamChat (/Users/evin/natively-cluely-ai-assistant/electron/LLMHelper.ts:123:9)',
-    '    at main (/Users/evin/natively-cluely-ai-assistant/electron/main.ts:44:2)',
+    '    at LLMHelper.streamChat (/Users/evin/mococue-cluely-ai-assistant/electron/LLMHelper.ts:123:9)',
+    '    at main (/Users/evin/mococue-cluely-ai-assistant/electron/main.ts:44:2)',
   ].join('\n'))
   const f = errorFields(err)
   assert.equal(f.error_where, 'LLMHelper.ts:123')
@@ -312,17 +312,17 @@ test('error_where is a file and line, never a path (macOS dev frame)', () => {
 test('error_where on Windows, in a packaged app.asar and in other shapes: File.ts:line or bundle.js:line', () => {
   const cases = [
     // Windows dev checkout, a user folder with spaces and non-ASCII letters.
-    ['    at LLMHelper.streamChat (C:\\Users\\Zoë Müller\\natively\\electron\\LLMHelper.ts:123:9)', 'LLMHelper.ts:123'],
+    ['    at LLMHelper.streamChat (C:\\Users\\Zoë Müller\\mococue\\electron\\LLMHelper.ts:123:9)', 'LLMHelper.ts:123'],
     // Packaged macOS: no source maps ship, the frame is the bundle file.
-    ['    at Object.<anonymous> (/Applications/Natively.app/Contents/Resources/app.asar/dist-electron/electron/main.js:4567:12)', 'main.js:4567'],
+    ['    at Object.<anonymous> (/Applications/MocoCue AI.app/Contents/Resources/app.asar/dist-electron/electron/main.js:4567:12)', 'main.js:4567'],
     // Packaged Windows, per-user install and machine-wide install.
-    ['    at a (C:\\Users\\Zoë Müller\\AppData\\Local\\Programs\\natively\\resources\\app.asar\\dist-electron\\electron\\main.js:99:1)', 'main.js:99'],
-    ['    at a (C:\\Program Files (x86)\\Natively\\resources\\app.asar\\dist-electron\\electron\\main.js:12:3)', 'main.js:12'],
+    ['    at a (C:\\Users\\Zoë Müller\\AppData\\Local\\Programs\\mococue\\resources\\app.asar\\dist-electron\\electron\\main.js:99:1)', 'main.js:99'],
+    ['    at a (C:\\Program Files (x86)\\MocoCue AI\\resources\\app.asar\\dist-electron\\electron\\main.js:12:3)', 'main.js:12'],
     // An unpacked worker next to the asar.
-    ['    at w (C:\\Program Files\\Natively\\resources\\app.asar.unpacked\\dist-electron\\electron\\audio\\whisperWorker.js:8:1)', 'whisperWorker.js:8'],
+    ['    at w (C:\\Program Files\\MocoCue AI\\resources\\app.asar.unpacked\\dist-electron\\electron\\audio\\whisperWorker.js:8:1)', 'whisperWorker.js:8'],
     // A frame with no function name, and a file:// frame (renderer, ESM).
-    ['    at /Users/jo/dev/natively/premium/electron/autoAnswer/SimpleAutoAnswer.ts:77:5', 'SimpleAutoAnswer.ts:77'],
-    ['    at load (file:///Applications/Natively.app/Contents/Resources/app.asar/dist/assets/index-abc123.js:1:2345)', 'index-abc123.js:1'],
+    ['    at /Users/jo/dev/mococue/premium/electron/autoAnswer/SimpleAutoAnswer.ts:77:5', 'SimpleAutoAnswer.ts:77'],
+    ['    at load (file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/assets/index-abc123.js:1:2345)', 'index-abc123.js:1'],
     // Vite dev server (renderer): a URL with a query.
     ['    at Overlay (http://localhost:5180/src/components/Overlay.tsx?t=1712:45:6)', 'Overlay.tsx:45'],
   ]
@@ -337,13 +337,13 @@ test('frames outside our code are skipped: node internals, Electron internals, n
   const stack = [
     '    at node:electron/js2c/browser_init:2:94251',
     '    at Socket.emit (node:events:517:28)',
-    '    at f (/Applications/Natively.app/Contents/Resources/app.asar/node_modules/ws/lib/websocket.js:1:2)',
-    '    at g (C:\\Users\\jo\\natively\\node_modules\\electron\\dist\\resources\\default_app.asar\\main.js:3:4)',
+    '    at f (/Applications/MocoCue AI.app/Contents/Resources/app.asar/node_modules/ws/lib/websocket.js:1:2)',
+    '    at g (C:\\Users\\jo\\mococue\\node_modules\\electron\\dist\\resources\\default_app.asar\\main.js:3:4)',
     '    at h (electron/js2c/browser_init.js:161:1)',
     '    at Promise.all (index 0)',
   ].join('\n')
   assert.equal(errorFields(withStack('Error', 'x', stack)).error_where, undefined)
-  const ours = `${stack}\n    at k (/Users/jo/natively/electron/services/CredentialsManager.ts:900:3)`
+  const ours = `${stack}\n    at k (/Users/jo/mococue/electron/services/CredentialsManager.ts:900:3)`
   assert.equal(errorFields(withStack('Error', 'x', ours)).error_where, 'CredentialsManager.ts:900')
 })
 
@@ -364,7 +364,7 @@ test('error_where never reads a line of the message: only frames, and only scrip
   }
   // The message was changed after the stack was written, so it cannot be found in it.
   for (const line of ['at C:\\Users\\ann\\src\\Ann Lee Resume.pdf:3', 'at the meeting (notes/electron/secret plan:4)', '    at Ann (/Users/ann/src/AnnLee.ts:3:1)\nand more']) {
-    const err = { name: 'Error', message: 'changed later', stack: `Error: first\n${line}\n    at run (/Users/jo/natively/electron/LLMHelper.ts:9:1)` }
+    const err = { name: 'Error', message: 'changed later', stack: `Error: first\n${line}\n    at run (/Users/jo/mococue/electron/LLMHelper.ts:9:1)` }
     assert.equal(errorFields(err).error_where, 'LLMHelper.ts:9', line)
   }
   // Text a library puts after the frames (a cause, with its own message) is not read either.
@@ -377,21 +377,21 @@ test('error_where never reads a line of the message: only frames, and only scrip
 test('error_where after a multi-line message: the first frame that is ours, on Windows and on macOS', () => {
   const message = 'bad reply\nat C:\\Users\\ann\\src\\Ann Lee Resume.pdf:3\nat the meeting (notes/electron/secret plan:4)'
   const win = withStack('Error', message, [
-    '    at a (C:\\Program Files (x86)\\Natively\\resources\\app.asar\\dist-electron\\electron\\main.js:12:3)',
-    '    at b (C:\\Users\\Zoë Müller\\natively\\electron\\LLMHelper.ts:123:9)',
+    '    at a (C:\\Program Files (x86)\\MocoCue AI\\resources\\app.asar\\dist-electron\\electron\\main.js:12:3)',
+    '    at b (C:\\Users\\Zoë Müller\\mococue\\electron\\LLMHelper.ts:123:9)',
   ].join('\n'))
   assert.equal(errorFields(win).error_where, 'main.js:12')
   const mac = withStack('Error', message, [
-    '    at async LLMHelper.streamChat (/Users/jo/natively/electron/LLMHelper.ts:123:9)',
-    '    at b (/Applications/Natively.app/Contents/Resources/app.asar/dist-electron/electron/main.js:4567:12)',
+    '    at async LLMHelper.streamChat (/Users/jo/mococue/electron/LLMHelper.ts:123:9)',
+    '    at b (/Applications/MocoCue AI.app/Contents/Resources/app.asar/dist-electron/electron/main.js:4567:12)',
   ].join('\n'))
   assert.equal(errorFields(mac).error_where, 'LLMHelper.ts:123')
   // A message of more lines than any stack has does not hide the frames.
-  assert.equal(errorFields(withStack('Error', 'line\n'.repeat(500), '    at b (/Users/jo/natively/electron/main.ts:7:1)')).error_where, 'main.ts:7')
+  assert.equal(errorFields(withStack('Error', 'line\n'.repeat(500), '    at b (/Users/jo/mococue/electron/main.ts:7:1)')).error_where, 'main.ts:7')
 })
 
 test('errorFields: code, provider status and code, scrubbed message; never throws on odd input', () => {
-  const err = withStack('Error', 'connect ECONNREFUSED 10.0.0.12:443 for jo@example.com', '    at x (/Users/jo/natively/electron/main.ts:1:1)', { code: 'ECONNREFUSED' })
+  const err = withStack('Error', 'connect ECONNREFUSED 10.0.0.12:443 for jo@example.com', '    at x (/Users/jo/mococue/electron/main.ts:1:1)', { code: 'ECONNREFUSED' })
   const f = errorFields(err, { provider: 'openai', httpStatus: 503, providerCode: 'server_error' })
   assert.equal(f.error_code, 'ECONNREFUSED')
   assert.equal(f.http_status, 503)

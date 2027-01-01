@@ -22,7 +22,7 @@ describe('C. One-hour-later follow-ups resolve the remembered entity', () => {
     const r = resolveSessionFollowup({ latestQuestion: 'what was the hardest part of that project?', previousQuestion: 'filler', now: 62 * MIN, mode: 'technical-interview', surface: 'what_to_answer', memory: m });
     assert.equal(r.recalledEntity, 'MocoCue AI');
     assert.equal(r.resolvedAnswerType, 'project_followup_answer');
-    assert.match(r.resolvedQuestion, /(?:MocoCue AI|Natively)/);
+    assert.match(r.resolvedQuestion, /(?:MocoCue AI|MocoCue AI)/);
     assert.ok((r.recalledAgeSeconds || 0) >= 60 * MIN);
   });
   test('C2: 65-min later "how strong are you in that?" → SQL', () => {

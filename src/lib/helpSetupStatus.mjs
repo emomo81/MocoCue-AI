@@ -2,7 +2,7 @@
 //
 // What Setup & Help's "Get started" rows say about THIS install: which
 // permissions are allowed, which speech provider and AI model are chosen, and
-// whether a Natively API key is saved. Pure and platform-injectable, so the
+// whether a MocoCue API key is saved. Pure and platform-injectable, so the
 // macOS and Windows branches are both tested on either OS (CLAUDE.md).
 //
 // Facts, never verdicts. A row says "Deepgram · key saved", not
@@ -17,7 +17,7 @@
 //                and the has*Key flags of `get-stored-credentials`; provider
 //                labels are the Speech Provider list's in SettingsOverlay.tsx
 //   model        `get-current-llm-config` provider/modelId + the same credentials
-//   context      Modes and Profile Intelligence open for Natively Pro or a live
+//   context      Modes and Profile Intelligence open for MocoCue Pro or a live
 //                trial — App.tsx's rule (isPremium || activeTrial), read here
 //                from `license:get-details` and the local trial token;
 //                `modes:get-active` and `profile:get-status` for what is set
@@ -39,7 +39,7 @@ function assertPlatform(platform) {
  *   platforms where it is offered at all (Apple Speech is macOS-only)
  */
 const SPEECH_PROVIDERS = {
-  natively: { label: 'MocoCue AI API', key: 'hasNativelyKey' },
+  mococue: { label: 'MocoCue AI API', key: 'hasMocoCueKey' },
   'apple-speech': { label: 'Apple Speech', onDevice: true, platforms: ['darwin'] },
   google: { label: 'Google Cloud', key: 'googleServiceAccountPath' },
   groq: { label: 'Groq Whisper', key: 'hasSttGroqKey' },
@@ -56,7 +56,7 @@ const SPEECH_PROVIDERS = {
 
 /** Every credential that lets Active Model answer without anything else. */
 const AI_KEY_FLAGS = [
-  'hasNativelyKey', 'hasGeminiKey', 'hasGroqKey', 'hasOpenaiKey', 'hasClaudeKey', 'hasDeepseekKey',
+  'hasMocoCueKey', 'hasGeminiKey', 'hasGroqKey', 'hasOpenaiKey', 'hasClaudeKey', 'hasDeepseekKey',
   'hasNvidiaNimKey', 'hasOpenrouterKey', 'hasFluxionKey', 'hasAgentRouterKey', 'hasOpencodeKey',
 ];
 
@@ -127,7 +127,7 @@ const KEYLESS_AI_DETAIL = {
  */
 export function modelStep(credentials, llm) {
   if (!credentials || !llm) return { state: 'checking', detail: 'Checking…' };
-  if (llm.modelId === 'natively' && credentials.hasNativelyKey) return { state: 'done', detail: 'Using MocoCue AI API' };
+  if (llm.modelId === 'mococue' && credentials.hasMocoCueKey) return { state: 'done', detail: 'Using MocoCue AI API' };
   const keyless = KEYLESS_AI_DETAIL[/** @type {keyof typeof KEYLESS_AI_DETAIL} */ (String(llm.provider))];
   if (keyless) return { state: 'done', detail: keyless };
   if (AI_KEY_FLAGS.some((flag) => !!credentials[flag])) return { state: 'done', detail: 'A provider key is saved' };
@@ -138,15 +138,15 @@ export function modelStep(credentials, llm) {
  * @param {Record<string, unknown> | null | undefined} credentials
  * @returns {SetupStep}
  */
-export function nativelyStep(credentials) {
+export function mocoCueStep(credentials) {
   if (!credentials) return { state: 'checking', detail: 'Checking…' };
-  return credentials.hasNativelyKey
+  return credentials.hasMocoCueKey
     ? { state: 'done', detail: 'Key saved · AI and speech are set up' }
     : { state: 'todo', detail: 'One key sets up the AI model and speech for you' };
 }
 
 /**
- * Whether Modes and Profile Intelligence are open: Natively Pro, or a trial
+ * Whether Modes and Profile Intelligence are open: MocoCue Pro, or a trial
  * whose local token hasn't expired (App.tsx seeds its trial from the same
  * token). null while either read is still out.
  *

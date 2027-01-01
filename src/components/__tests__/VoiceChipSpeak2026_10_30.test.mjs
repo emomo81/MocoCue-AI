@@ -26,7 +26,7 @@ test('the shared button list names it Speak', () => {
 });
 
 test('the overlay draws its label and its sizer from that list', () => {
-  const overlay = read('src/components/NativelyInterface.tsx');
+  const overlay = read('src/components/MocoCueInterface.tsx');
   assert.match(overlay, /const answerLabel = t\(OVERLAY_BUTTONS\.answer\.label\);/);
   assert.match(overlay, /\{ghost\(answerLabel\)\}/);
   assert.doesNotMatch(overlay, /t\('Answer'\)|t\('Speak'\)/);

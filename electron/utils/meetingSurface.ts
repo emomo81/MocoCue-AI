@@ -1,4 +1,4 @@
-// What a meeting opens (2026-10-20): Natively is both an assistant (the
+// What a meeting opens (2026-10-20): MocoCue AI is both an assistant (the
 // overlay, for interviews and sales calls) and a notetaker (the notepad, laid
 // out like Granola's). People use one or the other, so Settings › Overlay's
 // switcher picks it for every meeting:
@@ -37,7 +37,7 @@ export function planMeetingStart(surface: unknown, notesLeftOpen: boolean): Meet
 
 /**
  * The user closed the notepad (its X, Cmd+W, Alt+F4; 2026-10-31): what comes
- * up so Natively never leaves the screen empty.
+ * up so MocoCue AI never leaves the screen empty.
  *
  *   no meeting         'owed-launcher': the launcher a notepad Stop held back
  *                      (WindowHelper.showOwedLauncher; nothing when none is owed).

@@ -18,7 +18,7 @@ const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const E = await import(pathToFileURL(path.join(dist, 'llm/experienceQuestion.js')).href);
 const P = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
 
-const SWITCH = 'NATIVELY_HOW_IS_YOUR_TOOL';
+const SWITCH = 'MOCOCUE_HOW_IS_YOUR_TOOL';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 const RECORD = '# Lena Fischer\n- Operations analyst, Kestrel Freight, 2023 to now. Built the weekly delays report in Excel and Power BI. Cut report preparation from 6 hours to 1.\n- Tools: Excel, Power BI, SQL (basic).';
 

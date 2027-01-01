@@ -1,4 +1,4 @@
-/* Copied from natively-website src/components/buttons/LiquidGlassButton.css
+/* Copied from mococue-website src/components/buttons/LiquidGlassButton.css
    (the hero overlay's buttons) for the Lavender meeting style. Only the
    prefix differs, lg- -> hlg-, so it never meets the app's own older
    .lg-button (src/ui-components/LiquidGlassButton.css); and the site's
@@ -110,7 +110,7 @@
     /*
       PINNED, not inherited, because every tracking and weight value here was
       measured against SF Pro. Inheriting means the numbers silently stop being
-      true: in Natively, whose default sans is Inter, labels run +1.9% wide;
+      true: in MocoCue AI, whose default sans is Inter, labels run +1.9% wide;
       falling all the way to Arial they run +7.6% wide AND jump to bold,
       because Arial has no 505 weight so the match algorithm rounds 505 up
       to 700.
@@ -555,7 +555,7 @@
 
 /*
   ---------------------------------------------------------------------------
-  Natively theme. The site is a LIGHT lavender paper world (#FAF8FE), so both
+  MocoCue AI theme. The site is a LIGHT lavender paper world (#FAF8FE), so both
   variants follow .hlg-sky's inverted lighting rather than the dark reference's:
   specular on the top face only, a contact shadow doing the work the bottom
   rim does on a dark stage. The mask swap lives with .hlg-sky above.

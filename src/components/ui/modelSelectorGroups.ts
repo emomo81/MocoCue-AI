@@ -24,14 +24,14 @@ export interface ModelSelectorGroup {
     label: string;
     rows: ModelSelectorRow[];
     /**
-     * False when the header would only repeat its one row: "Natively" above
-     * "Natively API" says nothing the row does not.
+     * False when the header would only repeat its one row: "MocoCue AI" above
+     * "MocoCue API" says nothing the row does not.
      */
     showHeader: boolean;
 }
 
 const GROUP_LABELS: Record<string, string> = {
-    natively: 'MocoCue AI',
+    mococue: 'MocoCue AI',
     gemini: 'Google',
     openai: 'OpenAI',
     claude: 'Anthropic',

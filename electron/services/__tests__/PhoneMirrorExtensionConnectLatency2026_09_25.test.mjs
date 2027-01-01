@@ -19,7 +19,7 @@
 // bundle built elsewhere (e.g. a scratch esbuild of the service alone).
 //
 // Ports: the service binds 127.0.0.1:4123+. On macOS a loopback bind succeeds
-// even while an installed Natively holds *:4123 with LAN on, and then takes
+// even while an installed MocoCue AI holds *:4123 with LAN on, and then takes
 // that app's extension traffic for the length of the test. Here 4123-4134
 // refuse to bind (as if taken), so the service falls through to its own
 // ephemeral-port fallback — and info.port is the port actually serving.
@@ -45,7 +45,7 @@ const bundlePath = process.env.PHONE_MIRROR_SERVICE_BUNDLE
   ? path.resolve(process.env.PHONE_MIRROR_SERVICE_BUNDLE)
   : path.resolve(repoRoot, 'dist-electron/electron/services/PhoneMirrorService.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-latency-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-latency-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {

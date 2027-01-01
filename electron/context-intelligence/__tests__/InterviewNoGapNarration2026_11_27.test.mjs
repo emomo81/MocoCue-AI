@@ -1,6 +1,6 @@
 // Interview answers never narrate what the résumé leaves out (2026-11-27, owner decision (b)).
 //
-// Autopilot baseline (deepseek-flash via the Natively API, 3 résumés × 3 JDs): with the résumé loaded the candidate said
+// Autopilot baseline (deepseek-flash via the MocoCue API, 3 résumés × 3 JDs): with the résumé loaded the candidate said
 // "The résumé doesn't say why I built it", "the exact threshold isn't documented in what I have in front of me, so I'd
 // rather pull the runbook", "I don't have the root cause written down". Three prompt lines asked for exactly that in the
 // interview modes: the USER_MOTIVATION grounding ("say so explicitly before offering any rationale"), the exact-value

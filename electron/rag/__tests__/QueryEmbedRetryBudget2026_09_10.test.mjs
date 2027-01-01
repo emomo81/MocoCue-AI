@@ -49,7 +49,7 @@ describe('query-embed retries respect the caller\'s budget', () => {
   // timeout is clipped to what the budget has left; a slow failure still gets
   // none (next test). The space stays untouched either way.
   test('a 1200 ms live budget: a FAST failure gets exactly one short retry', async () => {
-    const primary = makeProvider('natively', 'natively:voyage-4:2048', down());
+    const primary = makeProvider('mococue', 'mococue:voyage-4:2048', down());
     const p = makePipeline(primary, makeProvider('local', 'local:minilm:384', VEC));
     await assert.rejects(() => p.getEmbeddingForQuery('q', { retryBudgetMs: 1200 }), /timed out/);
     assert.equal(primary.calls, 2, 'one in-budget retry, never the full ladder');
@@ -57,7 +57,7 @@ describe('query-embed retries respect the caller\'s budget', () => {
   });
 
   test('a 1200 ms live budget: a transient first failure is RESCUED by the retry', async () => {
-    const primary = makeProvider('natively', 'natively:voyage-4:2048', (n) => (n === 1 ? new Error('503 Service Unavailable') : VEC));
+    const primary = makeProvider('mococue', 'mococue:voyage-4:2048', (n) => (n === 1 ? new Error('503 Service Unavailable') : VEC));
     const p = makePipeline(primary, makeProvider('local', 'local:minilm:384', VEC));
     assert.deepEqual(await p.getEmbeddingForQuery('q', { retryBudgetMs: 1200 }), VEC);
     assert.equal(primary.calls, 2);
@@ -66,7 +66,7 @@ describe('query-embed retries respect the caller\'s budget', () => {
   test('a 1200 ms live budget: a SLOW failure that spent the budget is not retried', async () => {
     let calls = 0;
     const slow = {
-      name: 'natively', space: 'natively:voyage-4:2048', dimensions: VEC.length,
+      name: 'mococue', space: 'mococue:voyage-4:2048', dimensions: VEC.length,
       async embedQuery() { calls++; await new Promise((r) => setTimeout(r, 900)); throw new Error('502 Bad Gateway'); },
       async embed() { return VEC; },
     };
@@ -76,21 +76,21 @@ describe('query-embed retries respect the caller\'s budget', () => {
   });
 
   test('a generous budget keeps the full ladder', async () => {
-    const primary = makeProvider('natively', 'natively:voyage-4:2048', down());
+    const primary = makeProvider('mococue', 'mococue:voyage-4:2048', down());
     const p = makePipeline(primary, makeProvider('local', 'local:minilm:384', VEC));
     await assert.rejects(() => p.getEmbeddingForQuery('q', { retryBudgetMs: 20_000 }));
     assert.equal(primary.calls, 3, 'three attempts fit in 20 s');
   });
 
   test('no budget means the historical ladder (ingest / manual callers are untouched)', async () => {
-    const primary = makeProvider('natively', 'natively:voyage-4:2048', down());
+    const primary = makeProvider('mococue', 'mococue:voyage-4:2048', down());
     const p = makePipeline(primary, makeProvider('local', 'local:minilm:384', VEC));
     await assert.rejects(() => p.getEmbeddingForQuery('q'));
     assert.equal(primary.calls, 3);
   });
 
   test('a first-attempt success under a budget is just a success', async () => {
-    const primary = makeProvider('natively', 'natively:voyage-4:2048', VEC);
+    const primary = makeProvider('mococue', 'mococue:voyage-4:2048', VEC);
     const p = makePipeline(primary, null);
     assert.deepEqual(await p.getEmbeddingForQuery('q', { retryBudgetMs: 1200 }), VEC);
     assert.equal(primary.calls, 1);

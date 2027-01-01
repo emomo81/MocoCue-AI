@@ -1,5 +1,5 @@
 // Regression test for the permission-routing fix (2026-08) in
-// src/components/NativelyInterface.tsx.
+// src/components/MocoCueInterface.tsx.
 //
 // Pre-fix the banner picked its macOS System Settings pane from the audio
 // CHANNEL:
@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../../..');
-const ui = fs.readFileSync(path.join(root, 'src/components/NativelyInterface.tsx'), 'utf8');
+const ui = fs.readFileSync(path.join(root, 'src/components/MocoCueInterface.tsx'), 'utf8');
 const source = fs.readFileSync(path.join(root, 'src/lib/audioWarningAction.mjs'), 'utf8');
 
 // The darwin predicate block: from the title read through the two pane returns.

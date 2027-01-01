@@ -20,7 +20,7 @@ export const VISUAL_CATALOG: Readonly<Record<string, VisualKindInfo>>;
 export const VISUAL_VIEWS: readonly string[];
 export function visualKind(view: string | null | undefined): VisualKindInfo;
 export function isLegacyView(view: string | null | undefined): boolean;
-/** 'mermaid' | 'natively-chart' | 'natively-diagram', or '' for a Markdown table. */
+/** 'mermaid' | 'mococue-chart' | 'mococue-diagram', or '' for a Markdown table. */
 export function fenceTagForView(view: string | null | undefined): string;
 export const CHART_INTENT_RULE: Readonly<Record<string, string>>;
 export const FLOWCHART_LAYOUTS: Readonly<Record<'lanes' | 'tree', Readonly<{ name: string; article: string; fallback: string; rules: string; after: string }>>>;

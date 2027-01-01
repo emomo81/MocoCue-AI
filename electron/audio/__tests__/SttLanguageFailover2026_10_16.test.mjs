@@ -4,7 +4,7 @@
 // English-only transcriber. Pure logic; no network, no settings singletons.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,5 +1,5 @@
 // Meeting detection (services/meetingDetection): is a call on, which, and the
-// one "Start Natively?" per call. Both OS branches run here with the platform
+// one "Start MocoCue AI?" per call. Both OS branches run here with the platform
 // injected: macOS names processes by bundle id and path (a browser's audio is
 // a helper inside its .app), Windows by exe path or a packaged family name.
 import test from 'node:test';
@@ -15,8 +15,8 @@ const { appOfProcess, isSelf } = require(dist('meetingDetection/meetingApps.js')
 const { MeetingDetector } = require(dist('meetingDetection/MeetingDetector.js'));
 const { describeDetection, wireMeetingDetection } = require(dist('meetingDetection/wireMeetingDetection.js'));
 
-const MAC_SELF = { pid: 500, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' };
-const WIN_SELF = { pid: 500, execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\Natively\\Natively.exe' };
+const MAC_SELF = { pid: 500, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' };
+const WIN_SELF = { pid: 500, execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\MocoCue AI\\MocoCue AI.exe' };
 const CHROME_HELPER = { pid: 910, bundleId: 'com.google.Chrome.helper', path: '/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/140.0/Helpers/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper' };
 const tab = (key, extra = {}) => ({ key, provider: key.split(':')[0].replace(/-.*/, ''), via: 'browser', seenAt: 1, ...extra });
 const input = (platform, micUsers, { windows = [], live = [], self } = {}) => {
@@ -50,7 +50,7 @@ test('macOS: a browser is a call only with a meeting in it', () => {
 
 test('macOS: MocoCue AI itself, and unknown recorders, are never a call', () => {
     assert.equal(detectMeeting(input('darwin', [{ pid: 500, path: MAC_SELF.execPath }]).i), null, 'our own pid');
-    assert.equal(detectMeeting(input('darwin', [{ pid: 501, bundleId: 'com.apple.corespeechd.helper', path: '/Applications/Natively.app/Contents/Frameworks/Natively Helper.app/Contents/MacOS/Natively Helper' }]).i), null, 'our own helper');
+    assert.equal(detectMeeting(input('darwin', [{ pid: 501, bundleId: 'com.apple.corespeechd.helper', path: '/Applications/MocoCue AI.app/Contents/Frameworks/MocoCue AI Helper.app/Contents/MacOS/MocoCue AI Helper' }]).i), null, 'our own helper');
     assert.equal(detectMeeting(input('darwin', [{ pid: 28295, path: '/opt/homebrew/Cellar/ffmpeg/8.1.2_1/bin/ffmpeg' }]).i), null, 'a terminal recording (measured shape: no bundle id)');
     assert.equal(detectMeeting(input('darwin', []).i), null);
 });
@@ -73,7 +73,7 @@ test('Windows: a browser with a meeting window title; MocoCue AI\'s own exe neve
     }).i;
     assert.equal(detectMeeting(chrome)?.app, 'Google Meet');
     assert.equal(detectMeeting(input('win32', [{ path: WIN_SELF.execPath.toUpperCase() }]).i), null, 'paths compare without case');
-    assert.equal(isSelf('win32', { path: 'C:\\other\\Natively.exe' }, WIN_SELF), false);
+    assert.equal(isSelf('win32', { path: 'C:\\other\\MocoCue AI.exe' }, WIN_SELF), false);
 });
 
 test('no microphone information (macOS before 14, no native module): a meeting tab playing sound', () => {
@@ -107,7 +107,7 @@ test('the detector: one prompt per call, after it holds, again only for a new ca
     // A blip before the prompt starts the wait over.
     step(61000, none); step(1000, zoom); step(2000, none); step(2000, zoom); step(2000, zoom);
     assert.equal(shown.length, 2);
-    // A call that was on while Natively ran is not announced after it stops.
+    // A call that was on while MocoCue AI ran is not announced after it stops.
     step(61000, none); active = true; step(1000, zoom); step(5000, zoom); active = false; step(5000, zoom);
     assert.equal(shown.length, 2);
 });

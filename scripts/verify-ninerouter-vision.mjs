@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const ROOT = '/Users/evin/natively-cluely-ai-assistant/.claude/worktrees/ninerouter-provider';
+const ROOT = '/Users/evin/mococue-cluely-ai-assistant/.claude/worktrees/ninerouter-provider';
 const BASE = 'http://localhost:20128/v1';
 
 const electronPath = require.resolve(path.join(ROOT, 'node_modules/electron'));

@@ -68,7 +68,7 @@ const send = async (args, tier, mode = NO_REAL_TIME_PROMPT) => {
   return calls;
 };
 
-const FLAG = 'NATIVELY_PROMPT_SYSTEM_V2';
+const FLAG = 'MOCOCUE_PROMPT_SYSTEM_V2';
 const withFlag = (value) => {
   let saved;
   before(() => { saved = process.env[FLAG]; process.env[FLAG] = value; });

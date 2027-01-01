@@ -1,6 +1,6 @@
 // The desktop telemetry relay, pure half (2026-12-15).
 //
-// TelemetryService records go to OUR server (natively-api POST
+// TelemetryService records go to OUR server (mococue-api POST
 // /v1/telemetry/desktop), which forwards them to Axiom / Sentry / PostHog
 // with its own keys. The app ships no telemetry key: anything inside an asar
 // can be read, and a packaged app never had the env the direct sinks need, so

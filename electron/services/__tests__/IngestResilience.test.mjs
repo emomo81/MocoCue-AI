@@ -4,7 +4,7 @@
 // live real-UI failure was `resumeLoaded=false` for 169s because structured
 // extraction is LLM-only — when the extraction LLM is down/billing-blocked it
 // throws, ingestDocument returns {success:false}, activeResume is never saved,
-// and the profile is NEVER ready (identity/projects fall back to "I am Natively").
+// and the profile is NEVER ready (identity/projects fall back to "I am MocoCue AI").
 //
 // These tests prove the orchestrator now degrades gracefully:
 //   1. extraction-LLM failure → heuristic fallback → ingest SUCCEEDS, profile READY
@@ -84,7 +84,7 @@ describe('D2: ingest resilience when the extraction LLM is down', () => {
     const profile = orchestrator.getProfileData();
     assert.ok(profile, 'profile must exist after heuristic ingest');
     assert.equal(profile.identity.name, 'Evin John');
-    assert.ok(profile.experience.some((e) => /natively/i.test(e.company) || /founder/i.test(e.role)));
+    assert.ok(profile.experience.some((e) => /mococue/i.test(e.company) || /founder/i.test(e.role)));
     assert.ok((profile.skillsFlat || []).length > 0, 'skills should be populated heuristically');
     assert.equal(profile.structured_data?._extraction_mode ?? profile._extraction_mode ?? 'heuristic', 'heuristic');
   });

@@ -142,7 +142,7 @@ test('card inputs: only main\'s own boolean says whether statistics are on', () 
 // ── The REAL orchestrator ──────────────────────────────────────────────────
 
 /** A new install on the free plan, no keys: Plans and the demo film are due. */
-const NEW_USER = { planTier: 'free', isPremium: false, hasNativelyKey: false, hasOwnAiKey: false, usageStatsOn: true };
+const NEW_USER = { planTier: 'free', isPremium: false, hasMocoCueKey: false, hasOwnAiKey: false, usageStatsOn: true };
 
 function boot(user = {}) {
   timerQueue = [];
@@ -205,7 +205,7 @@ test('first launch with statistics off: no found-us card follows the demo film',
 });
 
 test('first launch without Plans (a key already): the card waits for a later launch, never a third card', () => {
-  const orch = boot({ welcomeThisLaunch: true, permsShown: false, hasNativelyKey: true });
+  const orch = boot({ welcomeThisLaunch: true, permsShown: false, hasMocoCueKey: true });
   assert.equal(active(orch), 'permissions');
   close(orch);
   assert.equal(wait(orch, 61_000), 'demo_video', 'the one card after permissions');

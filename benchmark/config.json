@@ -1,10 +1,10 @@
 {
-  "benchmark_id": "natively-summary-models-2026-09-17",
+  "benchmark_id": "mococue-summary-models-2026-09-17",
   "runs_per_pair": 3,
   "configs": [
     {
       "id": "ds-flash-prod",
-      "label": "DeepSeek V4.1 Flash - current Natively config (thinking disabled)",
+      "label": "DeepSeek V4.1 Flash - current MocoCue AI config (thinking disabled)",
       "provider": "deepseek",
       "model": "deepseek-v4-flash",
       "thinking": "production",

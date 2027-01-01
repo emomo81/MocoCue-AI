@@ -7,7 +7,7 @@
 //
 //   real ModesManager + ModeContextRetriever (real chunking/retrieval)
 //   → real LLMHelper.streamChat with CHAT_MODE_PROMPT
-//   → model = natively  →  POST https://api.natively.software/v1/chat
+//   → model = mococue  →  POST https://api.mococue-ai.vercel.app/v1/chat
 //   → server-chosen serverModel (observed via llmHelper.getLastProviderModel())
 //
 // All 8 trace questions are captured to
@@ -24,7 +24,7 @@
 //   8. four main phases
 //
 // Run:
-//   RUN_NATIVELY_API_E2E=1 NATIVELY_API_KEY=<key> \
+//   RUN_MOCOCUE_API_E2E=1 MOCOCUE_API_KEY=<key> \
 //     ./node_modules/.bin/electron scripts/smoke-document-grounded-trace.js
 //
 // Key value is never logged.
@@ -41,15 +41,15 @@ const distRoot = path.join(repoRoot, 'dist-electron', 'electron');
 const outDir = path.join(repoRoot, 'debug-artifacts', 'document-grounded-system-map');
 fs.mkdirSync(outDir, { recursive: true });
 
-const KEY = process.env.NATIVELY_API_KEY || '';
-if (process.env.RUN_NATIVELY_API_E2E !== '1' || !KEY) {
-  console.log('[trace] SKIP — set RUN_NATIVELY_API_E2E=1 + NATIVELY_API_KEY to run');
+const KEY = process.env.MOCOCUE_API_KEY || '';
+if (process.env.RUN_MOCOCUE_API_E2E !== '1' || !KEY) {
+  console.log('[trace] SKIP — set RUN_MOCOCUE_API_E2E=1 + MOCOCUE_API_KEY to run');
   process.exit(0);
 }
 
 // Point userData at a throwaway dir BEFORE app is ready so the real DB is
-// created in isolation (never touches the user's live natively.db).
-const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-trace-'));
+// created in isolation (never touches the user's live mococue.db).
+const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-trace-'));
 app.setPath('userData', tmpUserData);
 
 const CUSTOM_PROMPT = [
@@ -473,8 +473,8 @@ async function traceQuestion(llmHelper, mm, modeId, qDef, llmFactory) {
       includes_history: /prior assistant|previous answer|earlier turn/i.test(contextBlock),
     },
     provider: {
-      model: 'natively',
-      is_natively: true,
+      model: 'mococue',
+      is_mococue: true,
       serverModel: reported,
       gemini_model: reported && /gemini/i.test(reported) ? reported : null,
     },
@@ -549,13 +549,13 @@ async function main() {
   // Task 3 — ingestion diagnostic
   await runIngestionDiag({ modesMgr: mm, modeId });
 
-  // Set up the LLM helper to use the natively backend with the real key.
+  // Set up the LLM helper to use the mococue backend with the real key.
   const llmHelper = new LLMHelper();
-  llmHelper.setNativelyKey(KEY);
-  llmHelper.setModel('natively');
+  llmHelper.setMocoCueKey(KEY);
+  llmHelper.setModel('mococue');
 
   // LLM factory: drive the production streamChat so we get the full
-  // CHAT_MODE_PROMPT + doc-grounded shaping + natively backend + serverModel.
+  // CHAT_MODE_PROMPT + doc-grounded shaping + mococue backend + serverModel.
   async function llmFactory(systemPrompt, userPayload, signal) {
     let out = '';
     try {

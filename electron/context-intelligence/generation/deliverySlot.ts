@@ -14,7 +14,7 @@
  *  - it shares a word with that line (deliver, order, arrive) or asks about "it".
  * The note gives the first delivery day an order placed now can make and that day's deadline, and says when the
  * nearer delivery day's deadline was. Weekends are not working days; holidays are not known here, so a line that
- * names one is left alone. NATIVELY_DELIVERY_SLOT=0 turns it off. Calendar arithmetic only: the same on macOS and
+ * names one is left alone. MOCOCUE_DELIVERY_SLOT=0 turns it off. Calendar arithmetic only: the same on macOS and
  * Windows.
  */
 
@@ -39,7 +39,7 @@ function back(from: Date, count: number, working: boolean): Date {
 }
 
 export function deliverySlotNote(input: { question: string | undefined; heard: boolean; material: string; now?: Date }): string {
-  if (process.env.NATIVELY_DELIVERY_SLOT === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_DELIVERY_SLOT === '0' || !input.heard) return '';
   const question = String(input.question ?? '');
   if (!ASK_RE.test(question)) return '';
   const lines = String(input.material ?? '').split('\n').filter((l) => !/^\s*(?:Assistant:|\[(?:ME|INTERVIEWER)\]:|Question heard)/.test(l) && /\bdeliver/i.test(l) && LEAD_RE.test(l) && (l.match(PLURAL_DAYS_RE) ?? []).length > 0);

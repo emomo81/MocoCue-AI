@@ -4,7 +4,7 @@
 // third recovery that event hit the `attempts >= 3` early return and was only
 // console.warn'd; the terminal emission lived solely in the synchronous catch,
 // which async failures never reach. The renderer hides non-terminal banners
-// (NativelyInterface: `payload.terminal || payload.stuck`), so the user saw no
+// (MocoCueInterface: `payload.terminal || payload.stuck`), so the user saw no
 // banner and no interviewer transcript.
 
 import { test } from 'node:test';

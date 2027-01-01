@@ -2,7 +2,7 @@
  * Issue #774 (2026-11-21): a manual What to Answer press made while the
  * interviewer is still talking answered the words heard at the press.
  *
- * Windows 11, Natively 3.2.1, Deepgram. Three presses in one interview:
+ * Windows 11, MocoCue AI 3.2.1, Deepgram. Three presses in one interview:
  *  - 15:00.5 heard "Or your application port"; both channels finalised
  *    "application portfolio" by 15:01.1; the 15:07 answer was about network ports.
  *  - 28:54.0 heard "...There could be zero"; the interviewer finished "zero one

@@ -14,7 +14,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const SHORT_CIRCUITED_HOOK = /(\|\||&&|\?)\s*use[A-Z][A-Za-z]*\(/;
 
 test('the overlay reads the resolved theme on every render', () => {
-  const ni = read('src/components/NativelyInterface.tsx');
+  const ni = read('src/components/MocoCueInterface.tsx');
   // Since Lavender's dark set (2026-10-31) every style but glass and modern
   // follows the app, so the panel's light/dark is the app's.
   assert.match(ni, /const resolvedTheme = useResolvedTheme\(\);\s*const isLightTheme = resolvedTheme === 'light';/);
@@ -22,7 +22,7 @@ test('the overlay reads the resolved theme on every render', () => {
 
 test('no hook call sits behind ||, && or ? in the overlay or Settings', () => {
   const files = [
-    'src/components/NativelyInterface.tsx',
+    'src/components/MocoCueInterface.tsx',
     ...readdirSync(join(root, 'src/components/settings')).filter((f) => f.endsWith('.tsx')).map((f) => `src/components/settings/${f}`),
   ];
   for (const file of files) {

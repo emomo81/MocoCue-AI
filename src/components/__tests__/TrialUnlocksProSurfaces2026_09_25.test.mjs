@@ -39,7 +39,7 @@ const piCode = stripComments(pi);
 // the one assertion that reads it skips there instead of failing the file.
 const MODES_PATH = resolve(__dirname, '../../../premium/src/ModesSettings.tsx');
 const modesCode = existsSync(MODES_PATH) ? stripComments(readFileSync(MODES_PATH, 'utf8')) : null;
-const overlay = read('../NativelyInterface.tsx');
+const overlay = read('../MocoCueInterface.tsx');
 const overlayCode = stripComments(overlay);
 
 // The body of a `window.electronAPI?.xxx?.(cb)` subscription in App.tsx. Sliced
@@ -158,19 +158,19 @@ describe('A trial claimed mid-session reaches App without a relaunch', () => {
 
 describe("the overlay's model chip can name the managed route", () => {
   // The other half of "the meeting overlay still says Gemini". Once the trial
-  // moves the model to 'natively', sendModelChanged makes the chip re-read —
+  // moves the model to 'mococue', sendModelChanged makes the chip re-read —
   // but LLMHelper.getCurrentModelDisplayName() returns that id VERBATIM, so the
   // chip's displayName branch is skipped (displayName === the id) and it used to
-  // fall through to `return m` and render a lowercase "natively".
-  test('the chip has a natively branch', () => {
+  // fall through to `return m` and render a lowercase "mococue".
+  test('the chip has a mococue branch', () => {
     assert.ok(
-      /m === 'natively'\)\s*return\s*'(?:MocoCue AI|Natively) API'/.test(overlayCode),
-      "the chip must name 'natively' — with no branch it renders the raw lowercase id",
+      /m === 'mococue'\)\s*return\s*'(?:MocoCue AI|MocoCue AI) API'/.test(overlayCode),
+      "the chip must name 'mococue' — with no branch it renders the raw lowercase id",
     );
   });
 
   test('that branch sits ABOVE the displayName fallback, which cannot name it', () => {
-    const branch = overlayCode.indexOf("m === 'natively'");
+    const branch = overlayCode.indexOf("m === 'mococue'");
     const displayNameFallback = overlayCode.indexOf('currentModelDisplayName && currentModelDisplayName !== m');
     assert.ok(branch >= 0 && displayNameFallback >= 0, 'both branches must exist in the chip');
     assert.ok(
@@ -182,7 +182,7 @@ describe("the overlay's model chip can name the managed route", () => {
   test('it matches what the picker and the settings rows already call it', () => {
     const picker = read('../ui/ModelSelector.tsx');
     assert.ok(
-      picker.includes("id: 'natively', name: 'MocoCue AI API'"),
+      picker.includes("id: 'mococue', name: 'MocoCue AI API'"),
       'the chip label must stay in step with the model picker',
     );
   });

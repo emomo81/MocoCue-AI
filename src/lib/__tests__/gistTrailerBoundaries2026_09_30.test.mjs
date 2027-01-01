@@ -54,7 +54,7 @@ describe('stripGistTrailer', () => {
 });
 
 describe('copy paths never copy the marker', () => {
-  const ni = SRC('src/components/NativelyInterface.tsx');
+  const ni = SRC('src/components/MocoCueInterface.tsx');
   // 78991843 (main) dropped the answer cards' copy buttons; code blocks keep
   // their own (code only). What must hold: no remaining button copies raw
   // msg.text, which would carry the [[GIST]] line.

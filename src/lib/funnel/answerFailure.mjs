@@ -15,7 +15,7 @@
 
 import { directAssistFailureCause } from '../directAssistFailure.mjs';
 
-/** Sentences of Natively's own: not a provider's failure. */
+/** Sentences of MocoCue AI's own: not a provider's failure. */
 const OWN = Object.freeze({
   TRIAL_ENDED: 'trial_ended',
   PLAN_LIMIT: 'plan_limit',
@@ -33,7 +33,7 @@ const NOT_SENT = new Set([
 ]);
 
 /**
- * Not a failure to answer: the user stopped it, or Natively cut a long,
+ * Not a failure to answer: the user stopped it, or MocoCue AI cut a long,
  * repeating or stalled answer short (the answer was given, in part).
  */
 const NOT_A_FAILURE = new Set(['CANCELLED', 'OUTPUT_LIMIT', 'OUTPUT_REPETITION', 'OUTPUT_STALLED']);

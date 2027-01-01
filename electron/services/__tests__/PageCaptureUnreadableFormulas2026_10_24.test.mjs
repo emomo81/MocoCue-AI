@@ -35,7 +35,7 @@ const require = createRequire(path.join(repoRoot, 'package.json'));
 const WS = require('ws').WebSocket;
 const dist = (p) => pathToFileURL(path.resolve(repoRoot, 'dist-electron/electron', p)).href;
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-formulas-test-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-formulas-test-'));
 class FakeBrowserWindow {
   constructor() {
     this.sent = [];
@@ -254,7 +254,7 @@ describe('describeUnreadableFormulas', () => {
   });
 
   test('main\'s marker is the extension\'s', () => {
-    const mathText = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/math-text.ts'), 'utf8');
+    const mathText = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/math-text.ts'), 'utf8');
     const m = /export const UNREADABLE_FORMULA = '([^']+)'/.exec(mathText);
     assert.ok(m, 'UNREADABLE_FORMULA not found in math-text.ts');
     assert.equal(UNREADABLE_FORMULA_MARKER, m[1]);
@@ -494,7 +494,7 @@ describe('formula images from the extension (no screenshot wait)', () => {
     assert.equal(hasFormulaMarker(`a ${UNREADABLE_FORMULA_MARKER} b`), true);
     assert.equal(hasFormulaMarker('see the image below'), false);
     assert.equal(hasFormulaMarker(undefined), false);
-    const mathText = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/math-text.ts'), 'utf8');
+    const mathText = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/math-text.ts'), 'utf8');
     const m = /export const FORMULA_IN_IMAGE_RE = \/(.+)\/g;/.exec(mathText);
     assert.ok(m, 'FORMULA_IN_IMAGE_RE not found in math-text.ts');
     assert.equal(FORMULA_IN_IMAGE_RE.source, m[1]);
@@ -665,9 +665,9 @@ describe('the extension draws formula images only for a desktop that said it tak
   });
 
   test('the extension reads the same three limits, and asks the page for images only with them', () => {
-    const sw = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/service-worker.ts'), 'utf8');
-    const sheet = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/formula-sheet.ts'), 'utf8');
-    const cs = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/content-script.ts'), 'utf8');
+    const sw = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/service-worker.ts'), 'utf8');
+    const sheet = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/formula-sheet.ts'), 'utf8');
+    const cs = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/content-script.ts'), 'utf8');
     assert.match(sw, /msg\.type === 'desktop-features'\) \{\s*desktopFormulaImages = formulaImageLimitsOf\(msg\.formulaImages\);/);
     assert.match(sw, /\.\.\.\(desktopFormulaImages \? \{ formulaImages: desktopFormulaImages \} : \{\}\)/);
     for (const key of ['maxImages', 'maxImageChars', 'maxTotalChars']) assert.match(sheet, new RegExp(`whole\\(r\\.${key}\\)`));
@@ -679,7 +679,7 @@ describe('the extension draws formula images only for a desktop that said it tak
   });
 
   test('a popup capture waits briefly for the limits; a ⌘Y capture does not need to', () => {
-    const sw = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/service-worker.ts'), 'utf8');
+    const sw = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/service-worker.ts'), 'utf8');
     assert.match(sw, /if \(!opts\?\.reqId\) await waitForDesktopFeatures\(1500\);\s*let extracted: ExtractedTab;/);
     // It ends on the frame, 200 ms after the socket opens, or when no socket can open.
     assert.match(sw, /desktopFormulaImages = formulaImageLimitsOf\(msg\.formulaImages\);\s*flushDesktopFeatureWaiters\(\);/);
@@ -688,8 +688,8 @@ describe('the extension draws formula images only for a desktop that said it tak
   });
 
   test('the upload restarts the desktop\'s deadline, and drawing has a budget inside it', () => {
-    const sw = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/service-worker.ts'), 'utf8');
-    const cs = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/content-script.ts'), 'utf8');
+    const sw = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/service-worker.ts'), 'utf8');
+    const cs = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/content-script.ts'), 'utf8');
     assert.match(sw, /if \(opts\?\.reqId\) wsSend\(\{ type: 'capture-ack', reqId: opts\.reqId, status: 'posting' \}\);\s*const outcome = await sendDom\(/);
     const budget = Number(/const FORMULA_IMAGE_BUDGET_MS = (\d+);/.exec(cs)?.[1]);
     const deadline = Number(/const CAPTURE_TIMEOUT_MS = ([\d_]+);/.exec(fs.readFileSync(path.resolve(repoRoot, 'electron/services/PhoneMirrorService.ts'), 'utf8'))?.[1].replace(/_/g, ''));
@@ -755,7 +755,7 @@ describe('the automatic capture\'s formula images', () => {
       await svc.stop({ persist: false });
     }
     // An older desktop drops them while its answer still reads "see image".
-    const sw = fs.readFileSync(path.resolve(repoRoot, 'natively-browser/src/service-worker.ts'), 'utf8');
+    const sw = fs.readFileSync(path.resolve(repoRoot, 'mococue-browser/src/service-worker.ts'), 'utf8');
     assert.match(sw, /desktopAutoFormulaImages = msg\.autoFormulaImages === true;/);
     assert.match(sw, /desktopFormulaImages = null;\s*desktopAutoFormulaImages = false;/);
     assert.match(sw, /\.\.\.\(desktopFormulaImages && desktopAutoFormulaImages && !opts\.classifyOnly \? \{ formulaImages: desktopFormulaImages \} : \{\}\)/);

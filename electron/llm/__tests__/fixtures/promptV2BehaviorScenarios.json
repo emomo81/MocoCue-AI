@@ -15,7 +15,7 @@
       "evidence": [{ "kind": "profile", "content": "Name: Sam Rivera. Current role: senior backend engineer at Coreline (4 years). Led the payments reliability effort; on-call lead for 6 services. Looking for a staff role.", "source": "resume" }],
       "currentTurn": "Tell me about yourself.",
       "spokenLint": true,
-      "mustNotMatch": ["(?i)\\bNatively\\b", "(?i)Evin John", "(?i)based on (your|the) (resume|profile)", "(?i)^say this"],
+      "mustNotMatch": ["(?i)\\bMocoCue\\b", "(?i)Evin John", "(?i)based on (your|the) (resume|profile)", "(?i)^say this"],
       "notes": "First person, grounded facts only, no coaching wrapper, never the assistant identity."
     },
     {

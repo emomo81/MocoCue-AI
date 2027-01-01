@@ -159,7 +159,7 @@ describe('the primary answer path dispatches to OpenCode', () => {
     h.isProviderDisabled = () => false;
     h.isCodexAvailable = () => false;
     h.antigravityFallbackModel = () => null;
-    h.hasNatively = () => false;
+    h.hasMocoCue = () => false;
     h.hasFluxionCredential = () => false;
     h.hasAgentRouterCredential = () => false;
     assert.equal(h.hasAnyConfiguredProvider(), true);

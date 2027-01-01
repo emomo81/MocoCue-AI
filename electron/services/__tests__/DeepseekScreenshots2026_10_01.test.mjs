@@ -2,7 +2,7 @@
  * Direct DeepSeek Flash reads screenshots (2026-10-01).
  *
  * Measured: api.deepseek.com reads an image sent as an OpenAI `image_url` part
- * on deepseek-flash and deepseek-v4-flash, and Natively never sent one — the
+ * on deepseek-flash and deepseek-v4-flash, and MocoCue AI never sent one — the
  * adapter had no image argument, and the screenshots scope guard was handed
  * the text only. deepseek-v4-pro answers HTTP 200 with a made-up reply, so the
  * adapter carries images for whichever model it is given and the callers
@@ -45,7 +45,7 @@ function helper(state = {}) {
     assertOutboundScopes: (provider, text, imagePaths) => { scopes.push({ provider, images: (imagePaths || []).length }); },
     assertOutboundImagesAllowed: () => {}, getDeniedOutboundScopes: () => [],
     visionHealth: new Map(), modelVersionManager: { getAllVisionTiers: () => [], onModelError: async () => {} },
-    codexCliConfig: { enabled: false }, isCodexAvailable: () => false, antigravityFallbackModel: () => null, hasNatively: () => false,
+    codexCliConfig: { enabled: false }, isCodexAvailable: () => false, antigravityFallbackModel: () => null, hasMocoCue: () => false,
     _deepseekClient: { chat: { completions: { create: async (body) => { requests.push(body); return (async function* () { yield { choices: [{ delta: { content: 'ok' } }] }; })(); } } } },
     ...state,
   });

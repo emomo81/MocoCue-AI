@@ -29,7 +29,7 @@ const between = (text, start, end) => {
   return text.slice(i, j);
 };
 
-const overlay = code('src/components/NativelyInterface.tsx');
+const overlay = code('src/components/MocoCueInterface.tsx');
 
 test('the overlay has no Recap/Brainstorm slot left', () => {
   assert.doesNotMatch(overlay, /actionButtonMode|ActionButtonMode|shownActionMode|labelActionMode/);

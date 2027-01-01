@@ -1,6 +1,6 @@
 export type CardId =
-  | 'plans' | 'browser_extension' | 'trial_promo' | 'natively_api_new' | 'demo_video'
-  | 'max_ultra' | 'natively_api_existing' | 'profile_ad' | 'jd_ad' | 'review_prompt' | 'support'
+  | 'plans' | 'browser_extension' | 'trial_promo' | 'mococue_api_new' | 'demo_video'
+  | 'max_ultra' | 'mococue_api_existing' | 'profile_ad' | 'jd_ad' | 'review_prompt' | 'support'
   | 'purchase_reason' | 'found_us' | 'auto_answer_paid' | 'auto_answer_free'
   | 'server_notice';
 export type CardClass = 'onboarding' | 'promo' | 'survey' | 'server';

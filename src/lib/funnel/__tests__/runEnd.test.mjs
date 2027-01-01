@@ -219,8 +219,8 @@ test('the catalogue lists are exactly runEnd.mjs lists, so every value passes', 
 import { stackFacts, toSnake, STARTUP_PHASES, LAST_EVENTS } from '../runEnd.mjs'
 import fs from 'node:fs'
 
-const MAC = '/Applications/Natively.app/Contents/Resources/app.asar'
-const WIN = 'C:\\Users\\someone\\AppData\\Local\\Programs\\Natively\\resources\\app.asar'
+const MAC = '/Applications/MocoCue AI.app/Contents/Resources/app.asar'
+const WIN = 'C:\\Users\\someone\\AppData\\Local\\Programs\\MocoCue AI\\resources\\app.asar'
 
 test('the first app frame gives file, line and column; no path is kept, on either platform', () => {
   for (const root of [MAC, WIN]) {

@@ -14,7 +14,7 @@ async function load() {
 
 // The macOS stealth tap sees keys before the app's Carbon hot keys, and while
 // typing it takes Cmd+A/C/V/X as edits (PR #633). A user who bound one of those
-// four as a Natively shortcut lost it while typing. This table, which
+// four as a MocoCue AI shortcut lost it while typing. This table, which
 // native-module/src/edit_shortcut.rs mac_edit_letter_is_app_chord reads (vk =
 // the letter's code, mods = MOD_CTRL for Cmd alone), names the binds the tap
 // must leave to the hot key.

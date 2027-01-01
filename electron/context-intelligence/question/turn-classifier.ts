@@ -164,7 +164,7 @@ const TEEN_WORD: Record<string, number> = {
 const TENS_WORD: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const NUMBER_WORD_RE = /\b(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and)\b/i;
 // An "and" belongs to the run only when a number word follows it (2026-12-18): "question three and the next one" lost
-// its "and" ("question 3 the next one"). The form before that date is kept for NATIVELY_SPOKEN_QUANTITIES=0.
+// its "and" ("question 3 the next one"). The form before that date is kept for MOCOCUE_SPOKEN_QUANTITIES=0.
 const SPOKEN_ID_RE = /\b([A-Za-z][A-Za-z]{1,11}|number|no\.?|ticket|incident|issue|item|case|question|step|section|version|page|chapter|round|level)([\s-]+)((?:(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and(?=[\s-]+(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\b))\b[\s-]*){1,8})/gi;
 const SPOKEN_ID_RE_BEFORE_20261218 = /\b([A-Za-z][A-Za-z]{1,11}|number|no\.?|ticket|incident|issue|item|case|question|step|section|version|page|chapter|round|level)([\s-]+)((?:(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and)\b[\s-]*){1,8})/gi;
 const PLAIN_ENGLISH_BEFORE = /^(?:the|a|an|of|for|in|on|at|to|with|and|or|have|has|had|are|is|was|were|be|been|about|than|only|just|these|those|my|our|your|their|his|her|its|all|any|some|last|next|first|other|top|over|under)$/i;
@@ -213,7 +213,7 @@ export const spokenDigitsToNumber = (run: string): string | null => {
  * seventy one" and "jira twelve forty" are identifiers, and the first form of this change broke them.
  * Not covered: a run that opens with a single digit still converts ("we pay nine fifty" -> "pay 950", "by nine
  * thirty" -> "by 930"), because "debug two fifteen" is read the same way.
- * NATIVELY_SPOKEN_QUANTITIES=0 turns both off.
+ * MOCOCUE_SPOKEN_QUANTITIES=0 turns both off.
  */
 const NUMBER_WORD_ONLY_RE = /^(?:oh|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)$/;
 export const joinsTwoNumbers = (run: string): boolean => {
@@ -265,13 +265,13 @@ export const canonicalizeSttSpellings = (s: string): string => {
   // don't have a P3 in my notes"). Only identifier-shaped heads (a digit in
   // them) lose the apostrophe; ordinary nouns and contractions are untouched.
   out = out.replace(/\b([a-z]*\d[a-z0-9-]*)'s\b(?=\s+\w)/gi, '$1');
-  out = out.replace(process.env.NATIVELY_SPOKEN_QUANTITIES === '0' ? SPOKEN_ID_RE_BEFORE_20261218 : SPOKEN_ID_RE, (m: string, head: string, gap: string, run: string, offset: number, whole: string) => {
+  out = out.replace(process.env.MOCOCUE_SPOKEN_QUANTITIES === '0' ? SPOKEN_ID_RE_BEFORE_20261218 : SPOKEN_ID_RE, (m: string, head: string, gap: string, run: string, offset: number, whole: string) => {
     const countWords = (t: string) => t.trim().split(/[\s-]+/).filter((w) => w && w.toLowerCase() !== 'and').length;
     // "X and seventy one Y" is two quantities joined by a conjunction, not an
     // identifier after X (measured 2026-09-19: "forty four people and seventy
     // one tickets" → "forty four people 71 tickets" — the "and" was eaten).
     if (/^and\b/i.test(run.trim())) return m;
-    const amounts = process.env.NATIVELY_SPOKEN_QUANTITIES !== '0';
+    const amounts = process.env.MOCOCUE_SPOKEN_QUANTITIES !== '0';
     // "ten and twenty", "three and four": two numbers, after any word (joinsTwoNumbers).
     if (amounts && joinsTwoNumbers(run)) return m;
     // A NUMBER WORD IS NEVER THE HEAD. The head needs two letters, so in "i n c
@@ -288,7 +288,7 @@ export const canonicalizeSttSpellings = (s: string): string => {
       // "the forty-four seventy-one OUTAGE": the noun that makes it an
       // identifier comes AFTER the number, so the head rule cannot see it and
       // the turn searched for words the incident log never contains (measured
-      // live 2026-09-19 — the one miss on the full natively stack, 19/20).
+      // live 2026-09-19 — the one miss on the full mococue stack, 19/20).
       // Only a clean run of three or more number words, and only before a noun
       // that names a record; "the two options" and "the twenty percent" stay.
       const after = whole.slice(offset + m.length);

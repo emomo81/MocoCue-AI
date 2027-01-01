@@ -77,7 +77,7 @@ describe('SPOKEN_ANSWER_CONTRACT — content (3-tier model)', () => {
   });
 
   test('carries no profile facts (style-only)', () => {
-    assert.doesNotMatch(prompts.SPOKEN_ANSWER_CONTRACT, /\bEvin\b|\b(?:MocoCue AI|Natively)\b|PriceX|resume says/i);
+    assert.doesNotMatch(prompts.SPOKEN_ANSWER_CONTRACT, /\bEvin\b|\b(?:MocoCue AI|MocoCue AI)\b|PriceX|resume says/i);
   });
 });
 

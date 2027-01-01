@@ -106,11 +106,11 @@ function launch(ledger, user = {}) {
   return s;
 }
 
-const NO_KEYS = { hasNativelyKey: false, hasOwnAiKey: false, isPremium: false, planTier: 'free' };
+const NO_KEYS = { hasMocoCueKey: false, hasOwnAiKey: false, isPremium: false, planTier: 'free' };
 
 // The free trial is not one of these cards: it starts by itself when a meeting
 // starts with no AI (src/lib/trial/autoTrial.mjs). So a new user with no keys
-// meets Permissions and then the extension, and the Natively API offer takes
+// meets Permissions and then the extension, and the MocoCue API offer takes
 // the onboarding slot only once that trial has been used.
 // One full-window card per launch, except the Welcome launch, where the
 // permissions card may be followed by one more; onboarding cards come 24 h
@@ -177,7 +177,7 @@ test('2. promos: the first shows, then the 72 h budget holds the next one', () =
 });
 
 test('3. three "later"s: back after 7 and 21 days, then never', () => {
-  const user = { hasNativelyKey: true };
+  const user = { hasMocoCueKey: true };
   let s = launch(watchedLedger(), user).run(60_000);
   assert.deepEqual(s.seen, ['browser_extension']);
   s.close('later').end();
@@ -195,7 +195,7 @@ test('3. three "later"s: back after 7 and 21 days, then never', () => {
 });
 
 test('4. a crash while a card is open costs no strike; the card can return', () => {
-  const user = { hasNativelyKey: true };
+  const user = { hasMocoCueKey: true };
   const crashed = launch(watchedLedger(), user).run(60_000);
   assert.equal(crashed.active(), 'browser_extension');
   // The process dies here: no outcome, and the persisted state still names the open card.
@@ -206,7 +206,7 @@ test('4. a crash while a card is open costs no strike; the card can return', () 
 });
 
 test('5. a meeting: nothing new opens, and an open card stays', () => {
-  const user = { hasNativelyKey: true };
+  const user = { hasMocoCueKey: true };
   const s = launch(watchedLedger(), user);
   s.orch.emit({ type: 'meeting:state', isActive: true });
   s.run(2 * 60_000);
@@ -221,7 +221,7 @@ test('5. a meeting: nothing new opens, and an open card stays', () => {
 });
 
 test('6. Trial ended: nothing else opens, and an open card leaves the slot', () => {
-  const user = { hasNativelyKey: true };
+  const user = { hasMocoCueKey: true };
   const s = launch(watchedLedger(), { ...user, trialEndedOpen: true }).run(2 * 60_000);
   assert.deepEqual(s.seen, []);
   s.orch.setUserState({ trialEndedOpen: false });
@@ -234,14 +234,14 @@ test('6. Trial ended: nothing else opens, and an open card leaves the slot', () 
 });
 
 test('7. pricing promo stages are gone: Pro at 80 % schedules no max_ultra card', () => {
-  const user = { isPremium: true, planTier: 'pro', hasNativelyKey: true, nativelyQuotaPct: 85, extensionConnected: true, hasProfile: true, hasJD: true };
+  const user = { isPremium: true, planTier: 'pro', hasMocoCueKey: true, mocoCueQuotaPct: 85, extensionConnected: true, hasProfile: true, hasJD: true };
   const s = launch(age(watchedLedger(), 4 * D), user).run(2 * 60_000);
   assert.deepEqual(s.seen, []);
   s.end();
 });
 
 test('8. the demo film: shown once to a MocoCue AI-key user, retired by watching; never shown once watched elsewhere', () => {
-  const user = { hasNativelyKey: true };
+  const user = { hasMocoCueKey: true };
   const first = launch(policy.emptyLedger(Date.now()), user).run(60_000);
   assert.deepEqual(first.seen, ['demo_video'], 'no Plans card for a key holder: the film comes first');
   first.close('acted').end();
@@ -260,7 +260,7 @@ test('8. the demo film: shown once to a MocoCue AI-key user, retired by watching
 });
 
 test('8b. the demo film put off: back after 7 days, at most three times', () => {
-  const user = { hasNativelyKey: true, extensionConnected: true, hasProfile: true, hasJD: true };
+  const user = { hasMocoCueKey: true, extensionConnected: true, hasProfile: true, hasJD: true };
   let s = launch(policy.emptyLedger(Date.now()), user).run(60_000);
   assert.deepEqual(s.seen, ['demo_video']);
   s.close('later').end();

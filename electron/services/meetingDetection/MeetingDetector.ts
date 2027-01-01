@@ -1,13 +1,13 @@
 /**
  * Watches for a call starting and asks once per call whether to start
- * Natively (the notification is the caller's: `onDetected`).
+ * MocoCue AI (the notification is the caller's: `onDetected`).
  *
  * Every `pollMs` it reads the signals (detectMeeting.ts). A call must hold for
  * `confirmMs` before it is announced, so a microphone test or a two-second
  * voice note isn't (a chat app's, `messagingConfirmMs`: voice notes there run
  * longer); it is announced once, and only announced again after it
- * has been gone for `rearmMs` (a new call). While a Natively meeting runs,
- * whatever call is on counts as handled, so stopping Natively mid-call doesn't
+ * has been gone for `rearmMs` (a new call). While a MocoCue AI meeting runs,
+ * whatever call is on counts as handled, so stopping MocoCue AI mid-call doesn't
  * prompt for that same call.
  *
  * Timers and clock are injected for the tests; polling runs only while enabled.

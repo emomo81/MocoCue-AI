@@ -1,6 +1,6 @@
 // The optional email on the review card (Task 4, proper logging, 2026-12-17).
 //
-// Shown only to a person with neither a Natively API key nor a Pro licence
+// Shown only to a person with neither a MocoCue API key nor a Pro licence
 // (review:get-identity-kind says 'none'). It is the card's own note box, in one
 // line: same classes, no new style, no focus ring. A wrong-looking address gets
 // one short line and the review still goes, without it. The address goes into

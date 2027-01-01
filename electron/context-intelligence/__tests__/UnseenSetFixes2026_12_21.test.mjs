@@ -1,5 +1,5 @@
 // Fixes from the original-vs-current test on nine unseen meetings (fr9, 2026-12-21). Calendar and text only: the same
-// on macOS and Windows. Switches: NATIVELY_DATE_SUMS_CROSS_LINE, NATIVELY_CALC_TARGET_ASK (=0 turns each off).
+// on macOS and Windows. Switches: MOCOCUE_DATE_SUMS_CROSS_LINE, MOCOCUE_CALC_TARGET_ASK (=0 turns each off).
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/UnseenSetFixes2026_12_21.test.mjs
 import { test, describe } from 'node:test';
@@ -43,7 +43,7 @@ describe('a working-day sum across lines, with the holidays the documents name',
   test('two refund batches on two lines: no guess', () => {
     assert.deepEqual(dateSums(NOW, `${DOCS}\n- Refund RF-2300: in the refund batch starting Thursday 1 April 2027.`), []);
   });
-  test('switched off', () => withEnv({ NATIVELY_DATE_SUMS_CROSS_LINE: '0' }, () => assert.deepEqual(dateSums(NOW, DOCS), [])));
+  test('switched off', () => withEnv({ MOCOCUE_DATE_SUMS_CROSS_LINE: '0' }, () => assert.deepEqual(dateSums(NOW, DOCS), [])));
 });
 
 describe('a line with a range of dates is not one date', () => {
@@ -86,5 +86,5 @@ describe('a target worked back from scores gets the calculation step', () => {
     assert.equal(calculationNotice('What is my grade?', ''), '');
     assert.equal(calculationNotice('What do I need to bring on the first day?', ''), '');
   });
-  test('switched off', () => withEnv({ NATIVELY_CALC_TARGET_ASK: '0' }, () => assert.equal(calculationNotice('if i get 80 in quizzes 55 in the midterm and 70 on the project what do i need in the exam for 70 overall', ''), '')));
+  test('switched off', () => withEnv({ MOCOCUE_CALC_TARGET_ASK: '0' }, () => assert.equal(calculationNotice('if i get 80 in quizzes 55 in the midterm and 70 on the project what do i need in the exam for 70 overall', ''), '')));
 });

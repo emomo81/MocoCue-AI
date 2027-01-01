@@ -145,7 +145,7 @@ export const DirectAssistNotice: React.FC<DirectAssistNoticeProps> = ({
           {/* "Trying Google…" becomes "Answered by Google" in place, and while
               it is still trying it carries the same sweep as "Thinking...". */}
           <SwapText swapKey={view.headline}>
-            <span className={view.tone === 'trying' ? 'natively-thinking-label' : undefined}>
+            <span className={view.tone === 'trying' ? 'mococue-thinking-label' : undefined}>
               {view.headline}
             </span>
           </SwapText>
@@ -206,7 +206,7 @@ export const ChatHintLine: React.FC<{ children: string }> = ({ children }) => (
       <Loader2 className="w-full h-full overlay-text-primary opacity-[0.6] animate-spin motion-reduce:animate-none" strokeWidth={2} />
     </span>
     <div className="ov-notice-line font-medium overlay-text-primary text-[11.5px] leading-[1.45]" style={step(0)}>
-      <span className="natively-thinking-label">{children}</span>
+      <span className="mococue-thinking-label">{children}</span>
     </div>
   </div>
 );

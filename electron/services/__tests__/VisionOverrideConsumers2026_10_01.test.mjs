@@ -39,7 +39,7 @@ const TIERS = [
 ];
 const KEYS = {
   openai: { openaiClient: {} }, claude: { claudeClient: {} }, gemini: { client: {} }, groq: { groqClient: {} },
-  natively: { hasNatively: () => true }, deepseek: { deepseekClient: {} }, openrouter: { openrouterClient: {} },
+  mococue: { hasMocoCue: () => true }, deepseek: { deepseekClient: {} }, openrouter: { openrouterClient: {} },
   fluxion: { hasFluxionCredential: () => true }, agentrouter: { hasAgentRouterCredential: () => true },
   codex: { isCodexAvailable: () => true },
   antigravity: { antigravityFallbackModel() { return this.currentModelId.startsWith('antigravity:') ? this.currentModelId.slice('antigravity:'.length) : 'gemini-3-pro-high'; } },
@@ -55,7 +55,7 @@ function helper(keys, state) {
     litellmBaseURL: 'http://localhost:4000/v1', ninerouterBaseURL: 'http://localhost:20128/v1',
     visionHealth: new Map(), modelVersionManager: { getAllVisionTiers: () => TIERS },
     codexCliConfig: { enabled: false, model: 'gpt-5.5' }, isCodexAvailable: () => false, antigravityFallbackModel: () => null,
-    hasNatively: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
+    hasMocoCue: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
     maybeProbeSelectedVision: () => {}, refreshOpenRouterVisionData: async () => {},
     assertOutboundImagesAllowed: () => {}, getDeniedOutboundScopes: () => [], directProviderHasCredential: () => true,
   });
@@ -79,14 +79,14 @@ describe('the chat screenshot chain', () => {
     assert.ok(ids.includes('openai') && ids.includes('gemini_flash'), ids.join());
   });
   test('Off is about the MODEL: a fixed fallback rung that would send to it is gone too', async () => {
-    const h = helper(['claude', 'gemini', 'openai', 'groq', 'natively'], { currentModelId: 'claude-opus-5' });
+    const h = helper(['claude', 'gemini', 'openai', 'groq', 'mococue'], { currentModelId: 'claude-opus-5' });
     const before = await chain(h);
-    for (const id of ['gemini_flash', 'gemini_flash_lite', 'openai', 'claude', 'groq', 'natively']) assert.ok(before.includes(id), `control: ${id} is seated on Auto`);
+    for (const id of ['gemini_flash', 'gemini_flash_lite', 'openai', 'claude', 'groq', 'mococue']) assert.ok(before.includes(id), `control: ${id} is seated on Auto`);
     store.setOverride('gemini', '', 'gemini-3.8-flash', false);
     store.setOverride('openai', '', 'gpt-5.4', false);
-    store.setOverride('natively', '', 'natively', false);
+    store.setOverride('mococue', '', 'mococue', false);
     const after = await chain(h);
-    assert.deepEqual(before.filter((id) => !after.includes(id)).sort(), ['gemini_flash', 'natively', 'openai']);
+    assert.deepEqual(before.filter((id) => !after.includes(id)).sort(), ['gemini_flash', 'mococue', 'openai']);
     assert.equal(after[0], 'claude_selected', 'and the selection still leads');
   });
   test('Off on the selected Gemini model that IS a fixed rung: that rung is gone, the other two remain', async () => {
@@ -150,7 +150,7 @@ describe('Direct Assist', () => {
   });
   test('Off for MocoCue AI, Codex and Antigravity selections (their route always carries an image)', () => {
     for (const [keys, id, provider, model] of [
-      [['natively'], 'natively', 'natively', 'natively'],
+      [['mococue'], 'mococue', 'mococue', 'mococue'],
       [['antigravity'], 'antigravity:claude-opus-5', 'antigravity', 'antigravity:claude-opus-5'],
     ]) {
       const h = helper(keys, { currentModelId: id });
@@ -206,7 +206,7 @@ describe('the screen pre-pass', () => {
   const credentials = (keys) => {
     const has = (k) => keys.includes(k) ? `key-${k}` : undefined;
     return {
-      getNativelyApiKey: () => has('natively'), getOpenaiApiKey: () => has('openai'), getGeminiApiKey: () => has('gemini'),
+      getMocoCueApiKey: () => has('mococue'), getOpenaiApiKey: () => has('openai'), getGeminiApiKey: () => has('gemini'),
       getClaudeApiKey: () => has('claude'), getGroqApiKey: () => has('groq'), getDeepseekApiKey: () => has('deepseek'),
       getOpenrouterApiKey: () => has('openrouter'), getNvidiaNimApiKey: () => has('nvidia_nim'), getFluxionApiKey: () => has('fluxion'),
       getAgentRouterApiKey: () => has('agentrouter'), getLitellmBaseURL: () => undefined, getNinerouterBaseURL: () => undefined,
@@ -214,7 +214,7 @@ describe('the screen pre-pass', () => {
     };
   };
   const install = (model, provider, extra = {}) => {
-    globalThis.__nativelyGetLLMHelper = () => ({
+    globalThis.__mocoCueGetLLMHelper = () => ({
       getCurrentModelId: () => model, getActiveCustomProvider: () => null, getActiveCurlProvider: () => null,
       getDirectAssistSelection: () => ({ provider, model }), getFixedVisionModels: () => ({ openai: 'gpt-5.4', claude: 'claude-sonnet-4-6' }),
       getOllamaRecordTarget: () => null, ...extra,
@@ -225,7 +225,7 @@ describe('the screen pre-pass', () => {
 
   test('Off on a fixed pre-pass model takes that rung out, and only that rung', () => {
     install('claude-opus-5', 'claude');
-    const keys = ['natively', 'openai', 'gemini', 'claude', 'groq'];
+    const keys = ['mococue', 'openai', 'gemini', 'claude', 'groq'];
     const before = eligible(keys);
     const flashLite = buildVisionProviders({ mode: 'vision_first', localOnly: false, scopeAllowsScreenshots: true }, credentials(keys)).find((p) => p.id === 'gemini_flash_lite').modelId;
     store.setOverride('gemini', '', flashLite, false);
@@ -253,10 +253,10 @@ describe('what Settings is told, and what it can change', () => {
   };
   test('picker ids are classified by main: vendor, gateway, Ollama, Codex, Antigravity, MocoCue AI; a custom id has no row control', () => {
     const h = settings();
-    const { states } = { states: h.describeVisionModels(['gemini-3.8-flash', 'fluxion/glm-5.3', 'openrouter/openai/gpt-4o', 'ollama-llava:7b', 'codex-cli', 'codex-cli:gpt-5.5', 'antigravity:claude-opus-5', 'natively', 'a-custom-uuid', '', 42]) };
+    const { states } = { states: h.describeVisionModels(['gemini-3.8-flash', 'fluxion/glm-5.3', 'openrouter/openai/gpt-4o', 'ollama-llava:7b', 'codex-cli', 'codex-cli:gpt-5.5', 'antigravity:claude-opus-5', 'mococue', 'a-custom-uuid', '', 42]) };
     assert.deepEqual(Object.fromEntries(Object.entries(states).map(([id, s]) => [id, s && s.provider])), {
       'gemini-3.8-flash': 'gemini', 'fluxion/glm-5.3': 'fluxion', 'openrouter/openai/gpt-4o': 'openrouter', 'ollama-llava:7b': 'ollama',
-      'codex-cli': 'codex-cli', 'codex-cli:gpt-5.5': 'codex-cli', 'antigravity:claude-opus-5': 'antigravity', natively: 'natively',
+      'codex-cli': 'codex-cli', 'codex-cli:gpt-5.5': 'codex-cli', 'antigravity:claude-opus-5': 'antigravity', mococue: 'mococue',
       'a-custom-uuid': null, '': null,
     });
     assert.deepEqual(states['gemini-3.8-flash'], { setting: 'auto', reads: 'yes', source: 'names', auto: { reads: 'yes', source: 'names' }, provider: 'gemini', checking: false, testable: true });

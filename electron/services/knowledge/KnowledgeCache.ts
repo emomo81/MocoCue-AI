@@ -76,7 +76,7 @@ class BoundedMap<K, V> {
 // writes in one would be invisible to reads in another, silently defeating
 // the cache. Anchoring to `globalThis` makes the singleton shared across
 // every bundle within the same Node/Electron process.
-const GLOBAL_KEY = '__natively_okf_knowledge_cache__';
+const GLOBAL_KEY = '__mococue_okf_knowledge_cache__';
 interface GlobalCacheState {
   packCache: BoundedMap<string, PackCacheEntry>;
   retrievalCache: BoundedMap<string, ScoredCard[]>;

@@ -1,10 +1,10 @@
-// Notepad recipes (2026-10-31): Granola's recipe list in Natively, offered as
+// Notepad recipes (2026-10-31): Granola's recipe list in MocoCue AI, offered as
 // chips, under All recipes and through "/" in the notepad's Ask. Granola keeps
 // its recipe prompts on its server, so each instruction is written from the
 // shape of Granola's own answers on the same benchmark meetings.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test <this file>
 //
 // Pure logic and source contracts; no platform branch.

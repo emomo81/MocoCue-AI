@@ -95,7 +95,7 @@ describe('Gemini text cascade (replaces the old flash→flash-lite hedge)', () =
     assert.equal(selectStartIndex(FLASH), 1);
     assert.equal(selectStartIndex(PRO), 2);
     // Default / unknown / non-Gemini fall-through → full ladder (start 0).
-    assert.equal(selectStartIndex('natively'), 0);
+    assert.equal(selectStartIndex('mococue'), 0);
     assert.equal(selectStartIndex(undefined), 0);
   });
 

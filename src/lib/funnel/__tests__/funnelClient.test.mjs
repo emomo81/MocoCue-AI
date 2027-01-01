@@ -79,7 +79,7 @@ test('nothing outside the catalogue is queued', () => {
   const h = harness();
   assert.equal(h.client.track('made_up_event', {}), 'invalid');
   assert.equal(h.client.track('checkout_opened', { product: 'api_pro', email: 'a@b.c' }), 'invalid');
-  assert.equal(h.client.track('key_entered', { kind: 'api_key', result: 'natively_sk_live_abcdef' }), 'invalid');
+  assert.equal(h.client.track('key_entered', { kind: 'api_key', result: 'mococue_sk_live_abcdef' }), 'invalid');
   assert.equal(h.client.pending(), 0);
   assert.equal(h.warnings.length, 3, 'each refusal is logged');
 });
@@ -316,8 +316,8 @@ test('an entitlement the catalogue does not know, or a resolver that throws, is 
 // ── Who the event is about ───────────────────────────────────────────────────
 
 const HWID = 'a3f1c2d4e5b60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
-const KEY = 'natively_sk_' + 'k'.repeat(40);
-const TOKEN = 'natively_trial_eyJpZCI6IngifQ.c2lnbmF0dXJl';
+const KEY = 'mococue_sk_' + 'k'.repeat(40);
+const TOKEN = 'mococue_trial_eyJpZCI6IngifQ.c2lnbmF0dXJl';
 
 test('an event carries the device id when the machine has one', () => {
   const h = harness();
@@ -340,7 +340,7 @@ test('a request carries the trial token and the key the app holds, in headers, r
   h.client.track('app_first_run');
   h.credentials = { trialToken: TOKEN, apiKey: KEY };   // set AFTER the event was recorded
   await h.client.dispatchOnce();
-  assert.deepEqual(h.calls[0].init.headers, { 'Content-Type': 'application/json', 'x-trial-token': TOKEN, 'x-natively-key': KEY });
+  assert.deepEqual(h.calls[0].init.headers, { 'Content-Type': 'application/json', 'x-trial-token': TOKEN, 'x-mococue-key': KEY });
   assert.ok(!JSON.stringify(h.calls[0].body).includes(KEY), 'the key is never in the body');
   assert.ok(!JSON.stringify(h.calls[0].body).includes(TOKEN));
 });

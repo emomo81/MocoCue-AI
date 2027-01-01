@@ -4,7 +4,7 @@
 // back the overlay can recall, in the real app, against a real model.
 //
 // Prerequisites (see tests/meeting-memory/README.md):
-//   NATIVELY_E2E=1 NATIVELY_TEST_TRANSCRIPT_INJECTION=1 npm run dev:agent
+//   MOCOCUE_E2E=1 MOCOCUE_TEST_TRANSCRIPT_INJECTION=1 npm run dev:agent
 // which writes ./agent-browser.json with the CDP port. This script only
 // ATTACHES over CDP (never launches Electron — a Playwright launch uses a
 // different safeStorage key and cannot read the profile's credentials).
@@ -522,7 +522,7 @@ async function activateMode(templateType) {
 // ── main ────────────────────────────────────────────────────────────────────
 
 const identity = await probe();
-if (!identity?.success) throw new Error('memory-probe hook missing — is this the harness build with NATIVELY_E2E=1?');
+if (!identity?.success) throw new Error('memory-probe hook missing — is this the harness build with MOCOCUE_E2E=1?');
 
 const plan = scenario === 'all' ? ['typed', 'typed-quiet', 'typed-wta', 'typed-long', 'wta-followup', 'hour', 'interview', 'cross-meeting'] : [scenario];
 fs.mkdirSync(RESULTS_DIR, { recursive: true });

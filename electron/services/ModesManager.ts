@@ -66,12 +66,12 @@ export const PROFILE_OKF_RESERVED_MODE_ID = '__profile_okf__';
  * rather than merely tidy. Exported so a test can assert the shared slot
  * exists — a per-instance regression would still pass any single-bundle test.
  */
-export const ACTIVE_MODE_CACHE_KEY = '__nativelyActiveModeInfoCacheV1__';
+export const ACTIVE_MODE_CACHE_KEY = '__mocoCueActiveModeInfoCacheV1__';
 
 /**
  * Pro modes are checked when an answer READS the active mode, not only when it
  * is switched on (modes:set-active). Before 2026-11-07 a Pro mode set while
- * licensed, or written straight into natively.db, kept shaping every answer
+ * licensed, or written straight into mococue.db, kept shaping every answer
  * after the licence or trial ended. Only the 'general' template (General and
  * the user's own modes built from it) is free, the same line modes:set-active
  * draws. The check is injected (ipcHandlers wires proAccess.isProOrTrialActive)
@@ -79,7 +79,7 @@ export const ACTIVE_MODE_CACHE_KEY = '__nativelyActiveModeInfoCacheV1__';
  * withheld. On globalThis because esbuild inlines this module into several
  * bundles (see _cache below). The stored choice is kept: Pro back, mode back.
  */
-const PRO_ACCESS_KEY = '__nativelyModesProAccessV1__';
+const PRO_ACCESS_KEY = '__mocoCueModesProAccessV1__';
 export function setModesProAccessCheck(check: (() => boolean) | null): void {
     (globalThis as unknown as Record<string, unknown>)[PRO_ACCESS_KEY] = check;
 }
@@ -1692,11 +1692,11 @@ export class ModesManager {
      *
      * Technical Interview only (see below), and the composer carries it on heard turns only; never on a coding / system-design / concept answer (a "max three bullets, under 40
      * seconds" rule must not cut a solution short: the same answer-type gate the mode's notes get), never when the
-     * mode is strictly document-grounded (as getActiveModeUserNotes). NATIVELY_REF_ANSWER_RULES=0 switches it off.
+     * mode is strictly document-grounded (as getActiveModeUserNotes). MOCOCUE_REF_ANSWER_RULES=0 switches it off.
      */
     private answeringRulesCache = new Map<string, { key: string; rules: string }>();
     public getActiveModeAnsweringRules(answerType?: AnswerType, pinnedModeId?: string): string {
-        if (process.env.NATIVELY_REF_ANSWER_RULES === '0') return '';
+        if (process.env.MOCOCUE_REF_ANSWER_RULES === '0') return '';
         const mode = this.resolveMode(pinnedModeId);
         if (!mode) return '';
         // Technical Interview only (judged 2026-11-27): in Looking for Work the user's own negotiation rules ("never give

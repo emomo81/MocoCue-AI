@@ -21,7 +21,7 @@ import { foundUsEligible, earliestSchedulerTime } from '../cards/foundUs.mjs';
 /**
  * Engagement policy for the review prompt, mirrored from the review ledger
  * (electron/services/ReviewPromptLogic.ts, and its backend twin in
- * natively-api/reviews.js). Restated here because this module is renderer-side
+ * mococue-api/reviews.js). Restated here because this module is renderer-side
  * and cannot import from electron/ — the ReviewPromptLogic header already
  * documents that this trio must be kept in sync.
  *
@@ -119,7 +119,7 @@ export const STAGES: StageConfig[] = [
   },
 
   // ── The Auto Answer offer (2026-12-13) ─────────────────────────
-  // Right after a Natively API key or Pro licence (paid: turn on, sharing
+  // Right after a MocoCue API key or Pro licence (paid: turn on, sharing
   // ticked) or the own-keys choice (free: sharing is the way in). Main decides
   // which card waits (electron/services/autoAnswerOffer.ts); it answers what
   // the user just did, so it may pass this launch's one card. Never during a
@@ -171,7 +171,7 @@ export const STAGES: StageConfig[] = [
     onceEver: true,
     triggers: home(6_000),
     requiresStages: ['permissions'],
-    customPredicate: ({ userState: s }) => s.premiumInBuild && promoAudience(s) && !s.isPremium && !s.hasNativelyKey,
+    customPredicate: ({ userState: s }) => s.premiumInBuild && promoAudience(s) && !s.isPremium && !s.hasMocoCueKey,
   },
 
   // The full setup & demo film, for everyone, right after Plans: watching

@@ -33,7 +33,7 @@ function quietTabRig(platform) {
         platform,
         // No microphone information (macOS before 14, or no native module).
         native: { getMicUsers: () => null, getVisibleWindows: () => [] },
-        self: platform === 'win32' ? { pid: 1, execPath: 'C:\\n\\Natively.exe' } : { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' },
+        self: platform === 'win32' ? { pid: 1, execPath: 'C:\\n\\MocoCue AI.exe' } : { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' },
         isMeetingActive: () => false, promptsBlocked: () => false, events: () => null,
         requestStart: (r) => starts.push(r), notify: () => true, showPanel: (o) => panel.push(o),
         launcherFocused: () => true, autoStart: () => true,
@@ -165,7 +165,7 @@ test('the providers that upload or infer after the audio say when work is still 
     for (const id of ['groq', 'azure', 'ibmwatson']) assert.equal(liveTimingFor(id).idleMs, 8_000, id);
     assert.equal(liveTimingFor('openai', { openAiCustomEndpoint: true }).idleMs, 8_000);
     assert.equal(liveTimingFor('local-whisper').idleMs, 30_000);
-    for (const id of ['deepgram', 'soniox', 'elevenlabs', 'natively', 'google', 'nvidia_nim', 'openai']) assert.equal(liveTimingFor(id).idleMs, 1_500, id);
+    for (const id of ['deepgram', 'soniox', 'elevenlabs', 'mococue', 'google', 'nvidia_nim', 'openai']) assert.equal(liveTimingFor(id).idleMs, 1_500, id);
 });
 
 test('a restored offer respects Undetectable and disguises like a new one', () => {

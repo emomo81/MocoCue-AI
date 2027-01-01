@@ -1,5 +1,5 @@
 {
- "benchmark_id": "natively-summary-models-2026-09-17",
+ "benchmark_id": "mococue-summary-models-2026-09-17",
  "runs_per_pair": 3,
  "configs": [
   {
@@ -61,6 +61,6 @@
   "date": "2026-09-17",
   "baseline_config": "ds-flash-prod",
   "baseline_model_id": "deepseek-v4-flash",
-  "note": "Only natively-api's DEEPSEEK_MODEL changed (deepseek-v4-flash -> deepseek-flash). Same bundle, prompts, corpus and deadline overrides as the main benchmark."
+  "note": "Only mococue-api's DEEPSEEK_MODEL changed (deepseek-v4-flash -> deepseek-flash). Same bundle, prompts, corpus and deadline overrides as the main benchmark."
  }
 }

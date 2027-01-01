@@ -84,7 +84,7 @@ export function detectProviderType(modelName: string): ModelProviderType {
 
 // --- First-party funnel ---
 //
-// The same moments, reported to Natively's own funnel as "this feature was used
+// The same moments, reported to MocoCue AI's own funnel as "this feature was used
 // today" (src/lib/funnel). The main process allows one event per feature per
 // day and nothing but the feature's name, and does nothing at all when Usage
 // statistics is off. Deliberately independent of whether the GA4 script above
@@ -251,10 +251,10 @@ class AnalyticsService {
 
         this.trackEvent('app_opened');
 
-        const hasLaunched = localStorage.getItem('natively_has_launched');
+        const hasLaunched = localStorage.getItem('mococue_has_launched');
         if (!hasLaunched) {
             this.trackEvent('first_launch');
-            localStorage.setItem('natively_has_launched', 'true');
+            localStorage.setItem('mococue_has_launched', 'true');
         }
     }
 

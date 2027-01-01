@@ -1,4 +1,4 @@
-// Any failed call to the Natively API starts the connection check (2026-11-18, #759).
+// Any failed call to the MocoCue API starts the connection check (2026-11-18, #759).
 //
 // Before, only the Pro check could. A Standard-plan key, a trial, live
 // transcription or chat that could not reach us started nothing. The hook sits
@@ -10,7 +10,7 @@ import { wrapFetchForApiFailures } from '../apiFailureHook.ts';
 import https from 'node:https';
 import { looksLikeNetworkFailure, settleRetry } from '../connectivityWatcher.ts';
 
-const API = 'https://api.natively.software';
+const API = 'https://api.mococue-ai.vercel.app';
 const netError = () => Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('x'), { code: 'CERT_HAS_EXPIRED' }) });
 
 function rig(original) {
@@ -86,7 +86,7 @@ describe('it never makes anything worse', () => {
 
 describe('which failure texts the watcher accepts', () => {
   test('the ways Node and the sockets spell a connection failure', () => {
-    for (const s of ['TypeError · fetch failed · cause: CERT_HAS_EXPIRED', 'Error · unable to verify the first certificate', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'self signed certificate in certificate chain', 'ECONNRESET', 'ECONNREFUSED', 'EPROTO', 'ENETUNREACH', 'EHOSTUNREACH', 'socket hang up', 'Error: getaddrinfo ENOTFOUND api.natively.software']) {
+    for (const s of ['TypeError · fetch failed · cause: CERT_HAS_EXPIRED', 'Error · unable to verify the first certificate', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'self signed certificate in certificate chain', 'ECONNRESET', 'ECONNREFUSED', 'EPROTO', 'ENETUNREACH', 'EHOSTUNREACH', 'socket hang up', 'Error: getaddrinfo ENOTFOUND api.mococue-ai.vercel.app']) {
       assert.equal(looksLikeNetworkFailure(s), true, s);
     }
   });

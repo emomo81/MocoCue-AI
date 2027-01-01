@@ -5,7 +5,7 @@
 // [ru, zh, ja, es, pt], one row per sentence, so a language can never miss a row
 // the others have. Same shape as src/i18n.trial.ts.
 //
-// "Natively" is never translated. "Spam" and "Promotions" are Gmail's folder
+// "MocoCue AI" is never translated. "Spam" and "Promotions" are Gmail's folder
 // and tab names; each language uses the name its Gmail shows.
 //
 // The rows must match the strings the component passes to t() exactly:

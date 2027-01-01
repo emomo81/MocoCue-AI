@@ -4,10 +4,10 @@
 // language do not say so, and (2026-12-17) asking a buyer in Russia, Belarus
 // or Ukraine whether the payment failed (src/lib/checkoutRegion.mjs).
 //
-// heynatively.com/geo (the website's functions/geo.js) answers
+// mococue-ai.vercel.app/geo (the website's functions/geo.js) answers
 // {"country":"CN"} from Cloudflare's own lookup: nothing is stored there and
 // nothing is sent but the request itself. Runs in the main process (the
-// renderer's content security policy does not allow heynatively.com). For the
+// renderer's content security policy does not allow mococue-ai.vercel.app). For the
 // plans it is asked once a session: a country found is kept until the app
 // quits; a failure is not kept, so the next look at the plans tries again. For
 // a checkout it is asked afresh each time.
@@ -17,7 +17,7 @@
 // ADDS the link or the question; it never hides a plan. No platform branches:
 // the same fetch on macOS and Windows.
 
-export const IP_COUNTRY_URL = 'https://heynatively.com/geo';
+export const IP_COUNTRY_URL = 'https://mococue-ai.vercel.app/geo';
 export const IP_COUNTRY_TIMEOUT_MS = 2500;
 
 const COUNTRY = /^[A-Z]{2}$/;

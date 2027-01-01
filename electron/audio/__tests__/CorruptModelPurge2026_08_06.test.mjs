@@ -60,7 +60,7 @@ const isCorrupt = (msg, platform) => isCorruptModelFailure(msg, { platform });
 describe('corrupt local model purge', () => {
     test('the real observed failure is classified as corrupt, on both platforms', () => {
         // Verbatim from the reported log.
-        const real = 'Load model from /Users/evin/Library/Application Support/natively/'
+        const real = 'Load model from /Users/evin/Library/Application Support/mococue/'
             + 'whisper-models/distil-whisper/distil-small.en/onnx/encoder_model.onnx '
             + 'failed:Protobuf parsing failed.';
         for (const platform of PLATFORMS) {
@@ -114,7 +114,7 @@ describe('corrupt local model purge', () => {
     test('Windows: a binding that cannot load is a missing runtime, never a corrupt model', () => {
         // Node appends the path it tried to open; the sentence before it is in
         // the system language, so the file name is the only stable signal.
-        const en = 'Failed to load model: The specified module could not be found.\n\\\\?\\C:\\Users\\a\\AppData\\Local\\Programs\\Natively\\resources\\app.asar.unpacked\\node_modules\\onnxruntime-node\\bin\\napi-v6\\win32\\x64\\onnxruntime_binding.node';
+        const en = 'Failed to load model: The specified module could not be found.\n\\\\?\\C:\\Users\\a\\AppData\\Local\\Programs\\MocoCue AI\\resources\\app.asar.unpacked\\node_modules\\onnxruntime-node\\bin\\napi-v6\\win32\\x64\\onnxruntime_binding.node';
         const de = en.replace('The specified module could not be found.', 'Das angegebene Modul wurde nicht gefunden.');
         for (const msg of [en, de]) {
             assert.equal(classifyLocalModelLoadFailure(msg, { platform: 'win32' }), 'missing-windows-runtime');

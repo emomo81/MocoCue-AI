@@ -21,9 +21,9 @@
  * Jina's own API is the only way to actually use it.
  */
 
-import { nativelyApiBase } from '../services/nativelyApiBase';
+import { mocoCueApiBase } from '../services/mocoCueApiBase';
 
-export type HostedRerankProviderId = 'natively' | 'openrouter' | 'jina' | 'voyage';
+export type HostedRerankProviderId = 'mococue' | 'openrouter' | 'jina' | 'voyage';
 
 /** The two field names that vary between rerank APIs. Absent = Cohere's. */
 export interface RerankWire {
@@ -64,39 +64,39 @@ export interface HostedRerankProvider {
 }
 
 /**
- * Where the managed reranker lives. Same resolution NativelyEmbeddingProvider
+ * Where the managed reranker lives. Same resolution MocoCueEmbeddingProvider
  * uses, so pointing the app at a local server moves BOTH managed routes together
  * — a split base is how you end up testing embeddings locally while reranking
  * silently bills production.
  */
-const NATIVELY_RERANK_BASE_URL =
-  `${nativelyApiBase()}/v1`;
+const MOCOCUE_RERANK_BASE_URL =
+  `${mocoCueApiBase()}/v1`;
 
 export const HOSTED_RERANK_PROVIDERS: Record<HostedRerankProviderId, HostedRerankProvider> = {
   /**
-   * The one entry here that is NOT bring-your-own-key: it runs on the Natively
+   * The one entry here that is NOT bring-your-own-key: it runs on the MocoCue AI
    * API key the user already has, is billed against their plan's Knowledge
    * allowance, and needs no second signup. That is the whole reason it exists —
-   * before it, a Natively customer who wanted hosted reranking had to go get an
+   * before it, a MocoCue AI customer who wanted hosted reranking had to go get an
    * OpenRouter account.
    *
-   * `POST /v1/rerank` on natively-api speaks the same Cohere-shaped contract as
+   * `POST /v1/rerank` on mococue-api speaks the same Cohere-shaped contract as
    * the other two, which is why this is a table entry rather than a second
    * client.
    */
-  natively: {
-    id: 'natively',
+  mococue: {
+    id: 'mococue',
     name: 'MocoCue AI',
-    baseUrl: NATIVELY_RERANK_BASE_URL,
-    keyUrl: 'https://natively.software',
-    keyPlaceholder: 'natively_sk_…',
+    baseUrl: MOCOCUE_RERANK_BASE_URL,
+    keyUrl: 'https://mococue-ai.vercel.app',
+    keyPlaceholder: 'mococue_sk_…',
     // One managed model, chosen and served by the API. Nothing to discover and
     // nothing to pick, so the card shows no model list.
     //
     // rerank-3-lite since 2026-10-05 (Voyage's successor to rerank-2.5-lite,
     // same price and limits). The API still accepts 'rerank-2.5-lite' — the id
     // every earlier build sends, and the one an existing install may have saved
-    // as `nativelyModel` — and serves it with this same model, so neither needs
+    // as `mocoCueModel` — and serves it with this same model, so neither needs
     // migrating.
     models: [
       { id: 'rerank-3-lite', label: 'Voyage Rerank 3 Lite', recommended: true },
@@ -167,7 +167,7 @@ export const HOSTED_RERANK_PROVIDERS: Record<HostedRerankProviderId, HostedReran
 };
 
 export function hostedRerankProvider(id: string | undefined): HostedRerankProvider | null {
-  if (id !== 'natively' && id !== 'openrouter' && id !== 'jina' && id !== 'voyage') return null;
+  if (id !== 'mococue' && id !== 'openrouter' && id !== 'jina' && id !== 'voyage') return null;
   return HOSTED_RERANK_PROVIDERS[id];
 }
 

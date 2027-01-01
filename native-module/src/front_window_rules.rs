@@ -19,7 +19,7 @@
 //!     working in counts: titled, not a tool window, not always-on-top
 //!     (EnumWindows lists every topmost window before the normal ones, so a
 //!     picture-in-picture player or another app's overlay would otherwise head
-//!     the list whenever Natively's own window is the foreground one), not
+//!     the list whenever MocoCue AI's own window is the foreground one), not
 //!     WS_EX_NOACTIVATE (it can never be the active window) and not a
 //!     click-through overlay (WS_EX_LAYERED with WS_EX_TRANSPARENT).
 

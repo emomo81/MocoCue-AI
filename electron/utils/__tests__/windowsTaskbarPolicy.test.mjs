@@ -1,4 +1,4 @@
-// Windows taskbar contract: in normal mode Natively owns ONE taskbar button
+// Windows taskbar contract: in normal mode MocoCue AI owns ONE taskbar button
 // (the launcher's, grouped with its pinned / Start-menu shortcut), and in
 // undetectable mode none.
 //
@@ -75,11 +75,11 @@ function fakeLoginApi(launchItems = []) {
 
 test('win32: enabling open-at-login removes every legacy per-disguise entry, then writes the stable one', () => {
   const api = fakeLoginApi();
-  setOpenAtLogin(api, 'win32', true, 'C:\\Natively\\Natively.exe');
+  setOpenAtLogin(api, 'win32', true, 'C:\\MocoCue AI\\MocoCue AI.exe');
   const deletes = api.calls.slice(0, -1);
   assert.deepEqual(deletes.map((c) => [c.name, c.openAtLogin]), LEGACY_LOGIN_ITEM_NAMES.map((n) => [n, false]));
   assert.deepEqual(api.calls.at(-1), {
-    openAtLogin: true, openAsHidden: false, path: 'C:\\Natively\\Natively.exe', name: WINDOWS_APP_USER_MODEL_ID,
+    openAtLogin: true, openAsHidden: false, path: 'C:\\MocoCue AI\\MocoCue AI.exe', name: WINDOWS_APP_USER_MODEL_ID,
   });
   // The old default (com.mococue.assistant.none) is one of the cleaned names.
   assert.ok(LEGACY_LOGIN_ITEM_NAMES.includes('com.mococue.assistant.none'));
@@ -88,13 +88,13 @@ test('win32: enabling open-at-login removes every legacy per-disguise entry, the
 
 test('win32: disabling open-at-login deletes the stable AND every legacy entry', () => {
   const api = fakeLoginApi();
-  setOpenAtLogin(api, 'win32', false, 'C:\\Natively\\Natively.exe');
+  setOpenAtLogin(api, 'win32', false, 'C:\\MocoCue AI\\MocoCue AI.exe');
   assert.ok(api.calls.every((c) => c.openAtLogin === false));
   assert.deepEqual(api.calls.map((c) => c.name).sort(), [WINDOWS_APP_USER_MODEL_ID, ...LEGACY_LOGIN_ITEM_NAMES].sort());
 });
 
 test('win32: open-at-login reads any enabled user entry we own, under the stable or a legacy name', () => {
-  const exe = 'C:\\Natively\\Natively.exe';
+  const exe = 'C:\\MocoCue AI\\MocoCue AI.exe';
   const item = (name, enabled = true, scope = 'user') => ({ name, enabled, scope, path: exe });
   assert.equal(getOpenAtLogin(fakeLoginApi([item('com.mococue.assistant.none')]), 'win32', exe), true);
   assert.equal(getOpenAtLogin(fakeLoginApi([item(WINDOWS_APP_USER_MODEL_ID)]), 'win32', exe), true);
@@ -106,8 +106,8 @@ test('win32: open-at-login reads any enabled user entry we own, under the stable
 
 test('darwin: open-at-login is exactly the previous single call (no names, no cleanup)', () => {
   const api = fakeLoginApi();
-  setOpenAtLogin(api, 'darwin', true, '/Applications/Natively.app/Contents/MacOS/Natively');
-  assert.deepEqual(api.calls, [{ openAtLogin: true, openAsHidden: false, path: '/Applications/Natively.app/Contents/MacOS/Natively' }]);
+  setOpenAtLogin(api, 'darwin', true, '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI');
+  assert.deepEqual(api.calls, [{ openAtLogin: true, openAsHidden: false, path: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' }]);
   assert.equal(getOpenAtLogin(fakeLoginApi(), 'darwin', '/x'), 'MAC_VALUE');
 });
 
@@ -146,7 +146,7 @@ test('darwin: making a window focusable touches nothing else (no taskbar)', () =
 // --- 3. window.open / target=_blank -----------------------------------------
 
 test('only https links leave the app, and only to the default browser', () => {
-  assert.equal(shouldOpenExternally('https://natively.software/docs'), true);
+  assert.equal(shouldOpenExternally('https://mococue-ai.vercel.app/docs'), true);
   for (const url of ['http://example.com', 'file:///etc/passwd', 'javascript:alert(1)', 'about:blank',
     'x-apple.systempreferences:com.apple.preference.security', 'ms-settings:privacy', 'not a url', '']) {
     assert.equal(shouldOpenExternally(url), false, url);
@@ -185,7 +185,7 @@ test('no electron/ code calls setFocusable(true) directly', () => {
 test('main.ts sets the AppUserModelID through the policy and denies every new window', () => {
   const main = fs.readFileSync(path.join(repoRoot, 'electron/main.ts'), 'utf8');
   // The app ID is always the undisguised one: Electron stamps it onto the
-  // installer's Natively.lnk on every notification. Disguise IDs live on windows.
+  // installer's MocoCue AI.lnk on every notification. Disguise IDs live on windows.
   const appIds = [...main.matchAll(/app\.setAppUserModelId\(([^;]*)\);/g)].map((m) => m[1].trim());
   assert.deepEqual(appIds, ["appUserModelIdForDisguise('none', app.isPackaged)"],
     'BUG: the app-wide AppUserModelID must stay the undisguised policy ID — disguise IDs go on windows.');
@@ -195,7 +195,7 @@ test('main.ts sets the AppUserModelID through the policy and denies every new wi
     'BUG: applyTaskbarIdentity must set the window ID from the policy.');
   assert.ok(/on\(\s*['"]browser-window-created['"][\s\S]{0,300}applyTaskbarIdentity\(win\)/.test(main),
     'BUG: windows created after a disguise switch must get the disguise ID too (browser-window-created).');
-  assert.ok(!/com\.natively\.assistant\.\$\{/.test(main), 'BUG: the old template AUMID is back in main.ts.');
+  assert.ok(!/com\.mococue\.assistant\.\$\{/.test(main), 'BUG: the old template AUMID is back in main.ts.');
   assert.ok(/on\(\s*['"]web-contents-created['"][\s\S]{0,400}setWindowOpenHandler/.test(main),
     'BUG: every webContents needs a setWindowOpenHandler (app.on("web-contents-created")).');
   const whenReady = main.indexOf('await app.whenReady()');

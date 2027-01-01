@@ -53,8 +53,8 @@ function mockDeps() {
   return { mockDb, mockVectorStore, mockEmbeddingPipeline };
 }
 
-const GATE = 'NATIVELY_RAG_CONFIDENCE_GATE';
-const RERANK = 'NATIVELY_RAG_LOCAL_RERANK';
+const GATE = 'MOCOCUE_RAG_CONFIDENCE_GATE';
+const RERANK = 'MOCOCUE_RAG_LOCAL_RERANK';
 
 // A file whose LATER chunk is the answer-bearing one. Each chunk is built to
 // contain the query tokens weakly so the lexical score is low (→ low confidence

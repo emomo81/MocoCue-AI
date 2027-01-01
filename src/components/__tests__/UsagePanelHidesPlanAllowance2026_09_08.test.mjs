@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const SRC = readFileSync(join(__dirname, '../settings/NativelyApiSettings.tsx'), 'utf8')
+const SRC = readFileSync(join(__dirname, '../settings/MocoCueApiSettings.tsx'), 'utf8')
 
 /**
  * The JSX of one usage card, located by its RENDERED section heading.
@@ -86,7 +86,7 @@ test('the Knowledge warning colour reads the worst half, not the blend', () => {
     'KnowledgeUsage must derive a worst-half figure')
   assert.match(SRC, /const isHigh = worstHalf >= 80;/,
     'the amber threshold must read the worst half')
-  assert.match(SRC, /worstHalf > 100 \? 'natively-meter-fill--over'/,
+  assert.match(SRC, /worstHalf > 100 \? 'mococue-meter-fill--over'/,
     'the over-limit red must read the worst half too')
   assert.doesNotMatch(SRC, /const isHigh = pct >= 80;[\s\S]{0,400}knowledge\.embedding/,
     'the Knowledge row must not fall back to colouring on the blend')
@@ -95,13 +95,13 @@ test('the Knowledge warning colour reads the worst half, not the blend', () => {
 test('the worst half falls back to percent for a server that predates the blend', () => {
   // Older servers sent percent = max(halves) and no max_half_percent. Treating
   // the absent field as 0 would disarm the warning against exactly those.
-  const TYPES = readFileSync(join(__dirname, '../../types/nativelyUsage.ts'), 'utf8')
+  const TYPES = readFileSync(join(__dirname, '../../types/mocoCueUsage.ts'), 'utf8')
   assert.match(TYPES, /max_half_percent: q\.knowledge\?\.max_half_percent\s*\n\s*\?\? q\.knowledge\?\.percent/,
     'fall back to percent, which WAS the max on those servers')
 })
 
 test('an unmetered half is excluded from the client-side blend', () => {
-  const TYPES = readFileSync(join(__dirname, '../../types/nativelyUsage.ts'), 'utf8')
+  const TYPES = readFileSync(join(__dirname, '../../types/mocoCueUsage.ts'), 'utf8')
   assert.match(TYPES, /function meanOfMetered/)
   assert.match(TYPES, /h\.limit != null/,
     'averaging against an unmetered half\'s 0 would report half the true figure')

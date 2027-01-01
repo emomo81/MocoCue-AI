@@ -91,7 +91,7 @@ export interface BridgeInput {
    * no provider imports); absent = off for this turn.
    */
   queryRewriter?: import('../retrieval/llm-query-rewrite').QueryRewriter;
-  /** Off unless NATIVELY_OWN_ANSWER_PRECHECK=1 (ownAnswerPrecheck.ts): reads the heard question alone while the evidence is gathered. */
+  /** Off unless MOCOCUE_OWN_ANSWER_PRECHECK=1 (ownAnswerPrecheck.ts): reads the heard question alone while the evidence is gathered. */
   ownAnswerPrecheck?: import('../generation/ownAnswerPrecheck').OwnAnswerPrecheck;
   /** Attached file NAMES — deterministic filename-role routing (glossary /
    *  formula sheet, deep-run 2 issue 9). Always populated by call sites;
@@ -940,14 +940,14 @@ export async function buildV3Prompt(input: BridgeInput): Promise<BridgeResult | 
       } as never);
     } catch { /* observability must never break an answer */ }
 
-    // E2E-only (NATIVELY_E2E=1, never set in a shipped app): the composed
+    // E2E-only (MOCOCUE_E2E=1, never set in a shipped app): the composed
     // prompt as handed to the transport, so the conversation-memory harness can
     // tell "the fact never reached the prompt" from "it was there and the model
     // did not use it". Read back through `__e2e__:memory-probe`.
-    if (process.env.NATIVELY_E2E === '1') {
+    if (process.env.MOCOCUE_E2E === '1') {
       try {
-        const g = globalThis as unknown as { __nativelyE2eV3Prompts?: unknown[] };
-        const ring = g.__nativelyE2eV3Prompts ?? (g.__nativelyE2eV3Prompts = []);
+        const g = globalThis as unknown as { __mocoCueE2eV3Prompts?: unknown[] };
+        const ring = g.__mocoCueE2eV3Prompts ?? (g.__mocoCueE2eV3Prompts = []);
         ring.push({
           at: Date.now(), surface: input.surface, sessionId: req.sessionId,
           scope: req.scope, conversationSummary: convoSummary ?? null,

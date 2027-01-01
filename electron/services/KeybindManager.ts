@@ -39,8 +39,8 @@ export const DEFAULT_KEYBINDS: KeybindConfig[] = [
     { id: 'general:active-window-screenshot', label: 'Active Window Screenshot', accelerator: '', isGlobal: true, defaultAccelerator: '' },
     // Capture the active browser tab's page context via the companion extension;
     // falls back to a screenshot when no extension/browser is reachable. Works
-    // from any focused app (including the Natively overlay), which the old
-    // Chrome-owned hotkey could not. See natively-browser/README.md.
+    // from any focused app (including the MocoCue AI overlay), which the old
+    // Chrome-owned hotkey could not. See mococue-browser/README.md.
     { id: 'general:capture-dom', label: 'Capture Page / Screen (Browser)', accelerator: 'CommandOrControl+Y', isGlobal: true, defaultAccelerator: 'CommandOrControl+Y' },
 
     // Chat - Global shortcuts (work even when app is not focused - stealth mode)
@@ -57,7 +57,7 @@ export const DEFAULT_KEYBINDS: KeybindConfig[] = [
     // reached it while Zoom or Meet had focus.
     { id: 'chat:acceptSuggestion', label: 'Use Suggestion', accelerator: 'CommandOrControl+8', isGlobal: true, defaultAccelerator: 'CommandOrControl+8' },
     // Scroll shortcuts are global so they work in stealth mode without the user
-    // having to click the Natively window first (regression fix for issue #233).
+    // having to click the MocoCue AI window first (regression fix for issue #233).
     // Each press kicks an inertial scroll loop in the renderer: a single tap
     // glides ~250ms then decelerates, rapid taps sustain motion. macOS Carbon
     // HotKey API does not auto-repeat with Cmd held, so inertia is what gives
@@ -65,14 +65,14 @@ export const DEFAULT_KEYBINDS: KeybindConfig[] = [
     //
     // Horizontal uses Cmd/Ctrl+Alt+Left/Right to avoid colliding with the macOS
     // line-start/line-end caret-jump shortcut that would otherwise misfire in
-    // every text input system-wide while Natively is running.
+    // every text input system-wide while MocoCue AI is running.
     { id: 'chat:scrollUp', label: 'Scroll Up', accelerator: 'CommandOrControl+Up', isGlobal: true, defaultAccelerator: 'CommandOrControl+Up' },
     { id: 'chat:scrollDown', label: 'Scroll Down', accelerator: 'CommandOrControl+Down', isGlobal: true, defaultAccelerator: 'CommandOrControl+Down' },
     { id: 'chat:scrollLeft', label: 'Scroll Left (code block)', accelerator: 'CommandOrControl+Alt+Left', isGlobal: true, defaultAccelerator: 'CommandOrControl+Alt+Left' },
     { id: 'chat:scrollRight', label: 'Scroll Right (code block)', accelerator: 'CommandOrControl+Alt+Right', isGlobal: true, defaultAccelerator: 'CommandOrControl+Alt+Right' },
     // CommandOrControl+Shift+Space because bare Cmd+Space is Spotlight on macOS
     // and Ctrl+Space is the IME source switcher. The overlay is created with
-    // type:'panel' on macOS, so focusing it does not activate the Natively app —
+    // type:'panel' on macOS, so focusing it does not activate the MocoCue AI app —
     // the user's foreground app keeps focus in the dock/menu bar/screen-share.
     { id: 'chat:focusInput', label: 'Toggle Stealth Typing', accelerator: 'CommandOrControl+Shift+Space', isGlobal: true, defaultAccelerator: 'CommandOrControl+Shift+Space' },
 
@@ -898,7 +898,7 @@ export class KeybindManager {
     }
 
     /**
-     * DEV/TEST ONLY — no-op unless NATIVELY_DEBUG_HOTKEYS=1. Simulate the OS
+     * DEV/TEST ONLY — no-op unless MOCOCUE_DEBUG_HOTKEYS=1. Simulate the OS
      * silently dropping a global-shortcut registration, to verify by hand on
      * Windows that the hook-level swallow (during stealth typing) and the
      * always-on shortcut-guard still FIRE the action and don't leak the key into
@@ -907,7 +907,7 @@ export class KeybindManager {
      * press the chord promptly after calling this. Returns true if the drop took.
      */
     public debugDropRegistration(id: string): boolean {
-        if (process.env.NATIVELY_DEBUG_HOTKEYS !== '1') return false;
+        if (process.env.MOCOCUE_DEBUG_HOTKEYS !== '1') return false;
         const kb = this.keybinds.get(id);
         if (!kb || !kb.accelerator) return false;
         try {

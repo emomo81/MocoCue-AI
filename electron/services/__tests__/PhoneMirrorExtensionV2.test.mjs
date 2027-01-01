@@ -39,7 +39,7 @@ const compiledServicePath = path.resolve(
 );
 
 // ---- electron stub (app userData + BrowserWindow + safeStorage round-trip) ----
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-test-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-test-'));
 
 // A trivially reversible "encryption" so persistence round-trips on disk without a
 // real OS keychain. (The bundled CredentialsManager only calls these three methods.)

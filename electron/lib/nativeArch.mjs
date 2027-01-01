@@ -287,7 +287,7 @@ const PACKAGED_REINSTALL_MESSAGE_WINDOWS =
 /**
  * The single command the user (or our dialog) should suggest.
  * Always wraps in `arch -arm64` on macOS so the toolchain itself runs
- * natively, not under Rosetta.
+ * mococue, not under Rosetta.
  *
  * In packaged mode (`opts.packaged === true`), end-users cannot rebuild
  * from a terminal — return a reinstall-the-DMG message instead.

@@ -1,8 +1,8 @@
 // Fenced-block scanner shared by every surface that shows an AI answer.
 //
 // One answer is Markdown that may hold prose, ordinary code fences and
-// explicitly tagged visual fences (```mermaid, ```natively-chart,
-// ```natively-diagram). The live overlay sees that text grow a
+// explicitly tagged visual fences (```mermaid, ```mococue-chart,
+// ```mococue-diagram). The live overlay sees that text grow a
 // provider chunk at a time, so a fence marker, its language tag or its closing
 // fence can each be cut anywhere. This module answers, for any prefix of an
 // answer: which blocks exist, which are complete, and what tail is still
@@ -37,14 +37,14 @@
  * whatever it contains.
  *
  *   mermaid            Mermaid source (drawn by the bundled Mermaid)
- *   natively-chart     a chart payload (chartSpec.mjs)
- *   natively-diagram   a notation model: Chen ER, a formal automaton
+ *   mococue-chart     a chart payload (chartSpec.mjs)
+ *   mococue-diagram   a notation model: Chen ER, a formal automaton
  */
-export const VISUAL_FENCE_LANGS = Object.freeze({ mermaid: 'mermaid', 'natively-chart': 'chart', 'natively-diagram': 'notation' });
+export const VISUAL_FENCE_LANGS = Object.freeze({ mermaid: 'mermaid', 'mococue-chart': 'chart', 'mococue-diagram': 'notation' });
 /** Block kinds that are drawn as a card rather than shown as code. */
 export const VISUAL_BLOCK_KINDS = Object.freeze(['mermaid', 'chart', 'notation']);
 /** The tag a block of a given visual kind is written with. */
-export const VISUAL_FENCE_TAG = Object.freeze({ mermaid: 'mermaid', chart: 'natively-chart', notation: 'natively-diagram' });
+export const VISUAL_FENCE_TAG = Object.freeze({ mermaid: 'mermaid', chart: 'mococue-chart', notation: 'mococue-diagram' });
 
 /** Is this parsed block a visual artifact (of any kind)? */
 export function isVisualBlock(block) {
@@ -57,7 +57,7 @@ export function mentionsVisualTag(text) {
   // diagram to it and must be one to every gate in front of it.
   return typeof text === 'string' && VISUAL_TAG_ANYWHERE_RE.test(text);
 }
-const VISUAL_TAG_ANYWHERE_RE = /mermaid|natively-chart|natively-diagram/i;
+const VISUAL_TAG_ANYWHERE_RE = /mermaid|mococue-chart|mococue-diagram/i;
 
 // Leading spaces, then optionally one list marker ("- ", "1. ", "2) ").
 const OPEN_RE = /^( *(?:(?:[-*+]|\d{1,9}[.)]) +)?)(`{3,}|~{3,})([^\n]*)$/;

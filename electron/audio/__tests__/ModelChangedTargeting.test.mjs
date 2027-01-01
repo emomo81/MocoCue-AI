@@ -42,7 +42,7 @@ test('AppState sends model-changed only to current model listeners', () => {
   const helperBody = extractMethod(mainSource, /public\s+sendModelChanged\s*\([^)]*\)[^{]*\{/, 'sendModelChanged');
 
   assert.ok(/new\s+Set\s*<\s*number\s*>\s*\(/.test(helperBody), 'BUG: sendModelChanged must dedupe target windows.');
-  assert.ok(/getOverlayWindow\s*\(\s*\)/.test(helperBody), 'BUG: sendModelChanged must target the overlay, where NativelyInterface listens.');
+  assert.ok(/getOverlayWindow\s*\(\s*\)/.test(helperBody), 'BUG: sendModelChanged must target the overlay, where MocoCueInterface listens.');
   assert.ok(/modelSelectorWindowHelper\.getWindow\s*\(\s*\)/.test(helperBody), 'BUG: sendModelChanged must target the model selector window.');
   assert.ok(/sendToWindow\s*\(\s*win\s*,\s*['"]model-changed['"]\s*,\s*modelId\s*\)/.test(helperBody), 'BUG: sendModelChanged must use safe window sends.');
   assert.ok(!/BrowserWindow\.getAllWindows\s*\(\s*\)/.test(helperBody), 'BUG: sendModelChanged must not broadcast to every BrowserWindow.');
@@ -57,15 +57,15 @@ test('model-changed call sites use the targeted helper', () => {
   // the doc comment of the trial runtime-sync helper above it, whose window
   // holds broadcastCredentialsChanged() (an intentional all-window send) and
   // the words 'model-changed', which read as a broadcast of model-changed.
-  for (const needle of ["safeHandle('set-natively-api-key'", "safeHandle('set-model'", "safeHandle('set-default-model'"]) {
-    // The whole handler, not a fixed window after it: set-natively-api-key kept
+  for (const needle of ["safeHandle('set-mococue-api-key'", "safeHandle('set-model'", "safeHandle('set-default-model'"]) {
+    // The whole handler, not a fixed window after it: set-mococue-api-key kept
     // growing (pack keys, 2026-11-17 to 11-19) and pushed its model sync past
     // a 2,000- and then a 2,400-character window.
     const region = handlerBody(needle);
     assert.ok(/appState\.sendModelChanged\s*\(/.test(region), `BUG: ${needle} must use targeted model-changed dispatch.`);
     // Each model change in the handler tells the UI with that same model, before
     // the next change. A pass over the whole body alone would let one sync stand
-    // in for another (set-natively-api-key also syncs on its revert path).
+    // in for another (set-mococue-api-key also syncs on its revert path).
     const changes = [...region.matchAll(/llmHelper\.setModel\(\s*([\w.]+)/g)];
     assert.ok(changes.length > 0, `${needle}: no llmHelper.setModel( found`);
     changes.forEach((change, n) => {

@@ -2,13 +2,13 @@
 // changed, from what to what, and who changed it. Support could not tell what a
 // customer had changed, or whether the app had changed it for them.
 //
-//   ai_route      the AI chosen in Settings, as a route: 'natively', 'own' (one
+//   ai_route      the AI chosen in Settings, as a route: 'mococue', 'own' (one
 //                 of the user's own providers), 'local' (Ollama, or a saved
 //                 endpoint on this computer or its network). The same words as
 //                 answer_finished.route. Read from the chosen model's id; never
 //                 the id, a model name, an endpoint name or an address.
 //   stt_route     the speech-to-text provider chosen in Settings, as a route:
-//                 'natively', 'own', 'local', 'none' (meeting_audio.stt_route's
+//                 'mococue', 'own', 'local', 'none' (meeting_audio.stt_route's
 //                 words for a choice).
 //   auto_answer   'on' / 'off'
 //   undetectable  'on' / 'off'
@@ -17,7 +17,7 @@
 //
 // `by`: 'user' when the user changed it themselves (a Settings toggle, the mode
 // picker), 'app' when the app did (switching a provider off moved the choice, a
-// key stored or removed moved it to or from Natively, a trial switched Auto
+// key stored or removed moved it to or from MocoCue AI, a trial switched Auto
 // Answer on). Loading the settings at start is not a change and sends nothing.
 //
 // Values are strings so one catalogue field holds a route, a flag or a mode.
@@ -29,7 +29,7 @@ import { ANSWER_MODES } from './answerTraceCore.mjs'
 export const SETTINGS = Object.freeze(['ai_route', 'stt_route', 'auto_answer', 'mode', 'undetectable'])
 
 /** Every value `from` and `to` can hold, for the catalogue's `values` list. */
-export const SETTING_VALUES = Object.freeze([...new Set(['natively', 'own', 'local', 'none', 'on', 'off', ...ANSWER_MODES])])
+export const SETTING_VALUES = Object.freeze([...new Set(['mococue', 'own', 'local', 'none', 'on', 'off', ...ANSWER_MODES])])
 
 const BUILT_IN_MODES = ANSWER_MODES.filter((m) => m !== 'custom')
 
@@ -37,11 +37,11 @@ const BUILT_IN_MODES = ANSWER_MODES.filter((m) => m !== 'custom')
  * The route of the AI a model id names. `local`: the caller found that the id is
  * a saved endpoint at an address on this computer or its network.
  * @param {unknown} model @param {{ local?: boolean }} [about]
- * @returns {'natively' | 'own' | 'local' | 'none'}
+ * @returns {'mococue' | 'own' | 'local' | 'none'}
  */
 export function aiRoute(model, { local = false } = {}) {
   if (typeof model !== 'string' || model.trim() === '') return 'none'
-  if (model === 'natively') return 'natively'
+  if (model === 'mococue') return 'mococue'
   if (model.startsWith('ollama-') || local === true) return 'local'
   return 'own'
 }

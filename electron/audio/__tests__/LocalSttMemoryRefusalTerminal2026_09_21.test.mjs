@@ -1,7 +1,7 @@
 // electron/audio/__tests__/LocalSttMemoryRefusalTerminal2026_09_21.test.mjs
 //
 // Live-reproduced 2026-09-21 (real worker harness, both channels,
-// NATIVELY_ONNX_AVAILABLE_MEM_GB=1.5): when available memory is under the ONNX
+// MOCOCUE_ONNX_AVAILABLE_MEM_GB=1.5): when available memory is under the ONNX
 // floor, spawnWorker refuses with a BARE Error. main.ts files a bare local-STT
 // error under "retryable" -> stt-status 'reconnecting' with attempts=1. The
 // instance has already torn itself down and nothing restarts a LocalWhisperSTT,
@@ -29,8 +29,8 @@ import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '0.1';
-process.env.NATIVELY_ONNX_MIN_FREE_GB = '8';
+process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '0.1';
+process.env.MOCOCUE_ONNX_MIN_FREE_GB = '8';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'whisper-memrefusal-'));
 const origLoad = Module._load;

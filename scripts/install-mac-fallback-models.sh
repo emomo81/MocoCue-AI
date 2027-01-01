@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Natively Fallback Models Installer for macOS
+# MocoCue AI Fallback Models Installer for macOS
 # This script downloads and installs the required local fallback models (MiniLM embedder, ms-marco reranker)
-# for the Natively desktop application into the application resources bundle.
+# for the MocoCue AI desktop application into the application resources bundle.
 #
 # Exit immediately if a command exits with a non-zero status.
 set -e
@@ -32,13 +32,13 @@ log_error() {
 
 # Print header
 echo -e "${CYAN}${BOLD}=====================================================${NC}"
-echo -e "${CYAN}${BOLD}     Natively Fallback Models Installer (macOS)      ${NC}"
+echo -e "${CYAN}${BOLD}     MocoCue AI Fallback Models Installer (macOS)      ${NC}"
 echo -e "${CYAN}${BOLD}=====================================================${NC}"
 echo ""
 
-# 1. Detect Natively.app path
-detect_natively_app() {
-    log_info "Detecting Natively.app path..."
+# 1. Detect MocoCue AI.app path
+detect_mococue_app() {
+    log_info "Detecting MocoCue AI.app path..."
     
     # Search using mdfind (macOS Spotlight search)
     local mdfind_res
@@ -50,14 +50,14 @@ detect_natively_app() {
     fi
     
     # Check standard Applications folder
-    if [ -d "/Applications/Natively.app" ]; then
-        echo "/Applications/Natively.app"
+    if [ -d "/Applications/MocoCue AI.app" ]; then
+        echo "/Applications/MocoCue AI.app"
         return 0
     fi
     
     # Check User's Applications folder
-    if [ -d "$HOME/Applications/Natively.app" ]; then
-        echo "$HOME/Applications/Natively.app"
+    if [ -d "$HOME/Applications/MocoCue AI.app" ]; then
+        echo "$HOME/Applications/MocoCue AI.app"
         return 0
     fi
     
@@ -65,36 +65,36 @@ detect_natively_app() {
     return 1
 }
 
-NATIVELY_APP_PATH=$(detect_natively_app || true)
+MOCOCUE_APP_PATH=$(detect_mococue_app || true)
 
-if [ -n "$NATIVELY_APP_PATH" ]; then
-    log_success "Found Natively.app at: ${BOLD}$NATIVELY_APP_PATH${NC}"
+if [ -n "$MOCOCUE_APP_PATH" ]; then
+    log_success "Found MocoCue AI.app at: ${BOLD}$MOCOCUE_APP_PATH${NC}"
 else
-    log_warning "Could not automatically locate Natively.app."
-    echo -n "Please drag & drop your Natively.app here (or enter its path): "
+    log_warning "Could not automatically locate MocoCue AI.app."
+    echo -n "Please drag & drop your MocoCue AI.app here (or enter its path): "
     read -r user_path
     
     # Clean up drag-and-drop formatting (remove trailing spaces, backslashes, quotes)
     user_path=$(echo "$user_path" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e "s/^'//" -e "s/'$//" -e 's/^"//' -e 's/"$//' -e 's/\\//g')
     
     if [ -d "$user_path" ]; then
-        NATIVELY_APP_PATH="$user_path"
-        log_success "Using path: ${BOLD}$NATIVELY_APP_PATH${NC}"
+        MOCOCUE_APP_PATH="$user_path"
+        log_success "Using path: ${BOLD}$MOCOCUE_APP_PATH${NC}"
     else
         log_error "Directory does not exist: $user_path"
         exit 1
     fi
 fi
 
-# Ensure Natively.app matches expected structure
-RESOURCES_DIR="$NATIVELY_APP_PATH/Contents/Resources"
+# Ensure MocoCue AI.app matches expected structure
+RESOURCES_DIR="$MOCOCUE_APP_PATH/Contents/Resources"
 if [ ! -d "$RESOURCES_DIR" ]; then
-    log_error "The path does not appear to be a valid macOS app bundle (missing Contents/Resources): $NATIVELY_APP_PATH"
+    log_error "The path does not appear to be a valid macOS app bundle (missing Contents/Resources): $MOCOCUE_APP_PATH"
     exit 1
 fi
 
 # 2. Setup temporary directory for downloading
-TEMP_DIR="$HOME/Downloads/Natively-Fallback-Models-Temp"
+TEMP_DIR="$HOME/Downloads/MocoCue AI-Fallback-Models-Temp"
 log_info "Creating temporary download directory at: ${BOLD}$TEMP_DIR${NC}"
 mkdir -p "$TEMP_DIR"
 
@@ -165,7 +165,7 @@ for file in "${MODELS_TO_DOWNLOAD[@]}"; do
 done
 log_success "All model files downloaded successfully to temporary folder."
 
-# 5. Copy to Natively.app Resources
+# 5. Copy to MocoCue AI.app Resources
 DEST_DIR="$RESOURCES_DIR/models"
 log_info "Preparing to install models to: ${BOLD}$DEST_DIR${NC}"
 
@@ -182,12 +182,12 @@ else
     sudo mkdir -p "$DEST_DIR"
     sudo cp -R "$TEMP_DIR/Xenova" "$DEST_DIR/"
     
-    # Ensure standard permissions so Natively can read the files
+    # Ensure standard permissions so MocoCue AI can read the files
     sudo chmod -R 755 "$DEST_DIR"
 fi
 
 # 6. Verification
-log_info "Verifying installed model files inside Natively.app..."
+log_info "Verifying installed model files inside MocoCue AI.app..."
 ALL_OK=true
 for rel_path in "${MODELS_TO_DOWNLOAD[@]}"; do
     FILE_PATH="$DEST_DIR/$rel_path"
@@ -202,7 +202,7 @@ if [ "$ALL_OK" = true ]; then
     echo ""
     echo -e "${GREEN}${BOLD}=====================================================${NC}"
     echo -e "${GREEN}${BOLD}  INSTALLATION SUCCESSFUL!                          ${NC}"
-    echo -e "${GREEN}${BOLD}  Please restart Natively to activate the local      ${NC}"
+    echo -e "${GREEN}${BOLD}  Please restart MocoCue AI to activate the local      ${NC}"
     echo -e "${GREEN}${BOLD}  fallback stack.                                   ${NC}"
     echo -e "${GREEN}${BOLD}=====================================================${NC}"
 else

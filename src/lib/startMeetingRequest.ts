@@ -20,7 +20,7 @@ export function savedMeetingAudio(): { inputDeviceId: string | null; outputDevic
         isInternal: isInternalCaptureDevice,
     });
     if (r.discardSavedInput) {
-        // Self-heal a poisoned preference: Natively's own tap aggregate is not a microphone.
+        // Self-heal a poisoned preference: MocoCue AI's own tap aggregate is not a microphone.
         console.warn(`[Meeting] Discarding saved input device "${savedInput}" — it is one of MocoCue AI's own capture devices, not a microphone.`);
         try { localStorage.removeItem('preferredInputDeviceId'); } catch { /* read-only storage */ }
     }

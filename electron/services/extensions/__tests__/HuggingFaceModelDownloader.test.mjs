@@ -28,7 +28,7 @@ const { HuggingFaceModelDownloader, isSafeRepoId, isSafeRepoPath, buildResolveUr
   require(path.join(repoRoot, 'dist-electron/electron/services/extensions/HuggingFaceModelDownloader.js'));
 
 function tmpDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'natively-dl-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-dl-'));
 }
 
 const MODEL = {

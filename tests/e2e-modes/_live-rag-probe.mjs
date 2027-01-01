@@ -1,4 +1,4 @@
-// LIVE-SESSION probe: launches the REAL Natively Electron app (real main.ts
+// LIVE-SESSION probe: launches the REAL MocoCue AI Electron app (real main.ts
 // bootstrap, real RAGManager -> shared EmbeddingPipeline wiring, real
 // ModesManager), uploads reference files over the real IPC surface, and asks
 // questions through the real retrieval entry point. Verifies via main-process
@@ -36,11 +36,11 @@ const app = await electron.launch({
   cwd: repoRoot,
   env: {
     ...process.env,
-    NATIVELY_E2E: '1',
-    NATIVELY_H4_STAGE_TRACE: '1',
-    NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
+    MOCOCUE_E2E: '1',
+    MOCOCUE_H4_STAGE_TRACE: '1',
+    MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
     ELECTRON_IS_DEV: '0',
-    NATIVELY_TEST_USERDATA: userData,
+    MOCOCUE_TEST_USERDATA: userData,
     NODE_ENV: 'production',
   },
   timeout: 90_000,

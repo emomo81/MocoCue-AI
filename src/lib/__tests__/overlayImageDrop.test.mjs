@@ -25,7 +25,7 @@ describe('imageFilesFromDrop (issue #351)', () => {
 });
 
 describe('overlayPasteAction (issue #351)', () => {
-  test('plain text pastes natively', () => {
+  test('plain text pastes mococue', () => {
     assert.deepEqual(overlayPasteAction(clipboard({ text: 'hello', items: ['text/plain'] })), { kind: 'native' });
   });
 

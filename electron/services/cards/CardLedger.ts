@@ -51,7 +51,7 @@ export class CardLedger {
   /** The instance for this app, anchored on globalThis: esbuild inlines this module into several bundles. */
   public static getInstance(): CardLedger {
     const g = globalThis as unknown as Record<string, CardLedger | undefined>;
-    const KEY = '__nativelyCardLedger';
+    const KEY = '__mocoCueCardLedger';
     if (!g[KEY]) g[KEY] = new CardLedger(path.join(app.getPath('userData'), FILE_NAME));
     return g[KEY] as CardLedger;
   }

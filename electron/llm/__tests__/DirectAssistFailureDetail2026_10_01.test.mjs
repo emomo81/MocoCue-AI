@@ -175,7 +175,7 @@ test('the older Google SDK wrapper is reduced to the sentence Google wrote', asy
 test('the MocoCue AI API wrapper loses its request ids and endpoint', async () => {
   const { describeDirectAssistFailure } = await load();
   const failure = describeDirectAssistFailure(new Error(
-    'MocoCue AI API stream HTTP 500 requestId=7f3c-11 serverRequestId=srv-90210 endpoint=https://api.natively.software/v1/chat/stream: upstream model is overloaded',
+    'MocoCue AI API stream HTTP 500 requestId=7f3c-11 serverRequestId=srv-90210 endpoint=https://api.mococue-ai.vercel.app/v1/chat/stream: upstream model is overloaded',
   ));
   assert.equal(failure.status, 500);
   assert.equal(failure.detail, 'upstream model is overloaded');
@@ -255,7 +255,7 @@ test('none of the provider words in this file carry a raw error code', async () 
     withStatus(429, 'RESOURCE_EXHAUSTED: Quota exceeded for requests per minute.'),
     new Error('connect ECONNREFUSED 127.0.0.1:11434'),
     new Error('read ECONNRESET'),
-    new Error('MocoCue AI API stream HTTP 500 requestId=7f3c-11 serverRequestId=srv-90210 endpoint=https://api.natively.software/v1/chat/stream: upstream model is overloaded'),
+    new Error('MocoCue AI API stream HTTP 500 requestId=7f3c-11 serverRequestId=srv-90210 endpoint=https://api.mococue-ai.vercel.app/v1/chat/stream: upstream model is overloaded'),
     new Error(`Ollama /api/chat 404: {"error":"model 'llama9' not found, try pulling it first"}`),
     cause,
   ];

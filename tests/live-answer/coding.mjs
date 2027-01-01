@@ -1,9 +1,9 @@
 // Coding-shape benchmark (2026-09-29): does a coding answer scale with what was
 // actually asked? Drives the real pipeline (typed box and Cmd+Enter, optional
 // screenshots) and records the answer plus the coding contract that reached the
-// model (NATIVELY_PROMPT_DEBUG=1 recorder).
+// model (MOCOCUE_PROMPT_DEBUG=1 recorder).
 //
-//   NATIVELY_E2E=1 NATIVELY_PROMPT_DEBUG=1 npm run dev:agent
+//   MOCOCUE_E2E=1 MOCOCUE_PROMPT_DEBUG=1 npm run dev:agent
 //   node tests/live-answer/coding.mjs <label> [--models=a,b] [--surfaces=typed,hotkey] [--modes=general,technical-interview] [--only=C01,F03]
 //
 // Screenshot rows need LIVE_ANSWER_IMAGES=<dir holding problem.png and code.png>.

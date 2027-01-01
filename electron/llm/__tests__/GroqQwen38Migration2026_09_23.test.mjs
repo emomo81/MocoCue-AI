@@ -92,6 +92,6 @@ describe('every hand-written default site names the live id (drift guard)', () =
 
   test('both display-name maps know the new id (no raw slug in the UI)', () => {
     assert.match(src('src/components/ui/ModelSelector.tsx'), /model === 'qwen\/qwen3\.8-27b'\) return 'Groq Qwen 3\.8'/);
-    assert.match(src('src/components/NativelyInterface.tsx'), /m === 'qwen\/qwen3\.8-27b'\) return 'Groq Qwen 3\.8'/);
+    assert.match(src('src/components/MocoCueInterface.tsx'), /m === 'qwen\/qwen3\.8-27b'\) return 'Groq Qwen 3\.8'/);
   });
 });

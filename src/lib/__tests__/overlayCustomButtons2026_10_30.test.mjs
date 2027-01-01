@@ -161,7 +161,7 @@ test('main passes on the same limits the renderer keeps (no drift)', () => {
 });
 
 test('the overlay runs a custom button like Define: its contract to main, screenshot first when on', () => {
-  const ni = read('src/components/NativelyInterface.tsx');
+  const ni = read('src/components/MocoCueInterface.tsx');
   const fn = ni.slice(ni.indexOf('const handleCustomButton = async'), ni.indexOf('handleManualSubmitRef.current = handleManualSubmit;'));
   assert.match(fn, /if \(!tryBeginOverlayAction\(actionKey\)\) return;/);
   assert.match(fn, /text: button\.name, isQuickActionLabel: true/);
@@ -187,7 +187,7 @@ test('saving has MocoCue AI write the button, and keeps the contract when the li
   assert.match(save, /if \(run !== saveRun\.current\) return;/);
   assert.match(save, /const latest = getOverlayCustomButtons\(\);/);
   assert.match(ui, /<SwapLabel id=\{saving \? 'writing' : 'save'\} sizers=\{\[saveLabel, t\('Writing…'\)\]\}>/);
-  assert.match(ui, /t\('How (?:MocoCue AI|Natively) runs it'\)/);
+  assert.match(ui, /t\('How (?:MocoCue AI|MocoCue AI) runs it'\)/);
   const preload = read('electron/preload.ts');
   assert.match(preload, /ipcRenderer\.invoke\('custom-button:compile', input\)/);
   assert.match(preload, /ipcRenderer\.invoke\('generate-custom-button', input\)/);
@@ -255,7 +255,7 @@ test('main caps the span where the renderer does, and the editor says what a pre
   assert.match(ui, /const readMinutes = overlayCustomReadMinutes\(draft\.prompt\);/);
   assert.match(ui, /t\('Reads the last \{\{n\}\} minutes'\)/);
   // In the footer beside the screenshot switch, so it shows while the line is typed,
-  // not only in "How Natively runs it" after a save.
+  // not only in "How MocoCue AI runs it" after a save.
   const footer = ui.slice(ui.indexOf("{t('Screenshot every press')}</span>"), ui.indexOf('onClick={onCancel}'));
   assert.match(footer, /<Presence kind="text" id=\{String\(readMinutes\)\}>\{readSpan\}<\/Presence>/);
   assert.doesNotMatch(ui, /\{readSpan\} \{t\('Written from your lines/);

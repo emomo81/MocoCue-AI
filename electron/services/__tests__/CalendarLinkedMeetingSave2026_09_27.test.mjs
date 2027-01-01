@@ -52,7 +52,7 @@ function makePersistence(calls) {
 }
 
 function readMeeting(id) {
-    const db = new Database(path.join(tmpDir, 'natively.db'), { readonly: true });
+    const db = new Database(path.join(tmpDir, 'mococue.db'), { readonly: true });
     try {
         const row = db.prepare('SELECT calendar_event_id, calendar_event_json, source, summary_json FROM meetings WHERE id = ?').get(id);
         const speakers = db.prepare('SELECT speaker FROM transcripts WHERE meeting_id = ? ORDER BY timestamp_ms').all(id).map((r) => r.speaker);
@@ -64,10 +64,10 @@ function readMeeting(id) {
 
 describe('a calendar-linked 1:1, saved', () => {
     before(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-callinked-save-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
-        process.env.NATIVELY_MEETING_SUMMARY_V3 = 'false';
-        process.env.NATIVELY_MEETING_MODE_AUTODETECT = 'false';
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-callinked-save-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
+        process.env.MOCOCUE_MEETING_SUMMARY_V3 = 'false';
+        process.env.MOCOCUE_MEETING_MODE_AUTODETECT = 'false';
         const electronStub = {
             app: { getPath: () => tmpDir, isPackaged: false, getVersion: () => '0.0.0', on: () => {}, whenReady: () => Promise.resolve() },
             BrowserWindow: { getAllWindows: () => [] },
@@ -84,8 +84,8 @@ describe('a calendar-linked 1:1, saved', () => {
     });
     after(() => {
         Module._load = originalLoad;
-        delete process.env.NATIVELY_MEETING_SUMMARY_V3;
-        delete process.env.NATIVELY_MEETING_MODE_AUTODETECT;
+        delete process.env.MOCOCUE_MEETING_SUMMARY_V3;
+        delete process.env.MOCOCUE_MEETING_MODE_AUTODETECT;
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* best effort */ }
     });
 

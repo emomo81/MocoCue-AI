@@ -64,7 +64,7 @@ export interface HistoryTurn {
  * On globalThis, like the conversation store: esbuild inlines this module per
  * entry bundle, and the copy is noted in one and read in another.
  */
-const SCREENSHOT_COPIES_KEY = '__nativelyScreenshotCopiesV1__';
+const SCREENSHOT_COPIES_KEY = '__mocoCueScreenshotCopiesV1__';
 const MAX_SCREENSHOT_COPIES = 256;
 function screenshotCopies(): Map<string, string> {
   const g = globalThis as unknown as Record<string, unknown>;
@@ -675,7 +675,7 @@ const CURRENT_CONTEXT_DEMONSTRATIVE_RE = /\b(?:this|these)\s+(?:meeting|call|con
  * the previous question ("do my slides mention parking anywhere"), and 4 of 8 answers were about parking ("it doesn't
  * speak to parking at all"), 0 of 8 as asked. Only when a verb phrase or a clause follows the adjective ("to skip
  * ...", "mentioning ...", "which ...") and something follows that: "is it worth it", "is it true", "is it worth
- * mentioning" and "is it better than Tidewater" keep their "it". NATIVELY_EXPLETIVE_IT=0 gives back the earlier reading.
+ * mentioning" and "is it better than Tidewater" keep their "it". MOCOCUE_EXPLETIVE_IT=0 gives back the earlier reading.
  */
 const EXPLETIVE_IT_RE = /\b(?:is|was|isn['’]t|would|wouldn['’]t|will|does|doesn['’]t|did|could|can|should|might)\s+it\s+(?:be\s+)?(?:worth|ok(?:ay)?|fine|possible|true|safe|better|best|wise|smart|too (?:late|early|soon)|time|necessary|normal|common|rude|fair|legal|allowed|appropriate|a (?:good|bad) idea|make sense|matter|help|hurt)\s+(?=(?:to\s+\w+|\w+ing|that|if|whether|which|how|what|when|who)\s+\S)/gi;
 /**
@@ -695,7 +695,7 @@ const EXPLETIVE_IT_RE = /\b(?:is|was|isn['’]t|would|wouldn['’]t|will|does|do
  * in substance. Wider readings were tried and dropped, each because it also took a CORRECT link off a real follow-up:
  * existential "there" ("Is there a deadline?" about the project just described), "something ... it", and letting a
  * name in the question outrank the name guessed from the previous answer ("Is it better than Tidewater?").
- * NATIVELY_NONREFERENTIAL_WORDS=0 turns this off.
+ * MOCOCUE_NONREFERENTIAL_WORDS=0 turns this off.
  */
 // Indefinite only ("a function that ...", "something that ..."): "the one that failed" and "the test that broke" name
 // something already talked about and keep pointing back.
@@ -714,23 +714,23 @@ function withoutSameTurnDemonstratives(text: string): string {
 /** The question as the pronoun tests read it: idioms and words that point at nothing earlier are taken out. */
 const pronounTextBefore20261218 = (q: string): string => {
   const base = q.replace(NONREFERENTIAL_POSSESSIVE_RE, ' ').replace(CURRENT_CONTEXT_DEMONSTRATIVE_RE, ' ');
-  return process.env.NATIVELY_EXPLETIVE_IT === '0' ? base : base.replace(EXPLETIVE_IT_RE, ' ');
+  return process.env.MOCOCUE_EXPLETIVE_IT === '0' ? base : base.replace(EXPLETIVE_IT_RE, ' ');
 };
-/** "How is your Java these days?" went out as "... (referring to: Thursday)": "these days" means nowadays. NATIVELY_THESE_DAYS_IDIOM=0 turns this off. */
+/** "How is your Java these days?" went out as "... (referring to: Thursday)": "these days" means nowadays. MOCOCUE_THESE_DAYS_IDIOM=0 turns this off. */
 const THESE_DAYS_RE = /\bthese\s+days\b/gi;
 /**
  * "What have I told them so far?" went out as "... (referring to: rollback plan)", and every answer covered the
  * rollback alone (8 of 8; the cutover date and the budget, both said, were left out). The "them" that "I" TELL is the
  * people in the room, never a thing named earlier. Only "I" or "we" with "tell": "Have you told them the cutover
  * date?", "can you send them?" and "Who used them?" read as before, and so does any other pronoun in the same
- * question. "How do i tell them apart" is about things and reads as before too. NATIVELY_TOLD_THEM_PEOPLE=0 turns
+ * question. "How do i tell them apart" is about things and reads as before too. MOCOCUE_TOLD_THEM_PEOPLE=0 turns
  * this off.
  */
 const TOLD_THEM_RE = /(\b(?:i|we)\b[^.?!,;]{0,40}?\b(?:told|tell|telling))\s+them\b(?!\s+(?:apart|from)\b)/gi;
 const pronounText = (asked: string): string => {
-  const q = process.env.NATIVELY_TOLD_THEM_PEOPLE === '0' ? asked : asked.replace(TOLD_THEM_RE, '$1');
-  const text = process.env.NATIVELY_THESE_DAYS_IDIOM === '0' ? pronounTextBefore20261218(q) : pronounTextBefore20261218(q.replace(THESE_DAYS_RE, ' '));
-  if (process.env.NATIVELY_NONREFERENTIAL_WORDS === '0') return text;
+  const q = process.env.MOCOCUE_TOLD_THEM_PEOPLE === '0' ? asked : asked.replace(TOLD_THEM_RE, '$1');
+  const text = process.env.MOCOCUE_THESE_DAYS_IDIOM === '0' ? pronounTextBefore20261218(q) : pronounTextBefore20261218(q.replace(THESE_DAYS_RE, ' '));
+  if (process.env.MOCOCUE_NONREFERENTIAL_WORDS === '0') return text;
   return withoutSameTurnDemonstratives(text.replace(RELATIVE_THAT_RE, ' '));
 };
 
@@ -761,7 +761,7 @@ const PRONOUN_RESOLUTION_MAX_WORDS = 12;
  * such requests: they keep their handling.
  */
 function namesItsOwnSubject(q: string): boolean {
-  if (process.env.NATIVELY_OWN_SUBJECT_RESPONSE_REQUEST !== '0' && responseRequestNamesItsSubject(q)) return true;
+  if (process.env.MOCOCUE_OWN_SUBJECT_RESPONSE_REQUEST !== '0' && responseRequestNamesItsSubject(q)) return true;
   return requestNamesItsObject(q) && !isContinuationFragment(q) && !isBareFollowUp(q)
     && (!VALUE_RECALL_RE.test(q) || /\b(?:of|for|on|about)\s+\S/i.test(q));
 }
@@ -957,7 +957,7 @@ const ANSWER_OPENERS = new Set(['the', 'a', 'an', 'sure', 'yes', 'yeah', 'no', '
  * otherwise the answer names nothing we can trust and there is no referent from it, which is the conservative side: a
  * later capitalised word ("Atlas is a Python pipeline" -> Python) would be a worse guess than none. A weekday, a month
  * or a number word is never the referent ("on Saturday 19 June" gave "(referring to: Saturday)").
- * NATIVELY_REFERENT_OPENER_RULE=0 turns this off.
+ * MOCOCUE_REFERENT_OPENER_RULE=0 turns this off.
  */
 const CALENDAR_AND_NUMBER_WORDS = new Set(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
   'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
@@ -981,7 +981,7 @@ export function previousAnswerReferent(state: ConversationState | null): string 
     const token = m[1];
     const head = token.split(/\s+/)[0].toLowerCase();
     if (STOP.has(head) || SENTENCE_STARTERS.has(head) || ANSWER_OPENERS.has(head)) continue;
-    if (process.env.NATIVELY_REFERENT_OPENER_RULE === '0') return token;
+    if (process.env.MOCOCUE_REFERENT_OPENER_RULE === '0') return token;
     if (CALENDAR_AND_NUMBER_WORDS.has(head)) continue;
     const opensSentence = /^[\s*_"'“‘(\[]*$/.test(first.slice(0, m.index ?? 0));
     if (opensSentence && /^[A-Z][a-z0-9]+$/.test(token)) {
@@ -1050,7 +1050,7 @@ const WHY_OWN_SUBJECT_RE = /^(?:(?:and|so|but|okay|ok|right|well)[,\s]+)*why\s+(
 const WHY_POINTS_BACK_RE = /^(?:not|so|then|though|that|this|it|those|these|them|they|he|she|him|her|the|is|was|were|are|did|do|does|would|should|could|can|will)\b/i;
 const WHY_SELF_SUBJECT_RE = /^(?:us|here|now|this (?:role|job|company|position|team|industry|sector|field|city|location|site|office|move))$/i;
 function whyNamesItsSubject(q: string): boolean {
-  if (process.env.NATIVELY_WHY_OWN_SUBJECT === '0') return false;
+  if (process.env.MOCOCUE_WHY_OWN_SUBJECT === '0') return false;
   const m = WHY_OWN_SUBJECT_RE.exec(q.trim());
   if (!m) return false;
   const rest = m[1].trim();
@@ -1131,7 +1131,7 @@ export function resolveReference(
   // "What do I say if they ask about cycling injuries" names its own subject (2026-12-18): it is a new question, not a
   // request to rephrase the previous answer, and "they" in it is the audience, not a person to resolve. Returned
   // here, ahead of the pronoun and rephrase branches, for the same reason as the quoted subject above.
-  // NATIVELY_OWN_SUBJECT_RESPONSE_REQUEST=0 gives back the earlier reading.
+  // MOCOCUE_OWN_SUBJECT_RESPONSE_REQUEST=0 gives back the earlier reading.
   if (namesItsOwnSubject(q)) {
     return { resolved: q, usedState: false, reason: 'CURRENT_QUESTION_CONTAINS_EXPLICIT_ENTITY' };
   }
@@ -1142,7 +1142,7 @@ export function resolveReference(
   // only this part off), 0 of 7 without it; at three other moments it made no difference (9 replays each way).
   // "Why is that?", "Why not?" and "Why the change?" point back and resolve as before. Heard questions in Looking for
   // work only: that is where it was measured, and "Why Python?" after a design answer may well mean the design.
-  // NATIVELY_WHY_OWN_SUBJECT=0 turns this off.
+  // MOCOCUE_WHY_OWN_SUBJECT=0 turns this off.
   if (opts?.heard === true && opts.modeId === 'looking-for-work' && whyNamesItsSubject(q)) {
     return { resolved: q, usedState: false, reason: 'CURRENT_QUESTION_CONTAINS_EXPLICIT_ENTITY' };
   }

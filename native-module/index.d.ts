@@ -400,7 +400,7 @@ export interface MicUser {
   path?: string
   /**
    * The input device the process is capturing from, by its CoreAudio name
-   * (the same name cpal lists it under, so it can be set as Natively's own
+   * (the same name cpal lists it under, so it can be set as MocoCue AI's own
    * capture device). macOS 14+ only; None on older macOS and on Windows,
    * where per-process device is not available.
    */

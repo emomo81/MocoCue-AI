@@ -6,17 +6,17 @@
  * "Mute" while live; Meet's "Turn on microphone" / "Turn off microphone").
  *
  * Answers true, false or null. Null (nothing readable, or two signals that
- * disagree) counts as NOT muted wherever this is used: Natively never drops
+ * disagree) counts as NOT muted wherever this is used: MocoCue AI never drops
  * the user's audio on a guess (meeting/MeetingMuteSync.ts).
  *
  * The control grammar lives in muteLabels.ts, which has no dependencies, so
- * the Companion extension's Meet reader (natively-browser/src/meet-dom.ts)
+ * the Companion extension's Meet reader (mococue-browser/src/meet-dom.ts)
  * uses the same one.
  *
  * UNVERIFIED (2026-10-15): Zoom's tile phrases (and their translations below)
  * are Zoom's own wording as other tools read it; the control labels are the
  * apps' published accessibility labels. No recorded tree pins either yet:
- * check on a real call per app and OS (NATIVELY_DUMP_CALL_TREE=1).
+ * check on a real call per app and OS (MOCOCUE_DUMP_CALL_TREE=1).
  */
 import { muteStateOfControlLabel } from './muteLabels';
 import { normalizeName, plausibleName, SELF_TAG, splitOutsideBrackets, type CallTree, type CallTreeNode, type DesktopCallApp } from './callTreeSolvers';

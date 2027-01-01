@@ -74,12 +74,12 @@ const SettingsPopup = () => {
     const isLightTheme = useResolvedTheme() === 'light';
     const [isUndetectable, setIsUndetectable] = useState(false);
     const [useGroqFastText, setUseGroqFastText] = useState(() => {
-        return localStorage.getItem('natively_groq_fast_text') === 'true';
+        return localStorage.getItem('mococue_groq_fast_text') === 'true';
     });
     const isFirstRender = React.useRef(true);
 
     // Same rule as AI Providers' canUseFastMode: a Background Model pick, a key
-    // for any vendor with a fast tier (Auto uses it), Natively, or a Codex
+    // for any vendor with a fast tier (Auto uses it), MocoCue AI, or a Codex
     // sign-in. Key-based, like Settings — the on/off switches decide whether it
     // APPLIES, not whether the toggle can be used, so the two never disagree.
     const [fastResponseAvailable, setFastResponseAvailable] = useState(false);
@@ -90,7 +90,7 @@ const SettingsPopup = () => {
     const interfaceTheme = resolveMeetingInterfaceTheme(chosenInterfaceTheme, isLightTheme ? 'light' : 'dark');
 
     // Overlay opacity — same localStorage key + init logic SettingsOverlay.tsx
-    // and App.tsx use ('natively_overlay_opacity', theme-aware default when
+    // and App.tsx use ('mococue_overlay_opacity', theme-aware default when
     // unset). This window (the settings-popup BrowserWindow, ?window=settings)
     // is a SEPARATE Electron window from both the real meeting overlay
     // (?window=overlay) and the launcher — App.tsx's own `overlayOpacity`
@@ -103,7 +103,7 @@ const SettingsPopup = () => {
     // without touching App.tsx (which has unrelated work in progress on it
     // right now — see git status).
     const [overlayOpacity, setOverlayOpacity] = useState<number>(() => {
-        const stored = localStorage.getItem('natively_overlay_opacity');
+        const stored = localStorage.getItem('mococue_overlay_opacity');
         const parsed = stored ? parseFloat(stored) : NaN;
         const isUserSet = Number.isFinite(parsed) && parsed !== OVERLAY_OPACITY_DEFAULT;
         return isUserSet ? clampOverlayOpacity(parsed) : getDefaultOverlayOpacity();
@@ -120,7 +120,7 @@ const SettingsPopup = () => {
                 ? !!(await window.electronAPI?.codexLoginStatus?.().catch(() => null))?.signedIn
                 : false;
             const autoFastTier = !!(creds?.hasGroqKey || creds?.hasDeepseekKey || creds?.hasGeminiKey || creds?.hasOpenaiKey || creds?.hasClaudeKey);
-            setFastResponseAvailable(!!(fast?.model || autoFastTier || creds?.hasNativelyKey || codexSignedIn));
+            setFastResponseAvailable(!!(fast?.model || autoFastTier || creds?.hasMocoCueKey || codexSignedIn));
         } catch (e) {
             console.error("Failed to load settings:", e);
         }
@@ -183,7 +183,7 @@ const SettingsPopup = () => {
     // `BrowserWindow.getAllWindows().forEach(...)` (electron/ipcHandlers.ts
     // `set-overlay-opacity`), this popup window included, which is exactly
     // what `onOverlayOpacityChanged` below picks up — the identical listener
-    // NativelyInterface's own overlay window uses (App.tsx ~720-722) for the
+    // MocoCueInterface's own overlay window uses (App.tsx ~720-722) for the
     // real panel shell.
     useEffect(() => {
         const unsubscribe = window.electronAPI?.onOverlayOpacityChanged?.((opacity: number) => {
@@ -206,7 +206,7 @@ const SettingsPopup = () => {
         if (window.electronAPI?.onUndetectableChanged) {
             const unsubscribe = window.electronAPI.onUndetectableChanged((newState: boolean) => {
                 setIsUndetectable(newState);
-                localStorage.setItem('natively_undetectable', String(newState));
+                localStorage.setItem('mococue_undetectable', String(newState));
             });
             return () => unsubscribe();
         }
@@ -217,7 +217,7 @@ const SettingsPopup = () => {
         if (window.electronAPI?.onGroqFastTextChanged) {
             const unsubscribe = window.electronAPI.onGroqFastTextChanged((enabled: boolean) => {
                 setUseGroqFastText(enabled);
-                localStorage.setItem('natively_groq_fast_text', String(enabled));
+                localStorage.setItem('mococue_groq_fast_text', String(enabled));
             });
             return () => unsubscribe();
         }
@@ -238,7 +238,7 @@ const SettingsPopup = () => {
         }
 
         // Apply Groq Text Mode
-        localStorage.setItem('natively_groq_fast_text', String(useGroqFastText));
+        localStorage.setItem('mococue_groq_fast_text', String(useGroqFastText));
         try {
             // @ts-ignore - electronAPI not typed in this file yet
             window.electronAPI?.setGroqFastTextMode(useGroqFastText);
@@ -248,13 +248,13 @@ const SettingsPopup = () => {
     }, [useGroqFastText]);
 
     const [showTranscript, setShowTranscript] = useState(() => {
-        const stored = localStorage.getItem('natively_interviewer_transcript');
+        const stored = localStorage.getItem('mococue_interviewer_transcript');
         return stored !== 'false'; // Default to true if not set
     });
 
     useEffect(() => {
         const handleStorage = () => {
-            const stored = localStorage.getItem('natively_interviewer_transcript');
+            const stored = localStorage.getItem('mococue_interviewer_transcript');
             setShowTranscript(stored !== 'false');
         };
 
@@ -328,7 +328,7 @@ const SettingsPopup = () => {
     const defaultToggleTrackClass = isDarkBg ? 'bg-white/10 glass-toggle-track' : 'bg-black/[0.22] glass-toggle-track';
     const accentTrackClass = 'bg-accent-primary shadow-[0_2px_10px_var(--accent-shadow-20)]';
 
-    // Real per-theme panel material — same computation NativelyInterface uses
+    // Real per-theme panel material — same computation MocoCueInterface uses
     // for its own shell: isGlassTheme ? getGlassOverlayAppearance() :
     // getOverlayAppearance(opacity, theme), applied inline alongside the
     // overlay-shell-surface class so the DEFAULT theme tracks the live
@@ -411,7 +411,7 @@ const SettingsPopup = () => {
             // data-interface-theme sits. This window's attribute sits above
             // any slider value, so the panel took the 0.65 default and read
             // thinner than the overlay. Re-declared here under the live
-            // value, as NativelyInterface's own root does.
+            // value, as MocoCueInterface's own root does.
             data-interface-theme={interfaceTheme === 'lavender' ? 'lavender' : undefined}
             style={interfaceTheme === 'lavender' ? ({ ['--overlay-opacity' as '--overlay-opacity']: String(overlayOpacity) } as React.CSSProperties) : undefined}
         >
@@ -434,7 +434,7 @@ const SettingsPopup = () => {
                         onToggle: () => {
                             const newState = !isUndetectable;
                             setIsUndetectable(newState);
-                            localStorage.setItem('natively_undetectable', String(newState));
+                            localStorage.setItem('mococue_undetectable', String(newState));
                             window.electronAPI?.setUndetectable(newState);
                         },
                         onClassName: isDarkBg
@@ -464,7 +464,7 @@ const SettingsPopup = () => {
                         onToggle: () => {
                             const newState = !showTranscript;
                             setShowTranscript(newState);
-                            localStorage.setItem('natively_interviewer_transcript', String(newState));
+                            localStorage.setItem('mococue_interviewer_transcript', String(newState));
                             // Dispatch event for same-window listeners
                             window.dispatchEvent(new Event('storage'));
                         },

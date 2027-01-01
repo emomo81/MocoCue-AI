@@ -1,11 +1,11 @@
 // In Looking for work and Technical Interview with a résumé, a heard "have you used X?" is answered right by the
 // answer itself and is not sent to the claim verifier (2026-11-29, owner's decision).
 //
-// History: live with a résumé (deepseek-flash via the Natively key) answers said "I haven't used Kafka" for nearly
+// History: live with a résumé (deepseek-flash via the MocoCue AI key) answers said "I haven't used Kafka" for nearly
 // every tool the résumé does not name and once "Yes, I've worked with Jest" with Jest nowhere in it, so the verifier
 // ran on that question shape from 2026-11-26, from 2026-11-27 only on an unbacked "yes". The verdict is now decided
 // in code and handed to the answer (ToolVerdictNotice2026_11_29), so the verifier's trigger is removed. What the
-// verifier is told in these modes is still covered here: it runs under NATIVELY_CLAIM_VERIFIER_INTERVIEW=1.
+// verifier is told in these modes is still covered here: it runs under MOCOCUE_CLAIM_VERIFIER_INTERVIEW=1.
 // String work only: no platform branches, same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/llm/__tests__/ClaimVerifierInterviewExperience2026_11_26.test.mjs
@@ -30,7 +30,7 @@ describe('the gate', () => {
   // 2026-11-29, owner's decision: no checker on these questions. The answer prompt carries the verdict decided in code
   // (ToolVerdictNotice2026_11_29), live 39 of 39 answers were right as drafted, and the pass was called 0 times.
   const kind = (mode, q, draft, extra = {}) => claimVerifierKind({ modeId: mode, question: q, draft, surface: 'spoken', noDocuments: false, ...extra });
-  test('the comparison switch is unset for this suite', () => assert.equal(process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW, undefined));
+  test('the comparison switch is unset for this suite', () => assert.equal(process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW, undefined));
   test('a "have you used X?" answer is never checked with a résumé loaded, whatever it says', () => {
     for (const mode of INTERVIEW) for (const [q, draft] of [
       ['Have you used Jest for testing?', "Yes, I've worked with Jest on most of my Node projects."],

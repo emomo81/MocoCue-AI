@@ -1,6 +1,6 @@
 // Direct Assist renderer contract regressions.
 //
-// NativelyInterface is intentionally a large inline orchestration component,
+// MocoCueInterface is intentionally a large inline orchestration component,
 // so these tests pin source-level control-flow boundaries that are otherwise
 // difficult to mount without an Electron preload. Backend/IPC tests exercise
 // the behavioral provider boundary; this suite ensures each overlay surface
@@ -15,7 +15,7 @@ import { buildDirectWhatToSayPayload } from '../directAssistWhatToSayPayload.mjs
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const interfaceSource = fs.readFileSync(
-  path.resolve(dirname, '../../components/NativelyInterface.tsx'),
+  path.resolve(dirname, '../../components/MocoCueInterface.tsx'),
   'utf8',
 );
 const settingsSource = fs.readFileSync(
@@ -46,8 +46,8 @@ test('Direct Assist uses the shared SettingsManager IPC flag and defaults render
   assert.match(interfaceSource, /getDirectAssistEnabled/);
   assert.match(interfaceSource, /onDirectAssistEnabledChanged/);
   assert.match(settingsSource, /setDirectAssistEnabled\?\.\(next\)/);
-  assert.doesNotMatch(interfaceSource, /natively_direct_assist_enabled/);
-  assert.doesNotMatch(settingsSource, /natively_direct_assist_enabled/);
+  assert.doesNotMatch(interfaceSource, /mococue_direct_assist_enabled/);
+  assert.doesNotMatch(settingsSource, /mococue_direct_assist_enabled/);
 });
 
 test('typed Direct submission preserves exact text, skill prefix, screenshots and one-shot page context', () => {
@@ -300,7 +300,7 @@ test('provider_switch is handled before the terminal-sequence guard and words th
   // drawn by one component. `ended` is read off the card itself: a card that
   // is no longer streaming and has no answerer was settled by an error or a
   // cancel, neither of which touches the notice.
-  const row = section('const MessageRow = React.memo(', 'const NativelyInterface: React.FC<NativelyInterfaceProps> = ({');
+  const row = section('const MessageRow = React.memo(', 'const MocoCueInterface: React.FC<MocoCueInterfaceProps> = ({');
   assert.match(
     row,
     /directAssistNoticeView\(\s*\{ failure: msg\.failure, fallbackNotice: msg\.fallbackNotice, ended: !msg\.isStreaming \},\s*t,?\s*\)/,
@@ -346,7 +346,7 @@ test('a failed answer is worded and drawn as a notice, never printed as a code o
   // The failure is data on the message, and the notice stands in for the
   // text when there is no answer to show.
   assert.match(interfaceSource, /failure\?: DirectAssistAnswerFailure;/);
-  const row = section('const MessageRow = React.memo(', 'const NativelyInterface: React.FC<NativelyInterfaceProps> = ({');
+  const row = section('const MessageRow = React.memo(', 'const MocoCueInterface: React.FC<MocoCueInterfaceProps> = ({');
   assert.match(row, /msg\.failure && !msg\.failure\.partial \? null : renderMessageText\(msg\)/);
   // The one action: open the pane that fixes a key, a plan or a model.
   assert.match(row, /openSettingsTab\?\.\('ai-providers'\)/);

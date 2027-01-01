@@ -80,7 +80,7 @@ test('the meter sends the louder channel, at most every LEVEL_INTERVAL_MS; reset
 function autoStop(overrides = {}) {
     const auto = createMeetingAutoStop({
         platform: 'darwin',
-        self: { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively', bundleId: 'com.natively' },
+        self: { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI', bundleId: 'com.mococue' },
         native: { getMicUsers: () => [] },
         live: { list: () => [], keys: () => [], on() {}, off() {} },
         metadata: () => null,

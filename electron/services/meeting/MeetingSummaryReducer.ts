@@ -462,7 +462,7 @@ function buildOverview(summary: string[], atoms: ChunkMeetingAtoms[], decisions:
 /**
  * Text cut to a word cap, ended on its last whole sentence (2026-10-31): the plain
  * slice left the overview stopping mid-clause ("the Android 15 crash, 1.8% against"),
- * which the Natively vs Granola graders marked as cut off. With no sentence end in
+ * which the MocoCue AI vs Granola graders marked as cut off. With no sentence end in
  * the second half of the text, the cut stands with an ellipsis.
  */
 export function capAtSentence(cut: string): string {

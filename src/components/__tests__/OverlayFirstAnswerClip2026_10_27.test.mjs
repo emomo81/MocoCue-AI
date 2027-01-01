@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-const ui = fs.readFileSync(path.resolve(dirname, '../NativelyInterface.tsx'), 'utf8');
+const ui = fs.readFileSync(path.resolve(dirname, '../MocoCueInterface.tsx'), 'utf8');
 
 const snapBranch = () => {
   const commit = ui.indexOf('const commitViewportHeight = useCallback(');

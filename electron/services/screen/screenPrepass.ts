@@ -7,7 +7,7 @@
 // Typed chat and What to answer (⌘/Ctrl+Enter) both ran
 // ScreenUnderstandingService.understand() BEFORE the answer, and the answer
 // then sent the same image again. Measured on a dev profile: the describe call
-// took 3.5 s (Natively API), and when it timed out it used its whole 6 s
+// took 3.5 s (MocoCue API), and when it timed out it used its whole 6 s
 // budget and still produced nothing, while the answer itself only starts after
 // it. A screenshot answer reached its first word ~7 s after the press, against
 // ~1 s for a text question. A user report (1★, 2026-11-05) named it.
@@ -26,7 +26,7 @@
 // scope switched off, or no vision provider configured. Those turns go through
 // the same local / policy handling as before, unchanged.
 //
-// NATIVELY_SCREEN_PREPASS=on restores the old order everywhere (diagnostics,
+// MOCOCUE_SCREEN_PREPASS=on restores the old order everywhere (diagnostics,
 // and the before/after timing comparison).
 
 import type { ScreenUnderstandingMode } from '../../llm/visionPolicy';
@@ -52,6 +52,6 @@ export interface ScreenPrepassInputs {
 /** True when the answering call gets the image itself, so no describe call runs first. */
 export function answerReadsScreenshotItself(input: ScreenPrepassInputs): boolean {
   const env = input.env ?? process.env;
-  if (String(env.NATIVELY_SCREEN_PREPASS ?? '').toLowerCase() === 'on') return false;
+  if (String(env.MOCOCUE_SCREEN_PREPASS ?? '').toLowerCase() === 'on') return false;
   return input.mode !== 'private_vision' && input.allowScreenshots && input.visionAvailable;
 }

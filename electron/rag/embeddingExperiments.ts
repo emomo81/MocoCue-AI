@@ -2,9 +2,9 @@
 //
 // R&D ONLY. The candidate set for the local-embedding bake-off.
 //
-// This file exists so a benchmark run can point Natively's REAL local embedding
+// This file exists so a benchmark run can point MocoCue AI's REAL local embedding
 // path at a different bundled-style ONNX model without touching the production
-// default. It is inert unless `NATIVELY_EMBEDDING_EXPERIMENT` names a key below:
+// default. It is inert unless `MOCOCUE_EMBEDDING_EXPERIMENT` names a key below:
 // `resolveEmbeddingExperiment()` returns null and LocalEmbeddingProvider keeps
 // its historical MiniLM behaviour byte-for-byte.
 //
@@ -42,7 +42,7 @@
 export type EmbeddingPooling = 'mean' | 'cls' | 'last';
 
 export interface EmbeddingExperiment {
-  /** Key used by NATIVELY_EMBEDDING_EXPERIMENT and in results files. */
+  /** Key used by MOCOCUE_EMBEDDING_EXPERIMENT and in results files. */
   key: string;
   /** Hugging Face repo the artifact is downloaded from. */
   repo: string;
@@ -79,7 +79,7 @@ export interface EmbeddingExperiment {
  * The incumbent, expressed as an experiment so the baseline is measured through
  * the exact same code path as every candidate rather than against the old
  * Python harness's sentence-transformers fp32 cache (which is a different
- * model than the one Natively actually runs).
+ * model than the one MocoCue AI actually runs).
  */
 export const MINILM_BASELINE: EmbeddingExperiment = {
   key: 'minilm-baseline',
@@ -399,12 +399,12 @@ export function experimentSpaceModelId(e: EmbeddingExperiment): string {
 export function resolveEmbeddingExperiment(
   env: NodeJS.ProcessEnv = process.env,
 ): EmbeddingExperiment | null {
-  const key = (env.NATIVELY_EMBEDDING_EXPERIMENT || '').trim();
+  const key = (env.MOCOCUE_EMBEDDING_EXPERIMENT || '').trim();
   if (!key) return null;
   const found = EMBEDDING_EXPERIMENTS[key];
   if (!found) {
     throw new Error(
-      `[embeddingExperiments] unknown NATIVELY_EMBEDDING_EXPERIMENT="${key}". ` +
+      `[embeddingExperiments] unknown MOCOCUE_EMBEDDING_EXPERIMENT="${key}". ` +
       `Known keys: ${Object.keys(EMBEDDING_EXPERIMENTS).join(', ')}`,
     );
   }

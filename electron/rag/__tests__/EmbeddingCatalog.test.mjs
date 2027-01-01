@@ -68,8 +68,8 @@ describe('MocoCue AI', () => {
   test('exposes exactly the model the server pins, and it is not user-selectable', () => {
     // The managed tier runs voyage-4 @2048 server-side; offering a choice here
     // would be a lie the client cannot honour — /v1/embed serves this build
-    // exactly one model, the one NativelyEmbeddingProvider asks for by name.
-    const p = byId(buildEmbeddingCatalog({ hasNativelyKey: true }), 'natively');
+    // exactly one model, the one MocoCueEmbeddingProvider asks for by name.
+    const p = byId(buildEmbeddingCatalog({ hasMocoCueKey: true }), 'mococue');
     assert.deepEqual(ids(p), ['voyage-4']);
     assert.equal(p.models[0].dimensions, 2048);
     assert.equal(p.managed, true);
@@ -94,7 +94,7 @@ describe('Built-in', () => {
   });
 
   test('adds nomic-embed-text only when Ollama is actually running', () => {
-    // Natively auto-pulls nomic-embed-text through Ollama, so it is "built in"
+    // MocoCue AI auto-pulls nomic-embed-text through Ollama, so it is "built in"
     // only in the sense that it arrives without configuration — and only if
     // Ollama is there to serve it.
     const withOllama = byId(buildEmbeddingCatalog({ ollamaReachable: true }), 'local');
@@ -148,14 +148,14 @@ describe('Ollama', () => {
 
 describe('catalogue shape', () => {
   test('every provider is present so the panel never hides one silently', () => {
-    assert.deepEqual(providers(buildEmbeddingCatalog({})), ['natively', 'ollama', 'custom', 'openrouter', 'ninerouter', 'voyage', 'openai', 'gemini', 'local']);
+    assert.deepEqual(providers(buildEmbeddingCatalog({})), ['mococue', 'ollama', 'custom', 'openrouter', 'ninerouter', 'voyage', 'openai', 'gemini', 'local']);
   });
 
   test('cloud providers are flagged so the panel can show where data goes', () => {
     const cat = buildEmbeddingCatalog({});
     assert.equal(byId(cat, 'openai').cloud, true);
     assert.equal(byId(cat, 'gemini').cloud, true);
-    assert.equal(byId(cat, 'natively').cloud, true);
+    assert.equal(byId(cat, 'mococue').cloud, true);
     // 9Router runs on the user's own machine and is still CLOUD: it forwards
     // to Gemini, OpenAI and 40+ others, so a 'local' flag here would be a
     // false privacy claim in the panel.
@@ -235,7 +235,7 @@ describe('models are hidden without a key', () => {
   test('a cloud provider with no key lists NO models', () => {
     // Showing a model that cannot be selected is noise, and invites a click that
     // silently does nothing.
-    for (const id of ['openai', 'gemini', 'natively']) {
+    for (const id of ['openai', 'gemini', 'mococue']) {
       assert.deepEqual(byId(buildEmbeddingCatalog({}), id).models, [], `${id} must list nothing`);
     }
   });

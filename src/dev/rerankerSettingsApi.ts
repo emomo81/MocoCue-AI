@@ -204,7 +204,7 @@ export const RERANKER_SETTINGS_API = {
         entries: [
             {
                 id: 'jina-reranker-v35', name: 'Jina Reranker v3.5', latestVersion: '1.0.0',
-                repo: 'example/natively-extensions', apiVersion: '1', category: 'reranker',
+                repo: 'example/mococue-extensions', apiVersion: '1', category: 'reranker',
                 modelLicenses: ['CC-BY-NC-4.0'], requiresExternalRuntime: ['llama-server'],
                 download: {
                     code: 'https://objects.githubusercontent.com/jina.js',
@@ -214,7 +214,7 @@ export const RERANKER_SETTINGS_API = {
             },
             {
                 id: 'qwen3-reranker', name: 'Qwen3 Reranker 0.6B', latestVersion: '1.0.0',
-                repo: 'example/natively-extensions', apiVersion: '1', category: 'reranker',
+                repo: 'example/mococue-extensions', apiVersion: '1', category: 'reranker',
                 modelLicenses: ['Apache-2.0'], requiresExternalRuntime: ['llama-server'],
                 download: {
                     code: 'https://objects.githubusercontent.com/qwen.js',

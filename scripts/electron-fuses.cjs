@@ -1,5 +1,5 @@
 /**
- * Electron fuses for every packaged Natively build (macOS and Windows alike).
+ * Electron fuses for every packaged MocoCue AI build (macOS and Windows alike).
  *
  * Every Pro check is JavaScript in the main process. Without these, anyone could
  * start the packaged app with `--inspect` (a debugger in main, where one line
@@ -24,10 +24,10 @@
  *
  * Flipped in afterPack, before signing (electron-builder signs after afterPack;
  * the ad-hoc signer for unsigned macOS builds must stay the last change to the
- * app, see after-pack.cjs). NATIVELY_NO_FUSES=1 skips it, for diagnosing a
+ * app, see after-pack.cjs). MOCOCUE_NO_FUSES=1 skips it, for diagnosing a
  * packaged build only, never for a release.
  */
-const NATIVELY_FUSES = Object.freeze({
+const MOCOCUE_FUSES = Object.freeze({
   runAsNode: false,
   enableNodeOptionsEnvironmentVariable: false,
   enableNodeCliInspectArguments: false,
@@ -36,8 +36,8 @@ const NATIVELY_FUSES = Object.freeze({
 });
 
 async function flipFusesForAfterPack(context, { env = process.env, log = console } = {}) {
-  if (env.NATIVELY_NO_FUSES === '1') {
-    log.warn('[fuses] NATIVELY_NO_FUSES=1: Electron fuses NOT flipped. Never ship this build.');
+  if (env.MOCOCUE_NO_FUSES === '1') {
+    log.warn('[fuses] MOCOCUE_NO_FUSES=1: Electron fuses NOT flipped. Never ship this build.');
     return false;
   }
   const packager = context && context.packager;
@@ -45,10 +45,10 @@ async function flipFusesForAfterPack(context, { env = process.env, log = console
     // Fail the build rather than ship an app without them.
     throw new Error('[fuses] electron-builder packager cannot flip Electron fuses (needs electron-builder 26+).');
   }
-  const config = await packager.generateFuseConfig(NATIVELY_FUSES);
+  const config = await packager.generateFuseConfig(MOCOCUE_FUSES);
   await packager.addElectronFuses(context, config);
-  log.log(`[fuses] flipped for ${context.electronPlatformName}: ${Object.entries(NATIVELY_FUSES).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+  log.log(`[fuses] flipped for ${context.electronPlatformName}: ${Object.entries(MOCOCUE_FUSES).map(([k, v]) => `${k}=${v}`).join(', ')}`);
   return true;
 }
 
-module.exports = { NATIVELY_FUSES, flipFusesForAfterPack };
+module.exports = { MOCOCUE_FUSES, flipFusesForAfterPack };

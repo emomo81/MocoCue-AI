@@ -230,7 +230,7 @@ describe('where the gate does nothing', () => {
 describe('IntelligenceEngine wiring', () => {
   const src = fs.readFileSync(path.join(HERE, '..', '..', 'IntelligenceEngine.ts'), 'utf8');
   test('built under the same conditions as the verifyAnswerClaims call, from the same question and material', () => {
-    assert.match(src, /const experienceGate = \(!codingGate && !isCodingAnswerType\(answerPlan\.answerType\) && !wtaDiagramTurn\?\.signals\s+&& requestSnapshot\.v3Prompt && process\.env\.NATIVELY_CLAIM_VERIFIER !== '0'\)/);
+    assert.match(src, /const experienceGate = \(!codingGate && !isCodingAnswerType\(answerPlan\.answerType\) && !wtaDiagramTurn\?\.signals\s+&& requestSnapshot\.v3Prompt && process\.env\.MOCOCUE_CLAIM_VERIFIER !== '0'\)/);
     assert.match(src, /new ExperienceStreamGate\(requestSnapshot\.modeId \?\? null,\s+question \|\| extractedQuestion\.latestQuestion \|\| lastInterviewerTurn \|\| '', requestSnapshot\.v3Prompt\.user \?\? ''\)/);
   });
   test('every live token goes through it before it is painted, after the preamble gate', () => {

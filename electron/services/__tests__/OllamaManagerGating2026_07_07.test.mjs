@@ -62,7 +62,7 @@ async function hideOllama(t, prefix) {
 describe('OllamaManager gating (2026-07-07)', () => {
   beforeEach(() => {
     try { delete require.cache[require.resolve(OM_PATH)]; } catch {}
-    delete process.env.NATIVELY_AUTO_START_OLLAMA;
+    delete process.env.MOCOCUE_AUTO_START_OLLAMA;
   });
   afterEach(() => {
     try { delete require.cache[require.resolve(OM_PATH)]; } catch {}

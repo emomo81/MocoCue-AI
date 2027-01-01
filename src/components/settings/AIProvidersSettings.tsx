@@ -91,7 +91,7 @@ import { LiquidGlassBadge } from '../../ui-components/LiquidGlassBadge';
    stays on the compositor, which matters because this renderer also hosts the
    always-on-top overlay and a 3s Ollama poll. framer-motion is already loaded in
    this renderer by the sibling settings panels (Plans, Intelligence, Help, Pro,
-   Natively API), so the exception adds no bundle cost that was not already
+   MocoCue API), so the exception adds no bundle cost that was not already
    being paid.
    ═══════════════════════════════════════════════════════════════════════════ */
 /* Exported so other panels can adopt this design language. Every token below is
@@ -244,7 +244,7 @@ export const AIP_CSS = `
     --aip-border-strong: rgba(0,0,0,0.13);
     --aip-divider:       rgba(0,0,0,0.06);
 
-    /* Light cards are the white plaque Plans & Billing uses (.natively-key-card
+    /* Light cards are the white plaque Plans & Billing uses (.mococue-key-card
        in index.css): near-white top to bottom, an 8% hairline and a soft floor
        shadow (.aip-root[data-theme='light'] .aip-card below). The grey
        --bg-item-surface fill read as unfinished next to it. White was once
@@ -1575,13 +1575,13 @@ export const CLOUD_PROVIDERS = [
     // Also a gateway, but NOT opt-in: 36 models, and its catalogue endpoint is
     // scoped to the key's group. The one provider here with a second required
     // setting — see the protocol selector passed as `extraControls` below.
-    // Natively's partner link (sponsor): new sign-ups get $3 in API credit.
+    // MocoCue AI's partner link (sponsor): new sign-ups get $3 in API credit.
     // Shown as Sidrune AI, Fluxion AI's name since Oct 2026. The id, the stored
     // key and the API host are unchanged, so existing keys keep working.
     { id: 'fluxion' as const, name: 'Sidrune AI', placeholder: 'sk-...', url: FLUXION_REFERRAL_URL },
     // A gateway like Fluxion: four models, key-scoped catalogue, NOT opt-in.
     // Nothing extra to configure — its protocol is chosen per model. "Get API
-    // key" is Natively's own AgentRouter referral link.
+    // key" is MocoCue AI's own AgentRouter referral link.
     { id: 'agentrouter' as const, name: 'AgentRouter', placeholder: 'sk-...', url: AGENTROUTER_REFERRAL_URL },
     { id: 'groq'     as const, name: 'Groq',     placeholder: 'gsk_...',    url: 'https://console.groq.com/keys' },
     { id: 'openai'   as const, name: 'OpenAI',   placeholder: 'sk-...',     url: 'https://platform.openai.com/api-keys' },
@@ -1743,11 +1743,11 @@ export const AipProviderMark: React.FC<AipProviderMarkProps> = ({ provider, name
                     20 leaves 3px of breathing room per side.
 
                     `.brand-mark-raster` (index.css) flattens a white-on-transparent
-                    mark to black in the light theme. Natively's own icon is drawn
+                    mark to black in the light theme. MocoCue AI's own icon is drawn
                     for the dark theme, so without it the tile reads as empty. It is
                     opt-in (WHITE_ON_TRANSPARENT_MARKS) because on a full-colour
                     mark that filter paints every pixel black. This renderer is
-                    shared: the natively mark reaches it from Retrieval's
+                    shared: the mococue mark reaches it from Retrieval's
                     Embeddings/Reranker rows, not from any row in this panel. */}
                 <img src={imageSrc} alt="" width={20} height={20}
                     className={`object-contain ${WHITE_ON_TRANSPARENT_MARKS.has(key) ? 'brand-mark-raster' : ''}`} />
@@ -1771,7 +1771,7 @@ export const AipProviderMark: React.FC<AipProviderMarkProps> = ({ provider, name
 };
 
 /* ── "Reads images: Auto / On / Off" per model ─────────────────────────────
-   Natively works out by itself whether a model can read a screenshot (the
+   MocoCue AI works out by itself whether a model can read a screenshot (the
    provider's own model list, a one-time image test, known model names). This
    is where the user sees that answer and can overrule it, per model AND
    provider. Main owns the answer (vision-capability:* IPC); the renderer sends
@@ -3173,7 +3173,7 @@ export const AmbiguousCredentialStoresCard = AmbiguousStoresCard;
  *
  * The failure this prevents is silent and easy to misattribute — an excellent
  * generation model still produces a poor answer when the wrong context was
- * retrieved, and the user blames the model or Natively. Non-blocking by design,
+ * retrieved, and the user blames the model or MocoCue AI. Non-blocking by design,
  * and "Continue" is permanent: an unstoppable warning becomes something to click
  * past.
  *
@@ -3290,7 +3290,7 @@ const LightweightEmbeddingNotice: React.FC<{ onOpenEmbeddings?: () => void }> = 
                             No em-dash aside — a parenthetical inside an 11px
                             line is a speed bump, and it was carrying the part
                             the reader most needs.
-                            It also no longer sells the Natively key. Embeddings
+                            It also no longer sells the MocoCue AI key. Embeddings
                             run on any provider in the catalogue (OpenAI, Gemini,
                             Voyage, OpenRouter, Ollama, a custom endpoint), so
                             naming one of them here was both a plug and wrong. */}
@@ -3347,10 +3347,10 @@ const LightweightEmbeddingNotice: React.FC<{ onOpenEmbeddings?: () => void }> = 
     );
 };
 
-// Unified Codex sign-in: Natively's own (source 'natively') or the Codex CLI's
+// Unified Codex sign-in: MocoCue AI's own (source 'mococue') or the Codex CLI's
 // `codex login`, used read-only (source 'codex-cli'). `cliLogin` is the CLI
 // session's state either way, for the expired-login hint.
-type CodexSignInStatus = { signedIn: boolean; source?: 'natively' | 'codex-cli' | null; cliLogin?: string; email?: string; expiresAt?: number };
+type CodexSignInStatus = { signedIn: boolean; source?: 'mococue' | 'codex-cli' | null; cliLogin?: string; email?: string; expiresAt?: number };
 
 const readCodexSignInStatus = async (): Promise<CodexSignInStatus | null> => {
     const status = await window.electronAPI?.codexLoginStatus?.().catch(() => null);
@@ -3359,7 +3359,7 @@ const readCodexSignInStatus = async (): Promise<CodexSignInStatus | null> => {
 };
 
 /** Key-backed vendors among LLMHelper's AUTO_FAST_TIERS (Groq, DeepSeek Flash,
-    Gemini Flash-Lite, GPT-5.5, Claude Haiku). Natively and Codex, the other two
+    Gemini Flash-Lite, GPT-5.5, Claude Haiku). MocoCue AI and Codex, the other two
     candidates, are checked by their own sign-in state. */
 const AUTO_FAST_VENDORS = ['groq', 'deepseek', 'gemini', 'openai', 'claude'] as const;
 
@@ -3656,7 +3656,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
     // Fast Response Mode answers with the Background Model when one is picked
     // (LLMHelper.openFastModelStream). On Auto it is the fastest connected
     // candidate by this computer's own measurements (LLMHelper.autoFastPick) —
-    // Groq, DeepSeek, Gemini, Natively, OpenAI, Codex or Claude — so no
+    // Groq, DeepSeek, Gemini, MocoCue AI, OpenAI, Codex or Claude — so no
     // particular provider is required.
     // `disabledProviders`, not isProviderEnabled(): that is declared further down.
     // Availability reads the PICK, not fastModelDispatchable: that list arrives
@@ -3668,11 +3668,11 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
     // moment must not wipe the user's Fast Response setting for good. Whether it
     // APPLIES right now (switches included) is the mirror further down.
     const hasAutoFastKey = AUTO_FAST_VENDORS.some((p) => !!hasStoredKey[p]);
-    const canUseFastMode = !!(hasFastModelPick || hasAutoFastKey || hasStoredKey.groq || hasStoredKey.natively || (codexCliConfig.enabled && codexOauthStatus.signedIn));
+    const canUseFastMode = !!(hasFastModelPick || hasAutoFastKey || hasStoredKey.groq || hasStoredKey.mococue || (codexCliConfig.enabled && codexOauthStatus.signedIn));
     // A candidate Auto can use NOW — LLMHelper.fastFamilyReady(): key or sign-in
     // AND switched on (Codex: isCodexAvailable() reads its switch too).
     const hasAutoCandidate = AUTO_FAST_VENDORS.some((p) => hasStoredKey[p] && !disabledProviders.includes(p))
-        || (!!hasStoredKey.natively && !disabledProviders.includes('natively'))
+        || (!!hasStoredKey.mococue && !disabledProviders.includes('mococue'))
         || (codexCliConfig.enabled && codexOauthStatus.signedIn && !disabledProviders.includes('codex-cli'));
     // Mirror of LLMHelper.activeIsSelfHosted(): on Auto, a turn for the user's
     // own endpoint never goes to another vendor.
@@ -3823,7 +3823,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                 // `useState` initial value stayed on screen for that whole chain, and
                 // once hasStoredKey made it a real option (any Gemini key does) the
                 // Active Model picker showed Gemini for a beat before switching to the
-                // actual default, e.g. Natively API. Both setters now land in one render.
+                // actual default, e.g. MocoCue API. Both setters now land in one render.
                 const [creds, persistedDefault] = await Promise.all([
                     // @ts-ignore
                     window.electronAPI?.getStoredCredentials?.(),
@@ -3845,7 +3845,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                         // Base URL, not key: a stock 9Router runs keyless.
                         ninerouter: (creds as any).hasNinerouterBaseURL || false,
                         opencode: (creds as any).hasOpencodeKey || false,
-                        natively: creds.hasNativelyKey || false
+                        mococue: creds.hasMocoCueKey || false
                     });
                     setActiveSttProvider((creds as any).sttProvider || 'none');
                     // Prefill stored LiteLLM config so re-saving doesn't silently reset it.
@@ -3924,8 +3924,8 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                 if (signIn) {
                     setCodexOauthStatus(signIn);
                     // A `codex login` session makes Codex usable with no sign-in
-                    // step in Natively, so nothing else would flip `enabled` on
-                    // (Natively's own sign-in does it in onCodexLoginComplete).
+                    // step in MocoCue AI, so nothing else would flip `enabled` on
+                    // (MocoCue AI's own sign-in does it in onCodexLoginComplete).
                     // The provider switch on the card stays the user's off switch.
                     if (signIn.source === 'codex-cli' && cliConfig && !cliConfig.enabled) {
                         const result = await window.electronAPI?.setCodexCliConfig?.({ ...cliConfig, enabled: true });
@@ -3972,7 +3972,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
             // @ts-ignore
             unsubs.push(window.electronAPI.onGroqFastTextChanged((enabled: boolean) => {
                 setFastResponseMode(enabled);
-                localStorage.setItem('natively_groq_fast_text', String(enabled));
+                localStorage.setItem('mococue_groq_fast_text', String(enabled));
             }));
         }
         if (window.electronAPI?.onDirectAssistEnabledChanged) {
@@ -4087,8 +4087,8 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
     const buildAvailableModelOptions = (): { id: string; name: string }[] => {
         const opts: { id: string; name: string }[] = [];
 
-        if (hasStoredKey.natively && isProviderEnabled('natively')) {
-            opts.push({ id: 'natively', name: 'MocoCue AI API' });
+        if (hasStoredKey.mococue && isProviderEnabled('mococue')) {
+            opts.push({ id: 'mococue', name: 'MocoCue AI API' });
         }
 
         for (const [prov, cfg] of Object.entries(STANDARD_CLOUD_MODELS)) {
@@ -4531,14 +4531,14 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
         }
     };
 
-    // Effect to enforce fast mode disabled if neither Groq key nor Natively API is configured.
+    // Effect to enforce fast mode disabled if neither Groq key nor MocoCue API is configured.
     // Guard with credentialsLoaded so this never fires during the initial async load phase
     // (when hasStoredKey is still empty and canUseFastMode is incorrectly false).
     useEffect(() => {
         if (!credentialsLoaded) return;
         if (!canUseFastMode && fastResponseMode) {
             setFastResponseMode(false);
-            localStorage.setItem('natively_groq_fast_text', 'false');
+            localStorage.setItem('mococue_groq_fast_text', 'false');
             // @ts-ignore
             window.electronAPI?.setGroqFastTextMode(false);
         }
@@ -4567,7 +4567,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
             if (api?.onCodexLoginComplete) {
                 unsubs.push(api.onCodexLoginComplete((info: any) => {
                     setCodexOauthInProgress(false);
-                    setCodexOauthStatus(prev => ({ ...prev, signedIn: true, source: 'natively', email: info?.email || prev.email }));
+                    setCodexOauthStatus(prev => ({ ...prev, signedIn: true, source: 'mococue', email: info?.email || prev.email }));
                     setCodexAuthStatus('success');
                     setCodexAuthMessage(`${t('Signed in to ChatGPT')}${info?.email ? ` ${t('as')} ${info.email}` : ''}.`);
                     // Auto-enable codex now that we're signed in.
@@ -4594,7 +4594,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                     setCodexAuthStatus('idle');
                     setCodexAuthMessage(t('Signed out of ChatGPT.'));
                     // A valid `codex login` session keeps Codex usable after
-                    // signing out of Natively's own — re-read so the card says so
+                    // signing out of MocoCue AI's own — re-read so the card says so
                     // instead of showing a sign-out that did not take effect.
                     readCodexSignInStatus().then(status => { if (status) setCodexOauthStatus(status); });
                 }));
@@ -4657,7 +4657,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
             // This called `window.electronAPI?.invoke?.('ensure-ollama-running')`
             // behind a @ts-ignore, and this preload exposes NO generic `invoke`
             // (the only passthrough, e2eInvoke, is undefined unless
-            // NATIVELY_E2E=1). So the optional call short-circuited, `result`
+            // MOCOCUE_E2E=1). So the optional call short-circuited, `result`
             // was always undefined, and the branch below reported 'not-found'
             // WITHOUT EVER TRYING TO START THE DAEMON. The @ts-ignore is what
             // let it typecheck.
@@ -4714,7 +4714,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                 setOllamaStatus('detected');
             } else {
                 // An empty list is NOT proof the daemon is missing. This handler
-                // answers with generation-capable models, and Natively itself
+                // answers with generation-capable models, and MocoCue AI itself
                 // pulls nomic-embed-text for retrieval — so a perfectly healthy
                 // Ollama holding only that embedder lands here. Reporting "Not
                 // found" would offer Auto-Fix, whose force-restart path can
@@ -5594,7 +5594,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                     <div className="flex-1 min-w-0">
                         {/* No "Needs Groq" badge. It named ONE of the things that
                             satisfy canUseFastMode (a Background Model pick, any
-                            connected vendor's fast tier, Natively API, Codex), so it read as a hard Groq dependency
+                            connected vendor's fast tier, MocoCue API, Codex), so it read as a hard Groq dependency
                             that does not exist — and the line below already
                             states the real requirement in full, as does the
                             card's title. A badge carries only what no other
@@ -5637,26 +5637,26 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                             if (!canUseFastMode) return;
                             const newState = !fastResponseMode;
                             setFastResponseMode(newState);
-                            localStorage.setItem('natively_groq_fast_text', String(newState));
+                            localStorage.setItem('mococue_groq_fast_text', String(newState));
                             // @ts-ignore
                             await window.electronAPI?.setGroqFastTextMode(newState);
                         }}
                     />
                 </div>
 
-            {/* "Natively AI as backup" on/off (2026-12-09; named by Evin). Every other provider has this
-                switch; Natively had none, so a user with their own providers
+            {/* "MocoCue AI as backup" on/off (2026-12-09; named by Evin). Every other provider has this
+                switch; MocoCue AI had none, so a user with their own providers
                 could not stop it answering as their backup, and it spent their
                 plan's AI usage (a customer's local model failed over to it on
                 nearly every answer). LLMHelper has honoured a disabled
-                'natively' since 2.8.7 (hasNatively + the outbound boundary);
+                'mococue' since 2.8.7 (hasMocoCue + the outbound boundary);
                 only the control was missing. AI only: transcription, retrieval
-                and Pro features do not read this flag. Without a Natively key
+                and Pro features do not read this flag. Without a MocoCue AI key
                 the row is shown greyed out (Evin, 2026-12-09), the way Fast
                 Response greys itself when it cannot run. */}
             {(() => {
-                const hasPlanKey = !!hasStoredKey.natively;
-                const planAiOn = hasPlanKey && !disabledProviders.includes('natively');
+                const hasPlanKey = !!hasStoredKey.mococue;
+                const planAiOn = hasPlanKey && !disabledProviders.includes('mococue');
                 return (
                     <div className={`aip-card p-5 flex items-center justify-between gap-4 ${!hasPlanKey ? 'opacity-50 grayscale' : ''}`}>
                         <div className="flex-1 min-w-0">
@@ -5678,7 +5678,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                         <AipSwitch
                             checked={planAiOn}
                             hardDisabled={!hasPlanKey}
-                            onChange={() => handleToggleProvider('natively', disabledProviders.includes('natively'))}
+                            onChange={() => handleToggleProvider('mococue', disabledProviders.includes('mococue'))}
                             label={t('MocoCue AI as backup')}
                         />
                     </div>
@@ -6014,7 +6014,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                         </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                        {/* Refresh / Sign out act on Natively's own tokens only, so a
+                        {/* Refresh / Sign out act on MocoCue AI's own tokens only, so a
                             `codex login` session gets the sign-in button below instead —
                             signing in here takes precedence over the CLI login.
                             Icon-only beside the switch with transitions.dev #17 tooltips. */}
@@ -6093,7 +6093,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                     </div>
                 )}
 
-                {/* The Codex CLI's `codex login` works too, read-only: Natively
+                {/* The Codex CLI's `codex login` works too, read-only: MocoCue AI
                     never refreshes it (that would sign the CLI out), so an
                     expired one is refreshed from the CLI side. */}
                 {!codexOauthStatus.signedIn && (
@@ -6717,7 +6717,7 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                             {/* "no models found" was true of the old raw list and
                                 is not true now: this list is generation-capable
                                 models, and a fresh install can hold exactly the
-                                nomic-embed-text Natively pulled for retrieval.
+                                nomic-embed-text MocoCue AI pulled for retrieval.
                                 Telling that user nothing is installed sends them
                                 to fix something that is not broken. */}
                             <div className="text-xs aip-muted">

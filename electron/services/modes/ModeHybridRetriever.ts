@@ -154,14 +154,14 @@ const CHUNK_OVERLAP = 30;
 // (e.g. a 14k-row CSV → hundreds of chunks) doesn't exceed the pipeline's 30s
 // per-call embed timeout and lose all progress. 100 aligns with the Gemini
 // batchEmbedContents request cap.
-const MODE_INDEX_EMBED_BATCH = Number(process.env.NATIVELY_MODE_INDEX_EMBED_BATCH) || 100;
+const MODE_INDEX_EMBED_BATCH = Number(process.env.MOCOCUE_MODE_INDEX_EMBED_BATCH) || 100;
 /**
  * Most chunks a single live query may embed ephemerally (chunks with no vector
  * in the active space). Sized for "a file was uploaded a moment ago and its
  * background index has not landed" — never for "the whole corpus changed
  * space". See performHybridRetrieval for the crash this bounds.
  */
-export const QUERY_EPHEMERAL_EMBED_MAX = Number(process.env.NATIVELY_QUERY_EPHEMERAL_EMBED_MAX) || 24;
+export const QUERY_EPHEMERAL_EMBED_MAX = Number(process.env.MOCOCUE_QUERY_EPHEMERAL_EMBED_MAX) || 24;
 
 /** Persisted chunk vectors kept in memory across questions (~8 KB each at 2048 dims: 10,000 ≈ 80 MB). */
 export const PERSISTED_VECTOR_CACHE_MAX = 10_000;
@@ -186,7 +186,7 @@ export const PERSISTED_VECTOR_CACHE_MAX = 10_000;
  * specific to in-process inference, not a batching problem in general.
  */
 const MODE_INDEX_EMBED_BATCH_LOCAL =
-  Number(process.env.NATIVELY_MODE_INDEX_EMBED_BATCH_LOCAL) || 16;
+  Number(process.env.MOCOCUE_MODE_INDEX_EMBED_BATCH_LOCAL) || 16;
 
 /**
  * Character budget for ONE embedding request (GAP-3).
@@ -211,7 +211,7 @@ const MODE_INDEX_EMBED_BATCH_LOCAL =
  * over a million characters in one request).
  */
 const MODE_INDEX_EMBED_BATCH_CHARS =
-  Number(process.env.NATIVELY_MODE_INDEX_EMBED_BATCH_CHARS) || 120_000;
+  Number(process.env.MOCOCUE_MODE_INDEX_EMBED_BATCH_CHARS) || 120_000;
 
 /**
  * How many files may be embedding at once, process-wide (GAP-4).
@@ -228,11 +228,11 @@ const MODE_INDEX_EMBED_BATCH_CHARS =
  * query path, which is the latency a user actually feels.
  */
 const MODE_INDEX_MAX_CONCURRENT_FILES =
-  Number(process.env.NATIVELY_MODE_INDEX_MAX_CONCURRENT_FILES) || 2;
+  Number(process.env.MOCOCUE_MODE_INDEX_MAX_CONCURRENT_FILES) || 2;
 
 /** Bounded retry for a sub-batch the SERVER said is worth retrying. */
 const MODE_INDEX_BATCH_RETRIES =
-  Number(process.env.NATIVELY_MODE_INDEX_BATCH_RETRIES) || 2;
+  Number(process.env.MOCOCUE_MODE_INDEX_BATCH_RETRIES) || 2;
 const MODE_INDEX_RETRY_CAP_MS = 20_000;
 
 /**
@@ -290,7 +290,7 @@ const FTS_WEIGHT = 0.4;  // alpha for combined score: alpha * fts + (1-alpha) * 
 // Sized against the measured noise band of the vector arm across same-shaped
 // sibling sections (0.6 × ~0.13 ≈ 0.08) and the answerability boosts it must
 // outrank (shape match +0.35 is shared by every sibling, so it cancels).
-const ANCHOR_BOOST = ((v) => (Number.isFinite(v) && v >= 0 ? v : 0.25))(parseFloat(process.env.NATIVELY_RETRIEVAL_ANCHOR_BOOST ?? ''));   // "=0" switches it off
+const ANCHOR_BOOST = ((v) => (Number.isFinite(v) && v >= 0 ? v : 0.25))(parseFloat(process.env.MOCOCUE_RETRIEVAL_ANCHOR_BOOST ?? ''));   // "=0" switches it off
 
 /**
  * F23 — the lexical fallback must NOT reuse the combined-score floor.
@@ -350,9 +350,9 @@ const RERANK_BATCH_SIZE = 6;
 
 // The July hotfix (keyword-only retrieval while the bundled local embedder is
 // the provider and a meeting is running) can be forced back for every turn:
-// NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1. See shouldUseLexicalForLocalManualQuery.
+// MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1. See shouldUseLexicalForLocalManualQuery.
 function keylessManualRetrievalForcedLexical(): boolean {
-    const raw = String(process.env.NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL || '').trim().toLowerCase();
+    const raw = String(process.env.MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL || '').trim().toLowerCase();
     return ['1', 'true', 'on', 'enabled', 'yes'].includes(raw);
 }
 
@@ -862,7 +862,7 @@ export class ModeHybridRetriever {
             const configuredBatch = activeProvider === 'local'
                 ? MODE_INDEX_EMBED_BATCH_LOCAL
                 : MODE_INDEX_EMBED_BATCH;
-            // Never exceed the provider's own per-request ceiling. The Natively
+            // Never exceed the provider's own per-request ceiling. The MocoCue AI
             // transport caps at 32 (the server refuses more) and SPLITS anything
             // larger into sequential round trips — all of which then share the
             // pipeline's single 30s deadline, and all of which are discarded
@@ -1625,7 +1625,7 @@ export class ModeHybridRetriever {
         // finds "retention window: 14 days". Accepted cost: with vector
         // scores the confidence gate reads "low" less often, so the bundled
         // rerank (~0.5 s) runs on fewer heard turns, and the local model
-        // embeds each heard question. NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1
+        // embeds each heard question. MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1
         // still forces keyword-only search for every turn.
         void surface;
         return false;
@@ -1675,11 +1675,11 @@ export class ModeHybridRetriever {
                     candidateCount: props.candidateCount,
                     queryTokenCount: props.queryTokenCount,
                     errorClass: props.errorClass,
-                    // Optional test-run marker. Tests set NATIVELY_TELEMETRY_TEST_RUN_ID
+                    // Optional test-run marker. Tests set MOCOCUE_TELEMETRY_TEST_RUN_ID
                     // to filter events emitted by their specific run, isolating
                     // from any parallel test or stale JSONL line. Production
                     // leaves this unset.
-                    testRunId: process.env.NATIVELY_TELEMETRY_TEST_RUN_ID || undefined,
+                    testRunId: process.env.MOCOCUE_TELEMETRY_TEST_RUN_ID || undefined,
                 },
             });
         } catch {
@@ -1806,7 +1806,7 @@ export class ModeHybridRetriever {
                     candidateCount: conf.candidateCount,
                     queryTokenCount: conf.queryTokenCount,
                     usedFallback: conf.usedFallback,
-                    testRunId: process.env.NATIVELY_TELEMETRY_TEST_RUN_ID || undefined,
+                    testRunId: process.env.MOCOCUE_TELEMETRY_TEST_RUN_ID || undefined,
                 },
             });
         } catch {
@@ -1845,7 +1845,7 @@ export class ModeHybridRetriever {
                     candidateCount: props.candidateCount,
                     queryTokenCount: props.queryTokenCount,
                     errorClass: props.errorClass,
-                    testRunId: process.env.NATIVELY_TELEMETRY_TEST_RUN_ID || undefined,
+                    testRunId: process.env.MOCOCUE_TELEMETRY_TEST_RUN_ID || undefined,
                 },
             });
         } catch {
@@ -2028,8 +2028,8 @@ export class ModeHybridRetriever {
         const usingLexicalForLocalManualQuery = this.shouldUseLexicalForLocalManualQuery(hasTranscript, params.meetingActive, rerankSurface);
         let degradedReason: RetrievalDegradedReason | undefined;
 
-        const h4StageTrace = process.env.NATIVELY_E2E === '1'
-            && process.env.NATIVELY_H4_STAGE_TRACE === '1';
+        const h4StageTrace = process.env.MOCOCUE_E2E === '1'
+            && process.env.MOCOCUE_H4_STAGE_TRACE === '1';
         const h4StartedAt = Date.now();
         const markH4HybridStage = (stage: string, details: Record<string, unknown> = {}) => {
             if (h4StageTrace) console.log('[TRACE:H4-HYBRID]', JSON.stringify({ stage, atMs: Date.now() - h4StartedAt, ...details }));
@@ -2107,8 +2107,8 @@ export class ModeHybridRetriever {
         } else {
             degradedReason = usingLexicalForLocalManualQuery ? 'local_lexical' : 'embedding_unavailable';
             if (usingLexicalForLocalManualQuery) {
-                // Only with NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1 since 2026-11-14.
-                console.warn('[ModeHybridRetriever] Local ONNX provider in a meeting with NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1: this turn is lexical-only (no query embed, cosine not used)');
+                // Only with MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1 since 2026-11-14.
+                console.warn('[ModeHybridRetriever] Local ONNX provider in a meeting with MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=1: this turn is lexical-only (no query embed, cosine not used)');
             } else {
                 console.warn('[ModeHybridRetriever] Embedding provider unavailable, using lexical fallback (no embeddings: this turn is lexical-only, not hybrid)');
             }
@@ -2704,10 +2704,10 @@ export class ModeHybridRetriever {
             // ONLY the built-in local model. A hosted reranker (Voyage, Jina,
             // an extension) is a far stronger judge and was NOT measured —
             // there are no keys offline — so its order still stands alone.
-            // NATIVELY_RERANK_FUSION=rrf|off forces either way.
-            const fusionEnv = String(process.env.NATIVELY_RERANK_FUSION || '').toLowerCase();
+            // MOCOCUE_RERANK_FUSION=rrf|off forces either way.
+            const fusionEnv = String(process.env.MOCOCUE_RERANK_FUSION || '').toLowerCase();
             const fusion = fusionEnv === 'rrf' || (fusionEnv !== 'off' && usingBuiltInLocalReranker);
-            const RRF_K = Number(process.env.NATIVELY_RERANK_FUSION_K) || 10;
+            const RRF_K = Number(process.env.MOCOCUE_RERANK_FUSION_K) || 10;
             if (fusion) {
                 results.forEach((r, rerankRank) => { r.score = 1 / (RRF_K + rerankRank) + 1 / (RRF_K + r.originalIndex); });
                 results.sort((a, b) => b.score - a.score);
@@ -2783,7 +2783,7 @@ export class ModeHybridRetriever {
         // + a cosine loop, instead of the old re-embed-every-chunk JIT path
         // that burned the latency budget on every turn.
         // Sub-stage timings for the E2E stage trace (same switches as markH4HybridStage in retrieve()).
-        const h4 = process.env.NATIVELY_E2E === '1' && process.env.NATIVELY_H4_STAGE_TRACE === '1';
+        const h4 = process.env.MOCOCUE_E2E === '1' && process.env.MOCOCUE_H4_STAGE_TRACE === '1';
         const h4t0 = Date.now();
         const h4mark = (stage: string, details: Record<string, unknown> = {}) => {
             if (h4) console.log('[TRACE:H4-HYBRID-INNER]', JSON.stringify({ stage, atMs: Date.now() - h4t0, ...details }));
@@ -3204,7 +3204,7 @@ export class ModeHybridRetriever {
         // not the one holding the specific fact (a normative clause / a particular
         // data row / an equation), so one extra per file materially improves recall
         // without blowing topK. Cheap: at most (#files * PER_FILE_FLOOR) reserved slots.
-        const PER_FILE_FLOOR = Number(process.env.NATIVELY_RETRIEVAL_PER_FILE_FLOOR) || 2;
+        const PER_FILE_FLOOR = Number(process.env.MOCOCUE_RETRIEVAL_PER_FILE_FLOOR) || 2;
         if (guaranteePerFile) {
             // ROUND-ROBIN, not global order (deep-test D3, 2026-08-01): walking
             // `sorted` globally let a large file's chunks consume the token
@@ -3251,7 +3251,7 @@ export class ModeHybridRetriever {
             const m = c.text.match(/^\[Section\s+([\d.]+)/);
             return m ? m[1] : `__chunk_${c.sourceId}_${c.chunkIndex}`;
         };
-        const SECTION_CAP = Number(process.env.NATIVELY_RETRIEVAL_SECTION_CAP) || 4;
+        const SECTION_CAP = Number(process.env.MOCOCUE_RETRIEVAL_SECTION_CAP) || 4;
         {
             const perSection = new Map<string, number>();
             for (const c of sorted) {

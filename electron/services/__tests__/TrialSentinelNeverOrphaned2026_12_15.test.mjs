@@ -6,7 +6,7 @@
 // no trial_expired event: endExpiredTrialRuntime never ran. settleExpiredTrial
 // (run on EVERY credentials change) cleared the expired token first, because an
 // own AI key supersedes the trial, and endExpiredTrialRuntime needs the token to
-// act, so the sentinel, the 'natively' model and STT provider stayed for good.
+// act, so the sentinel, the 'mococue' model and STT provider stayed for good.
 // Nothing else ever clears a sentinel, so it survived every relaunch.
 //
 // Now the route is stood down before the token goes, and an install already
@@ -45,7 +45,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(), isReady: () => true,
     },
@@ -89,7 +89,7 @@ before(() => {
     processingHelper: {
       getLLMHelper: () => ({
         setModel: (modelId) => llmCalls.push(['setModel', modelId]),
-        setNativelyKey: (key) => llmCalls.push(['setNativelyKey', key]),
+        setMocoCueKey: (key) => llmCalls.push(['setMocoCueKey', key]),
         getCodexCliConfig: () => ({ enabled: false }),
       }),
     },
@@ -108,8 +108,8 @@ describe('an expired trial superseded by an own AI key', () => {
   test('stands the route down before the token goes: no sentinel is left behind', async () => {
     cm.setGeminiApiKey('');
     cm.setTrialToken('trial_tok_test', inMinutes(-5), new Date(Date.now() - 35 * 60_000).toISOString());
-    cm.setNativelyApiKey(SENTINEL);
-    assert.equal(cm.getSttProvider(), 'natively', 'precondition: the trial put speech on MocoCue AI');
+    cm.setMocoCueApiKey(SENTINEL);
+    assert.equal(cm.getSttProvider(), 'mococue', 'precondition: the trial put speech on MocoCue AI');
     sends = []; sttRebuilds = 0;
 
     // The user has their own Gemini key; the trial has run out. Any credentials
@@ -121,8 +121,8 @@ describe('an expired trial superseded by an own AI key', () => {
     await tick();
 
     assert.equal(cm.getTrialToken(), undefined, 'the superseded trial is over');
-    assert.notEqual(cm.getNativelyApiKey(), SENTINEL, 'and its sentinel must not outlive it');
-    assert.notEqual(cm.getSttProvider(), 'natively', 'speech must come off the dead trial route');
+    assert.notEqual(cm.getMocoCueApiKey(), SENTINEL, 'and its sentinel must not outlive it');
+    assert.notEqual(cm.getSttProvider(), 'mococue', 'speech must come off the dead trial route');
     assert.ok(sttRebuilds >= 1, 'and the live STT providers must be rebuilt');
     assert.ok(sends.some((s) => s.channel === 'trial-ended'), 'windows are still told the trial ended');
   });
@@ -131,7 +131,7 @@ describe('an expired trial superseded by an own AI key', () => {
 describe('an install already holding a sentinel with no token is healed', () => {
   test('at the startup read', async () => {
     cm.clearTrialToken();
-    cm.setNativelyApiKey(SENTINEL);
+    cm.setMocoCueApiKey(SENTINEL);
     assert.equal(cm.getTrialToken(), undefined);
     sttRebuilds = 0;
 
@@ -139,46 +139,46 @@ describe('an install already holding a sentinel with no token is healed', () => 
     await tick();
 
     assert.equal(local.hasToken, false, 'the read still reports no trial');
-    assert.notEqual(cm.getNativelyApiKey(), SENTINEL, 'the orphaned sentinel is cleared');
-    assert.notEqual(cm.getSttProvider(), 'natively', 'and speech comes off the route it cannot use');
+    assert.notEqual(cm.getMocoCueApiKey(), SENTINEL, 'the orphaned sentinel is cleared');
+    assert.notEqual(cm.getSttProvider(), 'mococue', 'and speech comes off the route it cannot use');
     assert.ok(sttRebuilds >= 1, 'with the STT providers rebuilt');
   });
 
   test('a running trial (token present) is never touched', async () => {
     cm.setTrialToken('trial_tok_test', inMinutes(20), new Date().toISOString());
-    cm.setNativelyApiKey(SENTINEL);
+    cm.setMocoCueApiKey(SENTINEL);
     await handlers.get('trial:get-local')({});
     await tick();
-    assert.equal(cm.getNativelyApiKey(), SENTINEL, 'a live trial keeps its sentinel');
+    assert.equal(cm.getMocoCueApiKey(), SENTINEL, 'a live trial keeps its sentinel');
     assert.ok(cm.getTrialToken(), 'and its token');
   });
 
   test('a real key is never touched', async () => {
     cm.clearTrialToken();
-    cm.setNativelyApiKey('natively_sk_test_key_0123456789');
+    cm.setMocoCueApiKey('mococue_sk_test_key_0123456789');
     await handlers.get('trial:get-local')({});
     await tick();
-    assert.equal(cm.getNativelyApiKey(), 'natively_sk_test_key_0123456789');
+    assert.equal(cm.getMocoCueApiKey(), 'mococue_sk_test_key_0123456789');
   });
 
   test('a refused key write (credential store degraded) does not recurse', async () => {
     cm.clearTrialToken();
-    cm.setNativelyApiKey(SENTINEL);
-    const realSet = cm.setNativelyApiKey;
+    cm.setMocoCueApiKey(SENTINEL);
+    const realSet = cm.setMocoCueApiKey;
     let writes = 0;
-    cm.setNativelyApiKey = () => { writes++; }; // refuses, as a degraded store does
+    cm.setMocoCueApiKey = () => { writes++; }; // refuses, as a degraded store does
     llmCalls = []; sttRebuilds = 0;
     try {
       const local = await handlers.get('trial:get-local')({});
       await tick();
       assert.equal(local.hasToken, false, 'the startup read still answers');
       assert.ok(writes >= 1 && writes < 5, `one attempt per pass, not a loop (saw ${writes})`);
-      assert.equal(cm.getNativelyApiKey(), SENTINEL, 'nothing changed, and nothing crashed');
-      assert.deepEqual(llmCalls.filter((c) => c[0] === 'setNativelyKey'), [], 'the AI route is not torn down around a key still stored');
+      assert.equal(cm.getMocoCueApiKey(), SENTINEL, 'nothing changed, and nothing crashed');
+      assert.deepEqual(llmCalls.filter((c) => c[0] === 'setMocoCueKey'), [], 'the AI route is not torn down around a key still stored');
       assert.equal(sttRebuilds, 0, 'and speech is not rebuilt for nothing');
     } finally {
-      cm.setNativelyApiKey = realSet;
-      cm.setNativelyApiKey('');
+      cm.setMocoCueApiKey = realSet;
+      cm.setMocoCueApiKey('');
     }
   });
 });

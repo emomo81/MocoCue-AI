@@ -40,8 +40,8 @@ describe('which drafts get the extra sentence', () => {
   test('not the other modes', () => {
     for (const m of ['general', 'recruiting', 'team-meet', 'looking-for-work', 'technical-interview', 'lecture', 'seminar']) assert.equal(draftDeniesAnOffering(m, TRIAL, {}), false, m);
   });
-  test('NATIVELY_CLAIM_PASS_OFFER_CHECK=0 turns it off', () => {
-    assert.equal(draftDeniesAnOffering('sales', TRIAL, { NATIVELY_CLAIM_PASS_OFFER_CHECK: '0' }), false);
+  test('MOCOCUE_CLAIM_PASS_OFFER_CHECK=0 turns it off', () => {
+    assert.equal(draftDeniesAnOffering('sales', TRIAL, { MOCOCUE_CLAIM_PASS_OFFER_CHECK: '0' }), false);
   });
   test('"I don\'t have it in front of me" is not a denial of an offering', () => {
     assert.equal(OFFER_DENIAL_RE.test('I don\'t have the fastest speed in front of me'), false);
@@ -87,7 +87,7 @@ describe('the app passes the draft and ships the edit', () => {
     assert.match(IPC, /cv\.claimVerifierInstructionsForDraft\(cv\.claimVerifierSystemPrompt\(cvMode, 'typed', \{ noDocuments: cv\.materialHasNoDocuments\(composed\.user\) \}\), cvMode, finalText\)/);
   });
   test('the switch leaves the instructions as they were', () => {
-    assert.equal(forDraft('sales', 'typed', TRIAL, { NATIVELY_CLAIM_PASS_OFFER_CHECK: '0' }), claimVerifierSystemPrompt('sales', 'typed', {}));
+    assert.equal(forDraft('sales', 'typed', TRIAL, { MOCOCUE_CLAIM_PASS_OFFER_CHECK: '0' }), claimVerifierSystemPrompt('sales', 'typed', {}));
   });
   test('the deferral rail runs only for the speaker\'s own record, so Sales and Call Center keep the sentence', () => {
     assert.match(ENGINE, /question: cv\.OWN_RECORD_MODES\.has\(opts\.modeId\) \? opts\.question : undefined/);

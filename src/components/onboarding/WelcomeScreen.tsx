@@ -13,7 +13,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Play } from 'lucide-react';
-import nativelyMark from '../../assets/logo.webp';
+import mocoCueMark from '../../assets/logo.webp';
 import { useT } from '../../i18n';
 import { useWelcomeTheme, useRise, LavenderButton } from './welcomeShared';
 import { fillText } from './i18nText';
@@ -40,7 +40,7 @@ export const WelcomeLeft: React.FC<Props> = ({ onGetStarted }) => {
   return (
     <div role="main" aria-labelledby="welcome-title" className="flex-1 min-w-0 h-full flex flex-col items-center text-center" style={{ padding: '64px 72px 48px' }}>
         <div className="my-auto flex flex-col items-center" style={{ gap: 22 }}>
-          <motion.img {...rise(0.05)} src={nativelyMark} alt="MocoCue AI" draggable={false}
+          <motion.img {...rise(0.05)} src={mocoCueMark} alt="MocoCue AI" draggable={false}
             style={{ width: 60, height: 60, filter: t.markFilter }} />
           <motion.div {...rise(0.1)} style={{ fontSize: 13, fontWeight: 500, letterSpacing: '-0.005em', color: t.quiet }}>
             {tr('Welcome to MocoCue AI')}

@@ -22,10 +22,10 @@ Never drive your real profile. Copy the credential files into a throwaway direct
 launch a SECOND instance on its own ports (Safe Storage is keyed to the binary, so the copy decrypts):
 
 ```sh
-ISO="$(mktemp -d)"            # PowerShell: $ISO = New-Item -ItemType Directory (Join-Path $env:TEMP natively-iso)
-# copy from the real userData dir (macOS: ~/Library/Application Support/natively,
-# Windows: %APPDATA%\natively): credentials.enc, credentials.provenance.json, settings.json,
-# license.enc, natively-preferences-secure.json, "Local State"
+ISO="$(mktemp -d)"            # PowerShell: $ISO = New-Item -ItemType Directory (Join-Path $env:TEMP mococue-iso)
+# copy from the real userData dir (macOS: ~/Library/Application Support/mococue,
+# Windows: %APPDATA%\mococue): credentials.enc, credentials.provenance.json, settings.json,
+# license.enc, mococue-preferences-secure.json, "Local State"
 npm run build && npm run build:electron
 NODE_ENV=production npx electron --inspect=9367 . --user-data-dir="$ISO" --remote-debugging-port=9366
 

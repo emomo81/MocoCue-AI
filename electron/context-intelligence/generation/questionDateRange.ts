@@ -21,8 +21,8 @@
  *    fifth"); otherwise today;
  *  - a wait: counting starts the day after. Working days are Monday to Friday (Saturday too when the line says so),
  *    and dates the same line names as holidays are skipped;
- *  - another date in the question is set against the two ends (NATIVELY_QUESTION_DATE_RANGE_COMPARE=0 leaves it out).
- * NATIVELY_QUESTION_DATE_RANGE=0 turns it off. Calendar arithmetic on dates: the same on macOS and Windows.
+ *  - another date in the question is set against the two ends (MOCOCUE_QUESTION_DATE_RANGE_COMPARE=0 leaves it out).
+ * MOCOCUE_QUESTION_DATE_RANGE=0 turns it off. Calendar arithmetic on dates: the same on macOS and Windows.
  */
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -100,7 +100,7 @@ function step(from: Date, count: number, working: boolean, sixDayWeek: boolean, 
 }
 
 export function questionDateRangeNote(input: { question: string | undefined; heard: boolean; material?: string; now: Date | undefined }): string {
-  if (process.env.NATIVELY_QUESTION_DATE_RANGE === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_QUESTION_DATE_RANGE === '0' || !input.heard) return '';
   // The live composer is not always handed a time: the user's own clock then, as questionDateSum.ts does.
   const now = input.now instanceof Date && !Number.isNaN(input.now.getTime()) ? input.now : new Date();
   const question = String(input.question ?? '').replace(/\s*\((?:referring to|follow-up to|rephrasing request):[\s\S]*\)\s*$/, '');
@@ -142,10 +142,10 @@ export function questionDateRangeNote(input: { question: string | undefined; hea
   const from = fromToday ? `from today, ${written(start)},` : `after ${written(start)}`;
   // The other date the question names ("by Tuesday the sixth of April", "I fly home on Saturday the twentieth"),
   // set against the range: the model got the dates right with the line above and still said 22 March comes before 20.
-  const others: Array<{ date: Date; index: number }> = process.env.NATIVELY_QUESTION_DATE_RANGE_COMPARE === '0' ? [] : dates.filter((d) => !sameDay(d.date, start as Date));
+  const others: Array<{ date: Date; index: number }> = process.env.MOCOCUE_QUESTION_DATE_RANGE_COMPARE === '0' ? [] : dates.filter((d) => !sameDay(d.date, start as Date));
   // "before we leave": the documents date it ("We leave the academy in Accra on Thursday 8 April 2027").
   const before = /\b(?:before|by the time)\s+(?:we|i|you|they|he|she)\s+(\p{L}{3,})/iu.exec(question)?.[1];
-  if (others.length === 0 && before && process.env.NATIVELY_QUESTION_DATE_RANGE_COMPARE !== '0') {
+  if (others.length === 0 && before && process.env.MOCOCUE_QUESTION_DATE_RANGE_COMPARE !== '0') {
     const stem = before.toLowerCase().slice(0, 4);
     const dated = String(input.material ?? '').replace(TRANSCRIPT_EVIDENCE_RE, ' ').split('\n')
       .filter((l) => l !== line && !SPEECH_LINE_RE.test(l) && new RegExp(String.raw`(?<![\p{L}])${stem}`, 'iu').test(l) && /\b20\d\d\b/.test(l))

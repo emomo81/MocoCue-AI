@@ -14,7 +14,7 @@
 // (RestSTT) carry "Request failed with status code 429" there, so the body
 // ("You exceeded your current quota", insufficient_quota) was never seen; 402
 // and 403 were retried five times; and providers that stopped on an account
-// verdict (Natively trial_expired, Soniox 401/402, Google PERMISSION_DENIED)
+// verdict (MocoCue AI trial_expired, Soniox 401/402, Google PERMISSION_DENIED)
 // sent one error and left the overlay on "reconnecting" for good.
 
 /** Words that mean the key or account is refused: retrying cannot help. */
@@ -23,7 +23,7 @@ const AUTH_MARKERS = [
     'invalid_key',
     'invalid api',
     'authentication',
-    // Natively relay verdicts (NativelyProSTT.FATAL_SERVER_ERRORS).
+    // MocoCue AI relay verdicts (MocoCueProSTT.FATAL_SERVER_ERRORS).
     'trial_expired',
     'subscription_inactive',
     'account_suspended',

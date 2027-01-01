@@ -1,12 +1,12 @@
 {
- "benchmark_id": "natively-summary-models-2026-09-17",
+ "benchmark_id": "mococue-summary-models-2026-09-17",
  "generated_at": "2026-09-16T20:11:18.254Z",
  "conversations": [
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "SALES-S",
    "category": "sales",
-   "natively_mode": "sales",
+   "mococue_mode": "sales",
    "length_bucket": "short",
    "source": "synthetic",
    "title": "Lumenstack pricing follow-up with Harrow Freight",
@@ -23,10 +23,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "TEAM-S",
    "category": "team_meeting",
-   "natively_mode": "team-meet",
+   "mococue_mode": "team-meet",
    "length_bucket": "short",
    "source": "synthetic",
    "title": "Mobile daily standup, release 4.12.0 branch cut moved",
@@ -43,10 +43,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "INT-M",
    "category": "interview",
-   "natively_mode": "looking-for-work",
+   "mococue_mode": "looking-for-work",
    "length_bucket": "medium",
    "source": "synthetic",
    "title": "Corvella Health recruiter screen, Senior Product Designer (Clinician Experience)",
@@ -63,10 +63,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "CASUAL-M",
    "category": "casual_mixed",
-   "natively_mode": "general",
+   "mococue_mode": "general",
    "length_bucket": "medium",
    "source": "synthetic",
    "title": "Three friends catch up and plan Maya's 30th birthday cabin weekend",
@@ -83,10 +83,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "TEAM-M",
    "category": "team_meeting",
-   "natively_mode": "team-meet",
+   "mococue_mode": "team-meet",
    "length_bucket": "long",
    "source": "synthetic",
    "title": "Usage-Based Billing v2 weekly launch readiness",
@@ -103,10 +103,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "INT-TECH-L",
    "category": "interview",
-   "natively_mode": "recruiting",
+   "mococue_mode": "recruiting",
    "length_bucket": "long",
    "source": "synthetic",
    "title": "Senior Backend Engineer technical interview, Payments Platform, with debrief",
@@ -123,10 +123,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "SALES-DISC-L",
    "category": "sales",
-   "natively_mode": "sales",
+   "mococue_mode": "sales",
    "length_bucket": "long",
    "source": "synthetic",
    "title": "Routewell x Harbourline Logistics discovery call (ticket triage platform)",
@@ -143,10 +143,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "TECH-DISC-L",
    "category": "technical_discussion",
-   "natively_mode": "general",
+   "mococue_mode": "general",
    "length_bucket": "long",
    "source": "synthetic",
    "title": "Notification pipeline outage review and messaging architecture decision (Kestrel Health)",
@@ -163,10 +163,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "REAL-LECT-L",
    "category": "lecture",
-   "natively_mode": "lecture",
+   "mococue_mode": "lecture",
    "length_bucket": "long",
    "source": "youtube",
    "video": "Uihjety2d5M",
@@ -185,14 +185,14 @@
    "source_upload_date": "20160111",
    "date_downloaded": "2026-09-17",
    "rights_note": "NIH VideoCast lecture by a US federal employee (work of the US Government); captions only, no media downloaded",
-   "transcript_method": "Human-authored YouTube English captions (json3) fetched with yt-dlp --skip-download; NOT transcribed by Natively (no audio downloaded: disk had <500MB free). Transcription is not part of this benchmark.",
+   "transcript_method": "Human-authored YouTube English captions (json3) fetched with yt-dlp --skip-download; NOT transcribed by MocoCue AI (no audio downloaded: disk had <500MB free). Transcription is not part of this benchmark.",
    "preprocessing": "ALL-CAPS broadcast captions sentence-cased (small acronym list kept upper; proper nouns lowercased); caption events merged/split at sentence boundaries (<=45 words) to approximate STT finalization; all lines on system-audio speaker_1 (no diarization in captions); real caption timing used for timestamps"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "LECT-VL",
    "category": "lecture",
-   "natively_mode": "lecture",
+   "mococue_mode": "lecture",
    "length_bucket": "very_long",
    "source": "synthetic",
    "title": "CS 432 Distributed Systems, Lecture 9 - Consensus and the Raft algorithm",
@@ -209,10 +209,10 @@
    "preprocessing": "S0 -> mic channel speaker \"user\" (Me); S1..Sn -> system-audio speaker \"interviewer\" with diarization speakerId speaker_N; epoch-ms finalization timestamps paced at 150 wpm + 600 ms turn gap"
   },
   {
-   "benchmark_id": "natively-summary-models-2026-09-17",
+   "benchmark_id": "mococue-summary-models-2026-09-17",
    "id": "REAL-LECT-VL",
    "category": "lecture",
-   "natively_mode": "lecture",
+   "mococue_mode": "lecture",
    "length_bucket": "very_long",
    "source": "youtube",
    "video": "dYorCZaF8ag",
@@ -231,7 +231,7 @@
    "source_upload_date": "20151124",
    "date_downloaded": "2026-09-17",
    "rights_note": "NIH VideoCast lecture by a US federal employee (work of the US Government); captions only, no media downloaded",
-   "transcript_method": "Human-authored YouTube English captions (json3) fetched with yt-dlp --skip-download; NOT transcribed by Natively (no audio downloaded: disk had <500MB free). Transcription is not part of this benchmark.",
+   "transcript_method": "Human-authored YouTube English captions (json3) fetched with yt-dlp --skip-download; NOT transcribed by MocoCue AI (no audio downloaded: disk had <500MB free). Transcription is not part of this benchmark.",
    "preprocessing": "ALL-CAPS broadcast captions sentence-cased (small acronym list kept upper; proper nouns lowercased); caption events merged/split at sentence boundaries (<=45 words) to approximate STT finalization; all lines on system-audio speaker_1 (no diarization in captions); real caption timing used for timestamps"
   }
  ]

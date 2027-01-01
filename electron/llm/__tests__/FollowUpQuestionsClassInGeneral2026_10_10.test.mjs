@@ -51,15 +51,15 @@ const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
 
 // A fresh profile, set before any bundle opens a database: its active mode is
 // General, whatever mode the developer running this has selected.
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-class-in-general-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
-process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-class-in-general-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
+process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
 {
   const electronPath = require.resolve('electron');
   require.cache[electronPath] = {
     id: electronPath, filename: electronPath, loaded: true,
     exports: {
-      app: { getPath: () => userData, getName: () => 'natively-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
+      app: { getPath: () => userData, getName: () => 'mococue-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
       safeStorage: { isEncryptionAvailable: () => false, encryptString: (x) => Buffer.from(String(x)), decryptString: (b) => b.toString() },
       ipcMain: { handle() {}, on() {}, removeHandler() {} }, BrowserWindow: { getAllWindows: () => [] },
       shell: {}, dialog: {}, screen: {}, nativeTheme: { on() {} }, powerMonitor: { on() {} }, systemPreferences: {},

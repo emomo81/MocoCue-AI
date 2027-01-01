@@ -42,7 +42,7 @@ const win = { isDestroyed: () => false, webContents: { send: (channel, ...args) 
 const fakeElectron = {
   app: {
     getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-    getVersion: () => '0.0.0-test', getName: () => 'natively',
+    getVersion: () => '0.0.0-test', getName: () => 'mococue',
     on: noop, once: noop, off: noop, removeAllListeners: noop, whenReady: () => Promise.resolve(), isReady: () => true,
   },
   BrowserWindow: Object.assign(function BrowserWindow() {}, { getAllWindows: () => [win], getFocusedWindow: () => win }),
@@ -69,9 +69,9 @@ Module._load = function patched(request, ...rest) {
 // Nothing here may reach a real endpoint.
 globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: 'not_stubbed' }) })
 
-const NATIVELY = { route: 'natively', provider: 'natively', model: 'natively' }
+const MOCOCUE = { route: 'mococue', provider: 'mococue', model: 'mococue' }
 const GEMINI = { route: 'own', provider: 'gemini', model: 'gemini-3.1-flash-lite' }
-const N = 'natively/natively/natively'
+const N = 'mococue/mococue/mococue'
 const G = 'own/gemini/gemini-3.1-flash-lite'
 const QUESTION = 'Why did you choose PostgreSQL over the alternatives for this service?'
 const ANSWER = 'I picked PostgreSQL for the ecosystem and the tooling around it, and because the team already knew it well.'
@@ -85,7 +85,7 @@ const { IntelligenceEngine } = require(compiled('IntelligenceEngine.js'))
 const { SessionTracker } = require(compiled('SessionTracker.js'))
 
 /** An engine whose AI is `stream(args, run)`. Who answered is noted under the turn's signal, as LLMHelper does when it opens one. */
-function makeEngine(stream, { who = NATIVELY } = {}) {
+function makeEngine(stream, { who = MOCOCUE } = {}) {
   const notes = new WeakMap()
   const session = new SessionTracker()
   const engine = new IntelligenceEngine({ setNegotiationCoachingHandler() {}, answeredBy: (s) => (s && notes.get(s)) ?? null }, session)
@@ -140,7 +140,7 @@ describe('What to answer: one event for each way it ends', () => {
       asked.push(n)
       if (n === 0) { yield 'Zero occurrences of a type are fine, and so is '; await hold.p; throw new Error('503 from a run nobody reads any more') }
       yield ANSWER
-    }, { who: (n) => (n === 0 ? GEMINI : NATIVELY) })
+    }, { who: (n) => (n === 0 ? GEMINI : MOCOCUE) })
     const hear = (text, final) => engine.handleTranscript({ speaker: 'interviewer', text, timestamp: Date.now(), final, confidence: 0.9 })
     hear('You know? There could be zero', false)
     const pressed = engine.runWhatShouldISay(undefined, 0.8, undefined, { skipCooldown: true, forceFresh: true })
@@ -408,7 +408,7 @@ describe('Auto Answer: a draft is an answer only when it is taken', () => {
 const stub = (target) => new Proxy(target, { get: (t, key) => (key in t ? t[key] : key === 'then' ? undefined : () => undefined) })
 let ai = async function* () {}
 let outcome = { truncated: false }
-let whoNow = NATIVELY
+let whoNow = MOCOCUE
 let answerRefs = []
 let wta = async () => ANSWER
 const notes = new WeakMap()
@@ -430,7 +430,7 @@ const llmHelper = stub({
   getDirectAssistContextWindowTokens: () => 100000,
   listDirectAssistRungs: () => [
     { provider: 'gemini', model: 'gemini-3.1-flash-lite', priority: 0, isFallback: false },
-    { provider: 'natively', model: 'natively', priority: 1, isFallback: true },
+    { provider: 'mococue', model: 'mococue', priority: 1, isFallback: true },
   ],
   streamDirectAssist: (...args) => directStream(...args),
 })
@@ -469,10 +469,10 @@ for (const v3 of [true, false]) {
   describe(`the chat box, ${v3 ? 'V3' : 'legacy'} path`, () => {
     let id = v3 ? 100 : 200
     const ask = (opts = {}, s = senderOf(++id)) => {
-      process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = v3 ? '1' : '0'
+      process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = v3 ? '1' : '0'
       return { ...s, run: handlers.get('gemini-chat-stream')(s.event, 'What is the Q3 plan?', undefined, undefined, { skipSystemPrompt: false, ...opts }) }
     }
-    beforeEach(() => { outcome = { truncated: false }; whoNow = NATIVELY; ai = says('The plan for Q3 is to ship the new pricing page first.') })
+    beforeEach(() => { outcome = { truncated: false }; whoNow = MOCOCUE; ai = says('The plan for Q3 is to ship the new pricing page first.') })
 
     test('a whole answer in the main window, typed in the overlay, and from the Answer button', async () => {
       const a = ask()
@@ -620,8 +620,8 @@ for (const v3 of [true, false]) {
 }
 
 test('V3 fails before a word and the legacy path answers: one event, answered, no error', async () => {
-  process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = '1'
-  outcome = { truncated: false }; whoNow = NATIVELY
+  process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = '1'
+  outcome = { truncated: false }; whoNow = MOCOCUE
   let n = 0
   ai = async function* () { if (n++ === 0) throw new Error('500 upstream'); yield 'The plan for Q3 is to ship the new pricing page first.' }
   await handlers.get('gemini-chat-stream')(senderOf(300).event, 'What is the Q3 plan?', undefined, undefined, { skipSystemPrompt: false })
@@ -654,7 +654,7 @@ describe('the What to answer handler', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 describe('a question from the phone', () => {
   const ask = () => phoneListeners[0]({ type: 'chat', message: 'what did we decide on pricing?' })
-  beforeEach(() => { whoNow = NATIVELY; ai = says('You decided to keep the monthly plan at the same price.') })
+  beforeEach(() => { whoNow = MOCOCUE; ai = says('You decided to keep the monthly plan at the same price.') })
 
   test('answered', async () => {
     assert.equal(phoneListeners.length, 1)
@@ -706,7 +706,7 @@ describe('a question from the phone', () => {
 describe('Direct Assist', () => {
   let seq = 0
   const ask = async (extra = {}, s = senderOf(500 + seq)) => {
-    process.env.NATIVELY_DIRECT_ASSIST = '1'
+    process.env.MOCOCUE_DIRECT_ASSIST = '1'
     const requestId = `da-${++seq}`
     const reply = await handlers.get('direct-assist-stream')(s.event, { requestId, source: 'typed', currentRequest: 'Summarise the plan.', ...extra })
     return { ...s, requestId, reply }
@@ -899,8 +899,8 @@ describe('Direct Assist', () => {
 // The real deadlines, so this one takes as long as a user waits (about 8 s): all three at once.
 test('no word by the deadline: What to answer, the chat box (legacy) and the phone', async () => {
   const hang = () => async function* () { await new Promise(() => {}); yield '' }
-  whoNow = NATIVELY; outcome = { truncated: false }; ai = hang()
-  process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = '0'
+  whoNow = MOCOCUE; outcome = { truncated: false }; ai = hang()
+  process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = '0'
   const { engine, shown } = makeEngine(hang())
   await Promise.all([
     press(engine),
@@ -909,7 +909,7 @@ test('no word by the deadline: What to answer, the chat box (legacy) and the pho
   ])
   assert.equal(shown.length, 1)
   assert.deepEqual(finished().map((p) => [p.trigger, p.outcome, p.error_kind, p.provider]).sort(), [
-    ['chat', 'message', 'timeout', 'natively'], ['typed', 'empty', 'timeout', 'natively'], ['typed', 'message', 'timeout', 'natively'],
+    ['chat', 'message', 'timeout', 'mococue'], ['typed', 'empty', 'timeout', 'mococue'], ['typed', 'message', 'timeout', 'mococue'],
   ])
 })
 
@@ -919,13 +919,13 @@ describe('who answered, as LLMHelper knows it', () => {
   const helper = (over) => Object.assign(Object.create(LLMHelper.prototype), {
     textHealth: new Map(), currentModelId: 'gpt-5.5', useOllama: false, customProvider: null, activeCurlProvider: null, isLocalOnlyMode: false,
     activeModelIsUserEndpoint: () => false, observedLatencyFor: () => undefined, activeAnswerLatencyKey: () => 'test',
-    hasNatively: () => true,
+    hasMocoCue: () => true,
     ...over,
   })
   const drain = async (g) => { let t = ''; for await (const c of g) t += c; return t }
 
   test('the rung that answered after the selected one failed', async () => {
-    const spare = { id: 'natively', name: 'MocoCue AI', isLocal: false, priority: 1, maxAttempts: 1, open: async function* () { yield 'Answer.' } }
+    const spare = { id: 'mococue', name: 'MocoCue AI', isLocal: false, priority: 1, maxAttempts: 1, open: async function* () { yield 'Answer.' } }
     const h = helper({ buildTextSpareRungs: () => [spare] })
     const signal = new AbortController().signal
     const text = await drain(h.streamSelectedProviderWithFailover({
@@ -934,7 +934,7 @@ describe('who answered, as LLMHelper knows it', () => {
     }))
     assert.equal(text, 'Answer.')
     const { route, provider, model } = h.answeredBy(signal)
-    assert.deepEqual({ route, provider, model }, NATIVELY)
+    assert.deepEqual({ route, provider, model }, MOCOCUE)
     assert.equal(h.answeredBy(new AbortController().signal), null, 'another answer is another signal')
     assert.equal(h.answeredBy(undefined), null)
   })
@@ -950,14 +950,14 @@ describe('who answered, as LLMHelper knows it', () => {
 
   test('khd0738: a MocoCue AI plan whose default model is another id is served by MocoCue AI; nothing else changes', () => {
     const plan = { client: null, openaiClient: null, claudeClient: null, groqClient: null }
-    assert.equal(helper(plan).modelServedByNatively('gemini-3.1-flash-lite'), true)
-    assert.equal(helper(plan).modelServedByNatively('gpt-5.5'), true)
-    assert.equal(helper(plan).modelServedByNatively('natively'), true)
-    assert.equal(helper({ ...plan, client: {} }).modelServedByNatively('gemini-3.1-flash-lite'), false, 'their own Gemini key answers')
-    assert.equal(helper({ ...plan, openaiClient: {} }).modelServedByNatively('gpt-5.5'), false, 'their own OpenAI key answers')
-    assert.equal(helper({ ...plan, useOllama: true }).modelServedByNatively('gemini-3.1-flash-lite'), false)
-    assert.equal(helper({ ...plan, hasNatively: () => false }).modelServedByNatively('gemini-3.1-flash-lite'), false)
-    assert.equal(helper(plan).modelServedByNatively(''), false)
+    assert.equal(helper(plan).modelServedByMocoCue('gemini-3.1-flash-lite'), true)
+    assert.equal(helper(plan).modelServedByMocoCue('gpt-5.5'), true)
+    assert.equal(helper(plan).modelServedByMocoCue('mococue'), true)
+    assert.equal(helper({ ...plan, client: {} }).modelServedByMocoCue('gemini-3.1-flash-lite'), false, 'their own Gemini key answers')
+    assert.equal(helper({ ...plan, openaiClient: {} }).modelServedByMocoCue('gpt-5.5'), false, 'their own OpenAI key answers')
+    assert.equal(helper({ ...plan, useOllama: true }).modelServedByMocoCue('gemini-3.1-flash-lite'), false)
+    assert.equal(helper({ ...plan, hasMocoCue: () => false }).modelServedByMocoCue('gemini-3.1-flash-lite'), false)
+    assert.equal(helper(plan).modelServedByMocoCue(''), false)
   })
 })
 
@@ -965,7 +965,7 @@ describe('who answered, as LLMHelper knows it', () => {
 describe('who answered, through the real dispatch', () => {
   const { LLMHelper } = require(compiled('LLMHelper.js'))
   const { WhatToAnswerLLM } = require(compiled('llm/WhatToAnswerLLM.js'))
-  function realHelper({ model, keys = [], natively = true }) {
+  function realHelper({ model, keys = [], mococue = true }) {
     const called = []
     const h = Object.create(LLMHelper.prototype)
     Object.assign(h, {
@@ -973,7 +973,7 @@ describe('who answered, through the real dispatch', () => {
       currentModelId: model, pickConfiguredCustomProviderForFallback: () => null, getActiveModeGroundingInfo: () => null,
       isLocalOnlyMode: false, customProvider: null, activeCurlProvider: null, configuredCustomProviders: [],
       textHealth: new Map(), visionHealth: new Map(), answerLatency: new Map(), rateLimiters: {},
-      assertOutboundScopes: noop, isProviderDisabled: () => false, hasNatively: () => natively,
+      assertOutboundScopes: noop, isProviderDisabled: () => false, hasMocoCue: () => mococue,
       antigravityFallbackModel: () => null, isCodexAvailable: () => false, setNegotiationCoachingHandler: noop,
       modelVersionManager: { getAllVisionTiers: () => [] }, codexCliConfig: { enabled: false, model: '' },
     })
@@ -986,15 +986,15 @@ describe('who answered, through the real dispatch', () => {
   }
   const cases = [
     // model, the user's own keys, the AI that is called, as the event names it
-    ['gemini-3.1-flash-lite', [], 'streamWithNatively', 'natively'],
-    ['gemini-3.1-flash-lite', ['openai'], 'streamWithNatively', 'natively'],
-    ['gemini-3.1-flash-lite', ['claude'], 'streamWithNatively', 'natively'],
-    ['gemini-3.1-flash-lite', ['groq'], 'streamWithNatively', 'natively'],
+    ['gemini-3.1-flash-lite', [], 'streamWithMocoCue', 'mococue'],
+    ['gemini-3.1-flash-lite', ['openai'], 'streamWithMocoCue', 'mococue'],
+    ['gemini-3.1-flash-lite', ['claude'], 'streamWithMocoCue', 'mococue'],
+    ['gemini-3.1-flash-lite', ['groq'], 'streamWithMocoCue', 'mococue'],
     ['gemini-3.1-flash-lite', ['gemini'], 'streamWithGeminiModel', 'gemini'],
-    ['gpt-5.5', [], 'streamWithNatively', 'natively'],
+    ['gpt-5.5', [], 'streamWithMocoCue', 'mococue'],
     ['gpt-5.5', ['openai'], 'streamWithOpenai', 'openai'],
     ['gpt-5.5', ['gemini'], 'streamWithGeminiModel', 'gemini'],
-    ['natively', ['openai', 'gemini'], 'streamWithNatively', 'natively'],
+    ['mococue', ['openai', 'gemini'], 'streamWithMocoCue', 'mococue'],
   ]
   for (const [model, keys, streamer, provider] of cases) {
     test(`${model}, own keys: ${keys.join(', ') || 'none'} → ${provider}, and the funnel says the same`, async () => {
@@ -1006,12 +1006,12 @@ describe('who answered, through the real dispatch', () => {
       assert.match(text, /PostgreSQL/)
       assert.deepEqual(called, [streamer])
       assert.equal(h.answeredBy(signal).provider, provider)
-      assert.equal(h.modelServedByNatively(model), provider === 'natively')
+      assert.equal(h.modelServedByMocoCue(model), provider === 'mococue')
     })
   }
 
   test('nothing is set up: What to answer, engine to dispatch', async () => {
-    const { h, called } = realHelper({ model: 'gpt-5.5', natively: false })
+    const { h, called } = realHelper({ model: 'gpt-5.5', mococue: false })
     const engine = new IntelligenceEngine(h, new SessionTracker())
     engine.lastTriggerTime = 0
     engine.whatToAnswerLLM = new WhatToAnswerLLM(h)
@@ -1050,7 +1050,7 @@ describe('who answered, through the real dispatch', () => {
     }
 
     test('Gemini gives a 429, and the saved endpoint after it is switched off', async () => {
-      const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite', keys: ['gemini'], natively: false })
+      const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite', keys: ['gemini'], mococue: false })
       withSwitchedOffEndpoint(h)
       h.streamWithGeminiModel = fails(called, 'gemini', TOO_MANY)
       const { event, message, shown } = await pressed(h)
@@ -1065,7 +1065,7 @@ describe('who answered, through the real dispatch', () => {
     })
 
     test('the selected Groq model gives a 429 and falls through to it', async () => {
-      const { h, called } = realHelper({ model: 'llama-3.3-70b-versatile', keys: ['groq'], natively: false })
+      const { h, called } = realHelper({ model: 'llama-3.3-70b-versatile', keys: ['groq'], mococue: false })
       withSwitchedOffEndpoint(h)
       h.streamWithGroq = fails(called, 'groq', TOO_MANY)
       const { event } = await pressed(h)
@@ -1076,14 +1076,14 @@ describe('who answered, through the real dispatch', () => {
     test('MocoCue AI as the last resort gives an error, and the saved endpoint after it is switched off', async () => {
       const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite' })
       withSwitchedOffEndpoint(h)
-      h.streamWithNatively = fails(called, 'natively', () => Object.assign(new Error('MocoCue AI API stream HTTP 502 : bad gateway'), { status: 502 }))
+      h.streamWithMocoCue = fails(called, 'mococue', () => Object.assign(new Error('MocoCue AI API stream HTTP 502 : bad gateway'), { status: 502 }))
       const { event } = await pressed(h)
-      assert.ok(called.includes('natively'))
+      assert.ok(called.includes('mococue'))
       assert.deepEqual([event.outcome, event.error_kind, event.who], ['failed', 'server_error', N])
     })
 
     test('every AI is switched off: none was reached', async () => {
-      const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite', keys: ['gemini'], natively: false })
+      const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite', keys: ['gemini'], mococue: false })
       withSwitchedOffEndpoint(h)
       h.isProviderDisabled = () => true
       h.streamWithGeminiModel = async function* () { h.assertOutboundScopes('gemini', 'hello') }
@@ -1095,9 +1095,9 @@ describe('who answered, through the real dispatch', () => {
     test('two AIs were asked: the second one, and not the first one\'s error under its name', async () => {
       const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite', keys: ['gemini'] })
       h.streamWithGeminiModel = fails(called, 'gemini', TOO_MANY)
-      h.streamWithNatively = fails(called, 'natively', () => Object.assign(new Error('MocoCue AI API stream HTTP 502 : bad gateway'), { status: 502 }))
+      h.streamWithMocoCue = fails(called, 'mococue', () => Object.assign(new Error('MocoCue AI API stream HTTP 502 : bad gateway'), { status: 502 }))
       const { event } = await pressed(h)
-      assert.equal(called.at(-1), 'natively')
+      assert.equal(called.at(-1), 'mococue')
       assert.deepEqual([event.outcome, event.error_kind, event.who], ['failed', 'server_error', N])
     })
 
@@ -1112,7 +1112,7 @@ describe('who answered, through the real dispatch', () => {
         () => Object.assign(new Error('Groq failed repeatedly (503 unavailable); not calling it again for 9s'), { status: 503, code: 'PROVIDER_CIRCUIT_OPEN' }),
         () => Object.assign(new Error('Groq: this turn already used its 3 provider attempts (503 unavailable)'), { status: 503, code: 'TURN_CALL_BUDGET_EXHAUSTED' }),
       ]) {
-        const { h } = realHelper({ model: 'gpt-5.5', keys: ['openai'], natively: false })
+        const { h } = realHelper({ model: 'gpt-5.5', keys: ['openai'], mococue: false })
         h.streamWithOpenai = async function* () { throw Object.assign(new Error('Incorrect API key provided'), { status: 401 }) }
         h.buildTextSpareRungs = () => [{ id: 'groq', name: 'Groq', isLocal: false, priority: 1, maxAttempts: 1, open: async function* () { throw held() } }]
         const signal = new AbortController().signal
@@ -1125,7 +1125,7 @@ describe('who answered, through the real dispatch', () => {
 
     test('the only AI fails and its parallel retry is held back by the breaker: its own error, not the breaker\'s', async () => {
       const t = require(compiled('services/telemetry/answerTrace.js'))
-      const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], natively: false })
+      const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], mococue: false })
       h.buildTextSpareRungs = () => []
       h.streamWithOpenai = fails(called, 'openai', () => Object.assign(new Error('429 Rate limit reached for requests'), { status: 429 }))
       const kinds = []
@@ -1186,7 +1186,7 @@ describe('who answered, through the real dispatch', () => {
         return presses
       }
       const onlyOpenAi = (error) => {
-        const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], natively: false })
+        const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], mococue: false })
         h.buildTextSpareRungs = () => []
         h.streamWithOpenai = fails(called, 'openai', error)
         return { h, called }
@@ -1216,7 +1216,7 @@ describe('who answered, through the real dispatch', () => {
       }
 
       test('the only AI is the saved endpoint, switched off in Settings: never reached, never "overloaded"', async () => {
-        const { h, called } = realHelper({ model: 'custom', natively: false })
+        const { h, called } = realHelper({ model: 'custom', mococue: false })
         withSwitchedOffEndpoint(h)
         h.customProvider = h.configuredCustomProviders[0]
         h.buildTextSpareRungs = () => []
@@ -1244,7 +1244,7 @@ describe('who answered, through the real dispatch', () => {
           [BREAKER, BUDGET, 'held_back'], [BUDGET, BREAKER, 'held_back'],
         ]) {
           fs.rmSync(LOG, { force: true })
-          const { h } = realHelper({ model: 'gpt-5.5', keys: ['openai'], natively: false })
+          const { h } = realHelper({ model: 'gpt-5.5', keys: ['openai'], mococue: false })
           h.streamWithOpenai = async function* () { throw first() }
           h.buildTextSpareRungs = () => [{ id: 'groq', name: 'Groq', isLocal: false, priority: 1, maxAttempts: 1, open: async function* () { throw second() } }]
           const { event, message } = await pressed(h)
@@ -1254,7 +1254,7 @@ describe('who answered, through the real dispatch', () => {
       })
 
       test('one AI is asked and fails, the next is held back by its own open breaker: the one that was asked', async () => {
-        const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], natively: false })
+        const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], mococue: false })
         h.streamWithOpenai = fails(called, 'openai', TOO_MANY)
         h.buildTextSpareRungs = () => [{ id: 'groq', name: 'Groq', isLocal: false, priority: 1, maxAttempts: 1, open: fails(called, 'groq', () => new Error('not expected')) }]
         // Opened between the choice of spares and the call, as by another answer that runs at the same time.
@@ -1274,20 +1274,20 @@ describe('who answered, through the real dispatch', () => {
       const saved = (name) => ({ id: 'mine', name, curlCommand: `curl https://${HOST}/v1/chat/completions -d {{TEXT}}` })
       /** The saved endpoint is the only AI, and each call to it ends in `error`. */
       const onlyMine = (name, error) => {
-        const { h, called } = realHelper({ model: 'custom', natively: false })
+        const { h, called } = realHelper({ model: 'custom', mococue: false })
         const endpoint = saved(name)
         Object.assign(h, { customProvider: endpoint, configuredCustomProviders: [endpoint], buildTextSpareRungs: () => [], streamWithCustom: fails(called, 'custom', error) })
         return { h, called }
       }
       /** A gateway of theirs is the only AI. */
       const onlyGateway = (model, client, streamer, error) => {
-        const { h, called } = realHelper({ model, natively: false })
+        const { h, called } = realHelper({ model, mococue: false })
         Object.assign(h, { [`${client}Client`]: {}, ninerouterModelInputCaps: new Map(), ninerouterModelBudgets: new Map(), litellmModelInputCaps: new Map(), litellmModelBudgets: new Map(), buildTextSpareRungs: () => [] })
         h[streamer] = fails(called, client, error)
         return { h, called }
       }
       const onlyOllama = (model, error) => {
-        const { h, called } = realHelper({ model: 'gpt-5.5', natively: false })
+        const { h, called } = realHelper({ model: 'gpt-5.5', mococue: false })
         Object.assign(h, { useOllama: true, ollamaModel: model, streamWithOllama: fails(called, 'ollama', error) })
         return { h, called }
       }
@@ -1424,7 +1424,7 @@ describe('who answered, through the real dispatch', () => {
             ['llama-3.3-70b-versatile', 'groq', 'streamWithGroq', 'groq', '429 Rate limit reached for llama-3.3-70b in Groq organization org-1 (a limit): try again in 20s.', { status: 429, code: 'rate_limit_exceeded' }],
             ['gpt-5.5', 'openai', 'streamWithOpenai', 'openai', 'GPT-5.5 is overloaded, see /Users/jo/x.txt or jo@example.com', { status: 503, error: { code: 'server_overloaded' } }],
           ]) {
-            const { h, called } = realHelper({ model, keys: [key], natively: false })
+            const { h, called } = realHelper({ model, keys: [key], mococue: false })
             Object.assign(h, { configuredCustomProviders: [saved(name)], buildTextSpareRungs: () => [] })
             const error = Object.assign(new Error(said), extra)
             h[streamer] = fails(called, key, () => error)
@@ -1438,8 +1438,8 @@ describe('who answered, through the real dispatch', () => {
 
       test('the timing events of a user-run AI: never its model', async () => {
         const perf = require(compiled('llm/performance/wiring.js'))
-        const before = process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE
-        process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1'
+        const before = process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE
+        process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1'
         try {
           const never = () => new Error('not called')
           const gateway = (model, client) => onlyGateway(model, client, 'streamWithLiteLLM', never).h
@@ -1460,7 +1460,7 @@ describe('who answered, through the real dispatch', () => {
               assert.doesNotMatch(JSON.stringify(e), /acme/i)
             }
           }
-        } finally { if (before === undefined) delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE; else process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = before }
+        } finally { if (before === undefined) delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE; else process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = before }
       })
 
       test('code_correction_error and code_verify_error, from the engine', async () => {
@@ -1479,7 +1479,7 @@ describe('who answered, through the real dispatch', () => {
         const own = await corrected(onlyGateway('litellm/acme-prod-gpt', 'litellm', 'streamWithLiteLLM', said).h)
         assert.match(own.error_message, /^litellm: [a-z_]+ \(HTTP 400\)$/)
         assert.doesNotMatch(JSON.stringify(own), /acme|globex/i)
-        const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], natively: false })
+        const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'], mococue: false })
         h.buildTextSpareRungs = () => []
         h.streamWithOpenai = fails(called, 'openai', () => Object.assign(new Error('Unsupported parameter: temperature'), { status: 400 }))
         assert.equal((await corrected(h)).error_message, 'Unsupported parameter: temperature')
@@ -1496,17 +1496,17 @@ describe('who answered, through the real dispatch', () => {
     })
 
     test('a trial that used up its answers keeps its own words', async () => {
-      const { h, called } = realHelper({ model: 'natively' })
+      const { h, called } = realHelper({ model: 'mococue' })
       withSwitchedOffEndpoint(h)
-      Object.defineProperty(h, 'nativelyQuota', { value: { activeLimit: () => ({ code: 'ai_quota_exceeded', onTrial: true }), admit: () => 'open', lastLimit: () => null } })
-      h.streamWithNatively = fails(called, 'natively', () => Object.assign(new Error('MocoCue AI API stream HTTP 429 : ai_quota_exceeded'), { status: 429 }))
+      Object.defineProperty(h, 'mocoCueQuota', { value: { activeLimit: () => ({ code: 'ai_quota_exceeded', onTrial: true }), admit: () => 'open', lastLimit: () => null } })
+      h.streamWithMocoCue = fails(called, 'mococue', () => Object.assign(new Error('MocoCue AI API stream HTTP 429 : ai_quota_exceeded'), { status: 429 }))
       const { event } = await pressed(h)
       assert.deepEqual([event.outcome, event.error_kind, event.who], ['failed', 'trial_ended', N])
     })
 
     test('a later answer on the same signal forgets what failed before it', async () => {
       const t = require(compiled('services/telemetry/answerTrace.js'))
-      const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite', keys: ['gemini'], natively: false })
+      const { h, called } = realHelper({ model: 'gemini-3.1-flash-lite', keys: ['gemini'], mococue: false })
       const answers = h.streamWithGeminiModel
       h.streamWithGeminiModel = fails(called, 'gemini', TOO_MANY)
       const signal = new AbortController().signal
@@ -1560,7 +1560,7 @@ describe('who answered, through the real dispatch', () => {
       const t = require(compiled('services/telemetry/answerTrace.js'))
       const { h, called } = realHelper({ model: 'gpt-5.5', keys: ['openai'] })
       h.streamWithOpenaiMultimodal = async function* () { called.push('openai'); throw Object.assign(new Error('Incorrect API key provided'), { status: 401 }) }
-      h.streamWithNatively = async function* () { called.push('held back'); throw Object.assign(new Error('blocked'), { name: 'VisionPolicyError' }) }
+      h.streamWithMocoCue = async function* () { called.push('held back'); throw Object.assign(new Error('blocked'), { name: 'VisionPolicyError' }) }
       const signal = new AbortController().signal
       let text = ''
       for await (const c of h.streamChatWithOutcome('what is on the screen?', [shot], undefined, 'SYS', true, true, [], signal, 0, { v3Owned: true }).stream) text += c
@@ -1572,7 +1572,7 @@ describe('who answered, through the real dispatch', () => {
       assert.deepEqual([who.provider, how, errorKind, unreached], ['openai', 'failed', 'auth', undefined])
     })
     test('none is set up', async () => {
-      const { h, called } = realHelper({ model: 'gpt-5.5', natively: false })
+      const { h, called } = realHelper({ model: 'gpt-5.5', mococue: false })
       assert.deepEqual(await ends(h), ['failed', 'no_provider', true])
       assert.deepEqual(called, [])
     })
@@ -1636,7 +1636,7 @@ describe('how an ending is read', () => {
     assert.deepEqual(of({ code: 'CONTEXT_TOO_LARGE' }), ['failed', 'too_large', true])
     assert.deepEqual(of({ code: 'PROVIDER_ERROR', detail: 'Cloud providers are disabled in local-only mode.' }), ['failed', 'no_provider', true])
     assert.deepEqual(of({ code: 'PROVIDER_ERROR', status: 503 }), ['failed', 'server_error', undefined])
-    // Every code has a kind of its own, so none reads as Natively's own error by accident.
+    // Every code has a kind of its own, so none reads as MocoCue AI's own error by accident.
     const ipc = fs.readFileSync(path.join(ROOT, 'electron/ipcHandlers.ts'), 'utf8')
     const used = new Set([...ipc.matchAll(/directAssistError\(\s*'([A-Z_]+)'/g)].map((m) => m[1]))
     for (const rel of ['electron/LLMHelper.ts', 'electron/direct-assist/errors.ts', 'electron/direct-assist/DirectAssistService.ts', 'electron/direct-assist/requestBuilder.ts']) {
@@ -1712,15 +1712,15 @@ describe('the lines a fake cannot reach, read from the source', () => {
     for (const w of new Set(words)) assert.deepEqual([t.failedEnding(new Error(w)).errorKind, t.failedEnding(new Error(w)).unreached], ['no_provider', true], w)
   })
   test('the funnel asks the answer path\'s own routing', () => {
-    assert.match(ipc, /servedByNatively = appState\.processingHelper\.getLLMHelper\(\)\.modelServedByNatively\(defaultModel\) === true/)
-    assert.match(ipc, /resolveMeetingAi\(\{ defaultModel, hasOwnAi, servedByNatively \}\)/)
+    assert.match(ipc, /servedByMocoCue = appState\.processingHelper\.getLLMHelper\(\)\.modelServedByMocoCue\(defaultModel\) === true/)
+    assert.match(ipc, /resolveMeetingAi\(\{ defaultModel, hasOwnAi, servedByMocoCue \}\)/)
   })
 })
 
 test('nothing in any event is the text of a question or an answer', () => {
   // `beforeEach` empties the log, so run one of each here and read them together.
   return (async () => {
-    ai = says('Secret pricing words nobody may see.'); whoNow = NATIVELY; outcome = { truncated: false }
+    ai = says('Secret pricing words nobody may see.'); whoNow = MOCOCUE; outcome = { truncated: false }
     await handlers.get('gemini-chat-stream')(senderOf(700).event, 'What are the secret pricing words?', undefined, undefined, {})
     await press(makeEngine(says(ANSWER)).engine)
     assert.equal(finished().length, 2)

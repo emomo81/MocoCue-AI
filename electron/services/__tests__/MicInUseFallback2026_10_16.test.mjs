@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const dist = (p) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../dist-electron/electron/services', p);
 const { detectMeeting } = require(dist('meetingDetection/detectMeeting.js'));
 
-const MAC_SELF = { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' };
+const MAC_SELF = { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' };
 const zoomWindow = { pid: 700, owner: 'zoom.us', title: 'Zoom Meeting', path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us' };
 
 describe('macOS < 14 mic fallback', () => {

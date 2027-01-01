@@ -5,7 +5,7 @@
  * transcribed on the mic channel and were stored as the user's ([ME]). A mic
  * final right after an answer runs the refinement follow-up, so "Can you make
  * that shorter?" said by the interviewer became the user asking for it. Only
- * the Natively relay holds echo back (server side, natively-api echoGate);
+ * the MocoCue AI relay holds echo back (server side, mococue-api echoGate);
  * BYOK providers had nothing, on macOS and Windows alike.
  *
  * This is the client-side check, provider- and platform-independent: a mic

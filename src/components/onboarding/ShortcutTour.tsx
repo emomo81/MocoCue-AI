@@ -24,7 +24,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import nativelyMark from '../../assets/logo.webp';
+import mocoCueMark from '../../assets/logo.webp';
 import { useT } from '../../i18n';
 import { isMac, isWindows } from '../../utils/platformUtils';
 import { acceleratorToKeys, matchesAccelerator } from '../../lib/onboarding/shortcutKeys.mjs';
@@ -186,7 +186,7 @@ export const TourLeft: React.FC<LeftProps> = ({ tour, onDone }) => {
           WelcomeFlow: on the way in from the welcome they arrive one after another,
           travelling forward. Once the tour is up they do not move again. */}
       <motion.div variants={item} custom={dir} className="flex items-center gap-[10px]">
-        <img src={nativelyMark} alt="" draggable={false} style={{ width: 26, height: 26, filter: t.markFilter }} />
+        <img src={mocoCueMark} alt="" draggable={false} style={{ width: 26, height: 26, filter: t.markFilter }} />
         <span style={{ fontSize: 13, fontWeight: 500, color: t.quiet }}>{tr('Get started')}</span>
       </motion.div>
 

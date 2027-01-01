@@ -335,14 +335,14 @@ export async function runThinkingMatrix(llmHelper: LLMHelper, opts: { model?: st
 
   // KEY ROTATION (opt-in): Pro free-tier is 250 req/day/key AND has a ~30s RPM
   // window. Rotating across several keys multiplies effective throughput. When
-  // THINKING_BENCH_KEYS_FROM_NATIVELY=1, load every GEMINI_API_KEY* from
-  // natively-api/.env, build a client per key, rotate per call, and on a 429
+  // THINKING_BENCH_KEYS_FROM_MOCOCUE=1, load every GEMINI_API_KEY* from
+  // mococue-api/.env, build a client per key, rotate per call, and on a 429
   // retry on the NEXT key after a short backoff. Falls back to the app client.
   const clients: any[] = [];
-  if (process.env.THINKING_BENCH_KEYS_FROM_NATIVELY === '1') {
+  if (process.env.THINKING_BENCH_KEYS_FROM_MOCOCUE === '1') {
     try {
       const { GoogleGenAI } = require('@google/genai');
-      const envPath = path.join(process.cwd(), 'natively-api/.env');
+      const envPath = path.join(process.cwd(), 'mococue-api/.env');
       const env = fs.readFileSync(envPath, 'utf8');
       let keys = [...env.matchAll(/^GEMINI_API_KEY(?:_\d+)?="?([^"\n]+)"?$/mg)].map(m => m[1].trim());
       keys = Array.from(new Set(keys));
@@ -351,7 +351,7 @@ export async function runThinkingMatrix(llmHelper: LLMHelper, opts: { model?: st
       const only = (process.env.THINKING_BENCH_KEY_INDICES || '').split(',').map(s => Number(s.trim())).filter(n => n > 0);
       if (only.length) keys = only.map(n => keys[n - 1]).filter(Boolean);
       for (const k of keys) clients.push(new GoogleGenAI({ apiKey: k }));
-      log(`[matrix] rotating across ${clients.length} keys from natively-api/.env${only.length ? ` (indices ${only.join(',')})` : ''}`);
+      log(`[matrix] rotating across ${clients.length} keys from mococue-api/.env${only.length ? ` (indices ${only.join(',')})` : ''}`);
     } catch (e: any) { log(`[matrix] key load failed: ${e?.message}; using app client`); }
   }
   if (!clients.length) clients.push(appClient);

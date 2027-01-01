@@ -5,7 +5,7 @@ export interface UpdateDismissal {
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'> | null | undefined;
 
-export declare const UPDATE_DISMISSAL_KEY: 'natively_update_dismissed_v1';
+export declare const UPDATE_DISMISSAL_KEY: 'mococue_update_dismissed_v1';
 export declare const UPDATE_DISMISS_SNOOZE_MS: number;
 
 export function normalizeUpdateVersion(version: unknown): string;

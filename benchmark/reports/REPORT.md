@@ -1,6 +1,6 @@
 # MocoCue AI summary-model benchmark — DeepSeek V4.1 Flash vs GPT-5.6 Luna
 
-Benchmark id `natively-summary-models-2026-09-17` · generated 2026-09-16T21:00:02.673Z · 185 summary runs used (13 excluded as infra failures, 0 retries used) · 11 conversations × 6 configurations × 3 runs
+Benchmark id `mococue-summary-models-2026-09-17` · generated 2026-09-16T21:00:02.673Z · 185 summary runs used (13 excluded as infra failures, 0 retries used) · 11 conversations × 6 configurations × 3 runs
 
 # Executive Summary
 
@@ -33,7 +33,7 @@ See "Requirements Screening" and "Failure Analysis" for detail. The overall 1-10
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Model | `deepseek-v4-flash`. DeepSeek now serves this legacy id with **DeepSeek-V4.1-Flash** and responds with `"model": "deepseek-flash"` | `natively-api/lib/deepseekProvider.js:43` (`DEEPSEEK_MODEL`); DeepSeek pricing page (checked 2026-09-17): "`deepseek-flash` → DeepSeek-V4.1-Flash; legacy names accepted: `deepseek-v4-flash`". Every benchmark response for this model reported `deepseek-flash`. |
+| Model | `deepseek-v4-flash`. DeepSeek now serves this legacy id with **DeepSeek-V4.1-Flash** and responds with `"model": "deepseek-flash"` | `mococue-api/lib/deepseekProvider.js:43` (`DEEPSEEK_MODEL`); DeepSeek pricing page (checked 2026-09-17): "`deepseek-flash` → DeepSeek-V4.1-Flash; legacy names accepted: `deepseek-v4-flash`". Every benchmark response for this model reported `deepseek-flash`. |
 | Provider / endpoint | DeepSeek, `POST https://api.deepseek.com/chat/completions`, non-streaming | `deepseekProvider.js:48`, `server.js:4460` (`buildDeepSeekBody(..., { stream: false })`) |
 | Reasoning used? | **No.** Thinking is explicitly disabled on every request | `deepseekProvider.js:129` `thinking: { type: 'disabled' }`. The module header explains the choice (parity with Gemini's minimal thinking, and avoiding empty answers). |
 | If not explicit, what's the default? | It *is* explicit. For reference, DeepSeek's API default is thinking **enabled** (`thinking.type` default `enabled`; `reasoning_effort` default `high`) | DeepSeek chat-completion API reference. A live probe that dropped the `thinking` param returned `reasoning_tokens: 106` on a small prompt, while the production body returned 0. |
@@ -58,7 +58,7 @@ See "Requirements Screening" and "Failure Analysis" for detail. The overall 1-10
 
 **Client routing (Electron, `LLMHelper.generateMeetingSummary`, `electron/LLMHelper.ts:11602`).** The rungs are tried in order:
 1. The user's custom/cURL provider, if one is selected.
-2. **MocoCue AI API** (`POST {NATIVELY_API_URL}/v1/chat`, body `{messages:[{role:'user',content:'Context:\n'+context}], system, language:'auto', purpose?}`).
+2. **MocoCue AI API** (`POST {MOCOCUE_API_URL}/v1/chat`, body `{messages:[{role:'user',content:'Context:\n'+context}], system, language:'auto', purpose?}`).
 3. Codex CLI.
 4. Antigravity.
 5. Groq.
@@ -67,9 +67,9 @@ See "Requirements Screening" and "Failure Analysis" for detail. The overall 1-10
 8. Gemini Pro ×5.
 9. Ollama.
 
-For a Natively-API user, rung 2 serves everything.
+For a MocoCue AI-API user, rung 2 serves everything.
 
-**Server routing (natively-api `routeChat`, `server.js:4737`).**
+**Server routing (mococue-api `routeChat`, `server.js:4737`).**
 - **Language.** `injectLanguagePrompt` prepends a `[LANGUAGE INSTRUCTION — HIGHEST PRIORITY]` block (language `auto`).
 - **Chunk extraction and chunk-JSON repair** (`purpose:'extraction'`) go **DeepSeek first only if system+messages ≤ 25,000 chars** (`EXTRACTION_DEEPSEEK_MAX_CHARS`, `server.js:2450`), with a 45s cap. Otherwise, or on failure, they go to Gemini `gemini-3.1-flash-lite` → `gemini-3.8-flash`, rotating keys.
 - **Polish, overview, follow-up and title** use the default DeepSeek-primary cascade (`deepseekIsDefaultPrimary`; these prompts are not "live interview" mode), with a **10s cap** (`DEEPSEEK_TTFT_CAP_MS`, applied to the whole non-streaming call). The fallback order is Gemini Flash → MiniMax-M3 → Gemini Pro.
@@ -130,7 +130,7 @@ Measured provider input tokens per summary (all calls, DeepSeek tokenizer, curre
 | luna-low | gpt-5.6-luna | low | reasoning | OpenAI | POST api.openai.com/v1/responses |
 | luna-none | gpt-5.6-luna | none | none | OpenAI | POST api.openai.com/v1/responses |
 
-Only model and reasoning differ. Every configuration receives the identical production request built by natively-api (the same system prompt, including the language directive; the same `Context:\n…` user message; the same chunk boundaries). The provider-specific translations:
+Only model and reasoning differ. Every configuration receives the identical production request built by mococue-api (the same system prompt, including the language directive; the same `Context:\n…` user message; the same chunk boundaries). The provider-specific translations:
 - **DeepSeek:** the production body is forwarded as-is. The thinking diagnostic removes the `thinking` field only.
 - **Luna:** messages → Responses `input`; `reasoning.effort` set; `max_tokens: 384000` → `max_output_tokens: 128000` (Luna's ceiling); `thinking` dropped because OpenAI has no such field; `store: false`. The Responses API is used because Chat Completions rejects `max` for this model.
 
@@ -146,7 +146,7 @@ Only model and reasoning differ. Every configuration receives the identical prod
 | Luna none | 33 | 33/33 | 33/33 | 32/33 | 1 | 0 |
 
 Checks the post-run checklist asked for, from `results/runs.jsonl` and the provider wire logs:
-- **Every run exists.** 11 conversations × 6 configs × 3 runs = 198 outputs, 0 crashes. **13 Luna max runs were excluded as infra failures.** The OpenAI account ran out of credits around 20:40 UTC (`429 You have no credits remaining`). The later natively-api breaker cool-down then routed the remaining calls away, as it would in production. These runs could not be retried because the account still has no credits. No other runs were excluded, and no retries were used.
+- **Every run exists.** 11 conversations × 6 configs × 3 runs = 198 outputs, 0 crashes. **13 Luna max runs were excluded as infra failures.** The OpenAI account ran out of credits around 20:40 UTC (`429 You have no credits remaining`). The later mococue-api breaker cool-down then routed the remaining calls away, as it would in production. These runs could not be retried because the account still has no credits. No other runs were excluded, and no retries were used.
 - **Intended model on every call.**
   - Every DeepSeek response reported `model: deepseek-flash` (V4.1 Flash; the request sent the production id `deepseek-v4-flash`).
   - Every OpenAI response reported `gpt-5.6-luna`.
@@ -157,9 +157,9 @@ Checks the post-run checklist asked for, from `results/runs.jsonl` and the provi
   - The thinking diagnostic sent no `thinking` field and consumed 912,378 reasoning tokens across 33 runs.
 - **No silent provider fallback produced text.**
   - Server-side, every non-candidate AI host was blocked and logged.
-  - "Runs with blocked server fallback" (2 for current DS, 1 each for Luna medium/none) are all the same mechanism. A chunk returned invalid JSON; the repair payload exceeded natively-api's 25,000-char DeepSeek gate; production would have sent that repair to Gemini. The call was blocked, the chunk dropped, and the loss is counted against that model.
+  - "Runs with blocked server fallback" (2 for current DS, 1 each for Luna medium/none) are all the same mechanism. A chunk returned invalid JSON; the repair payload exceeded mococue-api's 25,000-char DeepSeek gate; production would have sent that repair to Gemini. The call was blocked, the chunk dropped, and the loss is counted against that model.
   - The "No Electron fallback" misses (31/33, 32/33) are the same 4 events cascading to the client's fallback rungs, which were also blocked.
-- **No hidden reasoning stored.** The shim deletes DeepSeek `reasoning_content` before natively-api sees it, and extracts only `output_text` from OpenAI. Only token counts are kept.
+- **No hidden reasoning stored.** The shim deletes DeepSeek `reasoning_content` before mococue-api sees it, and extracts only `output_text` from OpenAI. Only token counts are kept.
 - **No secrets in benchmark files.** 671 files were scanned against every value in both `.env` files (97 values, including each line of multi-line values): 0 matches. A separate key-shaped-pattern scan matched 5 times in 2 files (`outputs/ds-flash-thinking/SALES-DISC-L/run1.json` ×4, `reports/human-review/SALES-DISC-L.md` ×1). All 5 were inspected, and all are the summary text "the incumbent Zende**sk-Queue**wise…", not a key.
 - **Judge coverage.** 167 of the 185 selected runs were judged. The judge key's Gemini prepaid credits ran out during judging, and the last 18 runs (spread across configs; see "Judged runs") were left unjudged rather than scored by a different judge. Judge-to-judge noise (re-judging) could not be measured for the same reason.
 
@@ -479,7 +479,7 @@ Examples are taken verbatim from the blind judge's flagged items or from the pip
 ### DeepSeek V4.1 Flash — current config (thinking off)
 - **Invalid JSON → dropped chunks.** 4 of 156 chunk outputs were unparseable.
   - **Cause (REAL-LECT-VL run 2).** The model copied the prompt's `TIME RANGE: 29824680:16 - …` into `"timeRange": {"startMs": 29824680:16, …}`. That value comes from `formatMs()` applied to epoch-ms timestamps.
-  - **Why it dropped the chunk.** The one-shot repair payload re-sends the ~24k-char bad output, which exceeds natively-api's 25,000-char `EXTRACTION_DEEPSEEK_MAX_CHARS`. That routes the repair to Gemini, which was blocked here, so the chunk was dropped. In production, Gemini would have repaired it.
+  - **Why it dropped the chunk.** The one-shot repair payload re-sends the ~24k-char bad output, which exceeds mococue-api's 25,000-char `EXTRACTION_DEEPSEEK_MAX_CHARS`. That routes the repair to Gemini, which was blocked here, so the chunk was dropped. In production, Gemini would have repaired it.
   - **Impact (SALES-DISC-L run 2).** 2 chunks were lost, so that run missed the CFO's $40k approval threshold, the $45→$39 pricing and the "don't phase the rollout" decision. Its fact retention for SALES-DISC-L was 81.6%, versus 95%+ in the other two runs.
 - **Most distractors included** (2.6 per summary), e.g. passing suggestions such as "Mia will handle the card and flowers" written as action items.
 - **Small factual slips**, e.g. INT-M: "offsite around November 16th" (it is the week of Nov 9th).
@@ -563,9 +563,9 @@ None of these were fixed in this work. They would need their own reproduce-then-
 
 # Method, Fairness and Limitations
 
-**What ran.** Each summary run executes the real production code, bundled from this repo's source with the same esbuild options as `scripts/build-electron.js` (`benchmark/build/pipeline.cjs`, sha256 prefix `48a85f51891adcb6`). It runs under Electron-as-Node (same Node ABI as the app) and replicates `MeetingPersistence.processAndSaveMeeting`'s V3 branch step by step, minus the DB write, IPC and telemetry. LLM calls go through the real `LLMHelper.generateMeetingSummary` → `generateWithNatively` → an **unmodified local natively-api** (`node server.js`, local-test auth). There, the real `routeChat` / `buildDeepSeekBody` / `callDeepSeek` build the production request. **No production source file was modified.**
+**What ran.** Each summary run executes the real production code, bundled from this repo's source with the same esbuild options as `scripts/build-electron.js` (`benchmark/build/pipeline.cjs`, sha256 prefix `48a85f51891adcb6`). It runs under Electron-as-Node (same Node ABI as the app) and replicates `MeetingPersistence.processAndSaveMeeting`'s V3 branch step by step, minus the DB write, IPC and telemetry. LLM calls go through the real `LLMHelper.generateMeetingSummary` → `generateWithMocoCue` → an **unmodified local mococue-api** (`node server.js`, local-test auth). There, the real `routeChat` / `buildDeepSeekBody` / `callDeepSeek` build the production request. **No production source file was modified.**
 
-**The only substitution** is a transport shim (`benchmark/harness/provider-shim.mjs`) preloaded with `node --import`. It intercepts the `fetch` to `api.deepseek.com/chat/completions` that natively-api makes, and per configuration:
+**The only substitution** is a transport shim (`benchmark/harness/provider-shim.mjs`) preloaded with `node --import`. It intercepts the `fetch` to `api.deepseek.com/chat/completions` that mococue-api makes, and per configuration:
 - **`ds-flash-prod`**: forwards the production body byte-for-byte (`thinking: disabled`).
 - **`ds-flash-thinking`**: removes only the `thinking` field (API default = enabled, default effort).
 - **`luna-*`**: sends the same system and user messages to the OpenAI **Responses API** with `reasoning.effort` = max|medium|low|none, `max_output_tokens` = min(production 384,000, Luna's 128,000 ceiling) = 128,000, and `store:false`. The visible text is reshaped into the chat-completion JSON that `callDeepSeek` parses. Everything upstream and downstream (prompts, chunking, parsing, validation, repair, reduce, polish gate, title) is identical.
@@ -578,7 +578,7 @@ None of these were fixed in this work. They would need their own reproduce-then-
 
 **Deadlines.** Production deadlines would have replaced slow outputs with a Gemini fallback, contaminating the comparison. They were therefore lifted for measurement:
 - **Server** (via env): `DEEPSEEK_TIMEOUT_MS`, `DEEPSEEK_TTFT_CAP_MS`, `AI_ROUTE_BUDGET_MS`, `EXTRACTION_DEEPSEEK_TIMEOUT_MS`, `EXTRACTION_ROUTE_BUDGET_MS`.
-- **Client:** the timeout argument of `generateWithNatively` / `withTimeout`.
+- **Client:** the timeout argument of `generateWithMocoCue` / `withTimeout`.
 - **Shim:** its own undici agent with long timeouts.
 
 Each call's elapsed time is still checked against the real production limits and reported as "production deadline compliance".
@@ -590,8 +590,8 @@ Each call's elapsed time is still checked against the real production limits and
 No summary text in this benchmark came from a non-candidate model. When production routing *would* have used Gemini (see Failure Analysis: the 25k-char size gate on JSON repair), the call was blocked and the chunk was dropped. That is counted against the model whose invalid JSON triggered it.
 
 **Isolation from production systems.**
-- **Environment:** natively-api ran with `SUPABASE_URL` pointed at a closed local port, all ledgers, watchdogs and telemetry disabled, and Telegram, PostHog, Axiom, Sentry and Resend keys blanked, all for the child process only. `.env` was not modified.
-- **Keys:** read from the existing `.env` files and never printed or written. The OpenAI key lives in the repo-root `.env`; natively-api's `.env` has none.
+- **Environment:** mococue-api ran with `SUPABASE_URL` pointed at a closed local port, all ledgers, watchdogs and telemetry disabled, and Telegram, PostHog, Axiom, Sentry and Resend keys blanked, all for the child process only. `.env` was not modified.
+- **Keys:** read from the existing `.env` files and never printed or written. The OpenAI key lives in the repo-root `.env`; mococue-api's `.env` has none.
 - **Server ports:** 18701-18706 (conversations other than LECT-VL) and 18801-18806 (LECT-VL, a second orchestrator started when that transcript finished authoring).
 
 **Fairness.**
@@ -632,7 +632,7 @@ All paths are relative to the repo root.
 | Full pipeline outputs (summary object, per-call timings, compressed raw model output, events) | `benchmark/outputs/<config>/<conversation>/run<N>.json` |
 | Judge evaluations | `benchmark/evaluations/<config>/<conversation>/run<N>.json` |
 | Provider wire logs (params, usage, model, latency; no text, no keys, no reasoning) | `benchmark/raw/wire/<config>.jsonl` |
-| natively-api server logs | `benchmark/raw/server-logs/<config>.log` |
+| mococue-api server logs | `benchmark/raw/server-logs/<config>.log` |
 | Transcripts (authored/caption source + MocoCue AI segments) | `benchmark/transcripts/src/*.txt`, `benchmark/transcripts/*.segments.json` |
 | Gold fact sheets | `benchmark/references/*.json` |
 | Corpus manifest / config / pricing | `benchmark/manifest.json`, `benchmark/config.json` |

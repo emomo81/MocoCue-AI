@@ -23,7 +23,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { X, Monitor, Mic, Settings, Check, Lock, Loader2, Circle, ChevronRight } from 'lucide-react';
-import nativelyIcon from '../../../assets/icon.png';
+import mocoCueIcon from '../../../assets/icon.png';
 import { useResolvedTheme } from '../../hooks/useResolvedTheme';
 import { LiquidGlassButton } from '../../ui-components/LiquidGlassButton';
 import { GenieModal } from '../ui/GenieModal';
@@ -31,7 +31,7 @@ import { describePermRow, allPermissionsResolved, statusPollIntervalMs } from '.
 import type { RowPresentation } from '../../lib/permissionRowPolicy.mjs';
 import { windowsMicPage } from '../../lib/micPermissionPolicy.mjs';
 
-const STORAGE_KEY = 'natively_perms_shown_v1';
+const STORAGE_KEY = 'mococue_perms_shown_v1';
 
 // ─── Design tokens ────────────────────────────────────────────
 const T = {
@@ -335,7 +335,7 @@ export const PermissionsToaster: React.FC<Props> = ({ isOpen, onDismiss }) => {
 
   const isMac = platform === 'darwin';
   const isWin = platform === 'win32';
-  // The two platforms Natively ships on share the split card: rows on the left,
+  // The two platforms MocoCue AI ships on share the split card: rows on the left,
   // a picture of that platform's own settings on the right.
   const hasGuide = isMac || isWin;
   const allResolved = allPermissionsResolved(platform, { microphone: micStatus, screen: scrStatus });
@@ -578,7 +578,7 @@ export const PermissionsToaster: React.FC<Props> = ({ isOpen, onDismiss }) => {
 //    still climbing well past the corner (design.md's third sighting of that
 //    bug, after LiquidGlassBadge and the Profile Intelligence CTA).
 //  - "Open Settings" is the onboarding's glass in this card's blue: `lavender`
-//    (the "Start using Natively" material) on OPEN_SETTINGS_GLASS. It was
+//    (the "Start using MocoCue AI" material) on OPEN_SETTINGS_GLASS. It was
 //    `action`, a flat saturated fill that read as a blue plate, and then the
 //    welcome tokens, whose pale light-theme tint did not read as blue at all.
 //    The tokens are picked from the resolved theme HERE rather than by a
@@ -748,7 +748,7 @@ function GuideSteps({ isLight, colors, t3, reduced, enter }: {
           textAlign: 'center',
         }}
       >
-        <img src={nativelyIcon} alt="" aria-hidden style={{
+        <img src={mocoCueIcon} alt="" aria-hidden style={{
           width: '30px', height: '30px', borderRadius: '7px',
           marginBottom: '7px', boxShadow: colors.mockIconShadow,
         }} />
@@ -788,7 +788,7 @@ function GuideSteps({ isLight, colors, t3, reduced, enter }: {
           background: colors.panelIconBg, border: colors.panelIconBorder,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
-          <img src={nativelyIcon} alt="" aria-hidden style={{ width: '14px', height: '14px', borderRadius: '3px' }} />
+          <img src={mocoCueIcon} alt="" aria-hidden style={{ width: '14px', height: '14px', borderRadius: '3px' }} />
         </div>
         <span style={{ fontSize: '11px', fontWeight: 550, color: colors.panelText, flex: 1, letterSpacing: '-0.01em' }}>
           MocoCue AI
@@ -820,7 +820,7 @@ function GuideSteps({ isLight, colors, t3, reduced, enter }: {
 // design. Windows has no consent alert to picture, so the first piece says
 // where "Open Settings" lands (the page's own breadcrumb) and carries no
 // buttons, and the second is the page's "Microphone access" switch where
-// macOS has its "Natively" row.
+// macOS has its "MocoCue AI" row.
 //
 // ONE switch, by Evin's choice ("just this one is enough"). The page has two
 // more that a desktop app also needs ("Let apps access your microphone" and,
@@ -833,7 +833,7 @@ function GuideSteps({ isLight, colors, t3, reduced, enter }: {
 // The path and the names are Windows's own and differ between 10 and 11:
 // windowsMicPage (lib/micPermissionPolicy.mjs) holds them. The switch's full
 // name on that release is the row's tooltip. Desktop apps are allowed as a
-// group, so there is no "Natively" row to picture.
+// group, so there is no "MocoCue AI" row to picture.
 // Still images with an entrance only, as on macOS.
 function GuideStepsWindows({ colors, t3, reduced, enter, page }: {
   colors: CardColors;
@@ -867,7 +867,7 @@ function GuideStepsWindows({ colors, t3, reduced, enter, page }: {
           textAlign: 'center',
         }}
       >
-        <img src={nativelyIcon} alt="" aria-hidden style={{
+        <img src={mocoCueIcon} alt="" aria-hidden style={{
           width: '30px', height: '30px', borderRadius: '7px',
           marginBottom: '7px', boxShadow: colors.mockIconShadow,
         }} />

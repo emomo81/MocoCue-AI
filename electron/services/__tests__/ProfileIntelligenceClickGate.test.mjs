@@ -28,7 +28,7 @@ describe('Profile Intelligence renderer: click-time Pro gate', () => {
 
   // Sanity: the upgrade path is Settings → Plans & Billing, and access is tracked.
   test('an ungated action opens Plans & Billing, and access is tracked', () => {
-    assert.ok(source.includes('const openPlans = () => onOpenNativelyAPI?.();'), 'openPlans must hand over to Settings');
+    assert.ok(source.includes('const openPlans = () => onOpenMocoCueAPI?.();'), 'openPlans must hand over to Settings');
     assert.ok(source.includes('hasProfileAccess'), 'hasProfileAccess flag missing');
     assert.ok(!source.includes('PremiumUpgradeModal'), 'the old upgrade modal must not come back');
   });

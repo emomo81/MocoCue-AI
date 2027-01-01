@@ -121,8 +121,8 @@ test('finishSignature leaves one sign-off, on its own line (2026-10-20)', () => 
   // Seen live on a "Your style" draft: the sender's "Cheers," glued to the last
   // sentence, then the mode's "Best," with the name. One stays: the sender's.
   assert.equal(
-    finishSignature('Hey, thanks for the chat. Does everyone agree on the storage strategy? Cheers,\n\nBest,\nNatively', 'Natively', 'general', 'Cheers,'),
-    'Hey, thanks for the chat. Does everyone agree on the storage strategy?\n\nCheers,\nNatively');
+    finishSignature('Hey, thanks for the chat. Does everyone agree on the storage strategy? Cheers,\n\nBest,\nMocoCue', 'MocoCue AI', 'general', 'Cheers,'),
+    'Hey, thanks for the chat. Does everyone agree on the storage strategy?\n\nCheers,\nMocoCue');
   // The same with no style (a preset tone): the mode's, nearest the name, stays.
   assert.equal(
     finishSignature('Done. Cheers,\n\nBest,\nEvin', 'Evin', 'general'),
@@ -146,7 +146,7 @@ test('finishSignature knows the sender\'s own sign-off without a comma (2026-10-
   // With the mode's under it: the sender's stays.
   assert.equal(finishSignature('Done.\n\nThanks!\n\nBest,\nEvin', 'Evin', 'general', 'Thanks!'), 'Done.\n\nThanks!\nEvin');
   // The name a blank line below the sign-off (seen live): pulled up under it.
-  assert.equal(finishSignature('Done.\n\nThanks!\n\nNatively', 'Natively', 'general', 'Thanks!'), 'Done.\n\nThanks!\nNatively');
+  assert.equal(finishSignature('Done.\n\nThanks!\n\nMocoCue', 'MocoCue AI', 'general', 'Thanks!'), 'Done.\n\nThanks!\nMocoCue');
   assert.equal(finishSignature('Done.\n\nBest,\n\n\nEvin', 'Evin', 'general'), 'Done.\n\nBest,\nEvin');
   // None written: the sender's own is added, not the mode's.
   assert.equal(finishSignature('We are holding the price.', 'Evin', 'general', 'Cheers'), 'We are holding the price.\n\nCheers\nEvin');

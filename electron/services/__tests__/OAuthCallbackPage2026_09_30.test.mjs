@@ -70,7 +70,7 @@ test('copy never claims "connected" before the token exchange has run', async ()
     const { body } = renderOAuthCallbackPage(provider, { kind: 'returned' }, 'darwin');
     assert.doesNotMatch(body, /connected/i, `${provider} "returned" page mentions connected`);
     assert.match(body, /<h1 class="reveal">Signed in to (ChatGPT|Google)<\/h1>/);
-    assert.match(body, /(?:MocoCue AI|Natively) is finishing setup/);
+    assert.match(body, /(?:MocoCue AI|MocoCue AI) is finishing setup/);
   }
   const { body } = renderOAuthCallbackPage('calendar', { kind: 'connected' }, 'darwin');
   assert.match(body, /<h1 class="reveal">Google Calendar connected<\/h1>/);
@@ -91,7 +91,7 @@ test('the real MocoCue AI app icon is inlined for the page and the favicon', asy
   const { body } = renderOAuthCallbackPage('codex', { kind: 'returned' }, 'darwin');
   const icons = body.match(/data:image\/webp;base64,[A-Za-z0-9+/=]{1000,}/g) || [];
   assert.equal(icons.length, 3, 'favicon, the blurred aura behind the glass, and the icon itself');
-  assert.match(body, /<img class="app-icon" src="data:image\/webp;base64,[^"]+" alt="(?:MocoCue AI|Natively)"/);
+  assert.match(body, /<img class="app-icon" src="data:image\/webp;base64,[^"]+" alt="(?:MocoCue AI|MocoCue AI)"/);
   assert.match(body, /<link rel="icon" href="data:image\/webp;base64,/);
 });
 

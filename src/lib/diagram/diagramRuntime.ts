@@ -20,7 +20,7 @@ import { PHONE_VISUAL_COLORS } from './visualArtifact.mjs';
 // The last value this window was told, kept across launches. A user who has
 // the switch OFF otherwise saw cards (and a Mermaid load) on every start until
 // the main process answered. No stored value ⇒ the default, ON.
-const ENABLED_STORAGE_KEY = 'natively.diagramsEnabled';
+const ENABLED_STORAGE_KEY = 'mococue.diagramsEnabled';
 function readStoredEnabled(): boolean {
   try {
     return typeof window === 'undefined' || window.localStorage.getItem(ENABLED_STORAGE_KEY) !== '0';
@@ -425,13 +425,13 @@ export function cancelAllDiagramRepairs(): void {
 
 // ── timing read-out ─────────────────────────────────────────────────────────
 //
-// `window.__nativelyDiagramTimings()` returns the per-answer summaries (ms from
+// `window.__mocoCueDiagramTimings()` returns the per-answer summaries (ms from
 // request, render durations, repair outcome). Numbers and short categories
 // only — no question, answer or diagram text ever enters the log — so it is
 // safe to leave available; it is how latency is measured against a live
 // provider (docs/diagrams/README.md).
 if (typeof window !== 'undefined') {
-  (window as unknown as { __nativelyDiagramTimings?: () => unknown }).__nativelyDiagramTimings = () =>
+  (window as unknown as { __mocoCueDiagramTimings?: () => unknown }).__mocoCueDiagramTimings = () =>
     diagramTimings.all().map((entry) => diagramTimings.summary(entry.id));
 }
 

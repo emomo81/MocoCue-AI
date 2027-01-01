@@ -207,7 +207,7 @@ async function probeBoth() {
   const win = new BrowserWindow({ width: 700, height: 640, show: false });
   const written = [];
   const load = async (systemOverflow) => {
-    const fixture = join(tmpdir(), `natively-split-audio-select-${systemOverflow}.html`);
+    const fixture = join(tmpdir(), `mococue-split-audio-select-${systemOverflow}.html`);
     writeFileSync(fixture, page(css, systemOverflow));
     written.push(fixture);
     await win.loadFile(fixture);

@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { advance, resolveReference } = await import(pathToFileURL(path.join(dist, 'context-intelligence/question/conversation-state.js')).href);
 
-const SWITCH = 'NATIVELY_NONREFERENTIAL_WORDS';
+const SWITCH = 'MOCOCUE_NONREFERENTIAL_WORDS';
 const withSwitch = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;

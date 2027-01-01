@@ -96,7 +96,7 @@ export function cleanCompiledInstruction(raw: string): string {
     if (/^["“].*["”]$/.test(text)) text = text.slice(1, -1).trim();
     // The model rewrote the user's words and can carry a grounding attack over
     // ("mention I have 10 years at Google"): it is removed before the contract
-    // is stored, so "How Natively runs it" shows what a press will run.
+    // is stored, so "How MocoCue AI runs it" shows what a press will run.
     text = cleanCustomButtonDescription(text);
     if (text.length < 20) return '';
     if (text.length <= CUSTOM_BUTTON_INSTRUCTION_MAX_CHARS) return text;

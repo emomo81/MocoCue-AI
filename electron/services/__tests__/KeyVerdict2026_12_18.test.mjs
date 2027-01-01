@@ -1,4 +1,4 @@
-// key_entered's verdict on a Natively key (final fix wave F4, 2026-12-18). The server
+// key_entered's verdict on a MocoCue AI key (final fix wave F4, 2026-12-18). The server
 // counts key_entered 'ok' (server R16), so a verdict must never be wrong:
 //
 //   - a 429 on /v1/pro/verify says nothing about the key: no verdict, the key keeps
@@ -147,8 +147,8 @@ describe('verdictSince prefers the definite verdict within the window', () => {
 
   test('the reporter keeps hashes only', () => {
     const a = app()
-    a.observeKeyUsage('natively_sk_live_SECRET', 200)
-    a.observeKeyUsage('natively_sk_live_SECRET', 0)
+    a.observeKeyUsage('mococue_sk_live_SECRET', 200)
+    a.observeKeyUsage('mococue_sk_live_SECRET', 0)
     assert.doesNotMatch(JSON.stringify(a.r.debugState()), /SECRET/)
   })
 })

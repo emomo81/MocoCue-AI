@@ -17,7 +17,7 @@ mkdirSync(outDir, { recursive: true });
 
 const app = await electron.launch({
   args: ['dist-electron/electron/main.js'],
-  env: { ...process.env, NODE_ENV: 'development', NATIVELY_DEV_BYPASS_SCREEN_TCC: '1' },
+  env: { ...process.env, NODE_ENV: 'development', MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1' },
   timeout: 60_000,
 });
 

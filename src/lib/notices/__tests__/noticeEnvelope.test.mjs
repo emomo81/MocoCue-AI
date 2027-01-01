@@ -305,7 +305,7 @@ test('item 21: a validator that throws after a verified signature still returns 
   assert.deepEqual(r, { ok: false, error: 'validate_internal', revokes: ['k1'] });
 });
 
-test('image names must be <sha256 hex>.<png|jpg|webp>, the name natively-api stores', () => {
+test('image names must be <sha256 hex>.<png|jpg|webp>, the name mococue-api stores', () => {
   const k1 = makeKey('k1', 1);
   const hex = 'b'.repeat(64);
   for (const ext of ['png', 'jpg', 'webp']) {

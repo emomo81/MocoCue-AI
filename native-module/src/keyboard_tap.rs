@@ -12,12 +12,12 @@
 //!
 //! # Why we want this on top of NSPanel-nonactivating
 //!
-//! NSPanel + becomesKeyOnlyIfNeeded already prevents Natively from activating
+//! NSPanel + becomesKeyOnlyIfNeeded already prevents MocoCue AI from activating
 //! the app when buttons are clicked or the input is focused. But for keystrokes
 //! to reach our text input via the normal DOM pipeline, the panel still has to
 //! become the OS-level "key window" — which causes a window-level focus shift
 //! that some screen-share / focus-follower tools can detect. With CGEventTap,
-//! Natively NEVER becomes the key window for keyboard input. The user's Zoom
+//! MocoCue AI NEVER becomes the key window for keyboard input. The user's Zoom
 //! call stays the key window of the frontmost app; we silently siphon
 //! keystrokes off the wire and present them in the renderer.
 //!
@@ -379,14 +379,14 @@ fn tap_callback_inner(
     // active. That broke macOS system shortcuts entirely: Cmd+Tab, Cmd+Q,
     // Cmd+Space (Spotlight), Cmd+H (hide), Cmd+`, volume/brightness keys,
     // media keys, F-keys — all eaten silently the moment the tap engaged.
-    // User report: "shortcuts of the macbook aren't working when natively
+    // User report: "shortcuts of the macbook aren't working when mococue
     // meeting interface is active."
     //
     // Fix: only swallow plain typing keys. Pass through (return event) any
     // event with a system modifier (Cmd / Ctrl / Option / Fn), any F-key,
     // and any modifier-flagsChanged event. The OS routes those normally to
     // the foreground app while non-modified character keys still get routed
-    // into Natively's input.
+    // into MocoCue AI's input.
     //
     // Trade-off: Cmd+Backspace / Cmd+Enter no longer reach the renderer.
     // Plain Enter still submits (case 36), plain Backspace still deletes
@@ -407,7 +407,7 @@ fn tap_callback_inner(
     // the like (the ANSI position when that character is not Latin). Cmd alone:
     // with Option, Control or Shift it is another shortcut (Zoom's Cmd+Shift+A
     // mute, Cmd+Shift+V video). Not when the user bound that chord as a
-    // Natively shortcut: the hot key runs after this tap, so the key is passed
+    // MocoCue AI shortcut: the hot key runs after this tap, so the key is passed
     // on (down and up alike) for the hot key to fire.
     if mac_is_edit_chord(flags) && (event_type == 10 || event_type == 11) {
         let letter = mac_edit_letter(&event_unicode_string(event), key_code as u16).filter(|l| {

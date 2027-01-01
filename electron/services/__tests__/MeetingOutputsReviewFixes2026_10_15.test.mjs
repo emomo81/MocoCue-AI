@@ -1,6 +1,6 @@
 // PR #652 review fixes (2026-10-15), main-process side. One describe per fix:
 //   2. CRM partial success is reported and a retry writes only the rest
-//   4. the template follow-up draft (NATIVELY_FOLLOWUP_DRAFT_V2=0) makes no style-profile call
+//   4. the template follow-up draft (MOCOCUE_FOLLOWUP_DRAFT_V2=0) makes no style-profile call
 //   5. one CRM person gets one note, however many of their emails were picked
 //   6. a half-made Notion page keeps its link; the rest goes to the SAME page
 //   7. Slack drafts over the limit are refused, never cut
@@ -8,7 +8,7 @@
 // Fake fetch and scratch SQLite only.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -98,7 +98,7 @@ describe('5. one person, one note', () => {
 
 describe('4. template draft makes no style call', () => {
     test('with the LLM draft off, no model call even when the profile is stale', async () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-style-gate-'));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-style-gate-'));
         try {
             const svc = new style.WritingStyleService({ dir });
             svc.addSample('Hi Sam,\n\nQuick note on the plan. I will send it Friday.\n\nThanks,\nEvin', 'pasted');

@@ -2,7 +2,7 @@
 //
 // The free trial's AI allowance (2026-11-03).
 //
-// A trial is 30 minutes and 60,000 AI tokens (natively-api lib/plans.js). A
+// A trial is 30 minutes and 60,000 AI tokens (mococue-api lib/plans.js). A
 // meeting answer carries the transcript with it, about 7,000 tokens, so the
 // tokens ran out after eight or nine answers: about three trials in ten that
 // used AI, a median of eleven minutes before the clock. The server then
@@ -13,7 +13,7 @@
 // banner and card as at 30 minutes, at the moment the user needs an answer.
 //
 // Pure and platform-free; applied in the main process (ipcHandlers.ts, fed by
-// LLMHelper when a Natively request is refused for its plan allowance).
+// LLMHelper when a MocoCue AI request is refused for its plan allowance).
 
 /** The refusal that ends a trial: the AI tokens, and nothing else. */
 export const TRIAL_AI_ALLOWANCE_CODE = 'ai_quota_exceeded';

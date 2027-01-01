@@ -3,7 +3,7 @@
 // WHY THIS EXISTS. The tray used to be `attachedContext.length > 0 && <div>`.
 // The overlay card's height is chrome + chat viewport, and the OS window
 // follows the card, so removing a screenshot dropped the card AND the window
-// ~130px in one frame. Evin: "the natively overlay abruptly contracts".
+// ~130px in one frame. Evin: "the mococue overlay abruptly contracts".
 //
 // Now the tray lives in overlay/ScreenshotTray.tsx inside a ChromeFold, which
 // tweens its height and asks the overlay's height channel
@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(HERE, rel), 'utf8');
-const host = read('../NativelyInterface.tsx');
+const host = read('../MocoCueInterface.tsx');
 const tray = read('../overlay/ScreenshotTray.tsx');
 const fold = read('../overlay/ChromeFold.tsx');
 

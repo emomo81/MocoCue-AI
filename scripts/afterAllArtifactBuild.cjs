@@ -6,7 +6,7 @@
  *
  *  (1) electron-builder's own DMG-creation CORRUPTS the embedded app signature.
  *      Apple's notary log on the eb-built DMG reported:
- *        "The signature of the binary is invalid" @ Natively.app/Contents/MacOS/Natively
+ *        "The signature of the binary is invalid" @ MocoCue AI.app/Contents/MacOS/MocoCue AI
  *      Verified: the standalone .app and the .app inside the ZIP pass
  *      `codesign --verify --deep --strict`, but the .app inside the eb DMG does NOT
  *      (even after ditto-copying it back out) — so eb's DMG layout step breaks it.
@@ -39,7 +39,7 @@
  *
  * Credentials (no plaintext secrets in source): prefers App Store Connect API key
  * (CI), then Apple ID + app-specific password, then the local keychain profile
- * (APPLE_KEYCHAIN_PROFILE, e.g. `natively-notary`). No-op if none are present.
+ * (APPLE_KEYCHAIN_PROFILE, e.g. `mococue-notary`). No-op if none are present.
  */
 
 const { execFileSync, execSync } = require('child_process');
@@ -61,14 +61,14 @@ const {
 // VOLNAME and productName must agree or the artifact set desyncs.
 const VOLNAME = require('./disguise-name.cjs').darwin;
 const { DMG_LAYOUT, DMG_BACKGROUND } = require('./lib/dmg-layout.cjs');
-const VOLICON = path.resolve(__dirname, '..', 'assets', 'natively.icns');
+const VOLICON = path.resolve(__dirname, '..', 'assets', 'mococue.icns');
 
 function sha512base64(file) {
   return crypto.createHash('sha512').update(fs.readFileSync(file)).digest('base64');
 }
 
 function resolveDeveloperIdIdentity() {
-  if (process.env.NATIVELY_SIGN_IDENTITY) return process.env.NATIVELY_SIGN_IDENTITY;
+  if (process.env.MOCOCUE_SIGN_IDENTITY) return process.env.MOCOCUE_SIGN_IDENTITY;
   if (process.env.CSC_NAME) return process.env.CSC_NAME;
   try {
     const out = execSync('security find-identity -v -p codesigning', { encoding: 'utf8' });
@@ -293,7 +293,7 @@ function verifyZipManifest(outDir) {
 
 /**
  * Where the DMG stage goes: the external build storage's tmp/ when it is set up
- * (a staged Natively.app is large), else os.tmpdir().
+ * (a staged MocoCue AI.app is large), else os.tmpdir().
  */
 function resolveStageTempBase() {
   const { resolveExternalBuildRoot } = require('./lib/external-build-storage.cjs');
@@ -315,7 +315,7 @@ function resolveStageTempBase() {
  * scripts/lib/dmg-layout.cjs, the same ones the background artwork was drawn to
  * (scripts/dmg-background/generate.mjs). The background is a 1x + 2x TIFF at the
  * window's point size, so Finder shows it at the right scale on any display.
- * NATIVELY_DMG_BACKGROUND=0 ships the plain white window instead.
+ * MOCOCUE_DMG_BACKGROUND=0 ships the plain white window instead.
  */
 function styledDmgArgs({
   appName,
@@ -340,7 +340,7 @@ function styledDmgArgs({
     '--hdiutil-quiet',
   ];
   if (exists(volicon)) args.push('--volicon', volicon);
-  if (env.NATIVELY_DMG_BACKGROUND !== '0') {
+  if (env.MOCOCUE_DMG_BACKGROUND !== '0') {
     if (exists(background)) args.push('--background', background);
     else console.warn(`[dmg] background ${background} is missing; the DMG window will be plain white.`);
   }
@@ -357,8 +357,8 @@ function styledDmgArgs({
  */
 function buildStyledDmg({ appPath, outDmg, identity }) {
   // Stage ONLY the .app in an isolated temp dir so create-dmg's window contains
-  // exactly [Natively.app, Applications-droplink] and nothing stray.
-  const stage = fs.mkdtempSync(path.join(resolveStageTempBase(), 'natively-dmg-'));
+  // exactly [MocoCue AI.app, Applications-droplink] and nothing stray.
+  const stage = fs.mkdtempSync(path.join(resolveStageTempBase(), 'mococue-dmg-'));
   const stagedApp = path.join(stage, path.basename(appPath));
   execFileSync('ditto', [appPath, stagedApp], { stdio: 'inherit' }); // ditto preserves signatures
 

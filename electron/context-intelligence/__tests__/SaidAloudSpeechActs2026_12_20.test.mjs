@@ -4,7 +4,7 @@
 // user's own lines was not sent, and the answer was built from the app's suggested line instead: "you ... then
 // restated 1,134 lari a month, with the yearly billing and the 24-month minimum term" (2 of 2 recordings). The user
 // had said "No, twenty seven lari a bus a month." and nothing more. More speech acts now count, only as a question
-// ("did / have / had I ..."). NATIVELY_SAID_ALOUD_SPEECH_ACTS=0 turns them off.
+// ("did / have / had I ..."). MOCOCUE_SAID_ALOUD_SPEECH_ACTS=0 turns them off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { asksOwnPastSpeech, saidAloudNote } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
-const off = (fn) => { process.env.NATIVELY_SAID_ALOUD_SPEECH_ACTS = '0'; try { return fn(); } finally { delete process.env.NATIVELY_SAID_ALOUD_SPEECH_ACTS; } };
+const off = (fn) => { process.env.MOCOCUE_SAID_ALOUD_SPEECH_ACTS = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_SAID_ALOUD_SPEECH_ACTS; } };
 
 const NEW = ['did i correct him when he said seventeen lari', 'did i correct that', 'have i corrected the price yet', 'did i set him straight on the deposit', 'did i push back on the discount', 'did i object when she changed the date',
   'did i deny it', 'did i admit we were late', 'have i apologised for the delay', 'did i apologize', 'did i thank her for the referral', 'did i introduce myself properly', 'did i decline the extra day', 'did i refuse the discount',

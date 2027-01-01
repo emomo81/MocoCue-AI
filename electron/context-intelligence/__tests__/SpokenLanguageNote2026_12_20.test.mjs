@@ -5,7 +5,7 @@
 // 0 of 18 with it; the level, and an offer to learn if the role needs it, stay.
 // Code checks what it can: the question asks how well the user speaks a named language, the record lists it at a
 // level (or lists languages and not this one), and nothing in the record or in the user's own words speaks of learning
-// it. NATIVELY_SPOKEN_LANGUAGE_NOTE=0 turns it off.
+// it. MOCOCUE_SPOKEN_LANGUAGE_NOTE=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ const composer = require(path.join(DIST, 'context-intelligence/generation/prompt
 const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 
-const off = (fn) => { process.env.NATIVELY_SPOKEN_LANGUAGE_NOTE = '0'; try { return fn(); } finally { delete process.env.NATIVELY_SPOKEN_LANGUAGE_NOTE; } };
+const off = (fn) => { process.env.MOCOCUE_SPOKEN_LANGUAGE_NOTE = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_SPOKEN_LANGUAGE_NOTE; } };
 // A made-up person and employer.
 const RESUME = '# Ama Owusu\n- 2022 to now: Senior Supply Planner, Asantewaa Cocoa Processing.\n- Systems: SAP ERP (MM and PP modules), Excel (advanced).\n- Languages: English (fluent), Twi (native), French (B1)';
 const POSTING = '# Supply Planning Lead, Brunnmatt Chocolatiers\n- German or French at B2 or above.';
@@ -82,7 +82,7 @@ describe('the line', () => {
     for (const modeId of ['general', 'sales', 'recruiting', 'team-meet', 'call-center', 'lecture', 'seminar', undefined]) assert.equal(note(Q_FRENCH, { modeId }), '', String(modeId));
     assert.equal(note(Q_FRENCH, { wholeRecord: false }), '');
     assert.equal(off(() => note(Q_FRENCH)), '');
-    assert.equal(note(Q_FRENCH, { env: { NATIVELY_SPOKEN_LANGUAGE_NOTE: '0' } }), '');
+    assert.equal(note(Q_FRENCH, { env: { MOCOCUE_SPOKEN_LANGUAGE_NOTE: '0' } }), '');
   });
 });
 

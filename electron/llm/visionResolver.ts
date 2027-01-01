@@ -7,7 +7,7 @@
 // question and cannot drift apart again — which is how the two Ollama lists,
 // and the registry's own copies of the 9Router and AgentRouter rules, came to be.
 //
-// Three answers, not two. `unknown` means nothing Natively knows says either
+// Three answers, not two. `unknown` means nothing MocoCue AI knows says either
 // way, which is not "no": treating it as "no" is how every new model family
 // came out text-only. Until the one-time image test lands (phase 3), each
 // CALLER decides what unknown means for it (readsImages' second argument), and
@@ -29,7 +29,7 @@ export interface VisionVerdict {
 
 export interface VisionQuery {
   provider: DirectAssistProvider;
-  /** As Natively stores it: routed for gateways (`agentrouter/gpt-6-astra`), the tag for Ollama. */
+  /** As MocoCue AI stores it: routed for gateways (`agentrouter/gpt-6-astra`), the tag for Ollama. */
   model: string;
 }
 
@@ -93,12 +93,12 @@ function failedTest(q: VisionQuery, facts: VisionFacts): boolean {
   return facts.testedVision?.(q.provider, q.model || '') === false;
 }
 
-/** What Natively itself can tell — the answer on Auto. */
+/** What MocoCue AI itself can tell — the answer on Auto. */
 export function resolveVisionAuto(q: VisionQuery, facts: VisionFacts = {}): VisionVerdict {
   const model = q.model || '';
   switch (q.provider) {
     // These adapters always carry the image to a model that reads it.
-    case 'natively':
+    case 'mococue':
     case 'codex-cli':
     case 'antigravity':
       return answer(true, 'route');
@@ -182,9 +182,9 @@ export function gatewaySeatReadsImages(provider: keyof typeof SEAT_ON_UNKNOWN, m
 
 /**
  * What Settings › AI Providers shows on a model's row (phase 4).
- *   setting   the user's own answer; `auto` leaves it to Natively.
+ *   setting   the user's own answer; `auto` leaves it to MocoCue AI.
  *   reads     the answer in force (the setting included), and where it came from.
- *   auto      what Natively itself can tell — shown beside the control, so the
+ *   auto      what MocoCue AI itself can tell — shown beside the control, so the
  *             user sees what "Auto" means before choosing it.
  */
 export interface VisionModelState {

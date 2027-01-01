@@ -35,8 +35,8 @@ const SPACE = 'stub:model:8';
 const vec = (lead) => { const v = new Float32Array(DIM).fill(0.05); v[0] = lead; return v; };
 
 function makeDb() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-folder-scope-'));
-    const db = new Database(path.join(dir, 'natively.db'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-folder-scope-'));
+    const db = new Database(path.join(dir, 'mococue.db'));
     db.exec(`
         CREATE TABLE meetings (id TEXT PRIMARY KEY, title TEXT, start_time INTEGER, duration_ms INTEGER, created_at TEXT,
             embedding_provider TEXT, embedding_dimensions INTEGER, embedding_space TEXT);
@@ -60,7 +60,7 @@ function makeDb() {
 test('chunks and summaries: only the folder\'s meetings when scoped, all of them otherwise', opts, async () => {
     const { db, dir } = makeDb();
     try {
-        const store = new VectorStore(db, path.join(dir, 'natively.db'), '');
+        const store = new VectorStore(db, path.join(dir, 'mococue.db'), '');
         const q = Array.from(vec(1.0));
         const all = await store.searchSimilar(q, { spaceKey: SPACE, limit: 8, minSimilarity: 0 });
         assert.deepEqual(all.map((c) => c.meetingId).sort(), ['A', 'B', 'C']);
@@ -81,7 +81,7 @@ test('chunks and summaries: only the folder\'s meetings when scoped, all of them
 test('retrieveGlobal passes the folder through: the context names only its meetings', opts, async () => {
     const { db, dir } = makeDb();
     try {
-        const store = new VectorStore(db, path.join(dir, 'natively.db'), '');
+        const store = new VectorStore(db, path.join(dir, 'mococue.db'), '');
         const pipeline = { getEmbeddingForQuery: async () => Array.from(vec(1.0)), getActiveSpaceKey: () => SPACE };
         const retriever = new RAGRetriever(store, pipeline);
         const scoped = await retriever.retrieveGlobal('what about pricing?', { meetingIds: ['C'] });

@@ -88,9 +88,9 @@ test('copy: a paused pack mode never sends a paying user to plans, and opens the
     assert.doesNotMatch(c.message, /plan|need Pro/i);
   }
   assert.equal(ai.tab, 'ai-providers');
-  assert.match(ai.message, /while the AI uses (?:MocoCue AI|Natively) API/);
+  assert.match(ai.message, /while the AI uses (?:MocoCue AI|MocoCue AI) API/);
   assert.equal(stt.tab, 'audio');
-  assert.match(stt.message, /while speech-to-text uses (?:MocoCue AI|Natively) API/);
+  assert.match(stt.message, /while speech-to-text uses (?:MocoCue AI|MocoCue AI) API/);
   assert.equal(both.tab, 'ai-providers');
   assert.match(both.message, /AI and speech-to-text both/);
 });
@@ -143,11 +143,11 @@ test('wiring: Pro back forgets it; the overlay closing it tells main; meeting st
   const main = read('electron/main.ts');
   assert.match(main, /if \(notice && isProOrTrialActive\(\)\) \{\n\s*clearProStandDownNotice\(sm\);[\s\S]{0,120}this\._broadcastToAllWindows\('pro:stand-down-notice', null\);\n\s*\} else if \(notice\) setTimeout\(\(\) => this\._broadcastToAllWindows\('pro:stand-down-notice', notice\), 1500\);/);
   // A licence that comes back takes the banner down in the overlay too.
-  assert.match(read('src/components/NativelyInterface.tsx'), /if \(isPremium\) \{ setPackEndedReason\(null\); setAutoAnswerAccessNotice\(false\); setProStandDown\(null\); \}/);
+  assert.match(read('src/components/MocoCueInterface.tsx'), /if \(isPremium\) \{ setPackEndedReason\(null\); setAutoAnswerAccessNotice\(false\); setProStandDown\(null\); \}/);
   const preload = read('electron/preload.ts');
   assert.match(preload, /ipcRenderer\.on\('pro:stand-down-notice', subscription\)/);
   assert.match(preload, /proStandDownNoticeSeen: \(\) => ipcRenderer\.invoke\('pro:stand-down-notice-seen'\)/);
-  const overlay = read('src/components/NativelyInterface.tsx');
+  const overlay = read('src/components/MocoCueInterface.tsx');
   assert.match(overlay, /onProStandDownNotice\?\.\(\(notice\) => setProStandDown\(notice\)\)/);
   assert.match(overlay, /'pro-stand-down': proStandDownBanner !== null,/);
   assert.match(overlay, /proStandDownNoticeSeen\?\.\(\)/);

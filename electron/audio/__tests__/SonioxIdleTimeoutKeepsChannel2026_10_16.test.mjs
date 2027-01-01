@@ -1,4 +1,4 @@
-// Live 2026-10-16 (user in France, natively_debug 15): the meeting started
+// Live 2026-10-16 (user in France, mococue_debug 15): the meeting started
 // before the call audio did. System audio produced 0 chunks, the only traffic
 // was a WebSocket ping (which Soniox does not count), and after ~20 s Soniox
 // sent `408 Request timeout` and closed CLEANLY (1000). The close handler read
@@ -23,7 +23,7 @@ const distRoot = path.resolve(__dirname, '../../../dist-electron/electron/audio'
 const origLoad = Module._load;
 Module._load = function patchedLoad(request) {
   if (request === 'electron') {
-    return { app: { getAppPath: () => '/tmp/fake-natively-app', isPackaged: false, isReady: () => false } };
+    return { app: { getAppPath: () => '/tmp/fake-mococue-app', isPackaged: false, isReady: () => false } };
   }
   return origLoad.apply(this, arguments);
 };

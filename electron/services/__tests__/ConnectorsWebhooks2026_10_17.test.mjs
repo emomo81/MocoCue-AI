@@ -6,7 +6,7 @@
 // under os.tmpdir(); no network, no waiting.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ const dist = (p) => require(path.join(REPO, 'dist-electron/electron/services/out
 const wh = dist('webhooks.js');
 const ipc = dist('connectorsDeliveryIpc.js');
 
-const HOOK = 'https://hooks.example.com/natively';
+const HOOK = 'https://hooks.example.com/mococue';
 const ZAP = 'https://hooks.zapier.com/hooks/catch/123/abc/';
 
 // A safeStorage stand-in that really scrambles, so "the URL is not in the file" means something.
@@ -33,7 +33,7 @@ const safeStorage = {
     decryptString: (b) => Buffer.from(b.toString('utf8').split('').reverse().join(''), 'base64').toString('utf8'),
 };
 
-const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'natively-webhooks-'));
+const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-webhooks-'));
 
 const DOC = {
     meetingId: 'm1',
@@ -409,7 +409,7 @@ test('without OS encryption a webhook is kept for this session, and the user is 
     const { hooks } = make({ dir, safeStorage: noKeyring });
     const r = hooks.create(baseInput());
     assert.equal(r.ok, true);
-    assert.match(r.message, /kept until (?:MocoCue AI|Natively) quits/);
+    assert.match(r.message, /kept until (?:MocoCue AI|MocoCue AI) quits/);
     assert.equal(hooks.list().length, 1);
     assert.equal(fs.existsSync(path.join(dir, wh.WEBHOOKS_FILE)), false, 'nothing written in plain text');
 });

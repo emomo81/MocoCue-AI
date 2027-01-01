@@ -39,11 +39,11 @@ time a question touches it. Until a file's re-index finishes, that file is searc
 
 | Variable | Effect |
 |---|---|
-| `NATIVELY_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE=0` | Query rewrite off everywhere |
-| `NATIVELY_RETRIEVAL_QUERY_REWRITE_SCOPE=all` | Query rewrite also for users WITH hosted embeddings (default: local/lexical users only) |
-| `NATIVELY_RETRIEVAL_ANCHOR_BOOST=0` | Anchor boost off (mode path and profile path) |
-| `NATIVELY_RERANK_FUSION=off` | No rank fusion for the built-in reranker |
-| `NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=0` | Bundled embedder's vectors used even during a meeting |
+| `MOCOCUE_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE=0` | Query rewrite off everywhere |
+| `MOCOCUE_RETRIEVAL_QUERY_REWRITE_SCOPE=all` | Query rewrite also for users WITH hosted embeddings (default: local/lexical users only) |
+| `MOCOCUE_RETRIEVAL_ANCHOR_BOOST=0` | Anchor boost off (mode path and profile path) |
+| `MOCOCUE_RERANK_FUSION=off` | No rank fusion for the built-in reranker |
+| `MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=0` | Bundled embedder's vectors used even during a meeting |
 
 ## 5. Known gaps (measured, not fixed)
 

@@ -7,7 +7,7 @@
 // the others have. Same shape as src/i18n.directAssist.ts.
 //
 // {minutes} is filled AFTER translation, so the number sits where the language
-// puts it. "Natively" is never translated.
+// puts it. "MocoCue AI" is never translated.
 //
 // The rows must match the strings those two components pass to t() exactly:
 // src/lib/__tests__/trialNoticeI18n2026_10_09.test.mjs fails on a missing row,

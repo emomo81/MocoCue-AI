@@ -4,7 +4,7 @@
  * caret; the result replaces the line only when it is clearly the same note,
  * shorter, and introduces no new facts (checked here, not trusted).
  *
- * Natively's own wording. The model is the user's configured one, through the
+ * MocoCue AI's own wording. The model is the user's configured one, through the
  * same call meeting extraction uses (generateMeetingSummary with a short
  * timeout), so a local model works too. Pure apart from the injected call.
  */

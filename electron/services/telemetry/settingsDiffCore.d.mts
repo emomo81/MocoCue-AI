@@ -4,7 +4,7 @@ export type SettingChangedBy = 'user' | 'app';
 export const SETTINGS: readonly SettingName[];
 export const SETTING_VALUES: readonly string[];
 
-export function aiRoute(model: unknown, about?: { local?: boolean }): 'natively' | 'own' | 'local' | 'none';
+export function aiRoute(model: unknown, about?: { local?: boolean }): 'mococue' | 'own' | 'local' | 'none';
 export function modeValue(mode: unknown): string;
 export function settingChange(
   setting: string,

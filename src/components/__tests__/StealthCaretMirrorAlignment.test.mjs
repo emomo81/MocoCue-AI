@@ -1,4 +1,4 @@
-// Guards the stealth-typing caret mirror (NativelyInterface.tsx + index.css).
+// Guards the stealth-typing caret mirror (MocoCueInterface.tsx + index.css).
 //
 // While the stealth hook is engaged (every click on Windows) the chat input is
 // read-only and never DOM-focused, so the caret is drawn by `.nat-caret-mirror`,
@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const CSS = strip(readFileSync(join(here, '../../index.css'), 'utf8'));
-const TSX = readFileSync(join(here, '../NativelyInterface.tsx'), 'utf8');
+const TSX = readFileSync(join(here, '../MocoCueInterface.tsx'), 'utf8');
 
 describe('stealth caret mirror', () => {
     test('mirror rule does not override its own font size with a font shorthand', () => {

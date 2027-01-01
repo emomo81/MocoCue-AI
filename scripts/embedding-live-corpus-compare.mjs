@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // scripts/embedding-live-corpus-compare.mjs
 //
-// R&D ONLY. Compare embedding models INSIDE A REAL NATIVELY SESSION on a corpus
+// R&D ONLY. Compare embedding models INSIDE A REAL MOCOCUE SESSION on a corpus
 // big enough to tell them apart.
 //
 // The per-model live check (embedding-live-session.mjs) proves each model works
@@ -34,26 +34,26 @@ import { fileURLToPath } from 'url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CORPUS = path.join(REPO, 'embedding-benchmark', 'corpus');
-const CACHE = path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const CACHE = path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 const MODEL = process.env.LIVE_MODEL || 'e5-base';
 const PORT = Number(process.env.CDP_PORT || 9801);
 const QUERY_LIMIT = Number(process.env.QUERY_LIMIT || 0);   // 0 = all 503
-const USERDATA = path.join(os.tmpdir(), `natively-live-corpus-${MODEL}-${Date.now()}`);
+const USERDATA = path.join(os.tmpdir(), `mococue-live-corpus-${MODEL}-${Date.now()}`);
 
 // How each model is launched. `e5-base` is the SHIPPED configuration: no
 // experiment variable, bundled model resolved from resources/models exactly as
 // a real install resolves it.
 const MODELS = {
-  'minilm':      { env: { NATIVELY_EMBEDDING_EXPERIMENT: 'minilm-baseline', NATIVELY_LOCAL_MODELS_PATH: path.join(CACHE, 'minilm-baseline') }, expectLoad: 'Xenova/all-MiniLM-L6-v2' },
+  'minilm':      { env: { MOCOCUE_EMBEDDING_EXPERIMENT: 'minilm-baseline', MOCOCUE_LOCAL_MODELS_PATH: path.join(CACHE, 'minilm-baseline') }, expectLoad: 'Xenova/all-MiniLM-L6-v2' },
   // The SHIPPED configuration: no experiment variable, bundled model resolved
   // from resources/models exactly as a real install resolves it. Since
   // 2026-09-22 that is multilingual-e5-small.
   'default':     { env: {}, expectLoad: 'Xenova/multilingual-e5-small' },
   // multilingual-e5-base was the shipped default when results/live-corpus/e5-base.json
   // was recorded; it is now reached through the experiment registry instead.
-  'e5-base':     { env: { NATIVELY_EMBEDDING_EXPERIMENT: 'multilingual-e5-base', NATIVELY_LOCAL_MODELS_PATH: path.join(CACHE, 'multilingual-e5-base') }, expectLoad: 'Xenova/multilingual-e5-base' },
-  'e5-small-v2': { env: { NATIVELY_EMBEDDING_EXPERIMENT: 'e5-small-v2', NATIVELY_LOCAL_MODELS_PATH: path.join(CACHE, 'e5-small-v2') }, expectLoad: 'Xenova/e5-small-v2' },
-  'multilingual-e5-small': { env: { NATIVELY_EMBEDDING_EXPERIMENT: 'multilingual-e5-small', NATIVELY_LOCAL_MODELS_PATH: path.join(CACHE, 'multilingual-e5-small') }, expectLoad: 'Xenova/multilingual-e5-small' },
+  'e5-base':     { env: { MOCOCUE_EMBEDDING_EXPERIMENT: 'multilingual-e5-base', MOCOCUE_LOCAL_MODELS_PATH: path.join(CACHE, 'multilingual-e5-base') }, expectLoad: 'Xenova/multilingual-e5-base' },
+  'e5-small-v2': { env: { MOCOCUE_EMBEDDING_EXPERIMENT: 'e5-small-v2', MOCOCUE_LOCAL_MODELS_PATH: path.join(CACHE, 'e5-small-v2') }, expectLoad: 'Xenova/e5-small-v2' },
+  'multilingual-e5-small': { env: { MOCOCUE_EMBEDDING_EXPERIMENT: 'multilingual-e5-small', MOCOCUE_LOCAL_MODELS_PATH: path.join(CACHE, 'multilingual-e5-small') }, expectLoad: 'Xenova/multilingual-e5-small' },
   // HOSTED. Pinned manually, so the resolver's candidate list is Gemini alone
   // and no boot-time auto resolve can substitute anything (§9d). Needs the key
   // from the repo .env, so this model launches from the repo CWD. The failure
@@ -105,7 +105,7 @@ function parseSnippets(block) {
 }
 
 // ── debug log: back up and restore (a launch truncates it) ──────────────────
-const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'natively_debug.log');
+const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'mococue_debug.log');
 const DEBUG_BAK = `${DEBUG_LOG}.livecorpus-${process.pid}.bak`;
 const hadLog = fs.existsSync(DEBUG_LOG);
 if (hadLog) fs.copyFileSync(DEBUG_LOG, DEBUG_BAK);
@@ -115,22 +115,22 @@ const restoreLog = () => { try { if (hadLog) { fs.copyFileSync(DEBUG_BAK, DEBUG_
 const env = {
   ...process.env,
   NODE_ENV: 'production',
-  NATIVELY_E2E: '1',
-  NATIVELY_E2E_REFERENCE_ROOT: CORPUS,
-  NATIVELY_TEST_USERDATA: USERDATA,
+  MOCOCUE_E2E: '1',
+  MOCOCUE_E2E_REFERENCE_ROOT: CORPUS,
+  MOCOCUE_TEST_USERDATA: USERDATA,
   // Exercise the dense path a real no-meeting turn takes (the e2e channel
   // cannot pass meetingActive=false; see embedding-live-session.mjs).
-  NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0',
+  MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0',
   ...cfg.env,
 };
 delete env.ELECTRON_RUN_AS_NODE;
-if (MODEL === 'default') { delete env.NATIVELY_EMBEDDING_EXPERIMENT; delete env.NATIVELY_LOCAL_MODELS_PATH; }
+if (MODEL === 'default') { delete env.MOCOCUE_EMBEDDING_EXPERIMENT; delete env.MOCOCUE_LOCAL_MODELS_PATH; }
 // Strip cloud credentials. The first e5-base run skipped the manual/local
 // selection to "mimic a default install", and with keys in the shell env the
 // resolver — correctly — chose Gemini (3072d) and never loaded the local model.
 // This is a local-vs-local comparison, so no cloud provider may be reachable.
 for (const k of (cfg.hosted ? [] : Object.keys(env))) {
-  if (/(_API_KEY|_API_TOKEN|_AUTH_TOKEN|_SECRET)$/i.test(k) || /^(OPENAI|GEMINI|GOOGLE|VOYAGE|OPENROUTER|ANTHROPIC|GROQ|DEEPSEEK|NVIDIA|NATIVELY_API)/i.test(k)) delete env[k];
+  if (/(_API_KEY|_API_TOKEN|_AUTH_TOKEN|_SECRET)$/i.test(k) || /^(OPENAI|GEMINI|GOOGLE|VOYAGE|OPENROUTER|ANTHROPIC|GROQ|DEEPSEEK|NVIDIA|MOCOCUE_API)/i.test(k)) delete env[k];
 }
 
 // Launch from a CLEAN working directory, passing the app path explicitly.
@@ -139,7 +139,7 @@ for (const k of (cfg.hosted ? [] : Object.keys(env))) {
 // them from `env` above changed nothing. With no cloud key reachable, neither
 // the boot resolve nor any later one can select a cloud provider, which is what
 // a local-vs-local comparison requires (see the init race in the report, §9d).
-const CLEAN_CWD = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-clean-cwd-'));
+const CLEAN_CWD = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-clean-cwd-'));
 // Pre-seed the profile with the SAVED selection a real user would have:
 // embedding = manual / local. The BOOT init then resolves manual-local itself
 // and filters every other provider out. Selecting it only at runtime left a
@@ -147,7 +147,7 @@ const CLEAN_CWD = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-clean-cwd-'));
 // keys on the first attempt) finished last and overwrote it — see §9d.
 fs.mkdirSync(USERDATA, { recursive: true });
 fs.writeFileSync(path.join(USERDATA, 'settings.json'), JSON.stringify({ embedding: cfg.settings || { mode: 'manual', provider: 'local' } }));
-// APP_BINARY runs a PACKAGED build (…/Natively.app/Contents/MacOS/Natively)
+// APP_BINARY runs a PACKAGED build (…/MocoCue AI.app/Contents/MacOS/MocoCue AI)
 // instead of the dev tree: the model then resolves from Contents/Resources,
 // the workers from app.asar.unpacked, exactly as an installed app does.
 const APP_BINARY = process.env.APP_BINARY || null;

@@ -8,7 +8,7 @@ import '../ui/OverlayBanner.css';
  * The meeting's automatic stop, as the overlay sees it (main:
  * services/meeting/MeetingEndDetector.ts).
  *
- *  - When nothing has been said for a while, main asks for the notice: Natively
+ *  - When nothing has been said for a while, main asks for the notice: MocoCue AI
  *    stops in a minute unless something is said or the user picks Keep going.
  *    Main clears it as soon as anyone speaks, and when the meeting ends.
  *  - Typing anywhere in the overlay tells main, at most every 5 s, so a stop

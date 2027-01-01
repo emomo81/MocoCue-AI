@@ -115,8 +115,8 @@ const PARSE_TIMEOUT_MS_PER_MB = 2_000;
 // deterministically (a real parse finishing in ms, not 30s+) instead of
 // requiring an artificially slow/poison fixture. When set, this literal
 // value wins regardless of file size.
-const PARSE_TIMEOUT_MS_OVERRIDE = process.env.NATIVELY_PARSE_TIMEOUT_MS
-  ? Number(process.env.NATIVELY_PARSE_TIMEOUT_MS)
+const PARSE_TIMEOUT_MS_OVERRIDE = process.env.MOCOCUE_PARSE_TIMEOUT_MS
+  ? Number(process.env.MOCOCUE_PARSE_TIMEOUT_MS)
   : undefined;
 
 export const computeParseTimeoutMs = (fileSizeBytes: number): number => {

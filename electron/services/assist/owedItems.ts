@@ -27,7 +27,7 @@ export interface OwedItem {
   text: string;
   owner?: string;
   deadline?: string;
-  /** End of the deadline's day, or null when the deadline is not a date Natively can read. */
+  /** End of the deadline's day, or null when the deadline is not a date MocoCue AI can read. */
   dueMs: number | null;
   overdue: boolean;
   /** The newest meeting that mentions it (where it is opened from). */

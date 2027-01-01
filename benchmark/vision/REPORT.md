@@ -113,7 +113,7 @@ Two conclusions:
 - 490 checks per model over two days. Twenty-three DeepSeek failures is a small sample, but the two big ones repeat 4-of-5, which is a pattern rather than noise. Gemini's 100% means "did not miss on this set", not "cannot miss".
 - The main comparison runs DeepSeek with thinking **disabled**, MocoCue AI's production setting; the thinking-on arm above is a probe on one run (36 calls), not a shipped configuration.
 - TTFT was measured separately (18 streamed calls per provider) and on a different sample of screenshots than the ladder.
-- Gemini was billed to the repo-root key; `natively-api`'s own Gemini key is out of prepaid credits. Same model, same request shape.
+- Gemini was billed to the repo-root key; `mococue-api`'s own Gemini key is out of prepaid credits. Same model, same request shape.
 - Five of twelve screenshots are rendered rather than photographed, used where exact ground truth was required. The seven real ones carry the tasks closest to real usage.
 - **Three scoring bugs were found and fixed**, all of which had inflated DeepSeek:
   1. a stale Hacker News score (the page changed between captures);

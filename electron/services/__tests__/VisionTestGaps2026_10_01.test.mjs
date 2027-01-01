@@ -44,7 +44,7 @@ const see = (imagePath) => {
   for (const n of [SHOWN, SHOWN_SECOND]) if (Buffer.compare(bytes, renderDigitsPng(n)) === 0) return n;
   return 'a screenshot of an editor';
 };
-const isTestImage = (p) => path.basename(p).startsWith('natively-vision-test-');
+const isTestImage = (p) => path.basename(p).startsWith('mococue-vision-test-');
 const settle = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 
 const TIERS = [
@@ -64,7 +64,7 @@ function helper(state) {
     litellmBaseURL: 'http://localhost:4000/v1', ninerouterBaseURL: 'http://localhost:20128/v1',
     visionHealth: new Map(), modelVersionManager: { getAllVisionTiers: () => TIERS, onModelError: async () => {} },
     codexCliConfig: { enabled: false, model: 'gpt-5.5' }, isCodexAvailable: () => false, antigravityFallbackModel: () => null,
-    hasNatively: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
+    hasMocoCue: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
     refreshOpenRouterVisionData: async () => {},
     assertOutboundImagesAllowed: () => {}, getDeniedOutboundScopes: () => [], directProviderHasCredential: () => true,
     ...state,
@@ -89,7 +89,7 @@ describe('the on-the-spot test, through the real probe and the real Direct Assis
     assert.deepEqual(calls.map((c) => c.test), [true, false], 'one test image, then the screenshot');
     assert.equal(calls[0].model, 'agentrouter/brand-new');
     assert.equal(store.tested('agentrouter', '', 'brand-new')?.reads, true, 'saved under the WIRE id, where the resolver looks');
-    assert.equal(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith('natively-vision-test-')).length, 0, 'no test image left behind');
+    assert.equal(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith('mococue-vision-test-')).length, 0, 'no test image left behind');
   });
   test('one that cannot: two test images, saved as "no", the screenshot is never sent', async () => {
     const calls = [];
@@ -179,7 +179,7 @@ describe('the pre-pass gateway seats obey saved answers (run, not grepped)', () 
   const credentials = (keys) => {
     const has = (k) => keys.includes(k) ? `key-${k}` : undefined;
     return {
-      getNativelyApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => undefined, getClaudeApiKey: () => undefined,
+      getMocoCueApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => undefined, getClaudeApiKey: () => undefined,
       getGroqApiKey: () => undefined, getDeepseekApiKey: () => has('deepseek'), getOpenrouterApiKey: () => has('openrouter'),
       getNvidiaNimApiKey: () => has('nvidia_nim'), getFluxionApiKey: () => has('fluxion'), getAgentRouterApiKey: () => has('agentrouter'),
       getLitellmBaseURL: () => keys.includes('litellm') ? 'http://localhost:4000/v1' : undefined,
@@ -188,14 +188,14 @@ describe('the pre-pass gateway seats obey saved answers (run, not grepped)', () 
     };
   };
   const seated = (model, provider, key) => {
-    globalThis.__nativelyGetLLMHelper = () => ({
+    globalThis.__mocoCueGetLLMHelper = () => ({
       getCurrentModelId: () => model, getActiveCustomProvider: () => null, getActiveCurlProvider: () => null,
       getDirectAssistSelection: () => ({ provider, model }), getFixedVisionModels: () => ({}), getOllamaRecordTarget: () => null,
     });
     return buildVisionProviders({ mode: 'vision_first', localOnly: false, scopeAllowsScreenshots: true }, credentials([key]))
       .some((p) => p.id === provider && p.isConfigured && p.supportsVision);
   };
-  afterEach(() => { delete globalThis.__nativelyGetLLMHelper; credentials.ninerouterCatalogue = undefined; });
+  afterEach(() => { delete globalThis.__mocoCueGetLLMHelper; credentials.ninerouterCatalogue = undefined; });
 
   for (const [provider, model, wire] of [
     ['fluxion', 'fluxion/glm-5.3', 'glm-5.3'], ['nvidia_nim', 'nvidia_nim/meta/some-model', 'meta/some-model'], ['openrouter', 'openrouter/x-ai/grok-4.7', 'x-ai/grok-4.7'],

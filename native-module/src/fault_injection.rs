@@ -1,17 +1,17 @@
 //! Dev-only faults for running the system-audio failure paths in the real app.
 //!
 //! Compiled in only with `--features fault-injection`
-//! (`NATIVELY_NATIVE_FEATURES=fault-injection npm run build:native`). Shipped
+//! (`MOCOCUE_NATIVE_FEATURES=fault-injection npm run build:native`). Shipped
 //! builds never enable the feature, so there the functions below are constant
 //! no-ops and no environment variable is read.
 //!
-//!   NATIVELY_FAULT_SYSTEM_AUDIO_INIT_FAILS=N
+//!   MOCOCUE_FAULT_SYSTEM_AUDIO_INIT_FAILS=N
 //!       The first N system-audio starts fail device init, both the requested
 //!       device and the default fallback, as a busy or missing output would.
-//!   NATIVELY_FAULT_SYSTEM_AUDIO_STOP_AFTER_MS=T
+//!   MOCOCUE_FAULT_SYSTEM_AUDIO_STOP_AFTER_MS=T
 //!       A capture that initialised is stopped "by the system" T ms later, as
 //!       SCK / WASAPI do on sleep or a device reset.
-//!   NATIVELY_FAULT_SYSTEM_AUDIO_STOPS=N
+//!   MOCOCUE_FAULT_SYSTEM_AUDIO_STOPS=N
 //!       How many stops fire (default 1). A run that ends before T ms (the
 //!       app's own quick restarts at meeting start) does not use one up.
 
@@ -33,13 +33,13 @@ mod imp {
     }
 
     static FAULTS: Lazy<Faults> = Lazy::new(|| {
-        let stop_after = env_u32("NATIVELY_FAULT_SYSTEM_AUDIO_STOP_AFTER_MS")
+        let stop_after = env_u32("MOCOCUE_FAULT_SYSTEM_AUDIO_STOP_AFTER_MS")
             .map(|ms| Duration::from_millis(ms as u64));
         Faults {
-            init_fails: AtomicU32::new(env_u32("NATIVELY_FAULT_SYSTEM_AUDIO_INIT_FAILS").unwrap_or(0)),
+            init_fails: AtomicU32::new(env_u32("MOCOCUE_FAULT_SYSTEM_AUDIO_INIT_FAILS").unwrap_or(0)),
             stop_after,
             stops: AtomicU32::new(if stop_after.is_some() {
-                env_u32("NATIVELY_FAULT_SYSTEM_AUDIO_STOPS").unwrap_or(1)
+                env_u32("MOCOCUE_FAULT_SYSTEM_AUDIO_STOPS").unwrap_or(1)
             } else {
                 0
             }),

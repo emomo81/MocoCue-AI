@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = (p) => pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/', p)).href;

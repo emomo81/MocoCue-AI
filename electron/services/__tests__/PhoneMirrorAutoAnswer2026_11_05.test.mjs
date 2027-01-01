@@ -38,7 +38,7 @@ const http = require('node:http');
 
 const dist = (f) => path.resolve(repoRoot, 'dist-electron/electron/services', f);
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-auto-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-auto-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {

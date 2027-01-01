@@ -113,26 +113,26 @@ describe('TurnPlanner matrix: question_kind × availability × profile', () => {
 
 describe('TurnPlanner matrix: SEMINAR profile', () => {
     // Force seminar by writing the env flag before any planTurn call in this
-    // suite. (TurnPlanner reads process.env.NATIVELY_SEMINAR_MODE === '1'.)
+    // suite. (TurnPlanner reads process.env.MOCOCUE_SEMINAR_MODE === '1'.)
     // Set/unset inside each test (node test runner doesn't guarantee setup
     // ordering across describe blocks).
     test('seminar profile = required / say_not_found_then_answer_general (strict)', () => {
-        const prev = process.env.NATIVELY_SEMINAR_MODE;
-        process.env.NATIVELY_SEMINAR_MODE = '1';
+        const prev = process.env.MOCOCUE_SEMINAR_MODE;
+        process.env.MOCOCUE_SEMINAR_MODE = '1';
         try {
             const p = tp('what does the paper say about X?');
             assert.equal(p.groundingProfile.evidencePreference, 'required');
             assert.equal(p.groundingProfile.onNoEvidence, 'say_not_found_then_answer_general');
             assert.equal(p.groundingProfile.labelStyle, 'badge');
         } finally {
-            if (prev === undefined) delete process.env.NATIVELY_SEMINAR_MODE;
-            else process.env.NATIVELY_SEMINAR_MODE = prev;
+            if (prev === undefined) delete process.env.MOCOCUE_SEMINAR_MODE;
+            else process.env.MOCOCUE_SEMINAR_MODE = prev;
         }
     });
 
     test('seminar off-file question: seedBG respects kind; profile = strict; (no answerless invariant)', () => {
-        const prev = process.env.NATIVELY_SEMINAR_MODE;
-        process.env.NATIVELY_SEMINAR_MODE = '1';
+        const prev = process.env.MOCOCUE_SEMINAR_MODE;
+        process.env.MOCOCUE_SEMINAR_MODE = '1';
         try {
             const p = tp('who is the CEO?', {
                 answerType: 'general_meeting_answer',
@@ -144,8 +144,8 @@ describe('TurnPlanner matrix: SEMINAR profile', () => {
             assert.equal(p.answerDirectives.seminarNotFoundPreamble, true,
                 'seminar profile must flag the not-in-files preamble');
         } finally {
-            if (prev === undefined) delete process.env.NATIVELY_SEMINAR_MODE;
-            else process.env.NATIVELY_SEMINAR_MODE = prev;
+            if (prev === undefined) delete process.env.MOCOCUE_SEMINAR_MODE;
+            else process.env.MOCOCUE_SEMINAR_MODE = prev;
         }
     });
 });
@@ -183,15 +183,15 @@ describe('TurnPlanner matrix: source badge strings (founder §2.6)', () => {
     });
 
     test('seminar + off-file → seminarNotFoundPreamble=true (the §2.6 "Not in your reference files" badge)', () => {
-        const prev = process.env.NATIVELY_SEMINAR_MODE;
-        process.env.NATIVELY_SEMINAR_MODE = '1';
+        const prev = process.env.MOCOCUE_SEMINAR_MODE;
+        process.env.MOCOCUE_SEMINAR_MODE = '1';
         try {
             const p = tp('what is the square root of pi?', { answerType: 'general' });
             assert.equal(p.groundingProfile.onNoEvidence, 'say_not_found_then_answer_general');
             assert.equal(p.answerDirectives.seminarNotFoundPreamble, true);
         } finally {
-            if (prev === undefined) delete process.env.NATIVELY_SEMINAR_MODE;
-            else process.env.NATIVELY_SEMINAR_MODE = prev;
+            if (prev === undefined) delete process.env.MOCOCUE_SEMINAR_MODE;
+            else process.env.MOCOCUE_SEMINAR_MODE = prev;
         }
     });
 });

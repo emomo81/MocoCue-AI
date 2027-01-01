@@ -30,7 +30,7 @@ let userData;
 let dbMgr;
 
 function open() {
-  process.env.NATIVELY_TEST_USERDATA = userData;
+  process.env.MOCOCUE_TEST_USERDATA = userData;
   try { delete require.cache[DB_PATH]; } catch {}
   dbMgr = require(DB_PATH).DatabaseManager.getInstance();
   return dbMgr.getDb();
@@ -66,7 +66,7 @@ describe('organise tables', () => {
   beforeEach(() => { userData = fs.mkdtempSync(path.join(os.tmpdir(), 'organise-schema-')); });
   afterEach(() => {
     close();
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(userData, { recursive: true, force: true }); } catch {}
   });
 

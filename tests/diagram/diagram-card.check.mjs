@@ -65,7 +65,7 @@ function check(name, condition, detail = '') {
 app.disableHardwareAcceleration();
 
 app.whenReady().then(async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'natively-diagram-card-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mococue-diagram-card-'));
   let win;
   try {
     const entry = join(dir, 'entry.tsx');
@@ -192,7 +192,7 @@ window.__card = {
               viewportWidth: viewport ? viewport.clientWidth : 0,
               viewportHeight: viewport ? viewport.clientHeight : 0,
               previous: Boolean(viewport && viewport.classList.contains('is-previous')),
-              spinner: fig ? fig.querySelectorAll('.natively-thinking-label').length : 0,
+              spinner: fig ? fig.querySelectorAll('.mococue-thinking-label').length : 0,
               svgInDom: fig ? fig.querySelectorAll('svg svg, foreignObject, script').length : 0,
               inlineDiagramSvg: fig ? [...fig.querySelectorAll('svg')].filter((n) => n.querySelector('g.node, .actor, .statediagram')).length : 0,
               source: fig && fig.querySelector('.diagram-card__source') ? fig.querySelector('.diagram-card__source').textContent : null,
@@ -478,7 +478,7 @@ window.__card = {
     const d2 = await settle('d2', 'img');
     check('the same source in two answers is two independent cards', d1.imgLoaded && d2.imgLoaded && d1.artifactId === 'ma:d0' && d2.artifactId === 'mb:d0');
     const ids = await run(() => {
-      const all = [...document.querySelectorAll('[id]')].map((n) => n.id).filter((id) => /mermaid|natively-diagram/i.test(id));
+      const all = [...document.querySelectorAll('[id]')].map((n) => n.id).filter((id) => /mermaid|mococue-diagram/i.test(id));
       return { all, duplicates: all.length - new Set(all).size };
     });
     check('no Mermaid ids are left in the document to collide', ids.all.length === 0 && ids.duplicates === 0, JSON.stringify(ids));
@@ -636,12 +636,12 @@ window.__card = {
     check('a solid line on a child with its own key is pointed out under the drawing', x.notes.length === 1 && /non-identifying: a dashed line/.test(x.notes[0]), JSON.stringify(x.notes));
 
     // Saved answers: the wrapper hands each block to the card with its kind.
-    await run((answer) => window.__card.renderMarkdown('md-chart', { text: answer }), `Scenario.\n\n\`\`\`natively-chart\n${FORECAST}\n\`\`\`\n\nRests on one assumption.`);
+    await run((answer) => window.__card.renderMarkdown('md-chart', { text: answer }), `Scenario.\n\n\`\`\`mococue-chart\n${FORECAST}\n\`\`\`\n\nRests on one assumption.`);
     await new Promise((r) => setTimeout(r, 400));
     const md = await run(() => {
       const host = document.getElementById('md-chart');
       const fig = host.querySelector('figure.diagram-card');
-      return { kind: fig?.getAttribute('data-diagram-kind'), chunks: [...host.querySelectorAll('.md-chunk')].map((n) => n.textContent.trim()), label: fig?.querySelector('[role="tab"]')?.textContent, raw: /natively-chart/.test(host.innerText) };
+      return { kind: fig?.getAttribute('data-diagram-kind'), chunks: [...host.querySelectorAll('.md-chunk')].map((n) => n.textContent.trim()), label: fig?.querySelector('[role="tab"]')?.textContent, raw: /mococue-chart/.test(host.innerText) };
     });
     check('a saved answer shows its chart as a card, between its own prose, with no raw payload', md.kind === 'chart' && md.label === 'Forecast' && md.chunks.length === 2 && md.chunks[0] === 'Scenario.' && !md.raw, JSON.stringify(md));
     // A diagram made only of placeholders is not drawn at all.

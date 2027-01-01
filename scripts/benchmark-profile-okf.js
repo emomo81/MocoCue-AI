@@ -35,15 +35,15 @@ const outDir = path.join(repoRoot, 'debug-artifacts', 'okf-profile-benchmark');
 const MODE_OFF = process.argv.includes('--off');
 
 // ── flag env (set BEFORE loading any dist module that reads flags) ──
-if (!process.env.NATIVELY_TEST_USERDATA) {
-  process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'okf-profile-bench-'));
+if (!process.env.MOCOCUE_TEST_USERDATA) {
+  process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'okf-profile-bench-'));
 }
 if (MODE_OFF) {
-  process.env.NATIVELY_OKF_PROFILE_PACKS = '0';
-  process.env.NATIVELY_OKF_PROFILE_HYBRID_RETRIEVAL = '0';
+  process.env.MOCOCUE_OKF_PROFILE_PACKS = '0';
+  process.env.MOCOCUE_OKF_PROFILE_HYBRID_RETRIEVAL = '0';
 } else {
-  process.env.NATIVELY_OKF_PROFILE_PACKS = '1';
-  process.env.NATIVELY_OKF_PROFILE_HYBRID_RETRIEVAL = '1';
+  process.env.MOCOCUE_OKF_PROFILE_PACKS = '1';
+  process.env.MOCOCUE_OKF_PROFILE_HYBRID_RETRIEVAL = '1';
 }
 
 function req(rel) {

@@ -2,7 +2,7 @@
 // A 7,157-token meeting cost five calls. Measured on the 2026-09 benchmark
 // corpus, the extraction reply was the bulk of the cost and time, a third of it
 // JSON the app could derive or never read; the overview and the Summary were two
-// calls that each sent the notes; and a chunk was sized for the Natively API's
+// calls that each sent the notes; and a chunk was sized for the MocoCue API's
 // router whichever model wrote the notes. This file pins:
 //   - the lean extraction reply (same findings; speaker, time, quote and confidence all kept),
 //   - one finishing call for overview + Summary + title, each part checked as before,
@@ -415,7 +415,7 @@ describe('which model gets a larger chunk (LLMHelper.notesChunkTargetTokens)', (
     const h = Object.create(LLMHelper.prototype);
     const fields = {
       _client: null, _groqClient: null, _openaiClient: null, _claudeClient: null, _deepseekClient: null,
-      isLocalOnlyMode: false, nativelyKey: null, currentModelId: 'natively',
+      isLocalOnlyMode: false, mocoCueKey: null, currentModelId: 'mococue',
       customProvider: null, activeCurlProvider: null, useOllama: false,
       isProviderDisabled: () => false,
       antigravityFallbackModel: () => null,
@@ -427,14 +427,14 @@ describe('which model gets a larger chunk (LLMHelper.notesChunkTargetTokens)', (
   }
 
   test('MocoCue AI writes the notes: the standard chunk', () => {
-    assert.equal(helper({ nativelyKey: 'natively_sk_test' }).notesChunkTargetTokens(), undefined);
-    assert.equal(helper({ nativelyKey: 'natively_sk_test', antigravityFallbackModel: () => 'gemini-3-flash' }).notesChunkTargetTokens(), undefined,
+    assert.equal(helper({ mocoCueKey: 'mococue_sk_test' }).notesChunkTargetTokens(), undefined);
+    assert.equal(helper({ mocoCueKey: 'mococue_sk_test', antigravityFallbackModel: () => 'gemini-3-flash' }).notesChunkTargetTokens(), undefined,
       'MocoCue AI is the Active Model, so it runs first even with a capable own model signed in');
   });
 
   test('the user\'s own capable model writes the notes: the larger chunk', () => {
     assert.equal(helper({ currentModelId: 'gpt-5.4', _openaiClient: {} }).notesChunkTargetTokens(), NOTES_OWN_MODEL_CHUNK_TOKENS);
-    assert.equal(helper({ currentModelId: 'gpt-5.4', _openaiClient: {}, nativelyKey: 'natively_sk_test' }).notesChunkTargetTokens(), NOTES_OWN_MODEL_CHUNK_TOKENS,
+    assert.equal(helper({ currentModelId: 'gpt-5.4', _openaiClient: {}, mocoCueKey: 'mococue_sk_test' }).notesChunkTargetTokens(), NOTES_OWN_MODEL_CHUNK_TOKENS,
       'a MocoCue AI key that is not the Active Model runs after the capable own model');
     assert.ok(NOTES_OWN_MODEL_CHUNK_TOKENS > 3000);
   });
@@ -446,7 +446,7 @@ describe('which model gets a larger chunk (LLMHelper.notesChunkTargetTokens)', (
   });
 
   test('a capable model that failed in the last ten minutes runs after MocoCue AI: the standard chunk', () => {
-    const h = helper({ currentModelId: 'gpt-5.4', _openaiClient: {}, nativelyKey: 'natively_sk_test' });
+    const h = helper({ currentModelId: 'gpt-5.4', _openaiClient: {}, mocoCueKey: 'mococue_sk_test' });
     h.notesFailures().set('OpenAI', Date.now());
     assert.equal(h.notesChunkTargetTokens(), undefined);
     h.notesFailures().set('OpenAI', Date.now() - 11 * 60_000);
@@ -466,14 +466,14 @@ describe('switches', () => {
   };
 
   test('the lean reply and the single finishing call are on, and off with their environment variable', () => {
-    for (const [flag, env] of [['meetingNotesLeanExtraction', 'NATIVELY_NOTES_LEAN_EXTRACTION'], ['meetingNotesMergedPolish', 'NATIVELY_NOTES_MERGED_POLISH']]) {
+    for (const [flag, env] of [['meetingNotesLeanExtraction', 'MOCOCUE_NOTES_LEAN_EXTRACTION'], ['meetingNotesMergedPolish', 'MOCOCUE_NOTES_MERGED_POLISH']]) {
       assert.equal(withEnv(env, undefined, () => isIntelligenceFlagEnabled(flag)), true, `${flag} default`);
       assert.equal(withEnv(env, '0', () => isIntelligenceFlagEnabled(flag)), false, `${env}=0`);
     }
   });
 
   test('larger chunks are off until asked for', () => {
-    assert.equal(withEnv('NATIVELY_NOTES_LARGE_CHUNKS', undefined, () => isIntelligenceFlagEnabled('meetingNotesLargeChunks')), false);
-    assert.equal(withEnv('NATIVELY_NOTES_LARGE_CHUNKS', '1', () => isIntelligenceFlagEnabled('meetingNotesLargeChunks')), true);
+    assert.equal(withEnv('MOCOCUE_NOTES_LARGE_CHUNKS', undefined, () => isIntelligenceFlagEnabled('meetingNotesLargeChunks')), false);
+    assert.equal(withEnv('MOCOCUE_NOTES_LARGE_CHUNKS', '1', () => isIntelligenceFlagEnabled('meetingNotesLargeChunks')), true);
   });
 });

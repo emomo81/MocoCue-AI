@@ -15,7 +15,7 @@
 // if every file still to fetch has the pinned content hash there, so the
 // bytes are the ones this engine was measured with. Otherwise the download
 // stops with a sentence that says so (COHERE_SOURCE_UNAVAILABLE, which
-// loadFailure.ts turns into "update Natively"), not with a retry that cannot
+// loadFailure.ts turns into "update MocoCue AI"), not with a retry that cannot
 // work. A repo that is deleted or made private has no fallback here.
 //
 // Plain fetch + node:fs, the same on macOS and Windows.

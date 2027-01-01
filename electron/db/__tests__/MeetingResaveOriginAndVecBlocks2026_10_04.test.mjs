@@ -29,7 +29,7 @@ let dbMgr;
 let tmp;
 
 function open() {
-  process.env.NATIVELY_TEST_USERDATA = tmp;
+  process.env.MOCOCUE_TEST_USERDATA = tmp;
   try { delete require.cache[DB_PATH]; } catch {}
   dbMgr = require(DB_PATH).DatabaseManager.getInstance();
   return dbMgr;
@@ -48,7 +48,7 @@ const meeting = (over = {}) => ({
 
 describe('saved meetings (2026-10-04)', () => {
   beforeEach(() => { tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'resave-origin-vec-')); open(); });
-  afterEach(() => { close(); delete process.env.NATIVELY_TEST_USERDATA; try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {} });
+  afterEach(() => { close(); delete process.env.MOCOCUE_TEST_USERDATA; try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {} });
 
   test('re-saving a meeting keeps the chunks and summary indexed in between', () => {
     if (!dbMgr.isAvailable()) return; // native binding not loadable in this env
@@ -112,7 +112,7 @@ describe('vec0 block size (2026-10-04)', () => {
   const vec = (seed) => Buffer.from(new Float32Array(Array.from({ length: DIM }, (_, i) => Math.sin(seed + i))).buffer);
 
   beforeEach(() => { tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'resave-origin-vec-')); open(); });
-  afterEach(() => { close(); delete process.env.NATIVELY_TEST_USERDATA; try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {} });
+  afterEach(() => { close(); delete process.env.MOCOCUE_TEST_USERDATA; try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {} });
 
   const hasVec = () => {
     try { dbMgr.getDb().prepare(`SELECT vec_version()`).get(); return true; } catch { return false; }
@@ -140,7 +140,7 @@ describe('vec0 block size (2026-10-04)', () => {
   // set on the class that the NEXT open will construct from.
   const reopenWithBudget = (bytes) => {
     close();
-    process.env.NATIVELY_TEST_USERDATA = tmp;
+    process.env.MOCOCUE_TEST_USERDATA = tmp;
     const cls = require(DB_PATH).DatabaseManager;
     cls.vecRebuildBudgetBytes = bytes;
     dbMgr = cls.getInstance();

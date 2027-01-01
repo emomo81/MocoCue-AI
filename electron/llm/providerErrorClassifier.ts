@@ -206,7 +206,7 @@ export function providerFailureUserMessage(err: unknown): string | null {
 // "The '<model>' model is not supported when using Codex with a ChatGPT account").
 // ── Not a provider's failure: the trial, the plan, or nothing set up ───────
 //
-// 2026-11-03. A trial whose AI allowance ran out was refused by the Natively
+// 2026-11-03. A trial whose AI allowance ran out was refused by the MocoCue AI
 // API, fell through every other provider (a trial has none) and ended on
 // "No AI provider configured. Please add at least one API key in Settings."
 // Every catch then read "api key" or "quota" as a provider's problem and said
@@ -214,15 +214,15 @@ export function providerFailureUserMessage(err: unknown): string | null {
 // wrong cause, and a fix that fixes nothing. These say what happened. The same
 // four sorts as the overlay's src/lib/chatFailure.mjs, in the same order; its
 // PROVIDER_FAILURE_SENTENCE_STARTS lists these openings (checked by test).
-const NATIVELY_SOURCE_RE = /\b(?:MocoCue AI|Natively) API\b/i;
-const NATIVELY_PLAN_LIMIT_RE = /\b(?:[a-z]+_)?(?:quota_exceeded|plan_limit|limit_exceeded|lifetime_exceeded)\b/;
-const NATIVELY_PLAN_EXPIRED_RE = /\b(?:subscription_expired|license_expired)\b/;
+const MOCOCUE_SOURCE_RE = /\b(?:MocoCue AI|MocoCue AI) API\b/i;
+const MOCOCUE_PLAN_LIMIT_RE = /\b(?:[a-z]+_)?(?:quota_exceeded|plan_limit|limit_exceeded|lifetime_exceeded)\b/;
+const MOCOCUE_PLAN_EXPIRED_RE = /\b(?:subscription_expired|license_expired)\b/;
 const TRIAL_ENDED_RE = /\btrial[_ ](?:has[_ ])?(?:expired|ended)\b/i;
 const NO_PROVIDER_RE = /\bNo AI provider configured\b/;
 
 /**
  * The line for a failure that is no provider's fault: the free trial ended,
- * the Natively plan's limit was reached or the plan lapsed, or no AI provider
+ * the MocoCue AI plan's limit was reached or the plan lapsed, or no AI provider
  * is set up. Null for anything else.
  */
 export function accountOrSetupUserMessage(err: unknown): string | null {
@@ -240,9 +240,9 @@ export function accountOrSetupKind(err: unknown): 'trial_ended' | 'plan_limit' |
   if (!err) return null;
   const msg = String((err as { message?: unknown })?.message ?? err ?? '');
   if (TRIAL_ENDED_RE.test(msg)) return 'trial_ended';
-  const natively = NATIVELY_SOURCE_RE.test(msg);
-  if (natively && NATIVELY_PLAN_LIMIT_RE.test(msg)) return 'plan_limit';
-  if (natively && NATIVELY_PLAN_EXPIRED_RE.test(msg)) return 'plan_expired';
+  const mococue = MOCOCUE_SOURCE_RE.test(msg);
+  if (mococue && MOCOCUE_PLAN_LIMIT_RE.test(msg)) return 'plan_limit';
+  if (mococue && MOCOCUE_PLAN_EXPIRED_RE.test(msg)) return 'plan_expired';
   if (NO_PROVIDER_RE.test(msg)) return 'no_provider';
   return null;
 }

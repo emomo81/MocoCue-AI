@@ -1,6 +1,6 @@
 // Real-overlay check for diagram answers.
 //
-// Mounts the REAL overlay (src/components/NativelyInterface.tsx, via the app's
+// Mounts the REAL overlay (src/components/MocoCueInterface.tsx, via the app's
 // own index.html?window=overlay) in headless Chromium, with `window.electronAPI`
 // replaced by a stub, and feeds it the same events the main process sends while
 // an answer streams. No Electron app is launched and no model is called: the
@@ -102,11 +102,11 @@ async function main() {
         while (performance.now() < deadline) {
           await new Promise((r) => setTimeout(r, 50));
           last = sample();
-          const streamingRows = document.querySelectorAll('.natively-streaming-answer').length;
+          const streamingRows = document.querySelectorAll('.mococue-streaming-answer').length;
           // Sealed = the row is committed AND the completion mark exists. On a
           // loaded machine the seal lands well after the last token; sampling on
           // the DOM alone raced it (the completion mark was still null).
-          const log = typeof window.__nativelyDiagramTimings === 'function' ? window.__nativelyDiagramTimings() : [];
+          const log = typeof window.__mocoCueDiagramTimings === 'function' ? window.__mocoCueDiagramTimings() : [];
           const latest = Array.isArray(log) && log.length ? log[log.length - 1] : null;
           const sealed = !latest || latest.answerCompleteMs !== null;
           if (finalize && sealed && streamingRows === 0 && (last.diagramCards === 0 || last.diagramState !== 'generating')) break;
@@ -124,7 +124,7 @@ async function main() {
           marks.cardWidth = card ? Math.round(card.getBoundingClientRect().width) : null;
           marks.listWidth = Math.round((parts.closest('[data-code-msg]') || parts).getBoundingClientRect().width);
         }
-        return { marks, final: sample(), timings: typeof window.__nativelyDiagramTimings === 'function' ? window.__nativelyDiagramTimings() : null };
+        return { marks, final: sample(), timings: typeof window.__mocoCueDiagramTimings === 'function' ? window.__mocoCueDiagramTimings() : null };
       },
       { text, chunk, gapMs, stopAt, finalize, finalText, snapshotSrc: snapshot.toString() },
     );
@@ -419,7 +419,7 @@ async function main() {
     console.log('charts and notation diagrams, streamed');
     const fenced = (tag, body) => '```' + tag + '\n' + body + '\n```';
     const chartPayload = (rate) => JSON.stringify({ v: 1, type: 'line', title: `Monthly revenue at ${rate}% net growth`, x: { label: 'Month' }, y: { label: 'Revenue', unit: 'USD' }, compute: { kind: 'compound_growth', baseline: 10000, ratePercent: rate, period: 'month', periods: 3 }, assumptions: [`Net growth stays at ${rate}% every month`] });
-    const CHART_ANSWER = `At 5% net growth a month from $10,000 this is a scenario, not a prediction.\n\n${fenced('natively-chart', chartPayload(5))}\n\nThe chart shows each month under that one assumption. It says nothing about what will actually happen, and it does not mean the product causes the growth. If the starting point or the rate changes, the whole line moves with it.`;
+    const CHART_ANSWER = `At 5% net growth a month from $10,000 this is a scenario, not a prediction.\n\n${fenced('mococue-chart', chartPayload(5))}\n\nThe chart shows each month under that one assumption. It says nothing about what will actually happen, and it does not mean the product causes the growth. If the starting point or the rate changes, the whole line moves with it.`;
     const lastVisualRow = () => {
       const rows = [...document.querySelectorAll('.ai-response-card')];
       const row = rows[rows.length - 1];
@@ -446,12 +446,12 @@ async function main() {
     check('it is not held back by the paced reveal of its own payload (< 600 ms after its last token)', r.marks.cardReady - r.marks.blockReceivedAt < 600, `receipt→visible ${Math.round(r.marks.cardReady - r.marks.blockReceivedAt)} ms`);
     check('one chart card, drawn, titled Forecast', last.cards === 1 && last.kind === 'chart' && last.state === 'ready' && last.drawn && last.label === 'Forecast', JSON.stringify({ ...last, svg: undefined, text: undefined }));
     check('the values on it are the computed ones', last.svg.includes('>11,576.25<') && last.svg.includes('>Scenario<'), last.svg.slice(0, 160));
-    check('no raw payload and no fence is left on screen', !/```|"compute"|natively-chart|ratePercent/.test(last.text), last.text.slice(0, 300));
+    check('no raw payload and no fence is left on screen', !/```|"compute"|mococue-chart|ratePercent/.test(last.text), last.text.slice(0, 300));
     check('the prose before and after it appears exactly once', last.text.split('this is a scenario, not a prediction').length === 2 && last.text.split('the whole line moves with it').length === 2, last.text.slice(0, 200));
     check('the chart spans the row and the overlay does not scroll sideways', last.cardWidth >= last.rowWidth - 2 && r.final.scrollX <= 0, JSON.stringify({ card: last.cardWidth, row: last.rowWidth, scrollX: r.final.scrollX }));
 
     // "Make it 3%": a second answer, a second card, the first one untouched.
-    const CHART_3 = `Dropping the rate to 3%.\n\n${fenced('natively-chart', chartPayload(3))}\n\nGrowth compounds more slowly, so the last month is lower.`;
+    const CHART_3 = `Dropping the rate to 3%.\n\n${fenced('mococue-chart', chartPayload(3))}\n\nGrowth compounds more slowly, so the last month is lower.`;
     const update = await o.page.evaluate(
       async ({ text }) => {
         let sawPrevious = false;
@@ -478,24 +478,24 @@ async function main() {
     check('the earlier answer keeps its own chart (two answers, two cards)', allCards.length === 2 && allCards[0].includes('>11,576.25<'), String(allCards.length));
 
     // A forecast the model could not ground: a reason, not a picture, and no repair.
-    const NO_BASE = `I can chart that once there is a starting value.\n\n${fenced('natively-chart', JSON.stringify({ v: 1, type: 'line', title: 'Revenue at 5% growth', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }))}\n\nThe growth rate alone does not say where revenue starts.`;
+    const NO_BASE = `I can chart that once there is a starting value.\n\n${fenced('mococue-chart', JSON.stringify({ v: 1, type: 'line', title: 'Revenue at 5% growth', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }))}\n\nThe growth rate alone does not say where revenue starts.`;
     await streamWta(o.page, NO_BASE);
     last = await o.page.evaluate(lastVisualRow);
     check('a chart missing an input shows what it needs, in the answer, with no picture', last.cards === 1 && last.state === 'error' && !last.drawn && last.missing === 'a starting value' && /This forecast needs a starting value\./.test(last.text), JSON.stringify({ ...last, svg: undefined }));
     check('…and never asks a model to "repair" it', (await o.page.evaluate(() => window.__calls.filter((c) => c === 'repairDiagram').length)) === 0);
 
     // Chen and an automaton arrive as notation blocks.
-    const CHEN_ANSWER = `In Chen notation.\n\n${fenced('natively-diagram', JSON.stringify({ kind: 'chen-er', title: 'Orders', entities: [{ name: 'Customer', attributes: [{ name: 'customer_id', key: true }] }, { name: 'Order', attributes: [{ name: 'order_id', key: true }] }], relationships: [{ name: 'places', participants: [{ entity: 'Customer', cardinality: '1' }, { entity: 'Order', cardinality: 'N', participation: 'total' }] }] }))}\n\nEvery order has a customer.`;
+    const CHEN_ANSWER = `In Chen notation.\n\n${fenced('mococue-diagram', JSON.stringify({ kind: 'chen-er', title: 'Orders', entities: [{ name: 'Customer', attributes: [{ name: 'customer_id', key: true }] }, { name: 'Order', attributes: [{ name: 'order_id', key: true }] }], relationships: [{ name: 'places', participants: [{ entity: 'Customer', cardinality: '1' }, { entity: 'Order', cardinality: 'N', participation: 'total' }] }] }))}\n\nEvery order has a customer.`;
     await streamWta(o.page, CHEN_ANSWER);
     last = await o.page.evaluate(lastVisualRow);
     check('a Chen diagram streams into a drawn notation card', last.cards === 1 && last.kind === 'notation' && last.drawn && last.label === 'ER diagram (Chen)' && last.svg.includes('chen-relationship'), JSON.stringify({ ...last, svg: undefined, text: undefined }));
-    const DFA_ANSWER = `This DFA accepts strings ending in ab.\n\n${fenced('natively-diagram', JSON.stringify({ kind: 'automaton', type: 'dfa', alphabet: ['a', 'b'], states: ['q0', 'q1', 'q2'], start: 'q0', accepting: ['q2'], transitions: [{ from: 'q0', symbol: 'a', to: 'q1' }, { from: 'q0', symbol: 'b', to: 'q0' }, { from: 'q1', symbol: 'a', to: 'q1' }, { from: 'q1', symbol: 'b', to: 'q2' }, { from: 'q2', symbol: 'a', to: 'q1' }, { from: 'q2', symbol: 'b', to: 'q0' }] }))}\n\nEach state remembers how much of ab was just read.`;
+    const DFA_ANSWER = `This DFA accepts strings ending in ab.\n\n${fenced('mococue-diagram', JSON.stringify({ kind: 'automaton', type: 'dfa', alphabet: ['a', 'b'], states: ['q0', 'q1', 'q2'], start: 'q0', accepting: ['q2'], transitions: [{ from: 'q0', symbol: 'a', to: 'q1' }, { from: 'q0', symbol: 'b', to: 'q0' }, { from: 'q1', symbol: 'a', to: 'q1' }, { from: 'q1', symbol: 'b', to: 'q2' }, { from: 'q2', symbol: 'a', to: 'q1' }, { from: 'q2', symbol: 'b', to: 'q0' }] }))}\n\nEach state remembers how much of ab was just read.`;
     await streamWta(o.page, DFA_ANSWER);
     last = await o.page.evaluate(lastVisualRow);
     check('an automaton streams into a drawn DFA card', last.cards === 1 && last.kind === 'notation' && last.drawn && last.label === 'DFA' && !/"transitions"/.test(last.text), JSON.stringify({ ...last, svg: undefined, text: undefined }));
 
     // A chart beside real code keeps both.
-    const CHART_AND_CODE = `Scenario first, then the script.\n\n${fenced('natively-chart', chartPayload(5))}\n\n\`\`\`python\ndef project(base, rate, n):\n    return [base * (1 + rate) ** t for t in range(n + 1)]\n\`\`\`\n\nThe script reproduces the same numbers.`;
+    const CHART_AND_CODE = `Scenario first, then the script.\n\n${fenced('mococue-chart', chartPayload(5))}\n\n\`\`\`python\ndef project(base, rate, n):\n    return [base * (1 + rate) ** t for t in range(n + 1)]\n\`\`\`\n\nThe script reproduces the same numbers.`;
     await streamWta(o.page, CHART_AND_CODE);
     last = await o.page.evaluate(lastVisualRow);
     check('a chart and a code block in one answer are a chart card AND a code card', last.cards === 1 && last.kind === 'chart' && last.drawn && last.codeCards === 1 && /def project/.test(last.text), JSON.stringify({ ...last, svg: undefined, text: undefined }));

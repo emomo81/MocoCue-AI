@@ -40,7 +40,7 @@ const EVENT = {
   recurringEventId: 'abc123',
   organizer: { email: 'dana@acme.com', name: 'Dana Fox' },
   attendees: [
-    { email: 'priya@natively.app', name: 'Priya Shah' },
+    { email: 'priya@mococue.ai', name: 'Priya Shah' },
     { email: 'dana@acme.com', name: 'Dana Fox' },
     { email: 'tom@acme.com', name: 'Tom Lee' },
     { email: 'sam@globex.io' },
@@ -49,13 +49,13 @@ const EVENT = {
   ],
   linkedBy: 'start',
 };
-const USER = { name: 'Evin John', email: 'evin@natively.app' };
+const USER = { name: 'Evin John', email: 'evin@mococue.ai' };
 
 describe('meeting context block', () => {
   test('splits the invite by the user\'s company domain and names the other organisations', () => {
     const ctx = ctxMod.buildMeetingPeopleContext({ calendarEvent: EVENT, user: USER, nowMs: T0 });
     assert.equal(ctx.split, true);
-    assert.deepEqual(ctx.colleagues, ['Priya Shah <priya@natively.app>']);
+    assert.deepEqual(ctx.colleagues, ['Priya Shah <priya@mococue.ai>']);
     assert.deepEqual(ctx.external, ['Dana Fox <dana@acme.com>', 'Tom Lee <tom@acme.com>', '<sam@globex.io>', 'Old Friend <friend@gmail.com>']);
     // gmail.com says nothing about a company; declined people are not on the list.
     assert.deepEqual(ctx.externalOrganisations, ['acme.com', 'globex.io']);
@@ -65,9 +65,9 @@ describe('meeting context block', () => {
     assert.match(block, /- Calendar title: Acme weekly sync/);
     assert.match(block, /- When: Thursday 15 October 2026, 15:00 to 15:30 \(Europe\/London\)/);
     assert.match(block, /- Today: Thursday 15 October 2026/);
-    assert.match(block, /- The user .*: Evin John <evin@natively\.app>/);
+    assert.match(block, /- The user .*: Evin John <evin@mococue\.app>/);
     assert.match(block, /- Sent by: Dana Fox <dana@acme\.com>/);
-    assert.match(block, /- The user's colleagues on the invite: Priya Shah <priya@natively\.app>/);
+    assert.match(block, /- The user's colleagues on the invite: Priya Shah <priya@mococue\.app>/);
     assert.match(block, /- Other side on the invite: Dana Fox <dana@acme\.com>; Tom Lee/);
     assert.match(block, /- Other organisations \(from email domains\): acme\.com, globex\.io/);
   });
@@ -79,7 +79,7 @@ describe('meeting context block', () => {
     assert.deepEqual(ctx.external, []);
     assert.equal(ctx.invited.length, 5);
     // Organisations still come from the non-personal domains on the invite.
-    assert.deepEqual(ctx.externalOrganisations, ['natively.app', 'acme.com', 'globex.io']);
+    assert.deepEqual(ctx.externalOrganisations, ['mococue.app', 'acme.com', 'globex.io']);
     const block = ctxMod.formatMeetingPeopleBlock(ctx);
     assert.match(block, /- Invited: /);
     assert.match(block, /- Organisations on the invite \(from email domains\)/);
@@ -89,10 +89,10 @@ describe('meeting context block', () => {
   test('a user with no address is not split either; subdomains count as the same company', () => {
     assert.equal(ctxMod.buildMeetingPeopleContext({ calendarEvent: EVENT, user: { name: 'Evin' } }).split, false);
     const ctx = ctxMod.buildMeetingPeopleContext({
-      calendarEvent: { ...EVENT, attendees: [{ email: 'a@eng.natively.app', name: 'Ana' }, { email: 'b@acme.com', name: 'Bo' }] },
+      calendarEvent: { ...EVENT, attendees: [{ email: 'a@eng.mococue.app', name: 'Ana' }, { email: 'b@acme.com', name: 'Bo' }] },
       user: USER,
     });
-    assert.deepEqual(ctx.colleagues, ['Ana <a@eng.natively.app>']);
+    assert.deepEqual(ctx.colleagues, ['Ana <a@eng.mococue.app>']);
     assert.deepEqual(ctx.externalOrganisations, ['acme.com']);
   });
 
@@ -125,9 +125,9 @@ describe('meeting context block', () => {
   });
 
   test('the profile adds the user\'s role; a self-organised meeting says so', () => {
-    const ctx = ctxMod.buildMeetingPeopleContext({ calendarEvent: { ...EVENT, organizer: { email: 'evin@natively.app', self: true } }, user: USER, profile: { role: 'Founder', company: 'Natively' } });
+    const ctx = ctxMod.buildMeetingPeopleContext({ calendarEvent: { ...EVENT, organizer: { email: 'evin@mococue.ai', self: true } }, user: USER, profile: { role: 'Founder', company: 'MocoCue AI' } });
     const block = ctxMod.formatMeetingPeopleBlock(ctx);
-    assert.match(block, /Evin John <evin@natively\.app>, Founder at Natively/);
+    assert.match(block, /Evin John <evin@mococue\.app>, Founder at MocoCue AI/);
     assert.match(block, /- Sent by: the user/);
   });
 
@@ -394,15 +394,15 @@ describe('user notes and spelling list in the prompts', () => {
       meetingContextBlock: ctxMod.formatMeetingPeopleBlock(ctxMod.buildMeetingPeopleContext({ calendarEvent: EVENT, user: USER })),
       lastTimeBlock: rec.formatLastTimeBlock(cand('last', 7, { id: 'abc123_x' }), { timeZone: 'UTC' }),
       userNotes: NOTES,
-      vocabulary: ['Natively', 'Acme', 'natively', '  '],
+      vocabulary: ['MocoCue AI', 'Acme', 'mococue', '  '],
     });
-    assert.deepEqual(notesContext.vocabulary, ['Natively', 'Acme']);
+    assert.deepEqual(notesContext.vocabulary, ['MocoCue AI', 'Acme']);
     const p = buildChunkPrompt({ chunk, totalChunks: 1, notesContext });
     assert.match(p.systemPrompt, /MEETING CONTEXT \(from the calendar invite/);
     assert.match(p.systemPrompt, /HOW TO USE MEETING CONTEXT/);
     assert.match(p.systemPrompt, /THE USER'S OWN NOTES[\s\S]*# Pricing/);
     assert.match(p.systemPrompt, /never correct it silently/);
-    assert.match(p.systemPrompt, /SPELLING LIST .*: Natively, Acme/);
+    assert.match(p.systemPrompt, /SPELLING LIST .*: MocoCue AI, Acme/);
     assert.match(p.systemPrompt, /LAST TIME \(the previous meeting/);
     assert.match(p.systemPrompt, /carriedOver: true on an action item or open question/);
     assert.match(p.jsonShapeHint, /"carriedOver": false/);

@@ -4,14 +4,14 @@
 // 2027 falls on a Tuesday, so we're aligned"). The check that corrects a weekday before an answer is shown leaves a
 // pair the other person said alone, so nothing stood against it. Code now works out the weekday and one line under
 // the question states it; which of the two (date or weekday) is meant stays for the answer to settle from the notes.
-// NATIVELY_STATED_WEEKDAY_NOTE=0 turns it off.
+// MOCOCUE_STATED_WEEKDAY_NOTE=0 turns it off.
 // Text and calendar only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-process.env.NATIVELY_STATED_WEEKDAY_OPEN = '0'; // the opening sentence is tested in StatedWeekdayOpen2026_12_20
+process.env.MOCOCUE_STATED_WEEKDAY_OPEN = '0'; // the opening sentence is tested in StatedWeekdayOpen2026_12_20
 
 const require = createRequire(import.meta.url);
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../dist-electron/electron');
@@ -21,7 +21,7 @@ const composer = require(path.join(DIST, 'context-intelligence/generation/prompt
 const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 
-const off = (fn) => { process.env.NATIVELY_STATED_WEEKDAY_NOTE = '0'; try { return fn(); } finally { delete process.env.NATIVELY_STATED_WEEKDAY_NOTE; } };
+const off = (fn) => { process.env.MOCOCUE_STATED_WEEKDAY_NOTE = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_STATED_WEEKDAY_NOTE; } };
 // The meeting is on Thursday 11 March 2027. A made-up kitchen job.
 const NOW = new Date(2027, 2, 11, 10, 0, 0);
 const NOTES = '# Kitchen, planning notes\n- Start: Monday 10 May 2027\n- Estimate: 12 working days, Monday to Friday';

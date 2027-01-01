@@ -116,10 +116,10 @@ describe('a Meet group call, saved', () => {
     let DatabaseManager;
     const originalLoad = Module._load;
     before(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-callnames-save-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
-        process.env.NATIVELY_MEETING_SUMMARY_V3 = 'false';
-        process.env.NATIVELY_MEETING_MODE_AUTODETECT = 'false';
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-callnames-save-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
+        process.env.MOCOCUE_MEETING_SUMMARY_V3 = 'false';
+        process.env.MOCOCUE_MEETING_MODE_AUTODETECT = 'false';
         const electronStub = {
             app: { getPath: () => tmpDir, isPackaged: false, getVersion: () => '0.0.0', on: () => {}, whenReady: () => Promise.resolve() },
             BrowserWindow: { getAllWindows: () => [] },
@@ -137,14 +137,14 @@ describe('a Meet group call, saved', () => {
     });
     after(() => {
         Module._load = originalLoad;
-        delete process.env.NATIVELY_MEETING_SUMMARY_V3;
-        delete process.env.NATIVELY_MEETING_MODE_AUTODETECT;
+        delete process.env.MOCOCUE_MEETING_SUMMARY_V3;
+        delete process.env.MOCOCUE_MEETING_MODE_AUTODETECT;
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* best effort */ }
     });
 
     test('lines stored with their person, notes written from names, attendees kept; reads back', async () => {
         // The app's one roster (globalThis), as the Meet reader fills it.
-        const roster = globalThis[Symbol.for('natively.callRoster')] ?? (require(dist('services/meetingDetection/callRoster.js')).callRoster);
+        const roster = globalThis[Symbol.for('mococue.callRoster')] ?? (require(dist('services/meetingDetection/callRoster.js')).callRoster);
         const start = Date.now();
         const t = (s) => start + s * 1000;
         for (let ms = 0; ms <= 20_000; ms += 250) {
@@ -166,7 +166,7 @@ describe('a Meet group call, saved', () => {
 
         assert.match(calls[0], /Priya Nair:/);
         assert.match(calls[0], /Rob Lane:/);
-        const db = new Database(path.join(tmpDir, 'natively.db'), { readonly: true });
+        const db = new Database(path.join(tmpDir, 'mococue.db'), { readonly: true });
         const rows = db.prepare('SELECT speaker, speaker_id FROM transcripts WHERE meeting_id = ? ORDER BY timestamp_ms').all('group-1');
         const detailed = JSON.parse(db.prepare('SELECT summary_json FROM meetings WHERE id = ?').get('group-1').summary_json).detailedSummary;
         db.close();

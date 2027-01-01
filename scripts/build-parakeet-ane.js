@@ -31,7 +31,7 @@ const path = require('node:path');
 const HELPER_NAME = `${require('./disguise-name.cjs').darwin}-parakeet`;
 const PRODUCT_NAME = 'ParakeetANE';
 
-// FluidAudio 0.17.7. The CoreML file names the helper loads (and Natively
+// FluidAudio 0.17.7. The CoreML file names the helper loads (and MocoCue AI
 // downloads, electron/audio/whisper/parakeet/aneBackend.ts) are versioned with
 // the library, so a bump means checking those too.
 const FLUIDAUDIO = Object.freeze({

@@ -16,10 +16,10 @@
 // are measured at the renderer boundary the user actually sees.
 //
 // Prereqs: BlackHole 2ch + 16ch, ffmpeg, and this worktree's app running via
-// `NATIVELY_E2E=1 node scripts/dev-agent.mjs`, profile set up with
+// `MOCOCUE_E2E=1 node scripts/dev-agent.mjs`, profile set up with
 // setup-profile.mjs.
 //
-//   node tests/auto-answer-live/aa-harness.mjs --script ti --label ti-natively [--noise 0.004]
+//   node tests/auto-answer-live/aa-harness.mjs --script ti --label ti-mococue [--noise 0.004]
 
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import os from 'node:os';
@@ -143,7 +143,7 @@ const inputs = await evalIn('launcher', () => window.electronAPI.getInputDevices
 const outputs = await evalIn('launcher', () => window.electronAPI.getOutputDevices());
 const mic = inputs.find((d) => /blackhole 2ch/i.test(d.name));
 const sys = outputs.find((d) => /blackhole 16ch/i.test(d.name));
-if (!mic || !sys) throw new Error('BlackHole devices not visible to Natively');
+if (!mic || !sys) throw new Error('BlackHole devices not visible to MocoCue AI');
 
 await evalIn('launcher', () => window.electronAPI.endMeeting()).catch(() => {});
 await sleep(2500);

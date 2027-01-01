@@ -128,6 +128,6 @@ test('overlay copy: ElevenLabs quota reads as out of credits, auth_error as auth
     assert.match(quota.title, /Out of Credits/);
     const auth = categorizeSttError(elevenLabsServerError({ message_type: 'auth_error', error: 'Invalid API key' }).message);
     assert.match(auth.title, /Authentication Failed/);
-    // Natively relay's own quota text is unchanged.
+    // MocoCue AI relay's own quota text is unchanged.
     assert.match(categorizeSttError('transcription_quota_exceeded').title, /Transcription Limit Reached/);
 });

@@ -196,7 +196,7 @@ test('a meeting that ends before the settle delay recovers nothing into the next
 
 test('a provider without replay goes to the batch path; a failing transcriber hands over to the next', async () => {
     const plan = gap.planRecoveryTranscribers({
-        primaryProvider: 'natively', effectiveProvider: 'natively', localOnly: false,
+        primaryProvider: 'mococue', effectiveProvider: 'mococue', localOnly: false,
         configuredCloud: ['groq'], localModelAvailable: true,
     });
     assert.deepEqual(plan, [{ id: 'groq', kind: 'cloud' }, { id: 'local-whisper', kind: 'local' }]);
@@ -229,7 +229,7 @@ test('a replay-capable provider replays itself first, then other saved providers
         { id: 'soniox', kind: 'cloud' },
         { id: 'local-whisper', kind: 'local' },
     ]);
-    assert.equal(gap.REPLAY_CAPABLE_PROVIDERS.has('natively'), false, 'a second MocoCue AI session would collide with the live one');
+    assert.equal(gap.REPLAY_CAPABLE_PROVIDERS.has('mococue'), false, 'a second MocoCue AI session would collide with the live one');
 });
 
 test('Qwen can replay its own missed audio and serve as a configured cloud fallback', () => {

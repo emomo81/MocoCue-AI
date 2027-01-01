@@ -8,7 +8,7 @@ import {
 } from '../firstRunGuide.mjs';
 
 const T = 1_000;
-const facts = { hasOwnAiKey: false, hasNativelyKey: false, isPremium: false, launchCount: 1 };
+const facts = { hasOwnAiKey: false, hasMocoCueKey: false, isPremium: false, launchCount: 1 };
 const walk = (s, ...types) => types.reduce((acc, type) => reduceGuide(acc, { type }, T), s);
 const started = () => reduceGuide(emptyGuideState(), { type: 'restart' }, T);
 const atStop = () => walk(started(), 'meeting_started', 'overlay_next', 'answer_shown', 'screenshot_taken');
@@ -17,12 +17,12 @@ const atStop2 = () => walk(atNotes(), 'notes_next', 'surface_notepad', 'meeting_
 const atNotes2 = () => walk(atStop2(), 'meeting_stopped');
 const atPlans = () => walk(atNotes2(), 'notes_next');
 
-// Critical 1: a running trial stores a placeholder Natively key; it is not a purchase.
+// Critical 1: a running trial stores a placeholder MocoCue AI key; it is not a purchase.
 test('the trial placeholder key is not a MocoCue AI key', () => {
-  const src = { nativelyKey: '__trial__', trialSentinel: '__trial__', licensed: false, hasOwnAiKey: false };
-  assert.equal(guideFactsFromSources(src).hasNativelyKey, false);
-  assert.equal(guideFactsFromSources({ ...src, nativelyKey: 'nat_live_123' }).hasNativelyKey, true);
-  assert.equal(guideFactsFromSources({ ...src, nativelyKey: null }).hasNativelyKey, false);
+  const src = { mocoCueKey: '__trial__', trialSentinel: '__trial__', licensed: false, hasOwnAiKey: false };
+  assert.equal(guideFactsFromSources(src).hasMocoCueKey, false);
+  assert.equal(guideFactsFromSources({ ...src, mocoCueKey: 'nat_live_123' }).hasMocoCueKey, true);
+  assert.equal(guideFactsFromSources({ ...src, mocoCueKey: null }).hasMocoCueKey, false);
   assert.equal(guideFactsFromSources({ ...src, licensed: true }).isPremium, true);
   const s = reduceGuide(atPlans(), { type: 'plan_changed', facts: guideFactsFromSources(src) }, T);
   assert.deepEqual([s.status, s.step], ['active', 'plans'], 'a trial user stays on step 6');

@@ -15,12 +15,12 @@ import { _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 
 const dotenv = Object.fromEntries(
-  fs.readFileSync('/tmp/natively-land-wt/.env', 'utf8').split('\n')
+  fs.readFileSync('/tmp/mococue-land-wt/.env', 'utf8').split('\n')
     .filter((l) => /^[A-Z0-9_]+=/.test(l))
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '')]),
 );
-const env = { ...process.env, ...dotenv, NATIVELY_E2E: '1', NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1', NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test', OLLAMA_URL: 'http://127.0.0.1:1' };
+const env = { ...process.env, ...dotenv, MOCOCUE_E2E: '1', NODE_ENV: 'development',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1', MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test', OLLAMA_URL: 'http://127.0.0.1:1' };
 
 const FULL = [
   { speaker: 'interviewer', text: 'Walk me through the Atlas platform migration.' },
@@ -42,7 +42,7 @@ const R = (ch, ...a) => RAW(async ({ ch, a }) => (window.electronAPI || window.a
 await R('__e2e__:enable-pro').catch(() => {});
 await RAW(async () => { const api = window.electronAPI || window.api;
   try { const c = await api.modesCreate({ name: 'AttributionProbe', templateType: 'general' }); const id = c?.mode?.id ?? c?.id; if (id) await api.modesSetActive(id); } catch {}
-  try { await api.setModel('natively'); } catch {} });
+  try { await api.setModel('mococue'); } catch {} });
 
 const tally = {};
 for (const q of QS) {

@@ -2,8 +2,8 @@
 // chains that verify on Node's own list (2026-11-18, issue #759).
 //
 // A paying Windows customer's Pro never activated: every main-process fetch to
-// api.natively.software failed with "fetch failed", curl.exe and plain Node
-// reached it fine, and NATIVELY_SYSTEM_CA=0 fixed it. The merge appended all 58
+// api.mococue-ai.vercel.app failed with "fetch failed", curl.exe and plain Node
+// reached it fine, and MOCOCUE_SYSTEM_CA=0 fixed it. The merge appended all 58
 // certificates their store returned to the default CA list, and the store
 // returns more than roots: Windows' "Intermediate Certification Authorities"
 // (cross-signatures, issuing CAs) and certificates that expired years ago. In
@@ -11,7 +11,7 @@
 // looked up first and picked by name and key without regard to its dates. An
 // expired twin of a certificate the server sends (an old cross-signature has
 // the same name and key) is then chosen over the valid one, and the handshake
-// fails with CERT_HAS_EXPIRED. api.natively.software serves exactly such a
+// fails with CERT_HAS_EXPIRED. api.mococue-ai.vercel.app serves exactly such a
 // chain: leaf -> YE1 -> Root YE (cross) -> ISRG Root X2 (cross) -> ISRG Root X1.
 //
 // Run with: npm run build:electron && node scripts/run-with-env.mjs --set ELECTRON_RUN_AS_NODE=1 -- electron --test electron/utils/__tests__/SystemCertificatesStaleStore2026_11_18.test.mjs

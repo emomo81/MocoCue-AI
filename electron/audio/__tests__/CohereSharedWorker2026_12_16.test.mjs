@@ -25,8 +25,8 @@ import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const SWITCH = 'NATIVELY_COHERE_SHARED_WORKER';
-const MEM = 'NATIVELY_ONNX_AVAILABLE_MEM_GB';
+const SWITCH = 'MOCOCUE_COHERE_SHARED_WORKER';
+const MEM = 'MOCOCUE_ONNX_AVAILABLE_MEM_GB';
 process.env[MEM] = '64';
 
 class FakeWorker extends EventEmitter {
@@ -481,7 +481,7 @@ test('sharing on: a load that fails is reported with the same sentence as with a
   });
   await tick();
   assert.equal(mic.errors.length, 1);
-  assert.match(mic.errors[0].message, /can no longer be downloaded by this version of (?:MocoCue AI|Natively)/);
+  assert.match(mic.errors[0].message, /can no longer be downloaded by this version of (?:MocoCue AI|MocoCue AI)/);
   assert.equal(shared.isSharedCohereWorkerRunning(NANO), false, 'the failed worker is not kept for the next start to join');
   assert.equal(w.of('shutdown').length, 1);
 });

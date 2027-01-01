@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ENV_NAME = 'GOOGLE_CALENDAR_CLIENT_SECRET';
-const BAKED_EXPRESSION = 'process.env.NATIVELY_BAKED_CALENDAR_CLIENT_SECRET';
+const BAKED_EXPRESSION = 'process.env.MOCOCUE_BAKED_CALENDAR_CLIENT_SECRET';
 
 /** The secret from the environment, else from <rootDir>/.env, else ''. */
 function resolveCalendarClientSecret(rootDir, env = process.env) {

@@ -3,7 +3,7 @@
 // overlay itself), step 3 (What to answer), step 4 (screenshots) and step 5
 // (stop, so its notes follow). Each is the
 // overlay's own banner (ui/OverlayBanner.tsx) in a periwinkle guide tone, in a
-// banner fold of NativelyInterface.tsx: the overlay grows to hold it and the
+// banner fold of MocoCueInterface.tsx: the overlay grows to hold it and the
 // banner picker can hold it back for a fault. It never takes focus: the user's
 // call stays in front.
 import React, { useEffect, useRef, useState } from 'react';

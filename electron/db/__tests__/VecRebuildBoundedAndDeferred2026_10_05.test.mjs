@@ -63,7 +63,7 @@ const quiet = (fn) => {
   } catch (e) { restore(); throw e; }
 };
 function open(budget) {
-  process.env.NATIVELY_TEST_USERDATA = tmp;
+  process.env.MOCOCUE_TEST_USERDATA = tmp;
   delete require.cache[DB_PATH];
   const cls = require(DB_PATH).DatabaseManager;
   if (budget !== undefined) cls.vecRebuildBudgetBytes = budget;
@@ -123,7 +123,7 @@ afterEach(() => {
   close();
   require(DB_PATH).DatabaseManager.vecRebuildBudgetBytes = 16 * 1024 * 1024;
   delete require.cache[DB_PATH];
-  delete process.env.NATIVELY_TEST_USERDATA;
+  delete process.env.MOCOCUE_TEST_USERDATA;
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
 });
 
@@ -145,7 +145,7 @@ describe('upgrading from before the cosine migration with a large index', () => 
     assert.equal(found.ids[0], ids[7]);
   });
 
-  test('after the background pass the table is cosine, complete, and searched natively with the same answer', async () => {
+  test('after the background pass the table is cosine, complete, and searched mococue with the same answer', async () => {
     if (!usable()) return;
     const ids = seed(40, { metric: false, userVersion: 29 });
     relaunch();
@@ -231,7 +231,7 @@ describe('vectors whose chunk rows are gone', () => {
     assert.equal(db().prepare(`SELECT COUNT(*) AS n FROM ${CHUNKS} WHERE chunk_id >= 9001`).get().n, 0);
   });
 
-  test('a large table that is complete and exact is left alone and searched natively', async () => {
+  test('a large table that is complete and exact is left alone and searched mococue', async () => {
     if (!usable()) return;
     const ids = seed(40);
     relaunch();
@@ -260,7 +260,7 @@ describe('the background pass can be interrupted', () => {
     assert.ok(state.cursor >= ids[999] && state.cursor < ids[2499], 'the cursor was saved with the slice');
     assert.equal(vecCount(), copiedBeforeQuit, 'the part-filled table is kept');
     const mid = await search(2400);
-    assert.equal(mid.native, false, 'a part-filled table is not searched natively');
+    assert.equal(mid.native, false, 'a part-filled table is not searched mococue');
     assert.equal(mid.ids[0], ids[2400], 'a chunk not copied yet is still found');
 
     assert.equal(await quiet(() => dbMgr.runPendingVecRebuilds()), 2500 - copiedBeforeQuit, 'only the rest is copied');
@@ -492,7 +492,7 @@ describe('a profile from a released build', () => {
     d.prepare(`INSERT INTO vec_summaries_${W}(summary_id, embedding) VALUES (?, ?)`).run(BigInt(sumId), wide(2));
     d.prepare(`DELETE FROM app_state WHERE key LIKE 'vec_%'`).run();
     close();
-    const file = path.join(tmp, 'natively.db');
+    const file = path.join(tmp, 'mococue.db');
     const before = fs.statSync(file).size;
     assert.ok(before > 24 * 1024 * 1024, `precondition: two default blocks (${(before / 1048576).toFixed(1)} MB)`);
 

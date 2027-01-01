@@ -3,7 +3,7 @@
 // Fix pin for a reproducible main-process SELF-TERMINATION.
 //
 // Symptom (reproduced 2026-09-11 on Windows by driving the real app):
-//   Natively exited on its own after ~106s of ordinary use — start a session,
+//   MocoCue AI exited on its own after ~106s of ordinary use — start a session,
 //   then tap the AI action shortcuts in succession (Ctrl+1, Ctrl+2, Ctrl+3 …).
 //
 // Chain:
@@ -11,7 +11,7 @@
 //      in-flight stream is abandoned ("… stream aborted by new generation").
 //   2. runStreamingFallback's `finally` calls ctrl.abort() on EVERY exit path
 //      (streamFallbackEngine.ts).
-//   3. That rejects the pending body reader. LLMHelper's natively-stream
+//   3. That rejects the pending body reader. LLMHelper's mococue-stream
 //      `finally` called `try { reader.cancel(); } catch { }` — and a
 //      synchronous try/catch CANNOT catch a promise rejection, so the
 //      AbortError escaped to process.on('unhandledRejection').

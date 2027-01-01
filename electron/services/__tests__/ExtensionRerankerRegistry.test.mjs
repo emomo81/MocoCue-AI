@@ -280,7 +280,7 @@ test('the flag is registered, defaults OFF, and has a convenience reader', () =>
   assert.match(src, /\|\s*'extensionRerankers'/, 'must be in the key union');
   assert.match(
     src,
-    /extensionRerankers:\s*\{[^}]*env:\s*'NATIVELY_EXTENSION_RERANKERS'[^}]*default:\s*false[^}]*\}/,
+    /extensionRerankers:\s*\{[^}]*env:\s*'MOCOCUE_EXTENSION_RERANKERS'[^}]*default:\s*false[^}]*\}/,
     'must default OFF',
   );
   assert.match(src, /isExtensionRerankersEnabled/);

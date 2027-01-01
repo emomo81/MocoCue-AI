@@ -3,7 +3,7 @@
 //    without it, and nothing stopped a double attach (claimed());
 //  - a failure set the capture banner but never expanded a collapsed overlay,
 //    so the notice was invisible and expired unseen.
-// src/lib/activeWindowShot.mjs runs it; NativelyInterface passes the overlay's
+// src/lib/activeWindowShot.mjs runs it; MocoCueInterface passes the overlay's
 // own pending-capture tracker, tray add and banner.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,7 +1,7 @@
 // Pasting a hosted key must actually turn that provider on (2026-09-15).
 //
-// Natively was the only key that self-activated: setNativelyApiKey promotes the
-// reranker to 'natively' and readHostedModel falls back to the managed model.
+// MocoCue AI was the only key that self-activated: setMocoCueApiKey promotes the
+// reranker to 'mococue' and readHostedModel falls back to the managed model.
 // Every other key was stored and then did nothing —
 //
 //   • setOpenrouterApiKey / setJinaApiKey (CredentialsManager.ts:1033, :1044)

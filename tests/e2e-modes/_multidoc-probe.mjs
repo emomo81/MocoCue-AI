@@ -2,7 +2,7 @@ import { _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 async function extract(rel){ const {PDFParse}=await import('pdf-parse'); const buf=fs.readFileSync('test-fixtures/modes-corpus/'+rel); const p=new PDFParse({data:buf}); const r=await p.getText(); let t=''; if(r.pages?.length){r.pages.forEach((pg,i)=>t+=`[Page ${i+1}]\n${pg.text||''}\n`);} else t=r.text||''; return {text:t, pages:r.total||r.pages?.length||0}; }
 const papers=['papers/attention_is_all_you_need_1706.03762.pdf','papers/bert_1810.04805.pdf','papers/resnet_1512.03385.pdf'];
-const app = await electron.launch({ args:['dist-electron/electron/main.js'], env:{...process.env,NATIVELY_E2E:'1',NATIVELY_API_URL:'http://localhost:3000',NODE_ENV:'development',NATIVELY_DEV_BYPASS_SCREEN_TCC:'1',NATIVELY_E2E_LOCAL_TEST_TOKEN:'local-test'}, timeout:60000 });
+const app = await electron.launch({ args:['dist-electron/electron/main.js'], env:{...process.env,MOCOCUE_E2E:'1',MOCOCUE_API_URL:'http://localhost:3000',NODE_ENV:'development',MOCOCUE_DEV_BYPASS_SCREEN_TCC:'1',MOCOCUE_E2E_LOCAL_TEST_TOKEN:'local-test'}, timeout:60000 });
 const win = await app.firstWindow({timeout:30000}); await win.waitForLoadState('domcontentloaded').catch(()=>{});
 const w=()=>app.windows()[0];
 const R=(ch,...a)=>w().evaluate(async({ch,a})=>(window.electronAPI||window.api).e2eInvoke(ch,...a),{ch,a});

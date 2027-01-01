@@ -28,16 +28,16 @@ import Module from 'module';
 import { fileURLToPath } from 'url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KEY = process.env.NATIVELY_EMBEDDING_EXPERIMENT || 'minilm-baseline';
-const CACHE = process.env.NATIVELY_EMBEDDING_EXPERIMENT_CACHE
-  || path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const KEY = process.env.MOCOCUE_EMBEDDING_EXPERIMENT || 'minilm-baseline';
+const CACHE = process.env.MOCOCUE_EMBEDDING_EXPERIMENT_CACHE
+  || path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 
 const realLoad = Module._load;
 Module._load = function (request) {
   if (request === 'electron') return { app: { isPackaged: false, getAppPath: () => REPO, getPath: () => os.tmpdir() } };
   return realLoad.apply(this, arguments);
 };
-process.env.NATIVELY_LOCAL_MODELS_PATH =
+process.env.MOCOCUE_LOCAL_MODELS_PATH =
   path.join(CACHE, KEY);
 
 const { LocalEmbeddingProvider } = await import(path.join(REPO, 'dist-electron/electron/rag/providers/LocalEmbeddingProvider.js'));
@@ -57,7 +57,7 @@ const queries = fs.readFileSync(path.join(REPO, 'embedding-benchmark/queries/que
 
 const provider = new LocalEmbeddingProvider();
 const DIM = provider.dimensions;
-const dbFile = path.join(REPO, 'results', 'indexes', `natively_refs__${KEY}__${DIM}d__v1.sqlite`);
+const dbFile = path.join(REPO, 'results', 'indexes', `mococue_refs__${KEY}__${DIM}d__v1.sqlite`);
 if (!fs.existsSync(dbFile)) throw new Error(`no index for ${KEY} — run embedding-retrieval-bench.mjs first`);
 const db = new Database(dbFile, { readonly: true });
 db.loadExtension(sqliteVec.getLoadablePath().replace('app.asar', 'app.asar.unpacked').replace(/\.(dylib|so|dll)$/, ''));

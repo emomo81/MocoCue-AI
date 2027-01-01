@@ -19,7 +19,7 @@ import { notesToMarkdown, notesToPlainText, type NotesDocument } from './notesDo
 
 export const CRM_LABELS: Record<CrmService, string> = { hubspot: 'HubSpot', attio: 'Attio', affinity: 'Affinity', salesforce: 'Salesforce', pipedrive: 'Pipedrive' };
 
-/** Salesforce REST API version Natively calls (a stable, widely available one). */
+/** Salesforce REST API version MocoCue AI calls (a stable, widely available one). */
 export const SALESFORCE_API_VERSION = 'v60.0';
 /** Salesforce Task.Description is limited to 32,000 characters; Subject to 255. */
 const SALESFORCE_DESCRIPTION_MAX = 32_000;

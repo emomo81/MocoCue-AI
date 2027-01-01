@@ -6,7 +6,7 @@
 // nothing else (the pointer "that would be on the course schedule" stays).
 //
 //   - Lecture only, heard questions only. Every other mode, and a typed question in a lecture, gets the request it had.
-//   - NATIVELY_LECTURER_ASKED_NOTE=0 turns it off.
+//   - MOCOCUE_LECTURER_ASKED_NOTE=0 turns it off.
 //
 // String work only, no platform branch: the same on macOS and Windows.
 //
@@ -22,7 +22,7 @@ const { MODE_POLICIES } = await load('context-intelligence/policies/mode-policy-
 const { decide } = await load('context-intelligence/orchestration/orchestrator.js');
 const { composePrompt, lecturerAskedNote, LECTURER_ASKED_NOTE } = await load('context-intelligence/generation/prompt-composer.js');
 
-const SWITCH = 'NATIVELY_LECTURER_ASKED_NOTE';
+const SWITCH = 'MOCOCUE_LECTURER_ASKED_NOTE';
 const withSwitch = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;

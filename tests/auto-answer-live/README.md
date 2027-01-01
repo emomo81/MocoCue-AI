@@ -7,11 +7,11 @@ tap); the candidate is `say` into **BlackHole 2ch** (the meeting's mic). The
 overlay's own IPC listeners timestamp every answer token batch and final, so
 latency is measured at the renderer, from the end of the interviewer's speech.
 
-    NATIVELY_E2E=1 NATIVELY_CONTEXT_DEBUG=verbose NATIVELY_CONTEXT_DEBUG_INCLUDE_CONTENT=1 \
+    MOCOCUE_E2E=1 MOCOCUE_CONTEXT_DEBUG=verbose MOCOCUE_CONTEXT_DEBUG_INCLUDE_CONTENT=1 \
       node scripts/dev-agent.mjs 2>&1 | <timestamp every line> > app.log
-    node tests/auto-answer-live/setup-profile.mjs --llm natively   # key from natively-api/.env, never printed
-    node tests/auto-answer-live/aa-harness.mjs --script ti --label ti-natively
-    node tests/auto-answer-live/analyze.mjs tests/auto-answer-live/results/ti-natively.json --log app.log --from <line>
+    node tests/auto-answer-live/setup-profile.mjs --llm mococue   # key from mococue-api/.env, never printed
+    node tests/auto-answer-live/aa-harness.mjs --script ti --label ti-mococue
+    node tests/auto-answer-live/analyze.mjs tests/auto-answer-live/results/ti-mococue.json --log app.log --from <line>
 
 `scripts.mjs` holds the labelled interviewer scripts: each turn says whether an
 answer must appear (`answer`), must not (`silent`), or either is defensible.

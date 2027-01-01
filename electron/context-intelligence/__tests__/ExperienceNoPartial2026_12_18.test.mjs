@@ -7,7 +7,7 @@
 // A heard question about work that names no tool now gets its own note: that they have not, at most one sentence on
 // the job as the record states it (not called close to the thing asked), then nothing. Once such a question has been
 // answered in the conversation, the next gets the one sentence: the code decides that, so the job is not recited again. Not for a tool, not for hours, travel or place (only the user knows), not in the other
-// modes, and nothing changes with NATIVELY_EXPERIENCE_NO_PARTIAL=0.
+// modes, and nothing changes with MOCOCUE_EXPERIENCE_NO_PARTIAL=0.
 // Only when the whole résumé is in the request (handed over whole, nothing trimmed): passages or a posting alone
 // cannot back a flat "no", and keep the earlier note.
 // Text only: the same on macOS and Windows.
@@ -26,7 +26,7 @@ const experience = require(path.join(DIST, 'llm/experienceQuestion.js'));
 const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 
-const SWITCH = 'NATIVELY_EXPERIENCE_NO_PARTIAL';
+const SWITCH = 'MOCOCUE_EXPERIENCE_NO_PARTIAL';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 const NEW = /\(This asks whether the user has done something\. [^)]*the answer is (?:short and then it stops\. First: that they have not|one sentence and then it stops: that they have not)/;
 const LATER = /the answer is one sentence and then it stops: that they have not/;

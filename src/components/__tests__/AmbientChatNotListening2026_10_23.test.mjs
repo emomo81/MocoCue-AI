@@ -105,7 +105,7 @@ const BANNER_MESSAGE = 'Ambient AI Chat is on, so this meeting is not being hear
 // 2026-10-27: the "Ambient" pill went, and the "Mic is off" banner
 // (fold-ambient-mic) shows from the meeting's start instead.
 test('the overlay has no "Ambient" pill; the "Mic is off" banner says it instead', () => {
-  const ui = read('components/NativelyInterface.tsx');
+  const ui = read('components/MocoCueInterface.tsx');
   assert.match(ui, /useAmbientChatMeeting\(\)/, 'the overlay does not use the hook');
   assert.doesNotMatch(ui, /AmbientChip|ambient-label/, 'the pill is back beside the settings button');
   assert.ok(!exists('components/overlay/AmbientChip.tsx'), 'the pill component is back');
@@ -119,7 +119,7 @@ test('the notepad says it too, before any other audio line (the overlay is hidde
 });
 
 test('with Ambient AI Chat on, Answer goes to What to Answer instead of recording', () => {
-  const ui = read('components/NativelyInterface.tsx');
+  const ui = read('components/MocoCueInterface.tsx');
   const start = ui.indexOf('const handleAnswerNow = async () => {');
   assert.ok(start > 0, 'handleAnswerNow not found');
   const body = ui.slice(start, ui.indexOf('const selectSkill', start));
@@ -158,7 +158,7 @@ test('the mic banner has a row in every language, and no row is left over', asyn
 // off from there; main then starts the meeting's capture instead of waiting for
 // the next one.
 test('an Ambient AI Chat meeting says "Mic is off" from its start and can turn the mic on', () => {
-  const ui = read('components/NativelyInterface.tsx');
+  const ui = read('components/MocoCueInterface.tsx');
   assert.match(ui, /const showAmbientMicNotice = ambientChat\.on && !ambientMicDismissed;/, 'not shown from the start, or outlives the audio-less meeting');
   assert.match(ui, /if \(!ambientChat\.on\) setAmbientMicDismissed\(false\);/, 'a dismissal carries into the next meeting');
   const start = ui.indexOf('const handleAnswerNow = async () => {');

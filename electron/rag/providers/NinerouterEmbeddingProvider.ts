@@ -170,7 +170,7 @@ export class NinerouterEmbeddingProvider implements IEmbeddingProvider {
   async isAvailable(): Promise<boolean> {
     if (!this.model) return false;
     try {
-      await this.embed('natively embedding availability probe');
+      await this.embed('mococue embedding availability probe');
       return true;
     } catch (error: any) {
       if (error?.permanentAuthFailure) throw error;

@@ -27,7 +27,7 @@ export interface CaptureSession {
   close(): void;
 }
 
-const PARTITION = 'natively-audio-fallback';
+const PARTITION = 'mococue-audio-fallback';
 const START_TIMEOUT_MS = 15_000;
 const IDLE_CLOSE_MS = 15_000;
 
@@ -289,7 +289,7 @@ class CaptureHost {
 // entry on its own: main.js, MicrophoneCapture.js and SystemAudioCapture.js
 // each carry a copy of this module, and a module-level variable would give
 // the mic and system audio a capture window each.
-const HOST_KEY = Symbol.for('natively.audioFallback.captureHost');
+const HOST_KEY = Symbol.for('mococue.audioFallback.captureHost');
 type HostGlobal = { [HOST_KEY]?: CaptureHost };
 
 export function captureHost(): CaptureHost {

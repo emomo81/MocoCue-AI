@@ -5,8 +5,8 @@
 //
 // Two input modes:
 //   --meeting <id-prefix>   Loads a real meeting's transcript (read-only) from the local
-//                           Natively sqlite DB (~/Library/Application Support/Natively/natively.db
-//                           on macOS, %APPDATA%/Natively/natively.db on Windows) via the `sqlite3`
+//                           MocoCue AI sqlite DB (~/Library/Application Support/MocoCue AI/mococue.db
+//                           on macOS, %APPDATA%/MocoCue AI/mococue.db on Windows) via the `sqlite3`
 //                           CLI in -readonly mode. Rows come from `transcripts` (meeting_id,
 //                           speaker, content, timestamp_ms) and are mapped to the
 //                           { speaker, text, timestamp, final } shape assembleSummary expects
@@ -56,7 +56,7 @@ const probeUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-quality-probe
 const fakeElectron = {
   app: {
     getPath: () => probeUserData,
-    getName: () => 'Natively',
+    getName: () => 'MocoCue AI',
     getVersion: () => '0.0.0-probe',
     isPackaged: false,
     on: () => {},
@@ -107,9 +107,9 @@ if (!args.meetingIdPrefix && !args.transcriptPath) {
 
 function defaultDbPath() {
   if (process.platform === 'win32') {
-    return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Natively', 'natively.db');
+    return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'MocoCue AI', 'mococue.db');
   }
-  return path.join(os.homedir(), 'Library', 'Application Support', 'Natively', 'natively.db');
+  return path.join(os.homedir(), 'Library', 'Application Support', 'MocoCue AI', 'mococue.db');
 }
 
 /**
@@ -118,9 +118,9 @@ function defaultDbPath() {
  * for write; never prints row content.
  */
 function loadTranscriptFromDb(idPrefix) {
-  const dbPath = process.env.NATIVELY_DB_PATH || defaultDbPath();
+  const dbPath = process.env.MOCOCUE_DB_PATH || defaultDbPath();
   if (!fs.existsSync(dbPath)) {
-    throw new Error(`Natively DB not found at ${dbPath}. Set NATIVELY_DB_PATH to override.`);
+    throw new Error(`MocoCue AI DB not found at ${dbPath}. Set MOCOCUE_DB_PATH to override.`);
   }
 
   // sqlite3's CLI has no first-class bind-parameter flag for a one-shot `sqlite3 db "SQL"`

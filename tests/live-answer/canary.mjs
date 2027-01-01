@@ -1,10 +1,10 @@
 // Provider canary (second spec, Part 7): the same three questions through each
 // reachable provider path, so the wire records show whether providers receive
 // the same live-answer contract. A provider without a key is driven with a
-// dummy one and MUST have its host in NATIVELY_PROMPT_DEBUG_BLOCK_HOSTS: the
+// dummy one and MUST have its host in MOCOCUE_PROMPT_DEBUG_BLOCK_HOSTS: the
 // request is captured and answered locally, never sent.
 //
-//   node tests/live-answer/canary.mjs <label> [--providers=openai,openrouter,claude,natively]
+//   node tests/live-answer/canary.mjs <label> [--providers=openai,openrouter,claude,mococue]
 import fs from 'node:fs';
 import path from 'node:path';
 import { connect, setup, setMode, askTyped, askHotkey, promptDebug, setKeys, useModel, readEnv } from './cdp.mjs';
@@ -23,7 +23,7 @@ const CONFIG = {
   openai: { keys: { openai: env.OPENAI_API_KEY }, model: 'gpt-5.4' },
   openrouter: { keys: { openrouter: env.OPENROUTER_API_KEY }, model: 'openrouter/google/gemini-3.1-flash-lite' },
   claude: { keys: { claude: 'sk-ant-prompt-debug-dummy' }, model: 'claude-haiku-4-5', blocked: true },
-  natively: { keys: { natively: env.NATIVELY_API_KEY }, model: 'natively', blocked: true },
+  mococue: { keys: { mococue: env.MOCOCUE_API_KEY }, model: 'mococue', blocked: true },
 };
 const QUESTIONS = [
   { id: 'S01', q: 'What is the difference between a process and a thread?' },

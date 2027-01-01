@@ -26,7 +26,7 @@ const { classifyStreamError } = require(dist('llm/streamFallbackEngine.js'));
 
 const REFUSALS = [
   '404 No endpoints found that support image input',                        // OpenRouter, observed live 2026-10-01
-  'The selected deepseek-v4-flash model does not support image input.',     // Natively's own Direct Assist wording
+  'The selected deepseek-v4-flash model does not support image input.',     // MocoCue AI's own Direct Assist wording
   "The current model doesn't support image input.",
   'Invalid content type. image_url is only supported by certain models.',   // OpenAI
   'This model does not support vision.',

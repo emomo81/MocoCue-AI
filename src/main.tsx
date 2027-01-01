@@ -11,7 +11,7 @@ import { reportRendererError } from "./lib/rendererErrorReport.mjs"
 // ── Renderer crash/hang diagnostics ─────────────────────────────────────────
 // Surface uncaught errors and unhandled promise rejections through console.error
 // so the main process's `console-message` listener (WindowHelper.attachRenderer-
-// Diagnostics) forwards them to ~/Documents/natively_debug.log. Without this, an
+// Diagnostics) forwards them to ~/Documents/mococue_debug.log. Without this, an
 // early renderer throw (before React mounts) leaves the user on a black/logo
 // screen with NO trace anywhere. Registered FIRST so it also covers the theme/
 // platform setup below. Each also goes to diagnostics as renderer_error
@@ -166,7 +166,7 @@ try {
   }
 } catch (err: any) {
   // A throw here means the whole app failed to mount → black/logo screen.
-  // Log it so the failure has a trace in natively_debug.log instead of nothing.
+  // Log it so the failure has a trace in mococue_debug.log instead of nothing.
   // eslint-disable-next-line no-console
   console.error('[renderer] FATAL: React mount threw', err?.stack ?? err?.message ?? String(err));
 }

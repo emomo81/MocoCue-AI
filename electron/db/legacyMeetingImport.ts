@@ -2,7 +2,7 @@
   Meetings left behind in the old profile folder come across to this one.
 
   2.9.2 moved the packaged profile off the brand name (utils/migrateUserData:
-  `Natively` → `corespeechd` on macOS, `audiodg` on Windows) and, in the same
+  `MocoCue AI` → `corespeechd` on macOS, `audiodg` on Windows) and, in the same
   release, changed the app id and product name. The update therefore installs
   NEXT TO the old app instead of replacing it, and the old app still opens the
   old folder name. Two ways meetings end up where this app does not look:
@@ -11,9 +11,9 @@
       empty one, and every meeting recorded there stays there;
     - this app starts in the new folder while the old one still holds the
       profile (the move adopted an already populated folder, or the old
-      folder is spelled `natively` on a case-sensitive disk).
+      folder is spelled `mococue` on a case-sensitive disk).
 
-  Either way the old folder has a `natively.db` with meetings this database
+  Either way the old folder has a `mococue.db` with meetings this database
   lacks. Each launch looks at it and copies what is missing: the meeting row,
   its transcript and its answers.
 
@@ -45,17 +45,17 @@ import type Database from 'better-sqlite3';
 import { requestBackfillRearm } from '../rag/backfillRearm';
 
 /**
- * Folder names the profile has lived under: the brand ('Natively'/'natively')
+ * Folder names the profile has lived under: the brand ('MocoCue AI'/'mococue ai')
  * and the 2.9.x disguise aliases ('corespeechd'/'audiodg'). The disguise is
- * reverted and utils/migrateUserData moves the alias folder back to 'Natively'
+ * reverted and utils/migrateUserData moves the alias folder back to 'MocoCue AI'
  * wholesale; the aliases stay here so that in the rare case the rename is
  * deferred (a populated brand husk, or a live old instance) and the app runs
  * from the alias OR the brand dir, the sweeper still pulls meetings across from
  * whichever of these is not the one in use. legacyProfileDatabases() excludes
  * the current profile dir, so this never reads a folder into itself.
  */
-export const LEGACY_PROFILE_DIR_NAMES = ['Natively', 'natively', 'corespeechd', 'audiodg'] as const;
-export const LEGACY_DB_FILE = 'natively.db';
+export const LEGACY_PROFILE_DIR_NAMES = ['MocoCue AI', 'mococue ai', 'corespeechd', 'audiodg'] as const;
+export const LEGACY_DB_FILE = 'mococue.db';
 /** app_state: one row per old meeting this database has held, `<prefix><meeting id>`. */
 export const LEGACY_IMPORT_SEEN_PREFIX = 'legacy_meeting_seen_v1:';
 /** app_state: JSON map of source database path → size/mtime when last read to the end. */
@@ -111,7 +111,7 @@ export interface LegacyProfileLookup {
 }
 
 /**
- * Old profile databases that are not the one in use. `Natively` and `natively`
+ * Old profile databases that are not the one in use. `MocoCue AI` and `mococue ai`
  * are one folder on the usual case-insensitive disk and two on a case-sensitive
  * one, so both are looked at and compared by their real path.
  */

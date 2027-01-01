@@ -1,7 +1,7 @@
 /**
  * Is the user in a call right now, and which? Decided from:
  *
- *   - who holds a microphone (native getMicUsers), minus Natively itself;
+ *   - who holds a microphone (native getMicUsers), minus MocoCue AI itself;
  *   - the browsers' meeting tabs (liveMeetings, from the Companion extension);
  *   - window titles (native getVisibleWindows), read only when needed.
  *

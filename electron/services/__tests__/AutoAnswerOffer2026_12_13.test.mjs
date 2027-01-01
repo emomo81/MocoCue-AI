@@ -20,7 +20,7 @@ const method = (sig) => { const at = main.indexOf(sig); assert.ok(at > 0, sig); 
 
 describe('which card', () => {
   test('a key or licence queues the paid card; own keys queue the free card', () => {
-    assert.equal(offerForEvent('natively_key_activated'), 'paid');
+    assert.equal(offerForEvent('mococue_key_activated'), 'paid');
     assert.equal(offerForEvent('pro_licence_activated'), 'paid');
     assert.equal(offerForEvent('own_keys_chosen'), 'free');
   });
@@ -45,7 +45,7 @@ describe('which card', () => {
     const offer = method('public getAutoAnswerOffer(): import');
     assert.match(offer, /paid: this\.paidForAutoAnswer\(\),/);
     const paid = method('private paidForAutoAnswer(): boolean {');
-    assert.match(paid, /if \(isLicencePremium\(\)\) return true;[\s\S]*return this\.acceptedNativelyKeyPresent\(\);/);
+    assert.match(paid, /if \(isLicencePremium\(\)\) return true;[\s\S]*return this\.acceptedMocoCueKeyPresent\(\);/);
     assert.doesNotMatch(paid, /isProOrTrialActive|Consent/, 'never the trial, never sharing');
   });
 
@@ -100,16 +100,16 @@ describe('consent: only the main button of the card the user saw; paid only with
 
 describe('any accepted MocoCue AI API key counts as paid for Auto Answer', () => {
   test('counts only for the key IN USE, accepted and not refused since (review 2026-12-14)', () => {
-    const fp = keyFingerprint('natively_sk_abc');
+    const fp = keyFingerprint('mococue_sk_abc');
     assert.equal(fp.length, 24);
     assert.ok(!fp.includes('abc'));
-    assert.equal(acceptedKeyCounts(fp, 'natively_sk_abc'), true, 'the old single-string marker still reads');
-    assert.equal(acceptedKeyCounts([fp], 'natively_sk_abc'), true);
-    assert.equal(acceptedKeyCounts([fp], 'natively_sk_other'), false, 'another key in use');
+    assert.equal(acceptedKeyCounts(fp, 'mococue_sk_abc'), true, 'the old single-string marker still reads');
+    assert.equal(acceptedKeyCounts([fp], 'mococue_sk_abc'), true);
+    assert.equal(acceptedKeyCounts([fp], 'mococue_sk_other'), false, 'another key in use');
     assert.equal(acceptedKeyCounts([fp], undefined), false, 'no key');
     assert.equal(acceptedKeyCounts([fp], ''), false);
-    assert.equal(acceptedKeyCounts(null, 'natively_sk_abc'), false);
-    assert.equal(acceptedKeyCounts(['x'], 'natively_sk_abc'), false);
+    assert.equal(acceptedKeyCounts(null, 'mococue_sk_abc'), false);
+    assert.equal(acceptedKeyCounts(['x'], 'mococue_sk_abc'), false);
     // Pack B in use and accepted, main A accepted earlier; B ends (back to A, which is then refused):
     let m = withAcceptedKey(null, 'A');
     m = withAcceptedKey(m, 'B');
@@ -123,13 +123,13 @@ describe('any accepted MocoCue AI API key counts as paid for Auto Answer', () =>
     assert.equal(many.length, 4);
     assert.equal(acceptedKeyCounts(many, 'k1'), false, 'oldest dropped');
     assert.equal(acceptedKeyCounts(many, 'k5'), true);
-    assert.match(method('private acceptedNativelyKeyPresent(): boolean {'), /acceptedKeyCounts\(SettingsManager\.getInstance\(\)\.get\('autoAnswerAcceptedKeyFingerprint'\), cm\.getNativelyApiKey\?\.\(\)\);/);
+    assert.match(method('private acceptedMocoCueKeyPresent(): boolean {'), /acceptedKeyCounts\(SettingsManager\.getInstance\(\)\.get\('autoAnswerAcceptedKeyFingerprint'\), cm\.getMocoCueApiKey\?\.\(\)\);/);
   });
 
   test('remembered only for a key the server accepted, not the trial sentinel; read by the access check', () => {
-    assert.match(ipc, /if \(apiKey && !keyRejection && apiKey !== TRIAL_SENTINEL_KEY\) \{[\s\S]{0,80}try \{\s*if \(keyAuthenticated\) appState\.rememberAcceptedNativelyKey\?\.\(apiKey\);\s*appState\.noteAutoAnswerOffer\?\.\('natively_key_activated'\);\s*\} catch/, 'never a blocker for the save');
-    assert.match(ipc, /keyAuthenticated = !!result\.success \|\| \(!result\.keyRejected && \/does not include \(\?:MocoCue AI\|Natively\) Pro\/i\.test\(result\.error \|\| ''\)\);/, 'a network or 5xx verdict never counts');
-    assert.match(method('public getAutoAnswerAccess(): AutoAnswerAccess {'), /if \(!proOrTrial\) proOrTrial = this\.acceptedNativelyKeyPresent\(\);/);
+    assert.match(ipc, /if \(apiKey && !keyRejection && apiKey !== TRIAL_SENTINEL_KEY\) \{[\s\S]{0,80}try \{\s*if \(keyAuthenticated\) appState\.rememberAcceptedMocoCueKey\?\.\(apiKey\);\s*appState\.noteAutoAnswerOffer\?\.\('mococue_key_activated'\);\s*\} catch/, 'never a blocker for the save');
+    assert.match(ipc, /keyAuthenticated = !!result\.success \|\| \(!result\.keyRejected && \/does not include \(\?:MocoCue AI\|MocoCue AI\) Pro\/i\.test\(result\.error \|\| ''\)\);/, 'a network or 5xx verdict never counts');
+    assert.match(method('public getAutoAnswerAccess(): AutoAnswerAccess {'), /if \(!proOrTrial\) proOrTrial = this\.acceptedMocoCueKeyPresent\(\);/);
   });
 });
 
@@ -141,20 +141,20 @@ describe('triggers', () => {
 });
 
 describe('the key check keeps the fingerprint in step with the server', () => {
-  const usage = ipc.slice(ipc.indexOf("safeHandle('get-natively-usage'"), ipc.indexOf("safeHandle('get-natively-upgrade-link'"));
+  const usage = ipc.slice(ipc.indexOf("safeHandle('get-mococue-usage'"), ipc.indexOf("safeHandle('get-mococue-upgrade-link'"));
   test('a usage answer vouches for the key (keys saved before this update count from their next check)', () => {
     // The same success branch, after the allowance check c6bd5aa93 put between them (2026-12-16); still before the
     // answer is built.
-    assert.match(usage, /askLicenceIf\(\{ ok: true, plan: data\?\.plan \}\);[\s\S]{0,900}try \{ appState\.rememberAcceptedNativelyKey\?\.\(key\); \} catch[^\n]*\n\s*const result = \{ ok: true, \.\.\.data \};/);
+    assert.match(usage, /askLicenceIf\(\{ ok: true, plan: data\?\.plan \}\);[\s\S]{0,900}try \{ appState\.rememberAcceptedMocoCueKey\?\.\(key\); \} catch[^\n]*\n\s*const result = \{ ok: true, \.\.\.data \};/);
   });
   test('a 401/403 (refused, lapsed) forgets it; other errors change nothing', () => {
-    assert.match(usage, /if \(res\.status === 401 \|\| res\.status === 403\) \{\s*_usageCache\.delete\(key\);[\s\S]{0,150}try \{ appState\.forgetAcceptedNativelyKey\?\.\(key\); \} catch/);
-    assert.equal([...usage.matchAll(/forgetAcceptedNativelyKey/g)].length, 1);
-    assert.equal([...usage.matchAll(/rememberAcceptedNativelyKey/g)].length, 1);
+    assert.match(usage, /if \(res\.status === 401 \|\| res\.status === 403\) \{\s*_usageCache\.delete\(key\);[\s\S]{0,150}try \{ appState\.forgetAcceptedMocoCueKey\?\.\(key\); \} catch/);
+    assert.equal([...usage.matchAll(/forgetAcceptedMocoCueKey/g)].length, 1);
+    assert.equal([...usage.matchAll(/rememberAcceptedMocoCueKey/g)].length, 1);
   });
   test('forget clears only the fingerprint of the refused key', () => {
-    assert.match(method('public forgetAcceptedNativelyKey(key: string): void {'), /sm\.set\('autoAnswerAcceptedKeyFingerprint', withoutAcceptedKey\(marker, key\)\);/);
-    assert.match(method('public rememberAcceptedNativelyKey(key: string): void {'), /sm\.set\('autoAnswerAcceptedKeyFingerprint', withAcceptedKey\(marker, key\)\);/);
+    assert.match(method('public forgetAcceptedMocoCueKey(key: string): void {'), /sm\.set\('autoAnswerAcceptedKeyFingerprint', withoutAcceptedKey\(marker, key\)\);/);
+    assert.match(method('public rememberAcceptedMocoCueKey(key: string): void {'), /sm\.set\('autoAnswerAcceptedKeyFingerprint', withAcceptedKey\(marker, key\)\);/);
   });
 });
 

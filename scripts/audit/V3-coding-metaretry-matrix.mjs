@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const REPO = '/tmp/natively-land-wt';
+const REPO = '/tmp/mococue-land-wt';
 const SRC = fs.readFileSync(path.join(REPO, 'electron/ipcHandlers.ts'), 'utf8');
 const KEY = fs.readFileSync(path.join(REPO, '.env'), 'utf8')
   .split('\n').find((l) => l.startsWith('DEEPSEEK_API_KEY='))

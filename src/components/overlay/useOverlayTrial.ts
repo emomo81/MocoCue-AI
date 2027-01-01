@@ -11,7 +11,7 @@ import { classifyAutoTrial } from '../../lib/trial/autoTrial.mjs';
 //
 // The facts live in a ref and the clock ticks every second, but state changes
 // only when what is DRAWN changes (a banner, or the minute on the countdown).
-// NativelyInterface is far too large to re-render once a second.
+// MocoCueInterface is far too large to re-render once a second.
 
 type Failure = 'unreachable' | 'rate_limited' | 'paused';
 
@@ -187,7 +187,7 @@ export function useOverlayTrial(): OverlayTrial {
       api?.onCredentialsChanged?.(() => {
         if (!f.startFailed) return;
         api?.getStoredCredentials?.().then((c) => {
-          if (c?.hasOwnAiKey || c?.hasNativelyKey) { f.startFailed = null; update(); }
+          if (c?.hasOwnAiKey || c?.hasMocoCueKey) { f.startFailed = null; update(); }
         }).catch(() => {});
       }),
       api?.onSttConfigChanged?.((data) => {

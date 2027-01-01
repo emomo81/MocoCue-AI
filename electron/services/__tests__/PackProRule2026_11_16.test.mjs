@@ -1,6 +1,6 @@
-// 2026-11-16 (Evin). A Pro pack gives Natively Pro only while the AI AND the
-// speech-to-text both run on Natively API. Either on another provider: Pro is
-// off, the pack still serves the Natively part (only that part's allowance is
+// 2026-11-16 (Evin). A Pro pack gives MocoCue Pro only while the AI AND the
+// speech-to-text both run on MocoCue API. Either on another provider: Pro is
+// off, the pack still serves the MocoCue AI part (only that part's allowance is
 // used) and the meeting hours do not count down. Switching back restores Pro.
 //
 // The rule is pure (no Electron, no process.platform), so these tests are the
@@ -16,35 +16,35 @@ import {
 } from '../packs/packProRule.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const pack = { licenceProvider: 'natively_api', licencePlan: 'pack_light' };
+const pack = { licenceProvider: 'mococue_api', licencePlan: 'pack_light' };
 
 test('a pack on MocoCue AI API for both keeps Pro', () => {
-  assert.equal(packProBlock({ ...pack, defaultModel: 'natively', sttProvider: 'natively' }), null);
-  assert.equal(packProBlock({ ...pack, licencePlan: 'pack_heavy', defaultModel: 'natively', sttProvider: 'natively' }), null);
+  assert.equal(packProBlock({ ...pack, defaultModel: 'mococue', sttProvider: 'mococue' }), null);
+  assert.equal(packProBlock({ ...pack, licencePlan: 'pack_heavy', defaultModel: 'mococue', sttProvider: 'mococue' }), null);
 });
 
-// Any provider that is not Natively API, not a list of named ones (Evin: "that
+// Any provider that is not MocoCue API, not a list of named ones (Evin: "that
 // was an example, any other provider I meant").
 const OTHER_STT = ['deepgram', 'soniox', 'elevenlabs', 'openai', 'groq', 'google', 'azure', 'ibmwatson', 'qwen', 'nvidia_nim', 'local-whisper', 'apple-speech', 'none'];
 const OTHER_AI = ['gemini-3.1-flash-lite', 'gpt-5', 'claude-sonnet-5-5', 'deepseek-flash', 'llama3:8b', '6b1c9a7e-custom-provider-uuid', 'curl-provider-id', ''];
 
 test('MocoCue AI + any other STT: Pro off, blamed on speech-to-text', () => {
-  for (const stt of OTHER_STT) assert.equal(packProBlock({ ...pack, defaultModel: 'natively', sttProvider: stt }), 'stt', stt);
+  for (const stt of OTHER_STT) assert.equal(packProBlock({ ...pack, defaultModel: 'mococue', sttProvider: stt }), 'stt', stt);
 });
 
 test('MocoCue AI STT + any other AI: Pro off, blamed on the AI', () => {
-  for (const ai of OTHER_AI) assert.equal(packProBlock({ ...pack, defaultModel: ai, sttProvider: 'natively' }), 'ai', ai);
+  for (const ai of OTHER_AI) assert.equal(packProBlock({ ...pack, defaultModel: ai, sttProvider: 'mococue' }), 'ai', ai);
 });
 
 test('Fast Response on the user\'s own provider counts as the AI being off MocoCue AI API', () => {
   for (const family of ['groq', 'openai', 'claude', 'gemini', 'deepseek', 'openrouter', 'codex']) {
-    assert.equal(packProBlock({ ...pack, defaultModel: 'natively', fastFamily: family, sttProvider: 'natively' }), 'ai', family);
-    assert.equal(packHoursCount('natively', 'natively', family), false, family);
+    assert.equal(packProBlock({ ...pack, defaultModel: 'mococue', fastFamily: family, sttProvider: 'mococue' }), 'ai', family);
+    assert.equal(packHoursCount('mococue', 'mococue', family), false, family);
   }
-  // Off, or answering on Natively API itself: Pro stays.
-  for (const family of [null, undefined, 'natively']) {
-    assert.equal(packProBlock({ ...pack, defaultModel: 'natively', fastFamily: family, sttProvider: 'natively' }), null, String(family));
-    assert.equal(packHoursCount('natively', 'natively', family), true, String(family));
+  // Off, or answering on MocoCue API itself: Pro stays.
+  for (const family of [null, undefined, 'mococue']) {
+    assert.equal(packProBlock({ ...pack, defaultModel: 'mococue', fastFamily: family, sttProvider: 'mococue' }), null, String(family));
+    assert.equal(packHoursCount('mococue', 'mococue', family), true, String(family));
   }
 });
 
@@ -55,24 +55,24 @@ test('both on other providers: Pro off for both', () => {
 
 test('only a pack licence is affected', () => {
   for (const plan of ['pro', 'max', 'ultra', 'lifetime', undefined]) {
-    assert.equal(packProBlock({ licenceProvider: 'natively_api', licencePlan: plan, defaultModel: 'gpt-5', sttProvider: 'deepgram' }), null, String(plan));
+    assert.equal(packProBlock({ licenceProvider: 'mococue_api', licencePlan: plan, defaultModel: 'gpt-5', sttProvider: 'deepgram' }), null, String(plan));
   }
   // A Dodo or Gumroad licence is never a pack, whatever its plan field says.
   assert.equal(packProBlock({ licenceProvider: 'dodo', licencePlan: 'pack_light', defaultModel: 'gpt-5', sttProvider: 'deepgram' }), null);
-  assert.equal(isPackLicence('natively_api', 'pack_heavy'), true);
+  assert.equal(isPackLicence('mococue_api', 'pack_heavy'), true);
   assert.equal(isPackLicence('gumroad', 'pack_heavy'), false);
 });
 
 test('the hours count only with both on MocoCue AI API', () => {
-  assert.equal(packHoursCount('natively', 'natively'), true);
-  for (const stt of OTHER_STT) assert.equal(packHoursCount('natively', stt), false, stt);
-  for (const ai of OTHER_AI) assert.equal(packHoursCount(ai, 'natively'), false, ai);
+  assert.equal(packHoursCount('mococue', 'mococue'), true);
+  for (const stt of OTHER_STT) assert.equal(packHoursCount('mococue', stt), false, stt);
+  for (const ai of OTHER_AI) assert.equal(packHoursCount(ai, 'mococue'), false, ai);
   assert.equal(packHoursCount(undefined, undefined), false);
 });
 
 // CI checks out only `premium`, not the server: there the parity check skips.
-const SERVER_PLANS = path.join(here, '../../../natively-api/lib/plans.js');
-test('pack plans match the server (natively-api lib/plans.js PACKS)', { skip: !existsSync(SERVER_PLANS) && 'natively-api not checked out' }, () => {
+const SERVER_PLANS = path.join(here, '../../../mococue-api/lib/plans.js');
+test('pack plans match the server (mococue-api lib/plans.js PACKS)', { skip: !existsSync(SERVER_PLANS) && 'mococue-api not checked out' }, () => {
   const plans = readFileSync(SERVER_PLANS, 'utf8');
   const block = plans.slice(plans.indexOf('export const PACKS'), plans.indexOf('export const PACK_PLANS'));
   const names = [...block.matchAll(/^\s+(pack_\w+):/gm)].map((m) => m[1]).sort();

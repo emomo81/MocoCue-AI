@@ -187,7 +187,7 @@ describe('nothing to work from is still an answer, not a failure', () => {
 });
 
 describe('the overlay takes an empty bubble away when nothing came back', () => {
-  const src = read('src/components/NativelyInterface.tsx');
+  const src = read('src/components/MocoCueInterface.tsx');
   const bodyOf = (name, next) => {
     const at = src.indexOf(`const ${name} = async () => {`);
     assert.ok(at > 0, `located ${name}`);

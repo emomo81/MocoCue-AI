@@ -1,7 +1,7 @@
 # Meeting-overlay memory — reference level (2026-09-24)
 
 Measured in the real app (`npm run dev:agent`, isolated profile, macOS) against the real
-model (`natively` → `deepseek-flash`), no active mode (the default state), with
+model (`mococue` → `deepseek-flash`), no active mode (the default state), with
 `tests/meeting-memory/live-memory-harness.mjs`. **Baseline** = `main` at a4cb8ff1 plus this
 harness. **After** = this branch. Each cell is runs × probes; "hand" is my reading of every
 answer, because the lexical scorer misfires both ways (it reads "Nothing in the call audio
@@ -154,12 +154,12 @@ what-to-answer speech window is speech only, whole lines, 180 s.
 **Clipped question starts: traced; mostly the rig.** Level probe through the app's own native system
 capture (`.agent/level-probe.cjs`, RMS per WebSocket message as the relay computes it): with `say -a
 "BlackHole 16ch"` the questions peaked at RMS 438-553 (p50 ~350), because the tap averages the device's 16
-channels to mono. The relay VAD gate (natively-api `lib/vadGate.js`: reopens only on one chunk ≥ 450,
+channels to mono. The relay VAD gate (mococue-api `lib/vadGate.js`: reopens only on one chunk ≥ 450,
 replays 400 ms) then dropped "How does a circuit breaker work?" and "What does the high-level architecture
 look like?" whole, and cut "What causes a deadlock," from Q12. Those are exactly the live misses. The same
 voice at full level measures p50 ~5,000 and loses nothing. The live rig now plays the interviewer on all 16
 channels. The product exposure is real but narrower: any source under ~−37 dBFS (quiet participant, low
-call volume, multichannel output) is gated out. The natively-api branch `fix/stt-vad-gate-quiet-onset`
+call volume, multichannel output) is gated out. The mococue-api branch `fix/stt-vad-gate-quiet-onset`
 lets a run of 3 system-audio chunks ≥ 150 within 500 ms reopen the gate and keeps an open gate open on
 quiet voice (18 gate tests pass). It is not deployed.
 

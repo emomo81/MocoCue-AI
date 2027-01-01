@@ -7,7 +7,7 @@
 // invention (a "95%" level the notes never give); 262 no longer fire and those 3 still do.
 //
 // These tests pin both sides: what is carried by the notes or the question, and what still has to be flagged.
-// NATIVELY_DOC_CHECK_CARRIED_FIGURES=0 and NATIVELY_DOC_CHECK_PLAIN_WORD_FIGURE=0 turn the two rules off.
+// MOCOCUE_DOC_CHECK_CARRIED_FIGURES=0 and MOCOCUE_DOC_CHECK_PLAIN_WORD_FIGURE=0 turn the two rules off.
 // Text only: the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/llm/__tests__/DocCheckCarriedFigures2026_12_19.test.mjs
@@ -39,7 +39,7 @@ describe('a figure worked out from figures the answer quotes', () => {
   test('the days between two dates the answer quotes from the notes', () => {
     const a = 'The old lease runs until 30 April 2027, which is **18 days** after the 12 April move.';
     assert.deepEqual(flagged(a, MOVE, 'How long after the move does the old lease run?'), []);
-    assert.deepEqual(without('NATIVELY_DOC_CHECK_CARRIED_FIGURES', () => flagged(a, MOVE)), ['18d']);
+    assert.deepEqual(without('MOCOCUE_DOC_CHECK_CARRIED_FIGURES', () => flagged(a, MOVE)), ['18d']);
   });
   test('a wrong count of days is still flagged', () => {
     for (const n of [17, 19, 16, 28]) assert.deepEqual(flagged(`The old lease runs until 30 April 2027, which is ${n} days after the 12 April move.`, MOVE), [`${n}d`]);
@@ -139,7 +139,7 @@ describe('an ordinary word before a figure is not a product name', () => {
   test('a word the notes use themselves, before a number the notes hold', () => {
     assert.equal(check('Cutover 20 March is still the plan.', NOTES).unsupported, false);
     assert.equal(check('Payout 5 to 10 working days after approval.', NOTES).unsupported, false);
-    assert.deepEqual(without('NATIVELY_DOC_CHECK_PLAIN_WORD_FIGURE', () => flagged('Payout 5 to 10 working days after approval.', NOTES)), ['payout 5']);
+    assert.deepEqual(without('MOCOCUE_DOC_CHECK_PLAIN_WORD_FIGURE', () => flagged('Payout 5 to 10 working days after approval.', NOTES)), ['payout 5']);
   });
   test('a name the notes do not have is still flagged', () => {
     assert.deepEqual(flagged('Zentra 3 powers the tool.', NOTES), ['zentra 3']);
@@ -159,6 +159,6 @@ describe('the whole validator', () => {
   test('the lease answer ships, and with the rule off it is sent to a rewrite', () => {
     const args = { question: 'How long after the move does the old lease run?', answer: 'The old lease runs until 30 April 2027, which is **18 days** after the 12 April move.', retrievedBlock: MOVE };
     assert.notEqual(dg.validateDocumentGroundedAnswer(args).reason, 'unsupported_numeric_value');
-    assert.equal(without('NATIVELY_DOC_CHECK_CARRIED_FIGURES', () => dg.validateDocumentGroundedAnswer(args).reason), 'unsupported_numeric_value');
+    assert.equal(without('MOCOCUE_DOC_CHECK_CARRIED_FIGURES', () => dg.validateDocumentGroundedAnswer(args).reason), 'unsupported_numeric_value');
   });
 });

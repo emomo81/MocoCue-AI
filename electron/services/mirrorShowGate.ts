@@ -1,10 +1,10 @@
-// Stops a Natively window from reaching a mirrored screen at all (GitHub #630).
+// Stops a MocoCue AI window from reaching a mirrored screen at all (GitHub #630).
 //
 // presentationMirrorGuard.ts hides the windows while the screen is mirrored,
 // and checks again whenever a window is shown. That check runs AFTER the show,
 // so a window that opens by itself (a meeting starting, the notepad) could be
 // on the projector for a frame before it was hidden. This gate closes that
-// gap: it wraps show / showInactive on Natively's own windows and, while the
+// gap: it wraps show / showInactive on MocoCue AI's own windows and, while the
 // guard says to hold, does not put the window on screen.
 //
 // A held window is one its helper believes it showed. To keep every helper's
@@ -21,7 +21,7 @@
 // macOS both order a hidden window in, which would show it.
 //
 // Pure: no electron import. Installed on every BrowserWindow; isGuarded()
-// picks Natively's windows at call time, since a window is created before its
+// picks MocoCue AI's windows at call time, since a window is created before its
 // helper keeps a reference to it. Tested in
 // __tests__/MirrorShowGate2026_11_26.test.mjs.
 

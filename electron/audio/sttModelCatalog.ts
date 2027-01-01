@@ -29,7 +29,7 @@
 //     $0.20/h; 27% fewer word errors than v2 on FLEURS per ElevenLabs).
 //     Same commits with commit_strategy=vad, first partial ~1 s instead of
 //     ~2.5-3 s after speech starts.
-// The natively-api relay moved to the same models the same day.
+// The mococue-api relay moved to the same models the same day.
 export const SONIOX_RT_MODEL = 'stt-rt-v6';
 export const ELEVENLABS_RT_MODEL = 'scribe_v3_live';
 export const ELEVENLABS_BATCH_MODEL = 'scribe_v3';

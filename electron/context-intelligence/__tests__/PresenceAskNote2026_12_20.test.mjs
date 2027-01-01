@@ -6,7 +6,7 @@
 // already do for what only the user knows. Replayed on three such questions: a guess in 18 of 24 without the line,
 // two labelled options and no guess in 36 of 36 with it.
 //
-// NATIVELY_PRESENCE_ASK_NOTE=0 turns it off. String work only: the same on macOS and Windows.
+// MOCOCUE_PRESENCE_ASK_NOTE=0 turns it off. String work only: the same on macOS and Windows.
 // Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,8 +23,8 @@ const { composePrompt, presenceAskNote: rawNote, PRESENCE_ASK_NOTE, PRESENCE_ASK
 const presenceAskNote = (q, heard, conversation, modeId = 'general') => { const n = rawNote(q, heard, conversation, modeId); return n === PRESENCE_ASK_NOTE_AFTER_GREETING ? PRESENCE_ASK_NOTE : n; };
 
 const withEnv = (env, fn) => { const before = {}; for (const k of Object.keys(env)) { before[k] = process.env[k]; if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } try { return fn(); } finally { for (const k of Object.keys(env)) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; } } };
-const ON = { NATIVELY_PRESENCE_ASK_NOTE: undefined };
-const OFF = { NATIVELY_PRESENCE_ASK_NOTE: '0' };
+const ON = { MOCOCUE_PRESENCE_ASK_NOTE: undefined };
+const OFF = { MOCOCUE_PRESENCE_ASK_NOTE: '0' };
 
 describe('which questions ask who is here', () => {
   test('a named person, a relation, or "anyone else", and a word for being present', () => withEnv(ON, () => {
@@ -89,8 +89,8 @@ describe('which questions ask who is here', () => {
   test('which modes: General; the list can be replaced', () => {
     const q = 'Is Sam here yet?';
     withEnv(ON, () => { for (const m of ['sales', 'team-meet', 'recruiting', 'call-center', 'looking-for-work', 'technical-interview', 'lecture', 'seminar', undefined]) assert.equal(rawNote(q, true, '', m), '', String(m)); assert.equal(rawNote(q, true, '', 'general'), PRESENCE_ASK_NOTE); });
-    withEnv({ NATIVELY_PRESENCE_ASK_MODES: 'general,sales' }, () => assert.equal(rawNote(q, true, '', 'sales'), PRESENCE_ASK_NOTE));
-    withEnv({ NATIVELY_PRESENCE_ASK_MODES: '' }, () => assert.equal(rawNote(q, true, '', 'general'), ''));
+    withEnv({ MOCOCUE_PRESENCE_ASK_MODES: 'general,sales' }, () => assert.equal(rawNote(q, true, '', 'sales'), PRESENCE_ASK_NOTE));
+    withEnv({ MOCOCUE_PRESENCE_ASK_MODES: '' }, () => assert.equal(rawNote(q, true, '', 'general'), ''));
   });
   test('the greeting sentence is there only when the question opens with a greeting', () => withEnv(ON, () => {
     for (const q of ['Dzień dobry Agnieszka, Marek from Dębowy Warsztat. Is Piotr with us too?', 'Good morning Agnieszka. Is your husband joining us today?', 'Hi Agnieszka, Marek here. Is it just you today?', 'Oh, hello! Is Sam here yet?']) assert.equal(rawNote(q, true, '', 'general'), PRESENCE_ASK_NOTE_AFTER_GREETING, q);
@@ -155,7 +155,7 @@ describe('the clean-up keeps the two options', () => {
 describe('the source', () => {
   const src = fs.readFileSync(path.resolve(process.cwd(), 'electron/context-intelligence/generation/prompt-composer.ts'), 'utf8');
   test('one switch, one call site', () => {
-    assert.equal(src.split("process.env.NATIVELY_PRESENCE_ASK_NOTE === '0'").length, 2);
+    assert.equal(src.split("process.env.MOCOCUE_PRESENCE_ASK_NOTE === '0'").length, 2);
     assert.equal(src.split('presenceAskNote(d.resolvedQuestion').length, 2);
     assert.ok(!src.includes('\x08'));
   });

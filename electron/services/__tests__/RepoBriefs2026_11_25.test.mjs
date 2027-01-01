@@ -1,7 +1,7 @@
 // GitHub repositories as sources for live answers (#781).
 //
 // The user adds up to five public repositories (from the résumé's project
-// links, or pasted); the Natively API builds a brief of each; the app keeps it
+// links, or pasted); the MocoCue API builds a brief of each; the app keeps it
 // on this device and puts the part a question needs into the answer prompt.
 //
 // No platform branches in any of it: link parsing and selection are string
@@ -19,7 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-briefs-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-briefs-'));
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -28,7 +28,7 @@ const electronPath = require.resolve('electron');
 require.cache[electronPath] = {
   id: electronPath, filename: electronPath, loaded: true,
   exports: {
-    app: { isReady: () => true, getPath: () => process.env.NATIVELY_TEST_USERDATA, getVersion: () => '0.0.0-test' },
+    app: { isReady: () => true, getPath: () => process.env.MOCOCUE_TEST_USERDATA, getVersion: () => '0.0.0-test' },
     safeStorage: { isEncryptionAvailable: () => false },
     BrowserWindow: { getAllWindows: () => [] },
     shell: { openPath: async () => '' },
@@ -95,11 +95,11 @@ function fakeFetch(handler) {
 describe('API client', () => {
   test('sends the MocoCue AI key and the login; reads the job', async () => {
     const f = fakeFetch(() => ({ body: { id: 'j1', status: 'queued', stage: 'queued' } }));
-    const c = createRepoBriefClient({ baseUrl: 'https://api.example/', getKey: () => 'natively_sk_x', fetchImpl: f });
+    const c = createRepoBriefClient({ baseUrl: 'https://api.example/', getKey: () => 'mococue_sk_x', fetchImpl: f });
     const job = await c.request('https://github.com/a/b', 'jane');
     assert.equal(job.id, 'j1');
     assert.equal(f.calls[0].url, 'https://api.example/v1/repo-brief');
-    assert.equal(f.calls[0].init.headers['x-natively-key'], 'natively_sk_x');
+    assert.equal(f.calls[0].init.headers['x-mococue-key'], 'mococue_sk_x');
     assert.deepEqual(JSON.parse(f.calls[0].init.body), { url: 'https://github.com/a/b', github_login: 'jane' });
     await c.status('a/b@0123456789012345678901234567890123456789');
     assert.equal(f.calls[1].url, 'https://api.example/v1/repo-brief?id=a%2Fb%400123456789012345678901234567890123456789');
@@ -111,27 +111,27 @@ describe('API client', () => {
     assert.equal(f.calls.length, 0);
   });
   // Project Intel is Pro (2026-12-07): a Lifetime licence with the user's own
-  // model key, and no Natively API key, was told "Add a Natively key".
+  // model key, and no MocoCue API key, was told "Add a MocoCue AI key".
   test('a Pro licence alone is sent and builds; no API key header', async () => {
     const f = fakeFetch(() => ({ body: { id: 'j1', status: 'queued' } }));
     const c = createRepoBriefClient({ baseUrl: 'https://x', getKey: () => undefined, getLicence: () => ({ key: 'DODO-1', provider: 'dodo' }), fetchImpl: f });
     await c.request('https://github.com/a/b');
     const h = f.calls[0].init.headers;
-    assert.equal(h['x-natively-pro-license'], 'DODO-1');
-    assert.equal(h['x-natively-pro-provider'], 'dodo');
-    assert.equal('x-natively-key' in h, false);
+    assert.equal(h['x-mococue-pro-license'], 'DODO-1');
+    assert.equal(h['x-mococue-pro-provider'], 'dodo');
+    assert.equal('x-mococue-key' in h, false);
   });
   test('API key and licence: both are sent, so a lapsed API plan still has Pro', async () => {
     const f = fakeFetch(() => ({ body: { id: 'j1', status: 'queued' } }));
-    const c = createRepoBriefClient({ baseUrl: 'https://x', getKey: () => 'natively_sk_x', getLicence: () => ({ key: 'G-1', provider: 'gumroad' }), fetchImpl: f });
+    const c = createRepoBriefClient({ baseUrl: 'https://x', getKey: () => 'mococue_sk_x', getLicence: () => ({ key: 'G-1', provider: 'gumroad' }), fetchImpl: f });
     await c.status('j1');
-    assert.equal(f.calls[0].init.headers['x-natively-key'], 'natively_sk_x');
-    assert.equal(f.calls[0].init.headers['x-natively-pro-license'], 'G-1');
+    assert.equal(f.calls[0].init.headers['x-mococue-key'], 'mococue_sk_x');
+    assert.equal(f.calls[0].init.headers['x-mococue-pro-license'], 'G-1');
   });
   test('neither, or a licence lookup that throws: no request, and the message names Pro', async () => {
     const f = fakeFetch(() => ({ body: {} }));
     const c = createRepoBriefClient({ baseUrl: 'https://x', getKey: () => '', getLicence: () => { throw new Error('no premium module'); }, fetchImpl: f });
-    await assert.rejects(c.request('https://github.com/a/b'), (e) => e.code === 'no_key' && /Pro/.test(e.message) && !/Add a (?:MocoCue AI|Natively) key/.test(e.message));
+    await assert.rejects(c.request('https://github.com/a/b'), (e) => e.code === 'no_key' && /Pro/.test(e.message) && !/Add a (?:MocoCue AI|MocoCue AI) key/.test(e.message));
     assert.equal(f.calls.length, 0);
   });
   test('the free trial: its token is sent, and is enough on its own (the trial includes Project Intel)', async () => {

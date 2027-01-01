@@ -1,7 +1,7 @@
 /**
  * A meeting app's microphone control, read for the state its label reveals.
  * No imports, no Node or browser API: the desktop reader (callMuteState.ts)
- * and the Companion extension's Meet reader (natively-browser/src/meet-dom.ts)
+ * and the Companion extension's Meet reader (mococue-browser/src/meet-dom.ts)
  * share it.
  */
 

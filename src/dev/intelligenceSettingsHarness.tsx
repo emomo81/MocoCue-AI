@@ -13,7 +13,7 @@
 //                                    fresh = a new install: the synthesized localhost default,
 //                                    nothing listening (what most users actually see)
 //   perf=empty|populated
-//   env=1                            NATIVELY_CONTEXT_DEBUG forces the level
+//   env=1                            MOCOCUE_CONTEXT_DEBUG forces the level
 //   restart=1                        fires the "restart the memory server" nudge
 //   off=1                            every flag off
 //   open=setup,dev                   opens those disclosures after mount
@@ -129,8 +129,8 @@ const later = <T,>(v: T, ms = 400) => new Promise<T>((r) => setTimeout(() => r(v
     level: ctxLevel,
     levelSource: q.get('env') === '1' ? 'environment' : 'setting',
     contentInclusion: q.get('env') === '1',
-    logDirectory: '/Users/you/Library/Logs/Natively/context-debug',
-    currentFile: '/Users/you/Library/Logs/Natively/context-debug/session-2026-09-25T04-12-09.jsonl',
+    logDirectory: '/Users/you/Library/Logs/MocoCue AI/context-debug',
+    currentFile: '/Users/you/Library/Logs/MocoCue AI/context-debug/session-2026-09-25T04-12-09.jsonl',
   }),
   setContextDebugLevel: async (level: string) => { ctxLevel = level; },
   openContextDebugFolder: async () => undefined,
@@ -145,7 +145,7 @@ const later = <T,>(v: T, ms = 400) => new Promise<T>((r) => setTimeout(() => r(v
   // Settings › Intelligence also holds Skills. skills=none shows the empty state.
   skillsRefresh: async () => later(skills.map((s) => ({ ...s })), 200),
   skillsDelete: async (id: string) => { skills = skills.filter((s) => s.id !== id); return { success: true }; },
-  skillsOpenFolder: async () => ({ success: true, path: '/Users/you/Library/Application Support/Natively/skills' }),
+  skillsOpenFolder: async () => ({ success: true, path: '/Users/you/Library/Application Support/MocoCue AI/skills' }),
   // Upload validates a sample SKILL.md; Install fails, so both the preview card
   // and the error notice can be looked at.
   skillsPickFile: async () => ({ canceled: false, payload: { kind: 'file', filename: 'SKILL.md', contentBase64: '' } }),

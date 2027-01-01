@@ -1,6 +1,6 @@
 // Server notices (2026-12-20): the Electron side of the pure notice client
 // (src/lib/notices/noticeClient.mjs). It supplies the client's deps: requests
-// to natively-api, the picture downloads, the file in userData, the identity
+// to mococue-api, the picture downloads, the file in userData, the identity
 // and Usage statistics answers. The renderer never sees an envelope, only a
 // RendererNotice whose pictures are data: URLs.
 //
@@ -9,7 +9,7 @@
 // through the global fetch; nothing here spawns a process.
 //
 // Development and agent launches (!app.isPackaged) never call the production
-// /v1/notices: they call NATIVELY_NOTICES_URL (the full .../v1/notices URL of a
+// /v1/notices: they call MOCOCUE_NOTICES_URL (the full .../v1/notices URL of a
 // local server) when it is set, and do nothing otherwise.
 //
 // A build with no public keys (NOTICE_PUBLIC_KEYS empty, and no development
@@ -32,8 +32,8 @@ import { verifyEd25519 } from '../../../src/lib/notices/ed25519Node.mjs';
 import { NOTICE_IMAGE_BASE, NOTICE_PUBLIC_KEYS, type NoticeKeyEntry } from '../../../src/lib/notices/noticeKeys.mjs';
 import { RENDERER_SCHEMA_VERSION, type NoticePayload } from '../../../src/lib/notices/noticeSchema.mjs';
 import { hasOwnAiKey } from '../../../src/lib/trialPolicy.mjs';
-import { nativelyApiBase } from '../nativelyApiBase';
-import { nativelyIdentityHeaders } from '../nativelyIdentity';
+import { mocoCueApiBase } from '../mocoCueApiBase';
+import { mocoCueIdentityHeaders } from '../mocoCueIdentity';
 import { buildKind, type BuildKind } from '../telemetry/buildInfo';
 import { isCoreOnlyBuild } from '../coreBuild';
 import { SettingsManager } from '../SettingsManager';
@@ -61,18 +61,18 @@ const MAX_RESPONSE_BYTES = MAX_IMAGE_BYTES;
 const RECORDABLE: readonly NoticeRecordEvent[] = ['shown', 'clicked', 'closed', 'render_failed'];
 /**
  * The identity headers the check sends: only those the server's caller profile
- * reads (natively-api lib/notices/callerProfile.js, through funnelIdentity:
- * x-natively-key, x-trial-token, x-natively-licence). The key and trial token
- * are added on their own below; of nativelyIdentityHeaders() only the licence
- * hash goes. Never x-natively-device (the hardware id): the profile does not
+ * reads (mococue-api lib/notices/callerProfile.js, through funnelIdentity:
+ * x-mococue-key, x-trial-token, x-mococue-licence). The key and trial token
+ * are added on their own below; of mocoCueIdentityHeaders() only the licence
+ * hash goes. Never x-mococue-device (the hardware id): the profile does not
  * use it, and the check goes daily whether Usage statistics is on or off.
  */
-export const NOTICE_IDENTITY_HEADERS: readonly string[] = Object.freeze(['x-natively-licence']);
+export const NOTICE_IDENTITY_HEADERS: readonly string[] = Object.freeze(['x-mococue-licence']);
 
 export type NoticeBuild = 'dev' | 'release' | 'unofficial';
 
 /**
- * x-natively-build: 'dev' for a development build, 'unofficial' for a package
+ * x-mococue-build: 'dev' for a development build, 'unofficial' for a package
  * built without premium/ (no Pro feature can be used in it, so it must not get
  * Pro offers; the server's default audience leaves it out), else 'release'.
  */
@@ -102,13 +102,13 @@ export interface NoticeServiceOptions {
   installId?: () => string | null;
   /** asked only while Usage statistics is on; default funnelTelemetry.installToken */
   installToken?: (installId: string) => Promise<string | undefined>;
-  /** default: CredentialsManager (Natively key, trial token, own AI keys) */
+  /** default: CredentialsManager (MocoCue AI key, trial token, own AI keys) */
   credentials?: () => NoticeCredentials;
   /** first retry after a failed save; doubles up to 5 minutes */
   saveRetryMs?: number;
   /** the public keys a packaged run trusts; default NOTICE_PUBLIC_KEYS (tests only) */
   keys?: readonly NoticeKeyEntry[];
-  /** default nativelyIdentityHeaders(url); only NOTICE_IDENTITY_HEADERS of it are sent */
+  /** default mocoCueIdentityHeaders(url); only NOTICE_IDENTITY_HEADERS of it are sent */
   identityHeaders?: (url?: string) => Record<string, string>;
   /** default noticeBuild(buildKind(), isCoreOnlyBuild()) */
   build?: () => NoticeBuild;
@@ -154,7 +154,7 @@ async function readCapped(res: Response, cap: number, t: Timed): Promise<Uint8Ar
   return out;
 }
 
-/** Whether a development server may receive the Natively key or trial token: https, or this machine. */
+/** Whether a development server may receive the MocoCue AI key or trial token: https, or this machine. */
 export function devServerTrusted(url: string): boolean {
   try {
     const u = new URL(url);
@@ -189,7 +189,7 @@ export function mimeForImageUrl(url: string): string | null {
 
 // Each main-process file is its own esbuild bundle, so a module-level singleton
 // could exist once per bundle (main.ts starts it, ipcHandlers.ts reads it). The
-// one instance lives on globalThis instead, as nativelyIdentity.ts does; the
+// one instance lives on globalThis instead, as mocoCueIdentity.ts does; the
 // hooks other modules call (noticeHooks.ts) find it there.
 const SLOT = NOTICE_SERVICE_SLOT;
 const holder = globalThis as unknown as Record<symbol, NoticeService | undefined>;
@@ -240,7 +240,7 @@ export class NoticeService {
     this.onChangeFn = fn;
   }
 
-  /** Off when no endpoint applies (an unpackaged run without NATIVELY_NOTICES_URL). */
+  /** Off when no endpoint applies (an unpackaged run without MOCOCUE_NOTICES_URL). */
   enabled(): boolean {
     return this.endpoint() !== null;
   }
@@ -248,7 +248,7 @@ export class NoticeService {
   start(): void {
     if (this.started) return;
     if (!this.enabled()) {
-      console.log('[Notices] off: an unpackaged run calls only NATIVELY_NOTICES_URL, and it is not set');
+      console.log('[Notices] off: an unpackaged run calls only MOCOCUE_NOTICES_URL, and it is not set');
       return;
     }
     this.started = true;
@@ -298,7 +298,7 @@ export class NoticeService {
     try { await this.client.checkIfDue(reason, opts); } catch { /* the client never throws; belt and braces */ }
   }
 
-  /** The x-natively-notices header of another answer (the usage poll). */
+  /** The x-mococue-notices header of another answer (the usage poll). */
   noteServerVersion(v: string): void {
     if (!this.client) return;
     try { this.client.noteServerVersion(v); } catch { /* never in the caller's way */ }
@@ -376,24 +376,24 @@ export class NoticeService {
   private endpoint(): string | null {
     if (this.dev) {
       // never production from an unpackaged run
-      const url = (this.env.NATIVELY_NOTICES_URL || '').trim();
+      const url = (this.env.MOCOCUE_NOTICES_URL || '').trim();
       return /^https?:\/\//i.test(url) ? url.replace(/\/+$/, '') : null;
     }
-    return `${nativelyApiBase(this.env)}/v1/notices`;
+    return `${mocoCueApiBase(this.env)}/v1/notices`;
   }
 
   private loadKeys(): readonly NoticeKeyEntry[] {
     const compiled = this.opts.keys ?? NOTICE_PUBLIC_KEYS;
     if (!this.dev) return compiled;
-    const file = this.env.NATIVELY_NOTICES_TEST_KEYS;
+    const file = this.env.MOCOCUE_NOTICES_TEST_KEYS;
     if (!file) return compiled;
     try {
       const raw = JSON.parse(fs.readFileSync(path.resolve(file), 'utf8'));
       const list = (Array.isArray(raw) ? raw : [raw]).filter(isKeyEntry);
-      console.log(`[Notices] development run: ${list.length} test key(s) from NATIVELY_NOTICES_TEST_KEYS`);
+      console.log(`[Notices] development run: ${list.length} test key(s) from MOCOCUE_NOTICES_TEST_KEYS`);
       return Object.freeze(list.map((k) => Object.freeze({ id: k.id, rank: k.rank, x: k.x })));
     } catch (e: any) {
-      console.warn('[Notices] NATIVELY_NOTICES_TEST_KEYS unreadable, nothing will verify:', e?.message);
+      console.warn('[Notices] MOCOCUE_NOTICES_TEST_KEYS unreadable, nothing will verify:', e?.message);
       return Object.freeze([]);
     }
   }
@@ -415,7 +415,7 @@ export class NoticeService {
     } catch { return null; }
   }
 
-  /** The Natively key, trial token and own-keys flag; the trial placeholder key is no key. */
+  /** The MocoCue AI key, trial token and own-keys flag; the trial placeholder key is no key. */
   private credentials(): NoticeCredentials {
     const c = this.rawCredentials();
     // During a trial the store holds TRIAL_SENTINEL_KEY as the key; the server
@@ -434,10 +434,10 @@ export class NoticeService {
     try {
       const { CredentialsManager } = require('../CredentialsManager') as typeof import('../CredentialsManager');
       const cm = CredentialsManager.getInstance();
-      const key = cm.getNativelyApiKey() || null;
+      const key = cm.getMocoCueApiKey() || null;
       const trial = cm.getTrialToken?.() || null;
       let ownKeys = false;
-      // the same stored provider fields Settings → AI providers shows; the Natively key is not one of them
+      // the same stored provider fields Settings → AI providers shows; the MocoCue AI key is not one of them
       try { ownKeys = hasOwnAiKey(cm.getAllCredentials() as unknown as Record<string, unknown>); } catch { ownKeys = false; }
       return { key, trial, ownKeys };
     } catch {
@@ -445,7 +445,7 @@ export class NoticeService {
     }
   }
 
-  /** Who is calling, hashed: the Natively key, the trial token and the licence header the check sends. */
+  /** Who is calling, hashed: the MocoCue AI key, the trial token and the licence header the check sends. */
   private identityFingerprint(): string {
     const { key, trial } = this.credentials();
     const licence = this.identityHeaders();
@@ -453,11 +453,11 @@ export class NoticeService {
     return createHash('sha256').update(`${key ?? ''}\n${trial ?? ''}\n${lic}`).digest('hex');
   }
 
-  /** NOTICE_IDENTITY_HEADERS of nativelyIdentityHeaders(url), nothing else (never the device id). */
+  /** NOTICE_IDENTITY_HEADERS of mocoCueIdentityHeaders(url), nothing else (never the device id). */
   private identityHeaders(url?: string): Record<string, string> {
     const out: Record<string, string> = {};
     try {
-      const all = (this.opts.identityHeaders ?? nativelyIdentityHeaders)(url) ?? {};
+      const all = (this.opts.identityHeaders ?? mocoCueIdentityHeaders)(url) ?? {};
       for (const name of NOTICE_IDENTITY_HEADERS) {
         const v = all[name];
         if (typeof v === 'string' && v) out[name] = v;
@@ -478,7 +478,7 @@ export class NoticeService {
     const { key, trial, ownKeys } = this.credentials();
     // a development server gets the key or trial token only over https or on this machine
     const mayAuth = !this.dev || devServerTrusted(url);
-    if (mayAuth && key) h['x-natively-key'] = key;
+    if (mayAuth && key) h['x-mococue-key'] = key;
     else if (mayAuth && trial) h['x-trial-token'] = trial;
     const id = this.installId(); // null while Usage statistics is off
     if (id) {
@@ -486,11 +486,11 @@ export class NoticeService {
       const token = await this.installToken(id);
       if (token) h['x-install-token'] = token;
     }
-    try { h['x-natively-app-version'] = app.getVersion(); } catch { /* unknown */ }
-    h['x-natively-platform'] = process.platform;
-    h['x-natively-build'] = this.build();
-    if (ownKeys) h['x-natively-own-keys'] = '1';
-    h['x-natively-notice-schema'] = String(RENDERER_SCHEMA_VERSION);
+    try { h['x-mococue-app-version'] = app.getVersion(); } catch { /* unknown */ }
+    h['x-mococue-platform'] = process.platform;
+    h['x-mococue-build'] = this.build();
+    if (ownKeys) h['x-mococue-own-keys'] = '1';
+    h['x-mococue-notice-schema'] = String(RENDERER_SCHEMA_VERSION);
     return h;
   }
 

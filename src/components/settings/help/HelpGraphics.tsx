@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, AudioLines, ChevronDown, ChevronUp, Mic, MonitorUp, PointerOff, SlidersHorizontal, FlaskConical, Volume2 } from 'lucide-react';
-import nativelyIcon from '../../icon.png';
+import mocoCueIcon from '../../icon.png';
 import { useResolvedTheme } from '../../../hooks/useResolvedTheme';
 import type { HelpPlatform } from '../../../lib/helpContent.mjs';
 import { HelpCallout } from './HelpParts';
@@ -12,11 +12,11 @@ import { HelpCallout } from './HelpParts';
 // Settings. Nothing here animates on a loop: a diagram that never stops moving
 // competes with the text it illustrates.
 
-export const NativelyGlyph: React.FC<{ size?: number }> = ({ size = 14 }) => {
+export const MocoCueGlyph: React.FC<{ size?: number }> = ({ size = 14 }) => {
   const isLight = useResolvedTheme() === 'light';
   return (
     <img
-      src={nativelyIcon}
+      src={mocoCueIcon}
       alt=""
       aria-hidden
       style={{ width: size, height: size, filter: isLight ? 'brightness(0)' : 'brightness(0) invert(1)', opacity: 0.9 }}
@@ -44,7 +44,7 @@ const MockPermissionRow: React.FC<{ icon: React.ReactNode; label: string; detail
       <span className="flex items-center gap-2 text-[11px] text-text-primary">
         {perApp && (
           <span className="flex h-5 w-5 items-center justify-center rounded-[5px] border border-border-subtle bg-bg-elevated">
-            <NativelyGlyph size={11} />
+            <MocoCueGlyph size={11} />
           </span>
         )}
         {detail}
@@ -55,7 +55,7 @@ const MockPermissionRow: React.FC<{ icon: React.ReactNode; label: string; detail
 );
 
 /**
- * The OS privacy page with Natively allowed, per platform. macOS: the two panes
+ * The OS privacy page with MocoCue AI allowed, per platform. macOS: the two panes
  * the app checks at launch (main.ts — Microphone and Screen Recording, named
  * "Screen & System Audio Recording" from macOS 15). Windows: the microphone page,
  * where desktop apps are allowed as a group rather than one by one.
@@ -94,7 +94,7 @@ export const PermissionsFigure: React.FC<{ platform: HelpPlatform }> = ({ platfo
 };
 
 // ── How an answer is made ────────────────────────────────────────────────
-// The one thing the setup steps never said out loud: Natively needs TWO
+// The one thing the setup steps never said out loud: MocoCue AI needs TWO
 // providers, because hearing and answering are separate jobs. Each stage is the
 // Settings row tile at the same 40px, so the diagram reads as part of the pane.
 // The AI stage wears the flask the Settings sidebar gives AI Providers, not the
@@ -134,12 +134,12 @@ export const AnswerFlowFigure: React.FC = () => (
     <FlowArrow />
     <FlowStage icon={<FlaskConical size={20} />} title="AI model" detail="Text and screen" />
     <FlowArrow />
-    <FlowStage icon={<NativelyGlyph size={18} />} title="Answer" detail="In the overlay" />
+    <FlowStage icon={<MocoCueGlyph size={18} />} title="Answer" detail="In the overlay" />
   </div>
 );
 
 // ── The overlay, labelled ────────────────────────────────────────────────
-// A schematic of NativelyInterface, not a replica: the parts a person touches,
+// A schematic of MocoCueInterface, not a replica: the parts a person touches,
 // in their real order and with their real labels, and numbered callouts that
 // the guide's legend repeats. Kept schematic on purpose — a pixel copy of the
 // overlay goes stale with every restyle, a diagram of its parts does not.
@@ -165,7 +165,7 @@ export const OverlayAnatomyFigure: React.FC = () => (
       {/* 1 — the pill */}
       <div className="relative mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full border border-border-subtle bg-bg-item-surface p-1">
         <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-muted bg-bg-item-active">
-          <NativelyGlyph size={13} />
+          <MocoCueGlyph size={13} />
         </span>
         <span className="flex items-center gap-1 rounded-full border border-border-muted bg-bg-item-surface px-2.5 py-0.5 text-[10px] font-medium text-text-primary">
           <ChevronUp size={10} /> Hide

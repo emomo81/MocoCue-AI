@@ -5,7 +5,7 @@ export function shouldEndTrialForUsedAllowance(s: {
   /** The refused request went out on the trial (the trial key, not a paid key). */
   onTrial?: boolean;
   hasTrialToken?: boolean;
-  /** The app is still running on the trial: its Natively key is the trial sentinel. */
+  /** The app is still running on the trial: its MocoCue AI key is the trial sentinel. */
   holdsTrialKey?: boolean;
   expiresAt?: string | null;
   now?: number;

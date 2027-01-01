@@ -261,7 +261,7 @@ export function isActiveCodingProblemFollowUp(question: string | null | undefine
 }
 
 // TECHNICAL INTERVIEW, AFTER THE CLARIFYING QUESTIONS (owner decision 2026-12-16).
-// For a materially incomplete problem Natively shows one or two questions for the user to read aloud. The interviewer's
+// For a materially incomplete problem MocoCue AI shows one or two questions for the user to read aloud. The interviewer's
 // reply ("yes, it's sorted, up to a million items") has no coding words and no subject of its own: on its own the
 // planner labels it general talk, so the next answer would be a line of small talk instead of the solution. The engine
 // remembers that it asked, and for the next heard turn this decides whether that turn is the reply.

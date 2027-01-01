@@ -9,7 +9,7 @@
 // progress widget: a quiet "N of 14" beside the action.
 // Then: "stop using generic icons or logos" (no step icon), "why dark mode not
 // having a dark mode" (the tip follows the app's theme), and "use expo liquid
-// glass": Expo's Liquid Glass is React Native only, so the tip is Natively's own
+// glass": Expo's Liquid Glass is React Native only, so the tip is MocoCue AI's own
 // liquid glass, ui-components/GlassSurface, the refracting lens the meeting
 // page's Ask bar uses, with the Ask bar's own tuning per theme; its one action
 // is the app's LiquidGlassButton.

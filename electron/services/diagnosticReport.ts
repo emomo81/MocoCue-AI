@@ -6,7 +6,7 @@
  * time here. The text the preview shows IS the text that is sent.
  *
  * The log is free text, which is why this is not a funnel event: it has its own
- * route (natively-api diagnosticReports.js), its own click, a size cap and 30-day
+ * route (mococue-api diagnosticReports.js), its own click, a size cap and 30-day
  * retention. See PRIVACY.md "Diagnostic report".
  *
  * PURE ON PURPOSE: the log text is passed in, the network is injected, nothing

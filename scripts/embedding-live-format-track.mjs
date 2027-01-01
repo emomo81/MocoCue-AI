@@ -2,7 +2,7 @@
 // scripts/embedding-live-format-track.mjs
 //
 // R&D ONLY. The FORMAT track (docs/local-embedding-benchmark.md §18): does the
-// file format a reference document arrives in change what Natively retrieves?
+// file format a reference document arrives in change what MocoCue AI retrieves?
 //
 // embedding-benchmark/corpus/formats/ holds the SAME eight documents in eight
 // formats. One real app session; one mode per format; the eight files uploaded
@@ -34,10 +34,10 @@ const FORMATS_DIR = path.join(CORPUS_ROOT, 'formats');
 // root) are uploaded into every format mode too, e.g. to prove a long-context
 // model's input cap holds on real ~2400-token CSV rows inside the app.
 const EXTRA_FILES = (process.env.EXTRA_FILES || '').split(',').filter(Boolean).map((f) => path.join(CORPUS_ROOT, f));
-const CACHE = path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const CACHE = path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 const MODEL = process.env.LIVE_MODEL || 'default';
 const PORT = Number(process.env.CDP_PORT || 9871);
-const USERDATA = path.join(os.tmpdir(), `natively-live-formats-${MODEL}-${Date.now()}`);
+const USERDATA = path.join(os.tmpdir(), `mococue-live-formats-${MODEL}-${Date.now()}`);
 const CATALOG_MODEL = process.env.CATALOG_MODEL || null;
 const FORMAT_FILTER = process.env.FORMATS ? new Set(process.env.FORMATS.split(',')) : null;
 const SUPPORTED = [['md', '.md'], ['txt', '.txt'], ['html', '.html'], ['pdf', '.pdf'], ['docx', '.docx']]
@@ -59,22 +59,22 @@ function parseSnippets(block) {
 
 const MODELS = {
   default: { env: {}, expectLoad: 'Xenova/multilingual-e5-small' },
-  minilm: { env: { NATIVELY_EMBEDDING_EXPERIMENT: 'minilm-baseline', NATIVELY_LOCAL_MODELS_PATH: path.join(CACHE, 'minilm-baseline') }, expectLoad: 'Xenova/all-MiniLM-L6-v2' },
+  minilm: { env: { MOCOCUE_EMBEDDING_EXPERIMENT: 'minilm-baseline', MOCOCUE_LOCAL_MODELS_PATH: path.join(CACHE, 'minilm-baseline') }, expectLoad: 'Xenova/all-MiniLM-L6-v2' },
 };
 const cfg = CATALOG_MODEL ? { env: {}, expectLoad: null } : MODELS[MODEL];
 if (!cfg) throw new Error(`unknown LIVE_MODEL ${MODEL}`);
 const RUN_NAME = CATALOG_MODEL ? `catalog-${CATALOG_MODEL}` : MODEL;
 
-const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'natively_debug.log');
+const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'mococue_debug.log');
 const DEBUG_BAK = `${DEBUG_LOG}.formats-${process.pid}.bak`;
 const hadLog = fs.existsSync(DEBUG_LOG);
 if (hadLog) fs.copyFileSync(DEBUG_LOG, DEBUG_BAK);
 const restoreLog = () => { try { if (hadLog) { fs.copyFileSync(DEBUG_BAK, DEBUG_LOG); fs.rmSync(DEBUG_BAK, { force: true }); } } catch { /* */ } };
 
-const env = { ...process.env, NODE_ENV: 'production', NATIVELY_E2E: '1', NATIVELY_E2E_REFERENCE_ROOT: CORPUS_ROOT, NATIVELY_TEST_USERDATA: USERDATA, NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0', ...cfg.env };
+const env = { ...process.env, NODE_ENV: 'production', MOCOCUE_E2E: '1', MOCOCUE_E2E_REFERENCE_ROOT: CORPUS_ROOT, MOCOCUE_TEST_USERDATA: USERDATA, MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0', ...cfg.env };
 delete env.ELECTRON_RUN_AS_NODE;
-if (MODEL === 'default' || CATALOG_MODEL) { delete env.NATIVELY_EMBEDDING_EXPERIMENT; delete env.NATIVELY_LOCAL_MODELS_PATH; }
-for (const k of Object.keys(env)) if (/(_API_KEY|_API_TOKEN|_AUTH_TOKEN|_SECRET)$/i.test(k) || /^(OPENAI|GEMINI|GOOGLE|VOYAGE|OPENROUTER|ANTHROPIC|GROQ|DEEPSEEK|NVIDIA|NATIVELY_API)/i.test(k)) delete env[k];
+if (MODEL === 'default' || CATALOG_MODEL) { delete env.MOCOCUE_EMBEDDING_EXPERIMENT; delete env.MOCOCUE_LOCAL_MODELS_PATH; }
+for (const k of Object.keys(env)) if (/(_API_KEY|_API_TOKEN|_AUTH_TOKEN|_SECRET)$/i.test(k) || /^(OPENAI|GEMINI|GOOGLE|VOYAGE|OPENROUTER|ANTHROPIC|GROQ|DEEPSEEK|NVIDIA|MOCOCUE_API)/i.test(k)) delete env[k];
 // Refuse to start while anything already listens on the debug port. An orphan
 // holding it means this launch gets NO debug endpoint and the harness would
 // silently drive the OLD app (it did: two runs measured a previous instance).
@@ -86,7 +86,7 @@ try {
 }
 fs.mkdirSync(USERDATA, { recursive: true });
 fs.writeFileSync(path.join(USERDATA, 'settings.json'), JSON.stringify({ embedding: { mode: 'manual', provider: 'local' } }));
-const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-clean-cwd-'));
+const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-clean-cwd-'));
 const child = spawn(path.join(REPO, 'node_modules/.bin/electron'), [REPO, `--remote-debugging-port=${PORT}`, `--user-data-dir=${USERDATA}`], { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = ''; child.stdout.on('data', (b) => { log += b; }); child.stderr.on('data', (b) => { log += b; });
 let exited = null; const whenExited = new Promise((r) => child.on('exit', (code, signal) => { exited = { code, signal }; r(); }));

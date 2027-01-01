@@ -1,6 +1,6 @@
 // electron/services/__tests__/PhoneMirrorKillSwitch.test.mjs
 //
-// Behavioral test for the NATIVELY_DISABLE_PHONE_MIRROR boot kill switch.
+// Behavioral test for the MOCOCUE_DISABLE_PHONE_MIRROR boot kill switch.
 // The actual start/no-start decision lives in the exported pure function
 // `shouldStartPhoneMirrorOnBoot` (electron/services/PhoneMirrorService.ts),
 // extracted from main.ts's boot sequence specifically so it can be imported
@@ -26,7 +26,7 @@ const compiledServicePath = path.resolve(
   'dist-electron/electron/services/PhoneMirrorService.js',
 );
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-killswitch-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-killswitch-'));
 
 const electronStub = {
   app: {

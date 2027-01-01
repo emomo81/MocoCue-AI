@@ -21,7 +21,7 @@ import { pathToFileURL } from 'node:url';
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { canonicalizeSttSpellings, stripSttFillers, readsAsAmount, joinsTwoNumbers } = await import(pathToFileURL(path.join(dist, 'context-intelligence/question/turn-classifier.js')).href);
 
-const SWITCH = 'NATIVELY_SPOKEN_QUANTITIES';
+const SWITCH = 'MOCOCUE_SPOKEN_QUANTITIES';
 const withSwitch = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;

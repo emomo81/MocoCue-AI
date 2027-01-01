@@ -1,6 +1,6 @@
 // electron/services/__tests__/GlobalShortcutScoping2026_09_23.test.mjs
 //
-// Issue #517 (salvaged from PR #591): Natively's OS-wide shortcuts swallowed
+// Issue #517 (salvaged from PR #591): MocoCue AI's OS-wide shortcuts swallowed
 // browser/editor chords — Cmd/Ctrl+R (reload) and Cmd/Ctrl+Shift+Arrow (word
 // selection) among them — and there was no way to turn them off.
 //

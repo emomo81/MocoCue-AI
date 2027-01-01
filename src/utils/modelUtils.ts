@@ -255,7 +255,7 @@ export const cloudModelRows = (
 };
 
 // The id stays 'codex-cli' (persisted in settings and routing), but the provider
-// is not a CLI: Natively calls the ChatGPT Codex backend with its own ChatGPT
+// is not a CLI: MocoCue AI calls the ChatGPT Codex backend with its own ChatGPT
 // sign-in and never runs the `codex` binary (issue #558).
 export const CODEX_CLI_MODEL = {
     id: 'codex-cli',
@@ -265,7 +265,7 @@ export const CODEX_CLI_MODEL = {
 
 /**
  * Built-in Codex models, used when the user has no Codex CLI catalogue to read
- * (see codexModelOptions) — which is most users, since Natively does not need
+ * (see codexModelOptions) — which is most users, since MocoCue AI does not need
  * the CLI. Also the name source for surfaces that only have a selector id
  * (getCodexCliModelDisplayName).
  *
@@ -336,7 +336,7 @@ const CHIP_WORDS: Record<string, string> = {
  * "Groq Qwen 3.8" → "Qwen 3.8", `gemini-3-flash (Antigravity)` → "Gemini 3 Flash".
  *
  * A label already written for people (it has a space) keeps its spelling, so
- * "GPT-5.6 Luna", "Natively API" and a custom provider's own name pass through.
+ * "GPT-5.6 Luna", "MocoCue API" and a custom provider's own name pass through.
  * Only the chip uses this; the dropdown rows keep their provider groups.
  */
 export const modelChipName = (label: string): string => {
@@ -416,7 +416,7 @@ export const isModelAllowed = (provider: string, modelId: string, allowList: str
  * The display label for a LiteLLM-proxied model.
  *
  * TWO prefixes stack on these ids, and neither is identity:
- *   1. `litellm/` — Natively's own routing prefix. providerFamily() and
+ *   1. `litellm/` — MocoCue AI's own routing prefix. providerFamily() and
  *      modelAvailable() (ipcHandlers.ts) key off it, so it can never be
  *      dropped from the ID; it just has no business being on screen.
  *   2. `<upstream>/` — the PROXY's own model id. Most LiteLLM configs name
@@ -449,7 +449,7 @@ export const litellmModelLabel = (id: string): string => {
 /**
  * The display label for any gateway-routed model id.
  *
- * Identical rule to litellmModelLabel — drop Natively's routing prefix, drop
+ * Identical rule to litellmModelLabel — drop MocoCue AI's routing prefix, drop
  * the gateway's own upstream segment, show the last one — but it strips ANY
  * known routing prefix rather than the literal `litellm/`.
  *

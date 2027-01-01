@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const SENTINEL = '__trial__';
-const REAL_KEY = 'natively_sk_test_key_0123456789';
+const REAL_KEY = 'mococue_sk_test_key_0123456789';
 
 const handlers = new Map();
 let sends = [];
@@ -39,7 +39,7 @@ const inMinutes = (n) => new Date(Date.now() + n * 60_000).toISOString();
 function giveTrial(expiresAt, startedAt = new Date().toISOString()) {
   cm.setGeminiApiKey('');
   cm.setTrialToken('trial_tok_test', expiresAt, startedAt);
-  cm.setNativelyApiKey(SENTINEL);
+  cm.setMocoCueApiKey(SENTINEL);
   sends = []; wipes = 0;
 }
 const ended = () => sends.filter((s) => s.channel === 'trial-ended');
@@ -51,7 +51,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -95,7 +95,7 @@ before(() => {
 
   const mod = require(path.join(ROOT, 'dist-electron/electron/ipcHandlers.js'));
   const llmHelper = {
-    setModel: noop, setNativelyKey: noop, setApiKey: noop,
+    setModel: noop, setMocoCueKey: noop, setApiKey: noop,
     getCodexCliConfig: () => ({ enabled: false }),
     getCurrentModel: () => 'gemini-3.1-flash-lite',
   };

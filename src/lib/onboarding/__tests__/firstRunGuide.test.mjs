@@ -15,7 +15,7 @@ import {
   windowForStep,
 } from '../firstRunGuide.mjs';
 
-const facts = { hasOwnAiKey: false, hasNativelyKey: false, isPremium: false, launchCount: 1 };
+const facts = { hasOwnAiKey: false, hasMocoCueKey: false, isPremium: false, launchCount: 1 };
 const T = 1_000;
 const started = () => reduceGuide(emptyGuideState(), { type: 'plans_closed', facts }, T);
 const walk = (s, ...types) => types.reduce((acc, type) => reduceGuide(acc, { type }, T), s);
@@ -39,7 +39,7 @@ test('not eligible: own AI key, or launch 4', () => {
 });
 
 test('a MocoCue AI key bought from the Plans card still gets the guide', () => {
-  assert.equal(reduceGuide(emptyGuideState(), { type: 'plans_closed', facts: { ...facts, hasNativelyKey: true, isPremium: true } }, T).status, 'active');
+  assert.equal(reduceGuide(emptyGuideState(), { type: 'plans_closed', facts: { ...facts, hasMocoCueKey: true, isPremium: true } }, T).status, 'active');
 });
 
 test('happy path: the overlay meeting, its notes, the switch, the notepad meeting, its notes, plans', () => {
@@ -91,7 +91,7 @@ test('trial_unavailable at start → plans, variant no_trial', () => {
 
 test('plan_changed at plans: MocoCue AI key → finished bought; premium without key → keys; else unchanged', () => {
   const p = atPlans();
-  const bought = reduceGuide(p, { type: 'plan_changed', facts: { ...facts, hasNativelyKey: true, isPremium: true } }, T);
+  const bought = reduceGuide(p, { type: 'plan_changed', facts: { ...facts, hasMocoCueKey: true, isPremium: true } }, T);
   assert.deepEqual([bought.status, bought.outcome], ['finished', 'bought']);
   const yearly = reduceGuide(p, { type: 'plan_changed', facts: { ...facts, isPremium: true } }, T);
   assert.deepEqual([yearly.status, yearly.step], ['active', 'keys']);
@@ -100,7 +100,7 @@ test('plan_changed at plans: MocoCue AI key → finished bought; premium without
 
 test('plan_changed before plans changes nothing', () => {
   const s = walk(started(), 'meeting_started');
-  assert.equal(reduceGuide(s, { type: 'plan_changed', facts: { ...facts, hasNativelyKey: true } }, T), s);
+  assert.equal(reduceGuide(s, { type: 'plan_changed', facts: { ...facts, hasMocoCueKey: true } }, T), s);
 });
 
 test('own_keys → keys; keys_done → finished own_keys', () => {
@@ -182,16 +182,16 @@ test('GUIDE_EVENT_TYPES lists every event the reducer understands (main validate
     'notes_next', 'overlay_next', 'own_keys', 'plan_changed', 'plans_closed', 'recipe_run', 'restart', 'screenshot_taken', 'skip', 'trial_out', 'trial_unavailable']);
 });
 
-// Evin, 2026-11-15, on a Natively API profile whose free trial was used long
+// Evin, 2026-11-15, on a MocoCue API profile whose free trial was used long
 // ago: "all the steps are showing done so i cant really go through the steps".
 // Step 1 learned "no trial" and jumped to Plans, where the paid key finished
 // the guide. A paid plan covers the meeting, so no trial is not a reason to move.
 test('a paid MocoCue AI key keeps the walk: no trial is not a reason to jump to plans', () => {
-  const paid = { hasOwnAiKey: false, hasNativelyKey: true, isPremium: true, launchCount: 1 };
+  const paid = { hasOwnAiKey: false, hasMocoCueKey: true, isPremium: true, launchCount: 1 };
   const s = started();
   assert.equal(reduceGuide(s, { type: 'trial_unavailable', facts: paid }, T), s);
   assert.equal(reduceGuide(s, { type: 'trial_out', facts: paid }, T), s);
-  const unpaid = { hasOwnAiKey: false, hasNativelyKey: false, isPremium: false, launchCount: 1 };
+  const unpaid = { hasOwnAiKey: false, hasMocoCueKey: false, isPremium: false, launchCount: 1 };
   assert.deepEqual(
     [reduceGuide(s, { type: 'trial_unavailable', facts: unpaid }, T).step, reduceGuide(s, { type: 'trial_out', facts: unpaid }, T).step],
     ['plans', 'plans'],
@@ -199,11 +199,11 @@ test('a paid MocoCue AI key keeps the walk: no trial is not a reason to jump to 
 });
 
 // Step 1 never promises a trial to someone it does not cover: a paid
-// Natively key whose trial is over reads "Your plan covers it".
+// MocoCue AI key whose trial is over reads "Your plan covers it".
 test('step 1 says what covers the meeting: the running trial, else a paid key', () => {
-  assert.equal(startCoverage({ trial: { hasToken: true, expired: false }, hasNativelyKey: true }), 'trial');
-  assert.equal(startCoverage({ trial: { hasToken: true, expired: true }, hasNativelyKey: true }), 'plan');
-  assert.equal(startCoverage({ trial: { hasToken: false, trialClaimed: true }, hasNativelyKey: true }), 'plan');
-  assert.equal(startCoverage({ trial: { hasToken: false }, hasNativelyKey: false }), 'trial');
-  assert.equal(startCoverage({ trial: null, hasNativelyKey: false }), 'trial');
+  assert.equal(startCoverage({ trial: { hasToken: true, expired: false }, hasMocoCueKey: true }), 'trial');
+  assert.equal(startCoverage({ trial: { hasToken: true, expired: true }, hasMocoCueKey: true }), 'plan');
+  assert.equal(startCoverage({ trial: { hasToken: false, trialClaimed: true }, hasMocoCueKey: true }), 'plan');
+  assert.equal(startCoverage({ trial: { hasToken: false }, hasMocoCueKey: false }), 'trial');
+  assert.equal(startCoverage({ trial: null, hasMocoCueKey: false }), 'trial');
 });

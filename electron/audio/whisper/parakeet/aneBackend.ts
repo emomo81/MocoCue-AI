@@ -5,7 +5,7 @@
 // The ONNX Runtime engine (parakeetTdtEngine.ts) runs Parakeet on the CPU on
 // every platform: ORT's CoreML provider splits the graph into hundreds of
 // fragments and measured slower than plain CPU (see inferenceConfig.ts). The
-// Neural Engine path instead runs FluidAudio's natively converted CoreML
+// Neural Engine path instead runs FluidAudio's mococue converted CoreML
 // bundles in a small Swift helper (native/parakeet-ane, built by
 // scripts/build-parakeet-ane.js). Measured on an M5 Pro, a 9.3 s clip takes
 // ~47 ms there, warm.

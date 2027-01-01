@@ -1,10 +1,10 @@
 /**
  * Every filesystem location the extension system uses, derived in ONE place.
  *
- * The root is `~/.natively/` (chosen deliberately over `app.getPath('userData')`
+ * The root is `~/.mococue/` (chosen deliberately over `app.getPath('userData')`
  * so the tree is user-visible and inspectable outside the app sandbox). It is
  * built with `os.homedir()` + `path.join`, so it resolves correctly on both
- * macOS (`/Users/x/.natively`) and Windows (`C:\Users\x\.natively`) including
+ * macOS (`/Users/x/.mococue`) and Windows (`C:\Users\x\.mococue`) including
  * drive letters, spaces and unicode. No path in this subsystem is ever built by
  * string concatenation, and no platform-specific literal appears anywhere else.
  *
@@ -16,40 +16,40 @@ import * as os from 'os';
 import * as path from 'path';
 
 /** Environment variable that relocates the entire tree (tests, power users). */
-export const EXTENSIONS_ROOT_ENV = 'NATIVELY_EXTENSIONS_ROOT';
+export const EXTENSIONS_ROOT_ENV = 'MOCOCUE_EXTENSIONS_ROOT';
 
-const ROOT_DIR_NAME = '.natively';
+const ROOT_DIR_NAME = '.mococue';
 
-/** `~/.natively` — or the env override, if set to a non-empty value. */
-export function nativelyHome(overrideRoot?: string): string {
+/** `~/.mococue` — or the env override, if set to a non-empty value. */
+export function mocoCueHome(overrideRoot?: string): string {
   const override = overrideRoot ?? process.env[EXTENSIONS_ROOT_ENV];
   if (override && override.trim()) return path.resolve(override.trim());
   return path.join(os.homedir(), ROOT_DIR_NAME);
 }
 
-/** `~/.natively/extensions` — installed extension payloads. */
+/** `~/.mococue/extensions` — installed extension payloads. */
 export function extensionsRoot(overrideRoot?: string): string {
-  return path.join(nativelyHome(overrideRoot), 'extensions');
+  return path.join(mocoCueHome(overrideRoot), 'extensions');
 }
 
-/** `~/.natively/extensions/registry.json` — the installed-extension index. */
+/** `~/.mococue/extensions/registry.json` — the installed-extension index. */
 export function registryFile(overrideRoot?: string): string {
   return path.join(extensionsRoot(overrideRoot), 'registry.json');
 }
 
-/** `~/.natively/extensions/<id>` — one extension's unpacked payload. */
+/** `~/.mococue/extensions/<id>` — one extension's unpacked payload. */
 export function extensionDir(extensionId: string, overrideRoot?: string): string {
   return path.join(extensionsRoot(overrideRoot), safeSegment(extensionId));
 }
 
-/** `~/.natively/models/<id>` — one extension's private model directory. */
+/** `~/.mococue/models/<id>` — one extension's private model directory. */
 export function extensionModelDir(extensionId: string, overrideRoot?: string): string {
-  return path.join(nativelyHome(overrideRoot), 'models', safeSegment(extensionId));
+  return path.join(mocoCueHome(overrideRoot), 'models', safeSegment(extensionId));
 }
 
-/** `~/.natively/licenses.json` — the acknowledgement ledger. */
+/** `~/.mococue/licenses.json` — the acknowledgement ledger. */
 export function licenseLedgerFile(overrideRoot?: string): string {
-  return path.join(nativelyHome(overrideRoot), 'licenses.json');
+  return path.join(mocoCueHome(overrideRoot), 'licenses.json');
 }
 
 /**

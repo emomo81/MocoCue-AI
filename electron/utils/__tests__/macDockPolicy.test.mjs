@@ -1,4 +1,4 @@
-// macOS Dock-tile contract: exactly ONE Natively tile in normal mode, NONE in
+// macOS Dock-tile contract: exactly ONE MocoCue AI tile in normal mode, NONE in
 // undetectable mode.
 //
 // Three mechanisms broke it, each reproduced on the real build (2026-09-23,

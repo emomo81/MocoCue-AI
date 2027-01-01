@@ -115,7 +115,7 @@ describe('the rule is applied everywhere, identically', () => {
     // Un-ticking the ACTIVE Codex model makes it unavailable, and the write
     // handler repairs the default at once. Before the Codex list existed that
     // was unreachable; now the repair must stay on Codex before the ladder
-    // reaches Natively / Gemini / any other key.
+    // reaches MocoCue AI / Gemini / any other key.
     const repair = ipc.slice(ipc.indexOf('const refreshRuntimeDefaultIfUnavailable ='));
     assert.match(
       repair,
@@ -124,7 +124,7 @@ describe('the rule is applied everywhere, identically', () => {
     );
     assert.match(
       repair,
-      /antigravityFallback \? antigravityFallback\s*: codexFallback \? codexFallback\s*: modelAvailable\('natively'\)/,
+      /antigravityFallback \? antigravityFallback\s*: codexFallback \? codexFallback\s*: modelAvailable\('mococue'\)/,
       'the Codex rung must run before the cross-provider ladder',
     );
   });

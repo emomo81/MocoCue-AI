@@ -61,11 +61,11 @@ test('with documents attached the verifier still runs', async () => {
   assert.ok(h.calls() >= 1);
 });
 
-test('NATIVELY_CLAIM_VERIFIER_NO_DOCS=1 restores the no-document pass for a comparison', async () => {
-  process.env.NATIVELY_CLAIM_VERIFIER_NO_DOCS = '1';
+test('MOCOCUE_CLAIM_VERIFIER_NO_DOCS=1 restores the no-document pass for a comparison', async () => {
+  process.env.MOCOCUE_CLAIM_VERIFIER_NO_DOCS = '1';
   try {
     const h = engineWithCountingProvider();
     await run(h.engine, '[INTERVIEWER] When do you ship?');
     assert.ok(h.calls() >= 1);
-  } finally { delete process.env.NATIVELY_CLAIM_VERIFIER_NO_DOCS; }
+  } finally { delete process.env.MOCOCUE_CLAIM_VERIFIER_NO_DOCS; }
 });

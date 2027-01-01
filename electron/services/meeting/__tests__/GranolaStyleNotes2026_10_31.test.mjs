@@ -1,6 +1,6 @@
 // Notes without a template, written the way Granola's default notes are (2026-10-31).
-// The 21-meeting Natively vs Granola benchmark ran with no mode active: every
-// Natively note had no sections at all (the chunk prompt asked for "Section title"
+// The 21-meeting MocoCue AI vs Granola benchmark ran with no mode active: every
+// MocoCue AI note had no sections at all (the chunk prompt asked for "Section title"
 // findings and the reducer dropped them as undeclared), so the notes were an
 // overview and a three-line Summary while Granola's had 3-5 topic headings and
 // Next Steps. Now: the model names the topics (at most the heading budget), the
@@ -8,7 +8,7 @@
 // Also the "What did I miss" contract: Granola's two or three plain bullets.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test <this file>
 //
 // Pure logic; no platform branch.

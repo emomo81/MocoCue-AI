@@ -50,7 +50,7 @@ const RECONNECT_MAX_DELAY_MS = 30000;
 // not the session: an exhausted-but-active session that keeps receiving
 // audio re-arms the ladder once per DEFAULT_REVIVE_COOLDOWN_MS, so a
 // permanently dead endpoint sees ~11 handshakes per ~3.5 min for the life
-// of the meeting. That is deliberate and matches NativelyProSTT, which
+// of the meeting. That is deliberate and matches MocoCueProSTT, which
 // retries indefinitely at its 30s ceiling on the same 'streaming STT is
 // meeting-critical' rationale.
 const RECONNECT_MAX_ATTEMPTS = 10;
@@ -81,7 +81,7 @@ export const SONIOX_SILENCE_TAIL_MS = 1200;
  * Soniox sends an error frame and then closes CLEANLY (1000). Reading every
  * 1000 as deliberate switched the channel off for the rest of the meeting:
  * write() drops every chunk once isActive is false, and nothing else restarts
- * it. Live 2026-10-16 (France, natively_debug 15): a 408 after 20 s of a silent
+ * it. Live 2026-10-16 (France, mococue_debug 15): a 408 after 20 s of a silent
  * call left the interviewer side deaf. Auth, config and billing errors still
  * end the session, so a bad key cannot reconnect on every chunk; their error
  * frame is terminal (sonioxServerError), so main shows "failed".
@@ -153,7 +153,7 @@ export class SonioxStreamingSTT extends EventEmitter {
     // back-to-back (common pattern: device route change emits both new sample
     // rate AND new language in the same tick). The second WS handshake races
     // the first; one of them loses with code 1006 and triggers a reconnect
-    // storm. Same shape as the NativelyProSTT 250ms reconnect pattern.
+    // storm. Same shape as the MocoCueProSTT 250ms reconnect pattern.
     private pendingRestartTimer: NodeJS.Timeout | null = null;
 
     private buffer: Buffer[] = [];
@@ -260,7 +260,7 @@ export class SonioxStreamingSTT extends EventEmitter {
      *   • `enable_language_identification` used to be set UNCONDITIONALLY. That
      *     is Soniox's auto-detect mode, so a pinned session ran with full
      *     multilingual detection switched on — the setting looked inert. The
-     *     natively-api relay already scoped this to auto-only; this path did not.
+     *     mococue-api relay already scoped this to auto-only; this path did not.
      *
      *   • `language_hints_strict` is sent alongside the hint because that is
      *     Soniox's documented way to restrict recognition
@@ -481,7 +481,7 @@ export class SonioxStreamingSTT extends EventEmitter {
         // (write() can no longer reach it), clear the new keepalive, and — on
         // a normal 1000 close — set isActive=false, which silently drops every
         // subsequent chunk with no 'error' emitted and no banner (total silent
-        // death until a manual Stop/Start). Mirrors NativelyProSTT's
+        // death until a manual Stop/Start). Mirrors MocoCueProSTT's
         // documented `guard(ws === this.ws)` pattern.
         const ws = this.ws;
 

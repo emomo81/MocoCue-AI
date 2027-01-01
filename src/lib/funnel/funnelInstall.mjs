@@ -5,7 +5,7 @@
 // The funnel endpoint takes no key, so an install id used to cost nothing to
 // invent. Now every funnel request must carry a token the server signed for
 // that install, and the server only signs one for a solved puzzle
-// (natively-api lib/funnelInstall.js). A real install pays about a second of
+// (mococue-api lib/funnelInstall.js). A real install pays about a second of
 // background work, once; someone minting made-up installs pays it for each,
 // and more for each one after the first from the same address.
 //

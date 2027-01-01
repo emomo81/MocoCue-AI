@@ -72,7 +72,7 @@ describe('wiring', () => {
   });
 
   test('the overlay expands only when revealsOverlay says so, and keeps quiet out of the tray', () => {
-    const ui = read('src/components/NativelyInterface.tsx');
+    const ui = read('src/components/MocoCueInterface.tsx');
     const handler = between(ui, 'const handleScreenshotAttach = (', '\n  };\n');
     assert.match(handler, /const \{ quiet, \.\.\.item \} = data;/);
     assert.match(handler, /if \(revealsOverlay\(\{ quiet \}\)\) setIsExpanded\(true\);/);

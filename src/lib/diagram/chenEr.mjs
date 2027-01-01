@@ -70,7 +70,7 @@ const CARDINALITIES = new Set(['1', 'N', 'M']);
 /**
  * Validate a Chen ER model.
  *
- * @param {object} spec  parsed `natively-diagram` payload with kind "chen-er"
+ * @param {object} spec  parsed `mococue-diagram` payload with kind "chen-er"
  * @returns {{ ok: true, model: object } | { ok: false, code: string, message: string }}
  */
 export function validateChenEr(spec) {

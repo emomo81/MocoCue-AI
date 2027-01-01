@@ -13,8 +13,8 @@
  *     where a model's own limit is lower.
  *
  *  2. Claude Opus 4.7+ and the Claude 5 families reject `temperature` with a
- *     400 (Claude API model reference), and Natively sent 0.2 to every Claude
- *     model — natively and, by mirroring, through AgentRouter.
+ *     400 (Claude API model reference), and MocoCue AI sent 0.2 to every Claude
+ *     model — mococue and, by mirroring, through AgentRouter.
  *
  * The bodies are asserted on the wire (a local server, the real Anthropic SDK,
  * the real streamWithClaude), not by reading source.

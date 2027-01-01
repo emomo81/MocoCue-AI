@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const { DMG_LAYOUT, DMG_BACKGROUND } = require('../lib/dmg-layout.cjs');
 const { styledDmgArgs } = require('../afterAllArtifactBuild.cjs');
 
-const base = { appName: 'Natively.app', identity: null, outDmg: '/out/N.dmg', stage: '/stage' };
+const base = { appName: 'MocoCue AI.app', identity: null, outDmg: '/out/N.dmg', stage: '/stage' };
 const valueAfter = (args, flag, n = 1) => {
   const i = args.indexOf(flag);
   assert.ok(i >= 0, `${flag} missing`);
@@ -24,7 +24,7 @@ test('create-dmg gets the window size and icon centres from the shared layout', 
   const { window: win, iconSize, app, applicationsLink } = DMG_LAYOUT;
   assert.deepEqual(valueAfter(args, '--window-size', 2), [String(win.width), String(win.height)]);
   assert.deepEqual(valueAfter(args, '--icon-size'), [String(iconSize)]);
-  assert.deepEqual(valueAfter(args, '--icon', 3), ['Natively.app', String(app.x), String(app.y)]);
+  assert.deepEqual(valueAfter(args, '--icon', 3), ['MocoCue AI.app', String(app.x), String(app.y)]);
   assert.deepEqual(valueAfter(args, '--app-drop-link', 2), [String(applicationsLink.x), String(applicationsLink.y)]);
   assert.deepEqual(args.slice(-2), ['/out/N.dmg', '/stage'], 'output dmg and source folder come last');
 });
@@ -34,8 +34,8 @@ test('the background ships by default', () => {
   assert.deepEqual(valueAfter(args, '--background'), [DMG_BACKGROUND]);
 });
 
-test('NATIVELY_DMG_BACKGROUND=0 ships the plain window', () => {
-  const args = styledDmgArgs({ ...base, exists: () => true, env: { NATIVELY_DMG_BACKGROUND: '0' } });
+test('MOCOCUE_DMG_BACKGROUND=0 ships the plain window', () => {
+  const args = styledDmgArgs({ ...base, exists: () => true, env: { MOCOCUE_DMG_BACKGROUND: '0' } });
   assert.equal(args.includes('--background'), false);
 });
 

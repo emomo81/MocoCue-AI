@@ -2,9 +2,9 @@
 //
 // Startup's Ollama embeddings bootstrap spawns `ollama serve` and pulls
 // nomic-embed-text when it is missing. Its guard skipped only for an OpenAI or
-// Gemini key, so a user on the Natively API alone got Ollama started on every
-// launch (seen 2026-11-21 in a dev launch with only a Natively key: `ollama
-// serve` was a child of the app although embeddings ran on Natively).
+// Gemini key, so a user on the MocoCue API alone got Ollama started on every
+// launch (seen 2026-11-21 in a dev launch with only a MocoCue AI key: `ollama
+// serve` was a child of the app although embeddings ran on MocoCue AI).
 //
 // The gate decides from settings and the resolver's real candidate order (no
 // probing, no network, no waiting on the pipeline).
@@ -26,14 +26,14 @@ const skip = (config, hasCloudEmbeddingKey = false) => ollamaBootstrapSkipReason
   buildCandidates: EmbeddingProviderResolver.buildCandidates,
   hasCloudEmbeddingKey,
 });
-const NATIVELY = { nativelyApiKey: 'natively_sk_test' };
+const MOCOCUE = { mocoCueApiKey: 'mococue_sk_test' };
 
 describe('providers that come before Ollama skip the bootstrap', () => {
   test('a MocoCue AI key alone (the reported case)', () => {
-    assert.match(skip(NATIVELY), /^natively embeddings come before Ollama$/);
+    assert.match(skip(MOCOCUE), /^mococue embeddings come before Ollama$/);
   });
   test('a trial with its token', () => {
-    assert.match(skip({ nativelyApiKey: '__trial__', nativelyTrialToken: 'trial-token' }), /^natively /);
+    assert.match(skip({ mocoCueApiKey: '__trial__', mocoCueTrialToken: 'trial-token' }), /^mococue /);
   });
   test('an OpenAI or Gemini key (the existing rule)', () => {
     assert.equal(skip({}, true), 'a cloud embedding provider is configured');
@@ -42,10 +42,10 @@ describe('providers that come before Ollama skip the bootstrap', () => {
 
 describe('a provider chosen in Settings decides first', () => {
   test('Ollama chosen by hand bootstraps, even with an OpenAI key (review 2026-11-21)', () => {
-    assert.equal(skip({ ...NATIVELY, openaiKey: 'sk-test', embeddingMode: 'manual', embeddingProvider: 'ollama' }, true), undefined);
+    assert.equal(skip({ ...MOCOCUE, openaiKey: 'sk-test', embeddingMode: 'manual', embeddingProvider: 'ollama' }, true), undefined);
   });
   test('MocoCue AI chosen by hand skips, whatever the network does at launch', () => {
-    assert.match(skip({ ...NATIVELY, embeddingMode: 'manual', embeddingProvider: 'natively' }), /natively embeddings are chosen in Settings/);
+    assert.match(skip({ ...MOCOCUE, embeddingMode: 'manual', embeddingProvider: 'mococue' }), /mococue embeddings are chosen in Settings/);
   });
   test('a provider whose width is not measured yet still skips (no candidate is built for it)', () => {
     assert.match(skip({ openrouterKey: 'or-key', embeddingMode: 'manual', embeddingProvider: 'openrouter', openrouterEmbeddingModel: 'x' }), /openrouter/);
@@ -60,18 +60,18 @@ describe('Ollama first, or no candidate: bootstrap as before', () => {
     assert.equal(skip({}), undefined);
   });
   test('a trial sentinel without its token cannot authenticate', () => {
-    assert.equal(skip({ nativelyApiKey: '__trial__' }), undefined);
+    assert.equal(skip({ mocoCueApiKey: '__trial__' }), undefined);
   });
   test('a privacy setting that keeps embeddings on the device', () => {
-    assert.equal(skip({ ...NATIVELY, providerDataScopes: { embeddings: false } }), undefined);
+    assert.equal(skip({ ...MOCOCUE, providerDataScopes: { embeddings: false } }), undefined);
   });
 });
 
 test('the order check is quiet: the pipeline already printed its warnings', (t) => {
   const warn = t.mock.method(console, 'warn', () => {});
-  skip({ ...NATIVELY, providerDataScopes: { embeddings: false } });
+  skip({ ...MOCOCUE, providerDataScopes: { embeddings: false } });
   assert.equal(warn.mock.callCount(), 0);
-  EmbeddingProviderResolver.buildCandidates({ ollamaUrl: OLLAMA, ...NATIVELY, providerDataScopes: { embeddings: false } });
+  EmbeddingProviderResolver.buildCandidates({ ollamaUrl: OLLAMA, ...MOCOCUE, providerDataScopes: { embeddings: false } });
   assert.equal(warn.mock.callCount(), 1, 'the default call still warns');
 });
 

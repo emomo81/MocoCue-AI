@@ -42,7 +42,7 @@ https.request = function (opts, ...rest) {
 
 const { classifySttError, describeSttError, restAccountVerdict } = await import(pathToFileURL(path.join(REPO, 'electron/audio/sttErrorClassifier.mjs')).href);
 const { categorizeSttError } = await import(pathToFileURL(path.join(REPO, 'src/lib/sttErrorMapper.ts')).href);
-const { nativelyProServerError } = dist('NativelyProSTT.js');
+const { mocoCueProServerError } = dist('MocoCueProSTT.js');
 const { deepgramEventError } = dist('DeepgramStreamingSTT.js');
 const { deepgramHandshakeVerdict } = dist('deepgramHandshakeProbe.js');
 const { sonioxServerError, sonioxCloseAction } = dist('SonioxStreamingSTT.js');
@@ -125,22 +125,22 @@ describe('MocoCue AI Pro relay', () => {
             ['auth_required', 'Sign In Required'],
         ];
         for (const [code, title] of cases) {
-            const err = nativelyProServerError({ error: code, message: 'Renew at heynatively.com/pricing' }, true);
+            const err = mocoCueProServerError({ error: code, message: 'Renew at mococue-ai.vercel.app/pricing' }, true);
             assert.equal(err.code, code);
             assert.equal(err.terminal, true);
-            assert.equal(err.message, `${code}: Renew at heynatively.com/pricing`);
+            assert.equal(err.message, `${code}: Renew at mococue-ai.vercel.app/pricing`);
             assert.deepEqual([seen(err).kind, seen(err).title], ['auth', title], code);
         }
-        const quota = nativelyProServerError({ error: 'transcription_quota_exceeded' }, true);
+        const quota = mocoCueProServerError({ error: 'transcription_quota_exceeded' }, true);
         assert.deepEqual([seen(quota).kind, seen(quota).title], ['quota', 'Transcription Limit Reached']);
-        assert.equal(nativelyProServerError({ error: 'upstream_error' }, false).terminal, false);
+        assert.equal(mocoCueProServerError({ error: 'upstream_error' }, false).terminal, false);
     });
 
     test('the relay token carve-out is never terminal', () => {
-        const src = read('electron/audio/NativelyProSTT.ts');
+        const src = read('electron/audio/MocoCueProSTT.ts');
         assert.match(src, /const relayTokenRejected = msg\.error === 'invalid_key_format' && this\.isOnRelayTarget\(connectUrl\);/);
-        assert.match(src, /const fatal = NativelyProSTT\.FATAL_SERVER_ERRORS\.has\(String\(msg\.error\)\) && !relayTokenRejected;/);
-        assert.match(src, /this\.emit\('error', nativelyProServerError\(msg, fatal\)\);/);
+        assert.match(src, /const fatal = MocoCueProSTT\.FATAL_SERVER_ERRORS\.has\(String\(msg\.error\)\) && !relayTokenRejected;/);
+        assert.match(src, /this\.emit\('error', mocoCueProServerError\(msg, fatal\)\);/);
         assert.ok(!/this\.emit\('error', new Error\(msg\.error\)\)/.test(src));
     });
 });

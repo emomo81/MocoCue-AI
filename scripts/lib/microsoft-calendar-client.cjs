@@ -19,8 +19,8 @@ const path = require('path');
 
 const ID_ENV = 'MICROSOFT_CALENDAR_CLIENT_ID';
 const TENANT_ENV = 'MICROSOFT_CALENDAR_TENANT';
-const MICROSOFT_ID_EXPRESSION = 'process.env.NATIVELY_BAKED_MICROSOFT_CALENDAR_CLIENT_ID';
-const MICROSOFT_TENANT_EXPRESSION = 'process.env.NATIVELY_BAKED_MICROSOFT_CALENDAR_TENANT';
+const MICROSOFT_ID_EXPRESSION = 'process.env.MOCOCUE_BAKED_MICROSOFT_CALENDAR_CLIENT_ID';
+const MICROSOFT_TENANT_EXPRESSION = 'process.env.MOCOCUE_BAKED_MICROSOFT_CALENDAR_TENANT';
 
 /** { clientId, tenant } from the environment, else <rootDir>/.env; '' and 'common' when unset. */
 function resolveMicrosoftCalendarConfig(rootDir, env = process.env) {

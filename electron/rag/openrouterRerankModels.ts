@@ -58,7 +58,7 @@ export interface OpenRouterRerankListOptions {
 
 function headers(apiKey?: string): Record<string, string> {
   const h: Record<string, string> = {
-    'HTTP-Referer': 'https://natively.software',
+    'HTTP-Referer': 'https://mococue-ai.vercel.app',
     'X-Title': 'MocoCue AI',
   };
   if (apiKey) h.Authorization = `Bearer ${apiKey}`;

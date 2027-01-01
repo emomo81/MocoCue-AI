@@ -1,6 +1,6 @@
 // Whether this copy is a development build or a release, for the diagnostics
 // batch (2026-12-17). An unpackaged run is 'dev'. A package is 'dev' only when
-// it was built with NATIVELY_DEV_BUILD=1, which scripts/write-build-info.mjs
+// it was built with MOCOCUE_DEV_BUILD=1, which scripts/write-build-info.mjs
 // records at build time; a missing or unreadable record means 'release', so a
 // release can never be hidden as a development copy by mistake.
 //

@@ -11,7 +11,7 @@
 // as separate: count met 32 of 32, [[GIST]] kept on 14 of 14 answers past forty words (3 of 11 without that
 // sentence).
 // In Sales this also removes the question back to the customer that followed the one sentence. That is a choice,
-// not a defect fixed: NATIVELY_SENTENCE_COUNT_LINE=0 gives the old behaviour back.
+// not a defect fixed: MOCOCUE_SENTENCE_COUNT_LINE=0 gives the old behaviour back.
 // Text only: no platform branch.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/SentenceCountLine2026_12_18.test.mjs
@@ -28,7 +28,7 @@ const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/o
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 const { sentenceCountLine } = composer;
 
-const SWITCH = 'NATIVELY_SENTENCE_COUNT_LINE';
+const SWITCH = 'MOCOCUE_SENTENCE_COUNT_LINE';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 const ONE = 'This question asks for one sentence: the spoken answer is exactly one sentence, with no second sentence.';
 const many = (n) => `This question asks for ${n} sentences: the spoken answer is exactly ${n} sentences, with none added.`;

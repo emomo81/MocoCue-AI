@@ -12,7 +12,7 @@
    "thinkingLevel": "low"
   },
   "images": "normalizeImages (production), identical bytes to both",
-  "shots": "/Users/evin/natively-cluely-ai-assistant/benchmark/vision/shots"
+  "shots": "/Users/evin/mococue-cluely-ai-assistant/benchmark/vision/shots"
  },
  "deepseek_ceiling_level": 7,
  "levels": [

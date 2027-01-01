@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Lock, Search, X } from 'lucide-react';
 import { NOTE_TEMPLATES, NOTE_TEMPLATE_GROUPS, searchNoteTemplates, type NoteTemplate } from '../../../electron/services/meeting/noteTemplates';
-import nativelyMark from '../../assets/logo.webp';
+import mocoCueMark from '../../assets/logo.webp';
 import { noteTemplateGlyph } from './noteTemplateIcons';
 
 /**
@@ -16,7 +16,7 @@ import { noteTemplateGlyph } from './noteTemplateIcons';
  * tiles are each template's own icon here (noteTemplateIcons.tsx); its New
  * template row and edit and favourite buttons are not built.
  *
- * Coloured in Natively's lavender, not Granola's cream (.np-lavender in
+ * Coloured in MocoCue AI's lavender, not Granola's cream (.np-lavender in
  * index.css, from the website's colour doc).
  *
  * The search is a controlled field: the window types into it through the hook
@@ -146,7 +146,7 @@ export const NoteTemplateGallery: React.FC<{
             {/* Granola's author line ("Granola", a lock, View only): the built-in templates can't be edited. */}
             <div className="mt-4 h-6 flex items-center text-[14px]">
                 <span aria-hidden className="w-6 h-6 shrink-0 rounded-full flex items-center justify-center" style={{ background: '#1e1e1e' }}>
-                    <img src={nativelyMark} alt="" draggable={false} className="w-4 h-4" />
+                    <img src={mocoCueMark} alt="" draggable={false} className="w-4 h-4" />
                 </span>
                 <span className="ml-[7px]" style={ink('--np-ink-strong')}>MocoCue AI</span>
                 <Lock className="ml-[19px] w-3 h-3 shrink-0" strokeWidth={2.25} style={ink('--np-label')} aria-hidden />
@@ -186,7 +186,7 @@ export const NoteTemplateGallery: React.FC<{
                             type="button"
                             disabled={picked.id === appliedId}
                             onClick={() => onApply(picked.id)}
-                            // A solid pill: Natively's periwinkle in the gallery (index.css .np-lavender).
+                            // A solid pill: MocoCue AI's periwinkle in the gallery (index.css .np-lavender).
                             className="h-7 px-3 rounded-full text-[13px] font-medium transition-opacity hover:opacity-90 disabled:opacity-40"
                             style={{ background: 'var(--np-cta, var(--np-ink))', color: 'var(--np-cta-ink, var(--np-surface))' }}
                         >

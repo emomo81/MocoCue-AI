@@ -1,7 +1,7 @@
 // LLMHelper.forceRestartOllama stopped whatever held Ollama's port with
 // `lsof -t -i:11434` + `kill -9`:
 //  - on Windows neither command exists, so a wedged daemon was never stopped;
-//  - `lsof -i` also lists the CLIENTS connected to the port (Natively itself,
+//  - `lsof -i` also lists the CLIENTS connected to the port (MocoCue AI itself,
 //    other apps), and every one of them was killed.
 // ollamaPortProcess.ts finds only the listener, only when it is Ollama, never
 // this process, on both platforms. Both branches run here on fake command output.
@@ -35,7 +35,7 @@ function fakeRun(outputs) {
 test('macOS: only the Ollama listener is returned, never this process or another app', async () => {
   // -sTCP:LISTEN already drops connected clients; the name and self checks are
   // the second line of defence.
-  const lsof = 'p4242\ncollama\np777\ncnode\np100\ncNatively Helper\n';
+  const lsof = 'p4242\ncollama\np777\ncnode\np100\ncMocoCue Helper\n';
   const { run, calls } = fakeRun({ lsof: lsof });
   assert.deepEqual(await ollamaPidsListeningOn(11434, { platform: 'darwin', run, selfPid: 100 }), [4242]);
   assert.deepEqual(calls[0], ['lsof', '-nP', '-iTCP:11434', '-sTCP:LISTEN', '-Fpc']);

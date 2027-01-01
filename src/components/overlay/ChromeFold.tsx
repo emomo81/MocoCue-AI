@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useIsPresent, useReducedMotion, type AnimationPlaybackControls, type Variants } from 'framer-motion';
 
-/** Asks the overlay to own the window height while a fold tweens (NativelyInterface.requestChromeHeightMotion). */
+/** Asks the overlay to own the window height while a fold tweens (MocoCueInterface.requestChromeHeightMotion). */
 export type RequestHeightMotion = (growPx: number, durationMs: number, options?: { resize?: boolean }) => (() => void) | null;
 
 const EASE_SMOOTH_OUT = [0.22, 1, 0.36, 1] as const;
@@ -259,7 +259,7 @@ const FoldBody: React.FC<{
  */
 export const ChromeFold: React.FC<{
   show: boolean;
-  /** Whether the overlay itself is on screen (NativelyInterface's isExpanded). */
+  /** Whether the overlay itself is on screen (MocoCueInterface's isExpanded). */
   overlayVisible: boolean;
   requestHeightMotion?: RequestHeightMotion;
   innerClassName?: string;

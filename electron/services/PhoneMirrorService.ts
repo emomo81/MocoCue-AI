@@ -83,7 +83,7 @@ export type StreamEvent =
   // the phone's Speak chip mirrors it.
   | { type: 'recording'; active: boolean }
   | { type: 'images'; id: string; images: PhoneAttachment[]; createdAt: string }
-  // Natively is on screen on the desktop. The phone's Show / Hide button
+  // MocoCue AI is on screen on the desktop. The phone's Show / Hide button
   // reads it (#667). `replyTo` lists the phone requests this settles.
   | { type: 'visibility'; visible: boolean; replyTo?: string[] };
 
@@ -125,7 +125,7 @@ export type PhoneCommand =
   | { type: 'chat'; message: string }
   | { type: 'action'; action: string }
   | { type: 'screenshot' }
-  /** Show or hide Natively on the desktop, as Toggle Visibility does (#667). A state, not a toggle; `id` is answered in a later frame's replyTo. */
+  /** Show or hide MocoCue AI on the desktop, as Toggle Visibility does (#667). A state, not a toggle; `id` is answered in a later frame's replyTo. */
   | { type: 'visibility'; visible: boolean; id?: string }
   /** Take a screenshot or photo off the overlay's tray (the phone names it by id; listeners get its path). */
   | { type: 'detach'; path: string };
@@ -229,14 +229,14 @@ const WAIT_FOR_EXTENSION_MS = 1_200;
 // EXACT origin match (not the structural [a-p]{32} check /dom uses), so it must
 // know every legitimate ID the extension can present:
 //   - MocoCue AI Companion, loaded unpacked (fixed by the manifest `key`),
-//   - Natively's Chrome Web Store build, which speaks the same protocol,
+//   - MocoCue AI's Chrome Web Store build, which speaks the same protocol,
 //   - an optional override for contributors loading a differently-keyed build.
 // A web page cannot forge a chrome-extension:// origin, and a different extension
-// won't match any of these exact IDs. See natively-browser/README.md + CONTRACT.md.
-const STORE_EXTENSION_ID = 'lmhgnkbjnelmciecjkleaomjpejcgaln'; // Natively's Chrome Web Store build
+// won't match any of these exact IDs. See mococue-browser/README.md + CONTRACT.md.
+const STORE_EXTENSION_ID = 'lmhgnkbjnelmciecjkleaomjpejcgaln'; // MocoCue AI's Chrome Web Store build
 const DEV_EXTENSION_ID = 'mfjfhiiplijpcdiifmjdfaeblhlnagna'; // MocoCue AI Companion (manifest key)
 const PINNED_EXTENSION_IDS = new Set(
-  [STORE_EXTENSION_ID, DEV_EXTENSION_ID, process.env.NATIVELY_DOM_EXTENSION_ID].filter(
+  [STORE_EXTENSION_ID, DEV_EXTENSION_ID, process.env.MOCOCUE_DOM_EXTENSION_ID].filter(
     (id): id is string => !!id,
   ),
 );
@@ -370,7 +370,7 @@ export class PhoneMirrorService {
   // the hotkey press is used instead of falling back to a screenshot.
   private extWaiters = new Set<() => void>();
   // Resolver for the window that should receive captured DOM (the overlay that
-  // mounts NativelyInterface). When it yields no live window, /dom returns 409.
+  // mounts MocoCueInterface). When it yields no live window, /dom returns 409.
   private overlayResolver: (() => BrowserWindow | null) | null = null;
   // Smart Browser Context v2 — injected AI metadata classifier (opt-in). When set,
   // the /classify endpoint routes sanitized page metadata through it (which uses
@@ -758,7 +758,7 @@ export class PhoneMirrorService {
   }
 
   /**
-   * Whether Natively's main window is on screen (#667), for the phone's Show /
+   * Whether MocoCue AI's main window is on screen (#667), for the phone's Show /
    * Hide button. Repeats are not re-sent unless `force` or the frame answers
    * phone requests (`replyTo`: their ids, so a phone stops waiting even when
    * the state did not change). Tracked while stopped, so a phone that
@@ -1055,7 +1055,7 @@ export class PhoneMirrorService {
 
   /**
    * Set the resolver for the window that should receive captured DOM. This is
-   * the overlay window that mounts NativelyInterface — captured page content is
+   * the overlay window that mounts MocoCueInterface — captured page content is
    * only meaningful when an active session/overlay exists. When the resolver
    * returns no live window, /dom answers 409 no_active_session.
    */
@@ -1288,7 +1288,7 @@ export class PhoneMirrorService {
 
   /**
    * The live window that should receive captured DOM. Prefers the configured
-   * overlay resolver (the window mounting NativelyInterface); falls back to any
+   * overlay resolver (the window mounting MocoCueInterface); falls back to any
    * live BrowserWindow only if no resolver is set (keeps standalone use working).
    * Returns null when no live window exists → /dom answers 409.
    */
@@ -1717,9 +1717,9 @@ export class PhoneMirrorService {
             }
 
             const cappedDom = parsed.dom.substring(0, DOM_CONTEXT_MAX_CHARS);
-            // Deliver to the overlay window (the one that mounts NativelyInterface).
+            // Deliver to the overlay window (the one that mounts MocoCueInterface).
             // No live overlay → no active session to receive context → 409, so the
-            // extension can tell the user to start a Natively session first.
+            // extension can tell the user to start a MocoCue AI session first.
             const targetWin = this.resolveDomTargetWindow();
             if (!targetWin) {
               res.writeHead(409, jsonHeaders);
@@ -2435,7 +2435,7 @@ export function pickTargetExtensionIndex(
 
 /**
  * Pure decision for whether PhoneMirror should auto-start on boot, given the
- * `NATIVELY_DISABLE_PHONE_MIRROR` kill switch (env.disablePhoneMirror) and the
+ * `MOCOCUE_DISABLE_PHONE_MIRROR` kill switch (env.disablePhoneMirror) and the
  * persisted `phoneMirrorEnabled` setting. Extracted from main.ts's boot
  * sequence so the decision itself — not just its source text — is testable.
  */

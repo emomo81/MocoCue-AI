@@ -3,7 +3,7 @@
 // Typed in a team meeting, "summarise the open risks in two lines" came back "Two open risks: ..." followed by three
 // of them, in both recordings: the count of lines was read as a count of risks. Nothing in the request carried the
 // count, because "lines" is not "sentences". One line now does, read from the question's own words only; the count
-// has to close its clause, so "in a line management role" is not one. NATIVELY_LINE_COUNT_LINE=0 turns it off.
+// has to close its clause, so "in a line management role" is not one. MOCOCUE_LINE_COUNT_LINE=0 turns it off.
 // Text only: the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/LineCount2026_12_19.test.mjs
@@ -50,7 +50,7 @@ describe('a question that asks for a number of lines', () => {
     assert.doesNotMatch(composer.lineCountLine('summarise the open risks in two lines'), /GIST/);
   });
   test('with the switch off there is no line', () => {
-    assert.equal(without('NATIVELY_LINE_COUNT_LINE', () => composer.lineCountLine('summarise the open risks in two lines')), '');
+    assert.equal(without('MOCOCUE_LINE_COUNT_LINE', () => composer.lineCountLine('summarise the open risks in two lines')), '');
   });
 });
 
@@ -62,7 +62,7 @@ describe('the composed request', () => {
   test('the line count rides as a length instruction, and the sentence count still wins where both could apply', () => {
     const user = compose('team-meet', 'summarise the open risks in two lines', { heardQuestion: false, typedByUser: true });
     assert.match(user, /<presentation_instruction note="Length this question asks for\. Affects length ONLY\.">\nThis question asks for two lines:/);
-    assert.doesNotMatch(without('NATIVELY_LINE_COUNT_LINE', () => compose('team-meet', 'summarise the open risks in two lines', { heardQuestion: false, typedByUser: true })), /asks for two lines/);
+    assert.doesNotMatch(without('MOCOCUE_LINE_COUNT_LINE', () => compose('team-meet', 'summarise the open risks in two lines', { heardQuestion: false, typedByUser: true })), /asks for two lines/);
     const both = compose('team-meet', 'give me that in one sentence', { heardQuestion: false, typedByUser: true });
     assert.match(both, /asks for one sentence/); assert.doesNotMatch(both, /asks for one line/);
   });

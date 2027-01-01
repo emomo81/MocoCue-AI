@@ -28,7 +28,7 @@ const { ModeHybridRetriever } = await import(dist('services/modes/ModeHybridRetr
 const { ModesManager } = await import(dist('services/ModesManager.js'));
 const Database = require('better-sqlite3');
 
-const PRIMARY = 'natively:voyage-4:4';
+const PRIMARY = 'mococue:voyage-4:4';
 const STAND_IN = 'local:xenova/multilingual-e5-small:4';
 
 // Enough text for several chunks; one chunk per sub-batch (max batch 1).
@@ -42,7 +42,7 @@ function scriptedPipeline(script) {
     state,
     isReady: () => true,
     getActiveSpaceKey: () => state.active,
-    getActiveProviderName: () => 'natively',
+    getActiveProviderName: () => 'mococue',
     getActiveProviderMaxBatch: () => 1,
     isRunningOnStandIn: () => state.standIn,
     getEmbeddingForQuery: async () => [1, 0, 0, 0],

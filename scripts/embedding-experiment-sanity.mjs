@@ -2,13 +2,13 @@
 // scripts/embedding-experiment-sanity.mjs
 //
 // R&D ONLY. Section 8 of the bake-off: prove each candidate loads and behaves
-// in THE EXACT RUNTIME NATIVELY USES before any retrieval number is believed.
+// in THE EXACT RUNTIME MOCOCUE USES before any retrieval number is believed.
 //
 // It drives `dist-electron/electron/rag/providers/localEmbeddingWorker.js` —
 // the real compiled worker, over the real worker_threads message protocol, with
 // the same dtype/pooling/session-options path production takes. It is
 // deliberately NOT a reimplementation: a hand-rolled transformers.js script
-// proves nothing about whether Natively can load the model.
+// proves nothing about whether MocoCue AI can load the model.
 //
 // Must run under Electron's node (ELECTRON_RUN_AS_NODE=1 electron ...) so the
 // ONNX Runtime ABI matches the one the app links against.
@@ -27,8 +27,8 @@ import { fileURLToPath } from 'url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKER = path.join(REPO, 'dist-electron/electron/rag/providers/localEmbeddingWorker.js');
-const CACHE = process.env.NATIVELY_EMBEDDING_EXPERIMENT_CACHE
-  || path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const CACHE = process.env.MOCOCUE_EMBEDDING_EXPERIMENT_CACHE
+  || path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 
 // Recipes come from the COMPILED REGISTRY, never a copy.
 //

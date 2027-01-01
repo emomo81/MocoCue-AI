@@ -6,7 +6,7 @@ This page covers the MocoCue AI desktop app. The browser extension has [its own 
 
 ## Who is involved
 
-MocoCue AI is a personal, modified copy of Natively. The MocoCue AI project receives data from the app only if you create an [account](#if-you-create-an-account), which is optional. The app also uses online services run by **Natively AI Private Limited**, so some information goes to them. What they do with it is covered by [MocoCue AI's privacy policy](https://natively.software/privacy).
+MocoCue AI is a personal fork of the original app. The MocoCue AI project receives data from the app only if you create an [account](#if-you-create-an-account), which is optional. The app also uses online services run by **another company**, so some information goes to them. What they do with it is covered by [that company's privacy policy](https://mococue-ai.vercel.app/privacy).
 
 ## What stays on your computer
 

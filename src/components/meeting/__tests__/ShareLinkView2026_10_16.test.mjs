@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 const v = await import('../outputsView.ts');
 
 test('the dialog reads first, then offers a link or shows the one that exists', () => {
-    const L = { url: 'https://heynatively.com/s/AbCdEfGhIjKl', createdAt: 1, includeTranscript: true };
+    const L = { url: 'https://mococue-ai.vercel.app/s/AbCdEfGhIjKl', createdAt: 1, includeTranscript: true };
     assert.deepEqual(v.shareLinkView('reading', null), { state: 'reading' });
     assert.deepEqual(v.shareLinkView('reading', L), { state: 'reading' }, 'nothing is shown until the read answered');
     assert.deepEqual(v.shareLinkView('read', null), { state: 'none' });

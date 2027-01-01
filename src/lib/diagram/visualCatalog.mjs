@@ -8,9 +8,9 @@
 // Mermaid being able to parse a family does not put it in this table.
 //
 //   renderer  'mermaid'   Mermaid source in a ```mermaid block (mermaidRenderer)
-//             'chart'     a JSON payload in a ```natively-chart block
+//             'chart'     a JSON payload in a ```mococue-chart block
 //                         (chartSpec → chartCompute → chartSvg)
-//             'notation'  a JSON model in a ```natively-diagram block
+//             'notation'  a JSON model in a ```mococue-diagram block
 //                         (chenEr, automaton)
 //             'table'     an ordinary Markdown table, no block at all
 //
@@ -199,7 +199,7 @@ export const VISUAL_CATALOG = Object.freeze({
     name: 'chart',
     article: 'a',
     renderer: 'chart',
-    rules: `- Write the chart as ONE fenced code block tagged \`natively-chart\` holding a single JSON object. The app draws it and does every calculation itself: you give inputs, never computed results.
+    rules: `- Write the chart as ONE fenced code block tagged \`mococue-chart\` holding a single JSON object. The app draws it and does every calculation itself: you give inputs, never computed results.
 - Fields: "type" ("line", "bar", "grouped-bar", "stacked-bar", "scatter", "waterfall", "heatmap", "funnel", "pie" or "quadrant"), "title", "x": {"label", "kind": "time" | "category" | "number", "values": […]}, "y": {"label", "unit"}, "series": [{"name", "status", "values": […], "source"}] with one value per x value, "assumptions": […], "sources": […].
 - "status" says what the numbers are: "observed" (real data, with its "source"), "calculated" (with a "derivation"), "scenario" (with "assumptions"), or "illustrative" (a made-up example, shown labelled as one). A value that is not known is null, never 0.
 - Other shapes take "status" at the top level: funnel → "stages": [{"label", "value"}] and "cohort"; pie → "parts": [{"label", "value"}] and "whole" (what the parts add up to); waterfall → "steps": [{"label", "value", "kind": "start" | "delta" | "total"}]; heatmap → "rows", "cols", "cells"; scatter and quadrant → "points": [{"label", "x", "y"}], and a quadrant also needs "quadrant": {"rubric", "xMin", "xMax", "yMin", "yMax", "labels"}.
@@ -216,7 +216,7 @@ export const VISUAL_CATALOG = Object.freeze({
     name: 'Chen-notation entity–relationship diagram',
     article: 'a',
     renderer: 'notation',
-    rules: `- Write the model as ONE fenced code block tagged \`natively-diagram\` holding a single JSON object; the app draws real Chen notation from it (rectangles, diamonds, ovals). Do not use Mermaid for Chen notation.
+    rules: `- Write the model as ONE fenced code block tagged \`mococue-diagram\` holding a single JSON object; the app draws real Chen notation from it (rectangles, diamonds, ovals). Do not use Mermaid for Chen notation.
 - Shape: {"kind": "chen-er", "title": "…", "entities": [{"name": "Order", "attributes": [{"name": "order_id", "key": true}, {"name": "total", "derived": true}, {"name": "phones", "multivalued": true}, {"name": "address", "components": ["street", "city"]}]}], "relationships": [{"name": "places", "participants": [{"entity": "Customer", "cardinality": "1", "participation": "partial"}, {"entity": "Order", "cardinality": "N", "participation": "total"}]}]}
 - "cardinality" is "1", "N" or "M" and belongs to that participant: Customer "1" and Order "N" means one customer, many orders. "participation": "total" means every instance takes part (drawn as a double line); "partial" means it is optional.
 - A cardinality or a participation nobody stated is LEFT OUT of the JSON. It is then drawn without the mark and listed as open. Never guess one.
@@ -231,7 +231,7 @@ export const VISUAL_CATALOG = Object.freeze({
     name: 'finite automaton',
     article: 'a',
     renderer: 'notation',
-    rules: `- Write the automaton as ONE fenced code block tagged \`natively-diagram\` holding a single JSON object; the app checks it and draws it in standard notation (start arrow, double circle for accepting states). Do not use a Mermaid state diagram for an automaton.
+    rules: `- Write the automaton as ONE fenced code block tagged \`mococue-diagram\` holding a single JSON object; the app checks it and draws it in standard notation (start arrow, double circle for accepting states). Do not use a Mermaid state diagram for an automaton.
 - Shape: {"kind": "automaton", "type": "dfa", "title": "…", "alphabet": ["a", "b"], "states": ["q0", "q1"], "start": "q0", "accepting": ["q1"], "transitions": [{"from": "q0", "symbol": "a", "to": "q1"}]}
 - "type" is "dfa" or "nfa". A DFA has exactly one target for every state and symbol and no ε-moves: give every state a transition on every symbol, adding a dead state if the language needs one. In an NFA "to" may be a list, and an ε-move is written "symbol": "ε".
 - Every symbol on a transition is in "alphabet". Every state named anywhere is in "states".

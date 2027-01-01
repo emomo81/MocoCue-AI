@@ -1,6 +1,6 @@
 // An optional contact email on the review (Task 4, proper logging, 2026-12-17).
 //
-// People who review the app with no Natively API key and no Pro licence can
+// People who review the app with no MocoCue API key and no Pro licence can
 // leave an email so Evin can reply. The address travels in the review request
 // body as `contact_email` and nowhere else: not as the account `email`, not in a
 // log line, a telemetry event or a local file.
@@ -30,7 +30,7 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const EMAIL = 'ada.lovelace@example.test';
-const KEY = 'natively_sk_0123456789abcdef0123';
+const KEY = 'mococue_sk_0123456789abcdef0123';
 const PAYLOAD = { rating: 4, review_text: 'Good, but slow to start', app_version: '3.4.0', platform: 'windows', build_channel: 'stable' };
 
 // ── The address itself ───────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ const electronStub = stub(/^electron$/, `
 const nativeStub = stub(/nativeModuleLoader$/, 'exports.loadNativeModule = () => null;');
 const credentialsStub = stub(/\/CredentialsManager$/, `
   exports.CredentialsManager = { getInstance: () => ({
-    getNativelyApiKey: () => { const s = ${T}.credentials; if (s instanceof Error) throw s; return s.key; },
+    getMocoCueApiKey: () => { const s = ${T}.credentials; if (s instanceof Error) throw s; return s.key; },
     getTrialToken: () => null,
   }) };`);
 const licenceStub = stub(/premium\/electron\/services\/LicenseManager$/, `

@@ -21,7 +21,7 @@ import {
 } from '../overlayMessagePersistence.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const src = fs.readFileSync(path.resolve(__dirname, '../../components/NativelyInterface.tsx'), 'utf8');
+const src = fs.readFileSync(path.resolve(__dirname, '../../components/MocoCueInterface.tsx'), 'utf8');
 
 describe('a quick action overtaken before its first word', () => {
   const label = { id: 'u1', role: 'user', text: 'Clarify', isQuickActionLabel: true };

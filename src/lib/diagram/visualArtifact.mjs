@@ -1,5 +1,5 @@
 // One entry point for the visual artifacts that are NOT written as Mermaid:
-// charts (`natively-chart`) and notation-specific diagrams (`natively-diagram`:
+// charts (`mococue-chart`) and notation-specific diagrams (`mococue-diagram`:
 // Chen ER, formal automata).
 //
 // A block's text goes in; either a finished drawing comes out, or a readable

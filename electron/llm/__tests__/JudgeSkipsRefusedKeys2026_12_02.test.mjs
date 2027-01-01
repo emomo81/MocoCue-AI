@@ -2,10 +2,10 @@
 // refused it for good, and never lets an SDK retry inside its 1.9 s deadline.
 //
 // Live 2026-12-02 (macOS dev build): an invalid Gemini key and an OpenAI key
-// with no credits sat ahead of a working Natively key. Gemini failed twice
+// with no credits sat ahead of a working MocoCue AI key. Gemini failed twice
 // (flash-lite, then flash on the same key, ~0.25 s each) and the OpenAI SDK
 // retried its 429 twice (~3.0 s measured; ~0.5 s with maxRetries 0). The judge
-// deadline passed on every question before the Natively rung was reached, so
+// deadline passed on every question before the MocoCue AI rung was reached, so
 // Auto Answer ran on its fallback for the whole meeting. No platform branches.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,10 +17,10 @@ const VERDICT = '{"is_ask":true}';
 const refused = (status, message) => Object.assign(new Error(message), { status });
 
 function rig({ geminiError, openaiError } = {}) {
-  const calls = { gemini: 0, openai: 0, natively: 0, openaiOptions: [] };
+  const calls = { gemini: 0, openai: 0, mococue: 0, openaiOptions: [] };
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
-    isLocalOnlyMode: false, nativelyKey: 'k', groqClient: null, deepseekClient: null, claudeClient: null,
+    isLocalOnlyMode: false, mocoCueKey: 'k', groqClient: null, deepseekClient: null, claudeClient: null,
     visionHealth: new Map(), textHealth: new Map(),
     rateLimiters: { gemini: { acquire: async () => {} }, openai: { acquire: async () => {} } },
   });
@@ -36,7 +36,7 @@ function rig({ geminiError, openaiError } = {}) {
     calls.openaiOptions.push(options);
     throw openaiError ?? refused(429, '429 You have no credits remaining. Add credits to continue using the API.');
   } } } };
-  h.generateWithNatively = async () => { calls.natively++; return VERDICT; };
+  h.generateWithMocoCue = async () => { calls.mococue++; return VERDICT; };
   return { h, calls };
 }
 
@@ -55,23 +55,23 @@ test('the OpenAI rung makes one attempt: no SDK retry of a 429 inside the judge 
 test('after a refusal, a MocoCue AI key goes next: the other own keys wait for the next question', async () => {
   const { h, calls } = rig();
   assert.equal(await h.generateJudgeVerdict('q1'), VERDICT);
-  assert.deepEqual([calls.gemini, calls.openai, calls.natively], [1, 0, 1], 'OpenAI not tried after Gemini was refused');
+  assert.deepEqual([calls.gemini, calls.openai, calls.mococue], [1, 0, 1], 'OpenAI not tried after Gemini was refused');
 });
 
 test('without a MocoCue AI key the ladder carries on to the next own key', async () => {
   const { h, calls } = rig({ openaiError: null });
-  h.nativelyKey = null;
+  h.mocoCueKey = null;
   h.openaiClient.chat.completions.create = async () => { calls.openai++; return { choices: [{ message: { content: VERDICT } }] }; };
   assert.equal(await h.generateJudgeVerdict('q1'), VERDICT);
-  assert.deepEqual([calls.gemini, calls.openai, calls.natively], [1, 1, 0]);
+  assert.deepEqual([calls.gemini, calls.openai, calls.mococue], [1, 1, 0]);
 });
 
 test('refused keys are skipped on the next question: it goes straight to MocoCue AI', async () => {
   const { h, calls } = rig({ geminiError: refused(503, 'The model is overloaded') });
   await h.generateJudgeVerdict('q1');           // Gemini overloaded (both models), OpenAI refused
-  assert.deepEqual([calls.gemini, calls.openai, calls.natively], [2, 1, 1]);
+  assert.deepEqual([calls.gemini, calls.openai, calls.mococue], [2, 1, 1]);
   assert.equal(await h.generateJudgeVerdict('q2'), VERDICT);
-  assert.deepEqual([calls.gemini, calls.openai, calls.natively], [4, 1, 2], 'OpenAI skipped on q2; Gemini (only overloaded) tried again');
+  assert.deepEqual([calls.gemini, calls.openai, calls.mococue], [4, 1, 2], 'OpenAI skipped on q2; Gemini (only overloaded) tried again');
 });
 
 test('a passing failure (503, timeout) does not skip the key', async () => {

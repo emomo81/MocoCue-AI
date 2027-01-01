@@ -96,43 +96,43 @@ const DEFAULT_ON_KEYS = new Set([
 const expectedDefault = (key) => DEFAULT_ON_KEYS.has(key) ? true : false;
 
 const FLAG_ENV = {
-  profileTreeV2: 'NATIVELY_PROFILE_TREE_V2',
-  contextRouterV2: 'NATIVELY_CONTEXT_ROUTER_V2',
-  liveTranscriptBrain: 'NATIVELY_LIVE_TRANSCRIPT_BRAIN',
-  promptAssemblerV2: 'NATIVELY_PROMPT_ASSEMBLER_V2',
-  answerDiversityGuard: 'NATIVELY_ANSWER_DIVERSITY_GUARD',
-  meetingMemoryV2: 'NATIVELY_MEETING_MEMORY_V2',
-  globalSearchV2: 'NATIVELY_GLOBAL_SEARCH_V2',
-  inMeetingSearchV2: 'NATIVELY_IN_MEETING_SEARCH_V2',
-  lectureIntelligenceV2: 'NATIVELY_LECTURE_INTELLIGENCE_V2',
-  diagramIntelligence: 'NATIVELY_DIAGRAM_INTELLIGENCE',
-  hindsightMemory: 'NATIVELY_HINDSIGHT_MEMORY',
-  hindsightLiveRecall: 'NATIVELY_HINDSIGHT_LIVE_RECALL',
-  hindsightPostMeetingRetain: 'NATIVELY_HINDSIGHT_POST_MEETING_RETAIN',
-  trace: 'NATIVELY_INTELLIGENCE_TRACE',
-  durableMemoryWindow: 'NATIVELY_DURABLE_MEMORY_WINDOW',
-  contextOsEnabled: 'NATIVELY_CONTEXT_OS',
-  contextOsManualChatEnabled: 'NATIVELY_CONTEXT_OS_MANUAL_CHAT',
-  contextOsWtaEnabled: 'NATIVELY_CONTEXT_OS_WTA',
-  contextOsRecapFollowupEnabled: 'NATIVELY_CONTEXT_OS_RECAP_FOLLOWUP',
-  contextOsEvidencePackEnabled: 'NATIVELY_CONTEXT_OS_EVIDENCE_PACK',
-  contextOsMemorySafetyEnabled: 'NATIVELY_CONTEXT_OS_MEMORY_SAFETY',
+  profileTreeV2: 'MOCOCUE_PROFILE_TREE_V2',
+  contextRouterV2: 'MOCOCUE_CONTEXT_ROUTER_V2',
+  liveTranscriptBrain: 'MOCOCUE_LIVE_TRANSCRIPT_BRAIN',
+  promptAssemblerV2: 'MOCOCUE_PROMPT_ASSEMBLER_V2',
+  answerDiversityGuard: 'MOCOCUE_ANSWER_DIVERSITY_GUARD',
+  meetingMemoryV2: 'MOCOCUE_MEETING_MEMORY_V2',
+  globalSearchV2: 'MOCOCUE_GLOBAL_SEARCH_V2',
+  inMeetingSearchV2: 'MOCOCUE_IN_MEETING_SEARCH_V2',
+  lectureIntelligenceV2: 'MOCOCUE_LECTURE_INTELLIGENCE_V2',
+  diagramIntelligence: 'MOCOCUE_DIAGRAM_INTELLIGENCE',
+  hindsightMemory: 'MOCOCUE_HINDSIGHT_MEMORY',
+  hindsightLiveRecall: 'MOCOCUE_HINDSIGHT_LIVE_RECALL',
+  hindsightPostMeetingRetain: 'MOCOCUE_HINDSIGHT_POST_MEETING_RETAIN',
+  trace: 'MOCOCUE_INTELLIGENCE_TRACE',
+  durableMemoryWindow: 'MOCOCUE_DURABLE_MEMORY_WINDOW',
+  contextOsEnabled: 'MOCOCUE_CONTEXT_OS',
+  contextOsManualChatEnabled: 'MOCOCUE_CONTEXT_OS_MANUAL_CHAT',
+  contextOsWtaEnabled: 'MOCOCUE_CONTEXT_OS_WTA',
+  contextOsRecapFollowupEnabled: 'MOCOCUE_CONTEXT_OS_RECAP_FOLLOWUP',
+  contextOsEvidencePackEnabled: 'MOCOCUE_CONTEXT_OS_EVIDENCE_PACK',
+  contextOsMemorySafetyEnabled: 'MOCOCUE_CONTEXT_OS_MEMORY_SAFETY',
 };
 
 const EXTRA_FLAG_ENV = [
-  'NATIVELY_MEETING_SUMMARY_V3',
-  'NATIVELY_MEETING_MODE_AUTODETECT',
-  'NATIVELY_FOLLOWUP_DRAFT_V2',
-  'NATIVELY_SPEAKER_LABELS_V1',
-  'NATIVELY_MEETING_SUMMARY_LLM_POLISH',
-  'NATIVELY_SPEAKER_DIARIZATION_V1',
-  'NATIVELY_RAG_CONFIDENCE_GATE', 'NATIVELY_RAG_LOCAL_RERANK', 'NATIVELY_RAG_RRF_FUSION', 'NATIVELY_RAG_SPECULATIVE_RERANK',
-  'NATIVELY_OKF_KNOWLEDGE_PACKS', 'NATIVELY_OKF_MARKDOWN_EXPORT', 'NATIVELY_OKF_HYBRID_RETRIEVAL',
-  'NATIVELY_OKF_GRAPH_EXPANSION', 'NATIVELY_OKF_KNOWLEDGE_UI', 'NATIVELY_OKF_USER_EDITABLE_CARDS',
-  'NATIVELY_OKF_PROFILE_PACKS', 'NATIVELY_OKF_PROFILE_HYBRID_RETRIEVAL', 'NATIVELY_OKF_PROFILE_MARKDOWN_EXPORT',
-  'NATIVELY_OKF_PROFILE_GRAPH_EXPANSION', 'NATIVELY_OKF_PROFILE_KNOWLEDGE_UI',
-  'NATIVELY_DOC_GROUNDED_STRICT_ISOLATION', 'NATIVELY_DOC_GROUNDED_FALSE_REFUSAL_REPAIR',
-  'NATIVELY_JIT_FINAL_ANSWER_ENFORCED',
+  'MOCOCUE_MEETING_SUMMARY_V3',
+  'MOCOCUE_MEETING_MODE_AUTODETECT',
+  'MOCOCUE_FOLLOWUP_DRAFT_V2',
+  'MOCOCUE_SPEAKER_LABELS_V1',
+  'MOCOCUE_MEETING_SUMMARY_LLM_POLISH',
+  'MOCOCUE_SPEAKER_DIARIZATION_V1',
+  'MOCOCUE_RAG_CONFIDENCE_GATE', 'MOCOCUE_RAG_LOCAL_RERANK', 'MOCOCUE_RAG_RRF_FUSION', 'MOCOCUE_RAG_SPECULATIVE_RERANK',
+  'MOCOCUE_OKF_KNOWLEDGE_PACKS', 'MOCOCUE_OKF_MARKDOWN_EXPORT', 'MOCOCUE_OKF_HYBRID_RETRIEVAL',
+  'MOCOCUE_OKF_GRAPH_EXPANSION', 'MOCOCUE_OKF_KNOWLEDGE_UI', 'MOCOCUE_OKF_USER_EDITABLE_CARDS',
+  'MOCOCUE_OKF_PROFILE_PACKS', 'MOCOCUE_OKF_PROFILE_HYBRID_RETRIEVAL', 'MOCOCUE_OKF_PROFILE_MARKDOWN_EXPORT',
+  'MOCOCUE_OKF_PROFILE_GRAPH_EXPANSION', 'MOCOCUE_OKF_PROFILE_KNOWLEDGE_UI',
+  'MOCOCUE_DOC_GROUNDED_STRICT_ISOLATION', 'MOCOCUE_DOC_GROUNDED_FALSE_REFUSAL_REPAIR',
+  'MOCOCUE_JIT_FINAL_ANSWER_ENFORCED',
 ];
 
 function clearAll() {
@@ -180,7 +180,7 @@ describe('Rollout — enabled mode (per-flag, independent)', () => {
   });
 
   test('the production-default Context OS core has an explicit per-surface kill switch', () => {
-    process.env.NATIVELY_CONTEXT_OS_MANUAL_CHAT = 'off';
+    process.env.MOCOCUE_CONTEXT_OS_MANUAL_CHAT = 'off';
     __resetIntelligenceFlagsCache();
     assert.equal(isIntelligenceFlagEnabled('contextOsEnabled'), true, 'umbrella default remains on');
     assert.equal(isIntelligenceFlagEnabled('contextOsManualChatEnabled'), false, 'manual surface is disabled');
@@ -189,8 +189,8 @@ describe('Rollout — enabled mode (per-flag, independent)', () => {
 
   test('the recommended rollout order is all independently gated (no hard coupling)', () => {
     // Enable the first few in the spec's recommended order; later ones stay off.
-    process.env.NATIVELY_INTELLIGENCE_TRACE = 'on';
-    process.env.NATIVELY_PROFILE_TREE_V2 = 'on';
+    process.env.MOCOCUE_INTELLIGENCE_TRACE = 'on';
+    process.env.MOCOCUE_PROFILE_TREE_V2 = 'on';
     __resetIntelligenceFlagsCache();
     assert.equal(isIntelligenceFlagEnabled('trace'), true);
     assert.equal(isIntelligenceFlagEnabled('profileTreeV2'), true);
@@ -203,7 +203,7 @@ describe('Rollout — instant rollback', () => {
   afterEach(clearAll);
 
   test('an explicit OFF overrides everything (instant kill)', () => {
-    process.env.NATIVELY_DIAGRAM_INTELLIGENCE = 'off';
+    process.env.MOCOCUE_DIAGRAM_INTELLIGENCE = 'off';
     __resetIntelligenceFlagsCache();
     assert.equal(isIntelligenceFlagEnabled('diagramIntelligence'), false);
   });

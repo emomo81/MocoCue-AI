@@ -124,7 +124,7 @@ test('each platform is shown its own settings, never the other one\'s', () => {
   // the two platforms' cards are one design.
   for (const piece of [
     "width: '188px'", 'backgroundColor: colors.mockBg', "borderRadius: '12px'", 'boxShadow: colors.mockShadow',
-    '<img src={nativelyIcon} alt="" aria-hidden', 'colors.connector',
+    '<img src={mocoCueIcon} alt="" aria-hidden', 'colors.connector',
     'backgroundColor: colors.panelBg', "borderRadius: '10px'", 'boxShadow: colors.panelShadow',
     'background: colors.panelIconBg, border: colors.panelIconBorder',
     "width: '26px', height: '15px', borderRadius: '7.5px'",
@@ -138,8 +138,8 @@ test('each platform is shown its own settings, never the other one\'s', () => {
   assert.doesNotMatch(win, /System Settings|Privacy &amp; Security|macOS alert|MockGlassButton|Deny|record the screen/,
     'no macOS alert or wording in the Windows guide');
   assert.ok(win.includes('MocoCue AI needs your microphone.'));
-  // No "Natively" switch: Windows allows desktop apps as a group.
-  assert.doesNotMatch(win, />\s*(?:MocoCue AI|Natively)\s*</);
+  // No "MocoCue AI" switch: Windows allows desktop apps as a group.
+  assert.doesNotMatch(win, />\s*(?:MocoCue AI|MocoCue AI)\s*</);
   assert.ok(win.includes('Windows {page.path[0]}'), 'the caption names the app it opens');
   // No outline round a row: on this card that reads as a focus ring.
   assert.doesNotMatch(win, /inset 0 0 0 1px|outline/);

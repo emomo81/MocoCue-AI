@@ -17,12 +17,12 @@ const premium = existsSync(join(root, 'premium/src')) ? false : 'premium not che
 
 test('the extension card writes no dismiss flag (the ledger decides)', () => {
   const src = read('src/components/onboarding/BrowserExtensionToaster.tsx');
-  assert.ok(!src.includes('natively_ext_connect_dismissed_v1'));
+  assert.ok(!src.includes('mococue_ext_connect_dismissed_v1'));
   assert.ok(!/persistDismiss/.test(src));
 });
 
 test('the ads write no cooldown stamps (useAdCampaigns read them; it is gone)', { skip: premium }, () => {
-  for (const f of ['ProfileFeatureToaster', 'JDAwarenessToaster', 'MaxUltraUpgradeToaster', 'NativelyApiPromoToaster']) {
+  for (const f of ['ProfileFeatureToaster', 'JDAwarenessToaster', 'MaxUltraUpgradeToaster', 'MocoCueApiPromoToaster']) {
     const src = read(`premium/src/${f}.tsx`);
     assert.ok(!/STORAGE_KEY|stamp\(\)/.test(src), f);
   }
@@ -36,8 +36,8 @@ test('the premium entry exports no ad scheduler', () => {
 
 test('App mounts no ad outside the orchestrator host and writes no dead flag', () => {
   const app = read('src/App.tsx');
-  assert.ok(!app.includes('natively_show_profile_toaster'));
-  for (const c of ['<NativelyApiPromoToaster', '<ProfileFeatureToaster', '<JDAwarenessToaster', '<MaxUltraUpgradeToaster']) {
+  assert.ok(!app.includes('mococue_show_profile_toaster'));
+  for (const c of ['<MocoCueApiPromoToaster', '<ProfileFeatureToaster', '<JDAwarenessToaster', '<MaxUltraUpgradeToaster']) {
     assert.ok(!app.includes(c), `${c} belongs to the orchestrator host`);
   }
 });
@@ -65,5 +65,5 @@ test('no unused constants: DonationManager.SHOW_DELAY_MS, the banner\'s PLAN_PRO
 
 test('the legacy READS stay for users not yet migrated', () => {
   const legacy = read('src/lib/cards/rendererLegacy.mjs');
-  assert.ok(legacy.includes('natively_dismissed_campaigns'));
+  assert.ok(legacy.includes('mococue_dismissed_campaigns'));
 });

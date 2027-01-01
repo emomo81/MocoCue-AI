@@ -27,7 +27,7 @@
 //      error and only prefill varies.
 //
 // Worst case for one press: ~48K input tokens and ~4 output tokens. On the most
-// expensive model Natively drives that is cents, and the user asked for it.
+// expensive model MocoCue AI drives that is cents, and the user asked for it.
 // ─────────────────────────────────────────────────────────────────────────
 //
 // PRODUCTION REQUEST PATH (Phase 6 / rule 14). Calibration calls

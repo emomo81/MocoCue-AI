@@ -10,16 +10,16 @@ FIXES.md
 python-installer.pkg
 Sales20260405-60-494j8t.csv
 /Sales20260405-60-494j8t.csv
-/natively
-natively/
-.natively
+/mococue
+mococue/
+.mococue
 settings.json
-natively/pro_licenses.json
+mococue/pro_licenses.json
 env
 /env
 *.log
-/Users/evin/natively-cluely-ai-assistant/natively
-natively
+/Users/evin/mococue-cluely-ai-assistant/mococue
+mococue
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -33,8 +33,8 @@ tmp
 .cursorrules
 .windsurfrules
 change.md
-# nativelyapi is a separate git repo — exclude from parent repo tracking
-/nativelyapi
+# mococueapi is a separate git repo — exclude from parent repo tracking
+/mococueapi
 
 # Local premium dev copy — never commit to public repo
 /premium
@@ -356,23 +356,23 @@ FINAL_PROFILE_INTELLIGENCE_RELEASE_REPORT.md
 _verify_backend_architect.md
 _verify_code_review.md
 _verify_test_engineer.md
-\# Natively Intelligence OS — Phase-by-Ph.md
+\# MocoCue AI Intelligence OS — Phase-by-Ph.md
 ANSWER_DIVERSITY_REPORT.md
 BACKGROUND_JOB_ISOLATION_REPORT.md
 FINAL_PROFILE_INTELLIGENCE_PRODUCT_QUALITY_REPORT.md
 LATENCY_DEGRADATION_REPORT.md
 MANUAL_SEQUENTIAL_STRESS_REPORT.md
-NATIVELY_EXTERNAL_RESEARCH_NOTES.md
-NATIVELY_INTELLIGENCE_OS_E2E_VERIFICATION_REPORT.md
-NATIVELY_INTELLIGENCE_OS_FINAL_REPORT.md
-NATIVELY_INTELLIGENCE_OS_IMPLEMENTATION_PLAN.md
-NATIVELY_INTELLIGENCE_OS_LIVE_VERIFICATION.md
-NATIVELY_INTELLIGENCE_OS_OBSERVABILITY.md
-NATIVELY_INTELLIGENCE_OS_ROLLOUT.md
-NATIVELY_INTELLIGENCE_OS_WIRING_FINAL_REPORT.md
-NATIVELY_INTELLIGENCE_OS_WIRING_STATUS.md
-natively-intelligence-e2e-results.json
-natively-intelligence-e2e-verdict.json
+MOCOCUE_EXTERNAL_RESEARCH_NOTES.md
+MOCOCUE_INTELLIGENCE_OS_E2E_VERIFICATION_REPORT.md
+MOCOCUE_INTELLIGENCE_OS_FINAL_REPORT.md
+MOCOCUE_INTELLIGENCE_OS_IMPLEMENTATION_PLAN.md
+MOCOCUE_INTELLIGENCE_OS_LIVE_VERIFICATION.md
+MOCOCUE_INTELLIGENCE_OS_OBSERVABILITY.md
+MOCOCUE_INTELLIGENCE_OS_ROLLOUT.md
+MOCOCUE_INTELLIGENCE_OS_WIRING_FINAL_REPORT.md
+MOCOCUE_INTELLIGENCE_OS_WIRING_STATUS.md
+mococue-intelligence-e2e-results.json
+mococue-intelligence-e2e-verdict.json
 REAL_LONG_SESSION_MANUAL_TEST_REPORT.md
 Untitled-1.md
 
@@ -400,7 +400,7 @@ _external_research/
 CREDENTIALS-INTAKE.local.md
 
 # Local sprint reports / scratch notes / leaked-prompt reference (not vendored)
-NATIVELY_*_REPORT.md
+MOCOCUE_*_REPORT.md
 CORE_PIPELINE_AUDIT_REPORT.md
 reportforgpt.md
 PHASE_STATUS.md
@@ -445,13 +445,13 @@ scripts/combine_*_single_file.py
 /*_DISPUTE_*.md
 # Autopilot campaign prompts — internal docs, not source
 /HANDOFF*.md
-/NATIVELY_CONTEXT_SYSTEM_SIMPLIFICATION_PROMPT.md
+/MOCOCUE_CONTEXT_SYSTEM_SIMPLIFICATION_PROMPT.md
 # Evidence/data-access briefing for investigation agents. Carries no secret
 # VALUES, but in a PUBLIC repo it is still a map of the admin surface: which
 # /admin/* endpoints exist, that x-admin-secret gates them, the prod API and
 # Dodo base URLs, the Supabase table names, and which .env variable unlocks
 # each one. That is reconnaissance, so it stays local.
-/NATIVELY-EVIDENCE-ACCESS-REFERENCE.md
+/MOCOCUE-EVIDENCE-ACCESS-REFERENCE.md
 # Generated Vite build output that mirrors src/**/*.{tsx,ts}
 /src/**/*.js
 
@@ -565,19 +565,19 @@ benchmark-results/
 
 # Working-directory artifacts that are NOT part of this application.
 # These accumulated as untracked noise; none of them belong in the app repo.
-#   natively-control/    a separate 1.8 GB / 41k-file project checkout
+#   mococue-control/    a separate 1.8 GB / 41k-file project checkout
 #   chargeback_evidence/ payment-dispute documents (business records, not code)
 #   undefined/           written by a bug that resolved a path to the literal
 #                        string "undefined" — if this reappears, fix the caller
-#   natively_debug.size* one-off debug dumps
+#   mococue_debug.size* one-off debug dumps
 #   pitch/               investor pitch deck + DPIIT notes (business material,
 #                        and this repo is public — a deck does not belong in it)
 #   researc              a personal chat transcript, saved by a shell redirect
 #                        that lost its filename. Kept locally, never committed.
-/natively-control/
+/mococue-control/
 /chargeback_evidence/
 /undefined/
-/natively_debug.size*
+/mococue_debug.size*
 /pitch/
 /researc
 
@@ -680,7 +680,7 @@ docs/plans/*
 !docs/diagrams/README.md
 
 # Live RAG probe scratch userdata — the probes mkdir these and the app fills
-# them with a multi-MB natively.db. Generated output, not a fixture.
+# them with a multi-MB mococue.db. Generated output, not a fixture.
 tests/e2e-modes/live-userdata/
 tests/e2e-modes/hosted-userdata-*/
 
@@ -701,8 +701,8 @@ agent-browser.json
 /onnx-load-sentinel-embeddings.json
 /REVERSE_ENGINEERING_REPORT_CLUERY_PARAKEET.md
 /REVERSE_ENGINEERING_REPORT_CLUERY_PARAKEET.viewer.html
-/STEALTH_COMPARISON_NATIVELY.chart.pdf
-/STEALTH_COMPARISON_NATIVELY.viewer.html
+/STEALTH_COMPARISON_MOCOCUE.chart.pdf
+/STEALTH_COMPARISON_MOCOCUE.viewer.html
 /stealth-comparison.html
 /cluely-*
 /start-button-cluely.png
@@ -726,8 +726,8 @@ agent-browser.json
 /launcherTransitionHarness.html
 /genieHarness.html
 /embeddingSettingsHarness.html
-/natively-light-theme.css
-/NATIVELY_LIGHT_MODE_COLOR_PALETTE.md
+/mococue-light-theme.css
+/MOCOCUE_LIGHT_MODE_COLOR_PALETTE.md
 /overlayResizeHarness.html
 /rerankerSettingsHarness.html
 /retrievalSettingsHarness.html

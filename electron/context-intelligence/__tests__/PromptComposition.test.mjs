@@ -71,16 +71,16 @@ describe('packing is deterministic and budgeted', () => {
     assert.doesNotMatch(p.evidenceBlock, /\b(?:evidence_id|source_id|version_id|scope_id)=/);
     assert.equal(p.includedEvidenceIds.length, 1);
   });
-  test('NATIVELY_EVIDENCE_IDS=1 writes version and scope again', () => {
-    const before = process.env.NATIVELY_EVIDENCE_IDS;
-    process.env.NATIVELY_EVIDENCE_IDS = '1';
+  test('MOCOCUE_EVIDENCE_IDS=1 writes version and scope again', () => {
+    const before = process.env.MOCOCUE_EVIDENCE_IDS;
+    process.env.MOCOCUE_EVIDENCE_IDS = '1';
     try {
       const p = packContext(decision(), ev([{ sourceId: 'resume-1', text: 'Built WebRTC', chunkIndex: 0, score: 0.9 }]),
         { evidenceTokens: 5000, conversationTokens: 0, transcriptTokens: 0 });
       assert.match(p.evidenceBlock, /version_id="v2"/);
       assert.match(p.evidenceBlock, /scope_id="u:u1"/);
     } finally {
-      if (before === undefined) delete process.env.NATIVELY_EVIDENCE_IDS; else process.env.NATIVELY_EVIDENCE_IDS = before;
+      if (before === undefined) delete process.env.MOCOCUE_EVIDENCE_IDS; else process.env.MOCOCUE_EVIDENCE_IDS = before;
     }
   });
 });

@@ -95,11 +95,11 @@ async function buildProvider(id) {
   if (id.startsWith('head-')) {
     const { MultiHeadProvider } = await import('./providers/multihead.mjs');
     const REGISTRY = {
-      'head-minilm': { dir: 'resources/models/natively/router-minilm-multihead' },
+      'head-minilm': { dir: 'resources/models/mococue/router-minilm-multihead' },
       // 3-layer MiniLM: the latency-focused primary row of the matrix.
-      'head-tiny': { dir: 'resources/models/natively/router-tiny-multihead' },
-      'head-deberta': { dir: 'resources/models/natively/router-deberta-multihead' },
-      'head-modernbert': { dir: 'resources/models/natively/router-modernbert-multihead' },
+      'head-tiny': { dir: 'resources/models/mococue/router-tiny-multihead' },
+      'head-deberta': { dir: 'resources/models/mococue/router-deberta-multihead' },
+      'head-modernbert': { dir: 'resources/models/mococue/router-modernbert-multihead' },
     };
     const cfg = REGISTRY[id];
     if (!cfg) throw new Error(`unknown head provider ${id}. Known: ${Object.keys(REGISTRY).join(', ')}`);
@@ -129,7 +129,7 @@ async function buildProvider(id) {
     const { HeadWithPrototypesProvider } = await import('./providers/headWithPrototypes.mjs');
     const trainRows = rows.filter((r) => r.split === 'train' && (r.language ?? 'en') === 'en');
     const REGISTRY = {
-      'headproto-minilm': { dir: 'resources/models/natively/router-minilm-multihead', prototypeAxes: ['mode_intent'] },
+      'headproto-minilm': { dir: 'resources/models/mococue/router-minilm-multihead', prototypeAxes: ['mode_intent'] },
     };
     const cfg = REGISTRY[id];
     if (!cfg) throw new Error(`unknown headproto ${id}. Known: ${Object.keys(REGISTRY).join(', ')}`);
@@ -144,7 +144,7 @@ async function buildProvider(id) {
       id: 'potion', modelId: 'minishlab/potion-base-8M', rule: 'centroid',
       localOnly: true, staticEmbed: true, dtype: 'fp32', trainRows,
     });
-    const head = new MultiHeadProvider({ id: 'head', dir: 'resources/models/natively/router-minilm-multihead' });
+    const head = new MultiHeadProvider({ id: 'head', dir: 'resources/models/mococue/router-minilm-multihead' });
     const REGISTRY = {
       // The head owns every low-cardinality axis; the prototype owns the only
       // high-cardinality one. Measured per-axis, not assigned by intuition.
@@ -194,7 +194,7 @@ async function buildProvider(id) {
       id: 'potion', modelId: 'minishlab/potion-base-8M', rule: 'centroid',
       localOnly: true, staticEmbed: true, dtype: 'fp32', trainRows,
     });
-    const head = () => new MultiHeadProvider({ id: 'head', dir: 'resources/models/natively/router-minilm-multihead' });
+    const head = () => new MultiHeadProvider({ id: 'head', dir: 'resources/models/mococue/router-minilm-multihead' });
     const nli = () => new NliProvider({ id: 'nli', modelId: 'Xenova/mobilebert-uncased-mnli', mode: 'frame', localOnly: true, modeIntents: MODE_INTENTS });
 
     const REGISTRY = {

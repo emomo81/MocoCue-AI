@@ -13,7 +13,7 @@ import { STAGES } from '../stageCatalog.mjs';
 const DEFAULT_USER_STATE = {
   isPremium: false,
   hasProfile: false,
-  hasNativelyKey: false,
+  hasMocoCueKey: false,
   hasTrialToken: false,
   extensionConnected: false,
   extensionSupported: true,
@@ -139,7 +139,7 @@ test('linux user: browser_extension skipped, profile_intelligence downstream sta
 });
 
 test('removed pricing stages are absent; the invisible plans gate still fires for a free user', () => {
-  for (const id of ['natively_api_new', 'natively_api_existing', 'max_ultra', 'purchase_reason']) {
+  for (const id of ['mococue_api_new', 'mococue_api_existing', 'max_ultra', 'purchase_reason']) {
     assert.equal(stageById[id], undefined, id);
   }
   const completed = { permissions: 1 };

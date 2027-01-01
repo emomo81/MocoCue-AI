@@ -25,7 +25,7 @@ test('a non-16 kHz WAV is refused, not resampled silently', () => {
   const b = fs.readFileSync(path.join(fixtures, 'auto-detect-fr.wav'));
   const copy = Buffer.from(b);
   copy.writeUInt32LE(44100, 24); // fmt sample rate
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'natively-verify-test-')), 'x.wav');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-verify-test-')), 'x.wav');
   fs.writeFileSync(file, copy);
   try {
     assert.throws(() => readWavMono16k(file), /expected 16 kHz mono/);

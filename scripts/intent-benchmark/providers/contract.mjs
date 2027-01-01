@@ -13,7 +13,7 @@
 //
 // THE WORKER RULE IS NOT NEGOTIABLE, INCLUDING HERE.
 //
-// Natively already learned this the hard way: multiple ONNX Runtime sessions on
+// MocoCue AI already learned this the hard way: multiple ONNX Runtime sessions on
 // the Electron main thread caused fatal BFCArena::Extend aborts on macOS. The
 // production loaders (IntentClassifier, LocalEmbeddingProvider, LocalReranker,
 // Whisper) each run in their own worker_threads.Worker, behind an

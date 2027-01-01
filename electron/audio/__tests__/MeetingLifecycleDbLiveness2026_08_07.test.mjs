@@ -9,7 +9,7 @@
 //
 //     after any amount of start/stop churn, can we still save a meeting?
 //
-// So this test cycles the real NativelyProSTT over real sockets through a fixed
+// So this test cycles the real MocoCueProSTT over real sockets through a fixed
 // sequence of handshake outcomes, wires main.ts's REAL fatal policy
 // (uncaughtException -> emergencyCloseDatabase), and after EVERY cycle performs
 // a genuine SELECT 1 + insert + read-back + delete against a real SQLite file.
@@ -72,15 +72,15 @@ Module._load = function patchedLoad(request) {
 // imports run at MODULE LOAD the whole file fails before a single test runs —
 // which is why this file showed up as one opaque file-level ✖ in the Windows
 // leg rather than as a failing assertion. `pathToFileURL` is the fix.
-const { NativelyProSTT } = await import(pathToFileURL(path.join(repoRoot, 'dist-electron/electron/audio/NativelyProSTT.js')).href);
+const { MocoCueProSTT } = await import(pathToFileURL(path.join(repoRoot, 'dist-electron/electron/audio/MocoCueProSTT.js')).href);
 const { MeetingLifecycleQueue } = await import(pathToFileURL(path.join(repoRoot, 'dist-electron/electron/audio/meetingLifecycleQueue.js')).href);
 
 const settle = (ms) => new Promise(r => setTimeout(r, ms));
 
 test('25 start/stop cycles leave the database live and writable', opts, async () => {
     // ── A real SQLite file this test owns outright ─────────────────────────
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-liveness-'));
-    const db = new Database(path.join(dir, 'natively.db'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-liveness-'));
+    const db = new Database(path.join(dir, 'mococue.db'));
     db.exec(`CREATE TABLE meetings (
         id TEXT PRIMARY KEY, title TEXT, start_time INTEGER,
         duration_ms INTEGER, created_at TEXT
@@ -129,7 +129,7 @@ test('25 start/stop cycles leave the database live and writable', opts, async ()
     const PLATFORMS = ['darwin', 'win32'];
 
     function makeStt(url, channel) {
-        const stt = new NativelyProSTT('liveness-key', channel);
+        const stt = new MocoCueProSTT('liveness-key', channel);
         // SEAM: BACKEND_URL survives start(); `target` is nulled by start(), so
         // pinning it would silently fall back to the production endpoint.
         stt.BACKEND_URL = url;

@@ -14,7 +14,7 @@
  *
  * The lines come from the caller, which holds the speech of the whole meeting (ComposeInput.ownSpeech); the
  * conversation block is only the last ten minutes. No speech of the user's, no line.
- * NATIVELY_WRITE_UP_NEXT_STEPS=0 turns it off. Text only: the same on macOS and Windows.
+ * MOCOCUE_WRITE_UP_NEXT_STEPS=0 turns it off. Text only: the same on macOS and Windows.
  */
 import { isWriteUpRequest } from './typedPrivately';
 
@@ -61,7 +61,7 @@ export function ownNextSteps(ownSpeech: string | undefined): string[] {
 
 /** True when the caller should send the speech of the whole meeting for this typed request. */
 export function writeUpNeedsOwnSpeech(question: string | undefined, env: Record<string, string | undefined> = process.env): boolean {
-  return env.NATIVELY_WRITE_UP_NEXT_STEPS !== '0' && isWriteUpRequest(String(question ?? ''));
+  return env.MOCOCUE_WRITE_UP_NEXT_STEPS !== '0' && isWriteUpRequest(String(question ?? ''));
 }
 
 export function writeUpNextStepsNote(input: { typedByUser: boolean; heard: boolean; question: string | undefined; ownSpeech: string | undefined;

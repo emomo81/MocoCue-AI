@@ -5,7 +5,7 @@
 // Six Sigma)", the topic of an earlier, unrelated answer. Replayed right after a question about a certificate, "Why
 // now?" was answered about the certificate in 6 of 7 with that tail, 0 of 7 without it.
 // "Why is that?", "Why not?", "Why the change?" point back and resolve as before. Typed questions and every other mode
-// are unchanged. NATIVELY_WHY_OWN_SUBJECT=0 turns it off.
+// are unchanged. MOCOCUE_WHY_OWN_SUBJECT=0 turns it off.
 // Text only: the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/WhyKeepsItsSubject2026_12_18.test.mjs
@@ -33,19 +33,19 @@ describe('a short "Why X?" keeps its own subject', () => {
   });
   test('a "why" that points back resolves as before', () => {
     for (const q of ['Why is that?', 'Why not?', 'Why that one?', 'Why so long?', 'Why?', 'Why the change?', 'Why them?', 'Why this?']) {
-      const on = resolve(q); const off = without('NATIVELY_WHY_OWN_SUBJECT', () => resolve(q));
+      const on = resolve(q); const off = without('MOCOCUE_WHY_OWN_SUBJECT', () => resolve(q));
       assert.deepEqual(on, off, q);
     }
   });
   test('with the switch off the earlier reading comes back', () => {
-    const r = without('NATIVELY_WHY_OWN_SUBJECT', () => resolve('Why Bristol?'));
+    const r = without('MOCOCUE_WHY_OWN_SUBJECT', () => resolve('Why Bristol?'));
     assert.equal(r.usedState, true); assert.match(r.resolved, /\(referring to: Six Sigma\)$/);
   });
   test('only a heard question in Looking for work: typed, and every other mode, resolve as before', () => {
     const others = [{ heard: false, modeId: 'looking-for-work' }, { heard: true, modeId: 'technical-interview' }, { heard: true, modeId: 'sales' }, { heard: true, modeId: 'general' },
       { heard: true, modeId: 'lecture' }, { heard: true }, { modeId: 'looking-for-work' }, null];
     for (const opts of others) for (const q of ['Why Bristol?', 'Why Python?', 'Why annual?', 'Why us?', 'Why now?']) {
-      const on = resolve(q, opts); const off = without('NATIVELY_WHY_OWN_SUBJECT', () => resolve(q, opts));
+      const on = resolve(q, opts); const off = without('MOCOCUE_WHY_OWN_SUBJECT', () => resolve(q, opts));
       assert.deepEqual(on, off, `${q} ${JSON.stringify(opts)}`);
       assert.equal(on.usedState, true, `${q} ${JSON.stringify(opts)}`);
     }

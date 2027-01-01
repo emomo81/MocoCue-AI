@@ -1,5 +1,5 @@
-import { nativelyApiBase } from './services/nativelyApiBase'
-import { nativelyIdentityHeaders } from './services/nativelyIdentity'
+import { mocoCueApiBase } from './services/mocoCueApiBase'
+import { mocoCueIdentityHeaders } from './services/mocoCueIdentity'
 import { noteNoticesVersion } from './services/notices/noticeHooks'
 import { GoogleGenAI, ThinkingLevel } from "@google/genai"
 import Groq from "groq-sdk"
@@ -113,12 +113,12 @@ import type { TranscriptTurn } from "./llm/transcriptCleaner"
 import { applyCurlVariables, getByPath, injectImageIntoMessages, flattenStructuredJsonAnswer, blockedInfrastructureHost } from './utils/curlUtils';
 import { getImageOptimizer } from './services/screen/ImageOptimizer';
 import { isPhoneImagePath, visionImageEdge } from './utils/phoneImage';
-import { NATIVELY_API_JPEG, isPngOrJpeg, preparedJpeg } from './services/screen/preparedJpeg';
+import { MOCOCUE_API_JPEG, isPngOrJpeg, preparedJpeg } from './services/screen/preparedJpeg';
 import curl2Json from "@bany/curl-to-json";
 import { CustomProvider, CurlProvider } from './services/CredentialsManager';
 import { TRIAL_SENTINEL_KEY } from './config/constants';
-import { emitNativelyPlanLimit, nativelyLimitErrorMessage } from './llm/nativelyPlanLimitEvents';
-import { NativelyQuotaBlock } from './llm/nativelyQuotaBlock';
+import { emitMocoCuePlanLimit, mocoCueLimitErrorMessage } from './llm/mocoCuePlanLimitEvents';
+import { MocoCueQuotaBlock } from './llm/mocoCueQuotaBlock';
 import { interactiveSeedFor } from './llm/interactiveSeed';
 import { GeminiStreamCutError, isGeminiSdkStreamCut } from './llm/geminiStreamCut';
 import axios from 'axios';
@@ -127,7 +127,7 @@ import { chatGptCompatibleModel, CodexCliConfig, CodexCliService, codexSignedOut
 import { AntigravityService } from './services/AntigravityService';
 import { GROQ_PRIMARY_MODEL, groqFallbackFor, isGroqModelGone, groqReasoningParams } from './llm/groqModels';
 import { DirectAssistError } from './direct-assist/errors';
-import { DIRECT_ASSIST_CURRENT_TURN_SPEECH_MARKER, NATIVELY_API_MESSAGE_CHAR_CAP } from './direct-assist/requestBuilder';
+import { DIRECT_ASSIST_CURRENT_TURN_SPEECH_MARKER, MOCOCUE_API_MESSAGE_CHAR_CAP } from './direct-assist/requestBuilder';
 import { DIRECT_ASSIST_LADDER_INELIGIBLE_PROVIDERS } from './direct-assist/types';
 import type {
   DirectAssistDispatchRequest,
@@ -135,7 +135,7 @@ import type {
   DirectAssistRung,
   DirectAssistSelection,
 } from './direct-assist/types';
-const NATIVELY_API_URL = nativelyApiBase();
+const MOCOCUE_API_URL = mocoCueApiBase();
 
 function nowMs(): number {
   try {
@@ -257,26 +257,26 @@ const CLAUDE_MODEL = "claude-sonnet-4-6"
 // lever is prompt size: JUDGE_PROMPT_RULES alone is 7420 chars of the ~12.2k
 // total, so trimming the boilerplate would buy more than any timeout tuning.
 /**
- * A non-streaming Natively answer that may be long (chatWithGemini: the
+ * A non-streaming MocoCue AI answer that may be long (chatWithGemini: the
  * follow-up email, the suggestion path). The server lets a JSON DeepSeek
- * answer run up to 30 s (natively-api DEEPSEEK_JSON_CAP_MS) so a long one is
- * not thrown away; generateWithNatively's 8 s default hung up first. Live,
+ * answer run up to 30 s (mococue-api DEEPSEEK_JSON_CAP_MS) so a long one is
+ * not thrown away; generateWithMocoCue's 8 s default hung up first. Live,
  * 10-12 Nov: 180 requests in 50 h cancelled at 7.8-7.9 s while DeepSeek was
- * still writing (body read aborted), paid for and lost; a Natively-only user
+ * still writing (body read aborted), paid for and lost; a MocoCue AI-only user
  * has no other provider for chatWithGemini to fall back to.
  */
-export const NATIVELY_LONG_TEXT_TIMEOUT_MS = 30_000
+export const MOCOCUE_LONG_TEXT_TIMEOUT_MS = 30_000
 const FAST_MODEL_JUDGE_RUNG_TIMEOUT_MS = 1800
-/** OpenRouter's judge model: the small tier Natively's decision route also runs. */
+/** OpenRouter's judge model: the small tier MocoCue AI's decision route also runs. */
 export const OPENROUTER_JUDGE_MODEL = 'openrouter/google/gemini-3.1-flash-lite'
-/** The judge's LAST model rung (the gateway, else Natively) may use most of the controller's 2.5 s. */
+/** The judge's LAST model rung (the gateway, else MocoCue AI) may use most of the controller's 2.5 s. */
 const LAST_JUDGE_RUNG_TIMEOUT_MS = 2300
 /**
  * How long the Auto Answer judge skips one of the user's own keys after the
  * provider refused it for good (invalid key, no credits: isPermanentKeyError).
  * Live 2026-12-02: an invalid Gemini key and an OpenAI key with no credits
  * cost ~3.5 s on EVERY question (the OpenAI SDK retries a 429 twice), so the
- * 1.9 s judge deadline passed before the Natively rung was reached. Not for the
+ * 1.9 s judge deadline passed before the MocoCue AI rung was reached. Not for the
  * session: credits can be added without re-entering the key.
  */
 export const JUDGE_DEAD_KEY_SKIP_MS = 10 * 60_000
@@ -301,7 +301,7 @@ export function ownKeyRefusalReason(err: unknown): 'no_credit' | 'invalid' {
  *   gemini-3.1-pro (low)              5.1-5.7 s
  * So the default model missed 2.5 s often enough that a live Auto Answer took
  * 13 s: Flash timed out twice, Pro (which can NEVER answer in 2.5 s) twice,
- * then the turn fell through to the Natively key — and a Gemini-only user got
+ * then the turn fell through to the MocoCue AI key — and a Gemini-only user got
  * no answer at all. Budgets are ~2× the measured first token.
  */
 export const GEMINI_TEXT_TTFT_MS = Object.freeze({ flashLite: 2_500, flash: 5_000, pro: 10_000 })
@@ -314,10 +314,10 @@ const FAST_MODEL_DEFAULT_TIMEOUT_MS = 8000
 // spend their whole budget and then fall through anyway — so a Codex
 // Background Model skips them and they run their own ladders at once.
 const CODEX_FAST_MIN_BUDGET_MS = 3000
-// 'natively' is an Auto candidate only (its server fast tier). It is never a
+// 'mococue' is an Auto candidate only (its server fast tier). It is never a
 // Background Model: resolveFastModelFamily() does not return it, so the picker
 // cannot offer it and callFastModel never sees it.
-type FastModelFamily = 'openai' | 'groq' | 'gemini' | 'deepseek' | 'claude' | 'codex' | 'natively'
+type FastModelFamily = 'openai' | 'groq' | 'gemini' | 'deepseek' | 'claude' | 'codex' | 'mococue'
   | 'openrouter' | 'litellm' | 'nvidia_nim' | 'ninerouter' | 'fluxion' | 'agentrouter' | 'opencode'
 // Background Model families on an endpoint the user supplies — the same set
 // activeModelIsUserEndpoint() names for an Active Model.
@@ -334,17 +334,17 @@ const DEEPSEEK_MODEL = DEEPSEEK_DEFAULT_MODEL
 // Fast Response Mode on Auto (2026-09-26): the candidates it can answer on,
 // so no particular provider is required. Every id is the one this file already
 // runs as that vendor's quick call; 'codex-cli' resolves to the Codex default
-// and 'natively' is the server's fast tier. The ORDER is only the cold start:
+// and 'mococue' is the server's fast tier. The ORDER is only the cold start:
 // once this user's own samples exist, autoFastRanking re-sorts by them. Shipped
 // order, fastest first: Groq sub-second; DeepSeek Flash 0.55s and Gemini
-// Flash-Lite ~1.1s first token (live, 2026-09-26); Natively's fast tier is
+// Flash-Lite ~1.1s first token (live, 2026-09-26); MocoCue AI's fast tier is
 // Flash-Lite behind a server hop; GPT-5.5 p50 1.4s (judge eval above); Codex
 // 1.7-2.0s; Claude Haiku unmeasured, so last.
 const AUTO_FAST_TIERS: ReadonlyArray<{ family: FastModelFamily; model: string }> = [
   { family: 'groq', model: GROQ_MODEL },
   { family: 'deepseek', model: DEEPSEEK_MODEL },
   { family: 'gemini', model: GEMINI_FLASH_LITE_MODEL },
-  { family: 'natively', model: 'natively' },
+  { family: 'mococue', model: 'mococue' },
   { family: 'openai', model: OPENAI_JUDGE_MODEL },
   { family: 'codex', model: 'codex-cli' },
   { family: 'claude', model: CLAUDE_JUDGE_MODEL },
@@ -406,7 +406,7 @@ const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 // they are NOT auth and carry nothing about the user. Sent as constants so a
 // request can never leak a real page URL or document title from the overlay.
 const OPENROUTER_ATTRIBUTION_HEADERS = {
-  "HTTP-Referer": "https://natively.software",
+  "HTTP-Referer": "https://mococue-ai.vercel.app",
   "X-OpenRouter-Title": "MocoCue AI",
 }
 // Fluxion AI is an aggregator gateway that speaks BOTH wire protocols, and the
@@ -486,7 +486,7 @@ const NINEROUTER_THINKING_LEVELS: readonly string[] = [
 /** The SDK's own reasoning_effort type, widened to admit 9Router's 'none'. */
 type ReasoningEffortValue = NonNullable<OpenAI.ChatCompletionCreateParams['reasoning_effort']> | 'none'
 const MAX_OUTPUT_TOKENS = 65536
-/** How long a failed notes rung waits behind Natively (generateMeetingSummary). */
+/** How long a failed notes rung waits behind MocoCue AI (generateMeetingSummary). */
 const NOTES_RUNG_FAILURE_MEMORY_MS = 10 * 60_000
 /**
  * Transcript tokens per extraction call when the user's own capable model
@@ -512,7 +512,7 @@ function isNotesProviderFailure(e: unknown): boolean {
 const CLAUDE_MAX_OUTPUT_TOKENS = 64000
 
 // ── Interactive-path connect timeout (REPORT_TO_CHATGPT §21 L1) ──────────────
-// The Natively SSE connect phase previously used a 10s ceiling. For the live
+// The MocoCue AI SSE connect phase previously used a 10s ceiling. For the live
 // answer path that is far too long: a healthy connect is sub-second, and a
 // stalled connect should fail over fast. 4s leaves headroom for a transient
 // Railway DNS hiccup (the in-fetch DNS retry adds ~1s) while removing the 10s
@@ -526,8 +526,8 @@ const INTERACTIVE_CONNECT_TIMEOUT_MS = 4_000;
 // cross-provider failover by design, so a deadline that fires there is a
 // user-visible hard failure with nothing behind it.
 //
-// Measured on the shipping default (`natively`, auto-selected by
-// CredentialsManager.setNativelyApiKey for anyone who has not deliberately
+// Measured on the shipping default (`mococue`, auto-selected by
+// CredentialsManager.setMocoCueApiKey for anyone who has not deliberately
 // picked another model): text time-to-first-byte 1.2-2.0s, but a vision
 // request carrying a compressed screenshot lands at 2.1-4.0s — straddling the
 // 4s line, so screenshot answers failed intermittently with CONNECT_TIMEOUT
@@ -537,37 +537,37 @@ const INTERACTIVE_CONNECT_TIMEOUT_MS = 4_000;
 const DIRECT_ASSIST_CONNECT_TIMEOUT_MS = 15_000;
 const DIRECT_ASSIST_VISION_CONNECT_TIMEOUT_MS = 30_000;
 
-// Live screenshot turns on the Natively API (2026-11-26). The API writes its
+// Live screenshot turns on the MocoCue API (2026-11-26). The API writes its
 // SSE headers together with the first token, so INTERACTIVE_CONNECT_TIMEOUT_MS
 // on this request measures image upload + the vision model's first token, not
 // a connect: 2.1-4.0s measured, and over 4s often enough that the 4s timer
 // killed a healthy request, the retry was killed the same way, and 8s of the
 // 13s turn were gone with no answer. The request is no longer killed at 4s.
-// If it has not produced a token by NATIVELY_VISION_HEDGE_MS, an identical
+// If it has not produced a token by MOCOCUE_VISION_HEDGE_MS, an identical
 // request starts beside it and whichever answers first is shown; the other is
 // cancelled. A request that fails outright starts the copy at once. The copy
 // replaces the old second attempt, so a turn still sends at most two.
-const NATIVELY_VISION_HEDGE_MS = 4_000;
+const MOCOCUE_VISION_HEDGE_MS = 4_000;
 // With a working spare provider behind it, the pair is given up at 9s so the
 // spare still has ~4s of the 13s turn (LIVE_TOTAL_HARD_TIMEOUT_MS). With no
 // spare, the turn's own ceiling is the only limit.
-const NATIVELY_VISION_TTFT_WITH_SPARE_MS = 9_000;
+const MOCOCUE_VISION_TTFT_WITH_SPARE_MS = 9_000;
 
-// First-useful-token budget for the Natively gateway on the TEXT path. Larger than
+// First-useful-token budget for the MocoCue AI gateway on the TEXT path. Larger than
 // the shared 2.5s text default because the gateway's server-side fallback chain can
 // land on MiniMax (first token 3.3-7.7s); a 2.5s cap aborts it before it speaks.
 // 8s == LIVE_TOTAL_HARD_TIMEOUT_MS (the outer live-deadline ceiling), so this inner
 // per-provider gate never fires before the single source-of-truth deadline. See the
-// natively text-provider registration for the full rationale.
-const NATIVELY_TEXT_TTFT_MS = 8_000;
+// mococue text-provider registration for the full rationale.
+const MOCOCUE_TEXT_TTFT_MS = 8_000;
 /**
  * The smallest window in which a spare rung is worth opening at all. Below it
  * the rung is dropped: a request that cannot reach first token before the
  * caller's deadline still costs the user money and the provider a slot.
  *
  * WHERE THE NUMBER COMES FROM. It is not a measurement and deliberately not
- * adaptive. The only spare that declares a need is natively at
- * NATIVELY_TEXT_TTFT_MS (8000), so this is ~37% of the one figure the codebase
+ * adaptive. The only spare that declares a need is mococue at
+ * MOCOCUE_TEXT_TTFT_MS (8000), so this is ~37% of the one figure the codebase
  * actually asserts about a spare — enough that a fast rung can land, low enough
  * that it does not itself become the reason a rung is dropped.
  *
@@ -653,7 +653,7 @@ export const CODING_THINKING_BUDGET = 0;
 // a positive budget is preserved verbatim for callers that explicitly want a
 // bounded token budget.
 // Keep this policy in sync with the server's thinkingConfigForModel() in
-// natively-api/lib/flashModelPicker.js.
+// mococue-api/lib/flashModelPicker.js.
 // Match "pro" as a SEGMENT (not a loose substring) so only real Pro ids hit the
 // floor — Pro rejects MINIMAL/budget:0 with a 400.
 const PRO_MODEL_RE = /(?:^|[-/])pro(?:[-/]|$)/i;
@@ -672,7 +672,7 @@ const PRO_MODEL_RE = /(?:^|[-/])pro(?:[-/]|$)/i;
 // and by Pro — is the floor for any other model. The direction matters: sending
 // MINIMAL to a model that rejects it is a hard 400 on the interactive stream,
 // not a slower answer. This is the client mirror of MINIMAL_THINKING_MODELS in
-// natively-api/lib/flashModelPicker.js — add an id only after probing it live.
+// mococue-api/lib/flashModelPicker.js — add an id only after probing it live.
 // Safe as an allow-list because buildThinkingConfig's only call site is the
 // Gemini-only streaming path, so it never sees an OpenAI/Claude model id.
 const MINIMAL_THINKING_MODELS = new Set<string>([
@@ -734,7 +734,7 @@ ${IMAGE_TRUST_TRAILER}`
 export type MeetingSummaryCallOpts = {
   /** Routes to the gateway's benchmarked extraction path (larger budget, no MiniMax-M3). */
   purpose?: 'extraction';
-  /** Overrides BOTH the Natively inner fetch cap and the outer race. Default 10s. */
+  /** Overrides BOTH the MocoCue AI inner fetch cap and the outer race. Default 10s. */
   timeoutMs?: number;
 };
 
@@ -1054,8 +1054,8 @@ export class LLMHelper {
   private negotiationCoachingHandler: ((payload: unknown) => void) | null = null;
   private aiResponseLanguage: string = 'auto';
   private sttLanguage: string = 'english-us';
-  private nativelyKey: string | null = null;
-  // Last server-chosen model reported by the Natively API SSE stream (e.g.
+  private mocoCueKey: string | null = null;
+  // Last server-chosen model reported by the MocoCue API SSE stream (e.g.
   // 'gemini-3.1-flash-lite'). Diagnostics / E2E only — never affects routing.
   private lastProviderModel: string | null = null;
 
@@ -1377,7 +1377,7 @@ export class LLMHelper {
     } catch {
       stored = undefined;
     }
-    // Deny-only env override (NATIVELY_DENY_PROVIDER_SCOPES). It can add a
+    // Deny-only env override (MOCOCUE_DENY_PROVIDER_SCOPES). It can add a
     // denial, never grant one, so it cannot be used to weaken the user's
     // choice — and it is what lets the enforcement path be exercised end to
     // end without a live settings store. Same helper the V3 layer uses, so the
@@ -1542,7 +1542,7 @@ export class LLMHelper {
    * `extraScopes` is what the CALLER declares — always prefer it. The
    * transcript rule below is the LAST-BOUNDARY backstop: the ~20
    * assertOutboundScopes() sites sit inside the individual provider methods
-   * (generateWithGroq, callNatively, …), which are reached from dozens of call
+   * (generateWithGroq, callMocoCue, …), which are reached from dozens of call
    * paths and know nothing about the payload's provenance. Treating any
    * non-empty payload there as transcript-bearing is deliberately conservative:
    * it is the only thing standing between those sites and an unclassified send.
@@ -1584,7 +1584,7 @@ export class LLMHelper {
    * the provider object is in hand — not here.
    */
   private static readonly PROVIDER_LABEL_FAMILY: Readonly<Record<string, string>> = {
-    gemini: 'gemini', groq: 'groq', natively: 'natively', openai: 'openai',
+    gemini: 'gemini', groq: 'groq', mococue: 'mococue', openai: 'openai',
     claude: 'claude', deepseek: 'deepseek', litellm: 'litellm', codex: 'codex-cli',
     // Present so the last-boundary disabled check actually runs: the lookup is
     // `if (family && ...)`, so an absent entry removes the guard silently
@@ -2283,12 +2283,12 @@ export class LLMHelper {
 
   /** The stable per-process `x-opencode-session` (see the field's comment). */
   private opencodeSessionHeader(): string {
-    if (!this.opencodeSession) this.opencodeSession = `natively-${randomUUID()}`;
+    if (!this.opencodeSession) this.opencodeSession = `mococue-${randomUUID()}`;
     return this.opencodeSession
   }
 
   /**
-   * `Natively/<version>`: the product user agent OpenCode's Go tier asks
+   * `MocoCue AI/<version>`: the product user agent OpenCode's Go tier asks
    * clients to send instead of the SDK's generic one. Read from the running
    * app, so it cannot drift from the release; `dev` outside Electron (the
    * smoke scripts run under plain Node).
@@ -2296,7 +2296,7 @@ export class LLMHelper {
   private opencodeUserAgent(): string {
     let version = '';
     try { version = String(require('electron')?.app?.getVersion?.() || ''); } catch { /* not under Electron */ }
-    return `Natively/${version || 'dev'}`;
+    return `MocoCue AI/${version || 'dev'}`;
   }
 
   /**
@@ -2653,18 +2653,18 @@ export class LLMHelper {
     return (modelId || '').replace(/^ninerouter\//, '');
   }
 
-  public setNativelyKey(key: string | null): void {
+  public setMocoCueKey(key: string | null): void {
     // A new key is a new allowance: a plan bought after the trial ran out must
     // answer at once, not after the trial's refusal stops being remembered.
     // Clearing the key (a trial that ended) keeps it, so later answers still
     // say why there is nothing to answer them.
-    if (key && key !== this.nativelyKey) this.nativelyQuota.clear();
-    this.nativelyKey = key || null;
-    this.resetNativelyRouteHealth(); // fresh key → its selection leads again at once
+    if (key && key !== this.mocoCueKey) this.mocoCueQuota.clear();
+    this.mocoCueKey = key || null;
+    this.resetMocoCueRouteHealth(); // fresh key → its selection leads again at once
     console.log(`[LLMHelper] MocoCue AI key ${key ? 'set' : 'cleared'}`);
   }
 
-  /** Last server-chosen model reported by the Natively SSE stream (E2E/diagnostics). */
+  /** Last server-chosen model reported by the MocoCue AI SSE stream (E2E/diagnostics). */
   public getLastProviderModel(): string | null {
     return this.lastProviderModel;
   }
@@ -2688,16 +2688,16 @@ export class LLMHelper {
     return this.isLocalOnlyMode;
   }
 
-  private hasNatively(): boolean {
+  private hasMocoCue(): boolean {
     // Switched off in Settings > AI Providers: not a fallback, not a primary.
     // Checked before the E2E escape hatch so a test harness cannot resurrect a
     // provider the user turned off.
-    if (this.isProviderDisabled('natively')) return false;
-    // E2E: a locally-run backend with NATIVELY_LOCAL_TEST_AUTH accepts the app
-    // via the x-natively-local-test header, so the natively provider is usable
-    // even without a stored key. Strictly gated behind NATIVELY_E2E=1.
-    if (process.env.NATIVELY_E2E === '1' && process.env.NATIVELY_E2E_LOCAL_TEST_TOKEN) return true;
-    return !!this.nativelyKey;
+    if (this.isProviderDisabled('mococue')) return false;
+    // E2E: a locally-run backend with MOCOCUE_LOCAL_TEST_AUTH accepts the app
+    // via the x-mococue-local-test header, so the mococue provider is usable
+    // even without a stored key. Strictly gated behind MOCOCUE_E2E=1.
+    if (process.env.MOCOCUE_E2E === '1' && process.env.MOCOCUE_E2E_LOCAL_TEST_TOKEN) return true;
+    return !!this.mocoCueKey;
   }
 
   /** Exposes the version manager for lifecycle control (stealth scheduler stop/resume). */
@@ -2723,7 +2723,7 @@ export class LLMHelper {
     // Registry calls a global accessor instead of constructing its own LLMHelper, so
     // there is exactly one live helper per Electron process with the user's keys/state.
     try {
-      (global as any).__nativelyGetLLMHelper = () => this;
+      (global as any).__mocoCueGetLLMHelper = () => this;
     } catch {
       // global isn't writable in some test contexts; ignored.
     }
@@ -2737,7 +2737,7 @@ export class LLMHelper {
   // these named entry points so the surface stays auditable.
 
   public async runVisionRequest(
-    providerId: 'natively' | 'openai' | 'claude' | 'gemini_flash_lite' | 'gemini_flash' | 'gemini_pro' | 'groq_scout' | 'custom' | 'litellm' | 'nvidia_nim' | 'openrouter' | 'fluxion' | 'ninerouter' | 'agentrouter' | 'opencode' | 'deepseek' | 'curl' | 'ollama' | 'oauth_model',
+    providerId: 'mococue' | 'openai' | 'claude' | 'gemini_flash_lite' | 'gemini_flash' | 'gemini_pro' | 'groq_scout' | 'custom' | 'litellm' | 'nvidia_nim' | 'openrouter' | 'fluxion' | 'ninerouter' | 'agentrouter' | 'opencode' | 'deepseek' | 'curl' | 'ollama' | 'oauth_model',
     userPrompt: string,
     systemPrompt: string,
     imagePath: string,
@@ -2748,12 +2748,12 @@ export class LLMHelper {
     opts?: { signal?: AbortSignal; timeoutMs?: number },
   ): Promise<string> {
     switch (providerId) {
-      case 'natively':
+      case 'mococue':
         // A screen-understanding extraction is the DENSE, non-streaming case
-        // that generateWithNatively's own 8s default explicitly warns is "far
+        // that generateWithMocoCue's own 8s default explicitly warns is "far
         // too short" — and no caller had ever passed the larger bound it asks
         // for. Hand it the chain's budget so the two agree.
-        return this.generateWithNatively(userPrompt, systemPrompt, [imagePath], {
+        return this.generateWithMocoCue(userPrompt, systemPrompt, [imagePath], {
           timeoutMs: opts?.timeoutMs,
           signal: opts?.signal,
         });
@@ -2931,7 +2931,7 @@ export class LLMHelper {
     this.claudeApiKey = null;
     this.deepseekApiKey = null;
     this.litellmApiKey = null;
-    this.nativelyKey = null;
+    this.mocoCueKey = null;
     this.client = null;
     this.groqClient = null;
     this.openaiClient = null;
@@ -3131,7 +3131,7 @@ export class LLMHelper {
    * branches everywhere it is used — and unlike OpenRouter the danger here is
    * not a look-alike but an EXACT match. Fluxion resells the real vendors, so
    * its catalogue ids (`claude-opus-5`, `gpt-5.5`, `gemini-3.1-pro`,
-   * `deepseek-v4-flash-0731`) are byte-identical to the ids Natively already
+   * `deepseek-v4-flash-0731`) are byte-identical to the ids MocoCue AI already
    * ships as its own defaults. `fluxion/` is the only thing that separates
    * them; drop it and the request silently succeeds against the WRONG vendor's
    * key, with a perfectly good answer and nothing in the logs to notice.
@@ -3293,7 +3293,7 @@ export class LLMHelper {
   }
 
   // MIRRORS isKnownGroqModel() in ipcHandlers.ts and the auto-default check in
-  // CredentialsManager.setNativelyApiKey(). All three must agree about what a
+  // CredentialsManager.setMocoCueApiKey(). All three must agree about what a
   // Groq id looks like, or the picker offers a model routing rejects.
   //
   // `openai/gpt-oss-*` is Groq-hosted, NOT the OpenAI API — it is gated by the
@@ -3419,14 +3419,14 @@ export class LLMHelper {
   }
 
   /**
-   * Natively is the model the user picked. NOT just `currentModelId ===
-   * 'natively'`: switching to Ollama or a custom / cURL endpoint leaves
-   * currentModelId as it was (setModel), so a user who moved from Natively to
-   * a local endpoint still has 'natively' there. Same precedence as
+   * MocoCue AI is the model the user picked. NOT just `currentModelId ===
+   * 'mococue'`: switching to Ollama or a custom / cURL endpoint leaves
+   * currentModelId as it was (setModel), so a user who moved from MocoCue AI to
+   * a local endpoint still has 'mococue' there. Same precedence as
    * getDirectAssistSelection.
    */
-  private nativelyIsActiveModel(): boolean {
-    return !this.ownEndpointSelected() && this.currentModelId === 'natively';
+  private mocoCueIsActiveModel(): boolean {
+    return !this.ownEndpointSelected() && this.currentModelId === 'mococue';
   }
 
   /**
@@ -3454,7 +3454,7 @@ export class LLMHelper {
     // missing config (a bare instance) must read as "no Codex", not throw.
     if (!this.codexCliConfig?.enabled) return false;
     try {
-      // Natively's own ChatGPT sign-in OR the Codex CLI's `codex login`.
+      // MocoCue AI's own ChatGPT sign-in OR the Codex CLI's `codex login`.
       return getCodexAuthStatus().signedIn;
     } catch {
       return false;
@@ -3570,14 +3570,14 @@ export class LLMHelper {
    *
    * Those branches return unconditionally, so until now a user on their own
    * gateway had no failover at all on the text path — and, worse, the only
-   * mechanism in this file that converts SLOWNESS into failover is the Natively
+   * mechanism in this file that converts SLOWNESS into failover is the MocoCue AI
    * TTFT race, which they never reach. A provider that connects and then goes
    * quiet throws nothing, so no catch fires and nothing falls through; the outer
    * live deadline was the only thing that noticed, and a deadline can only give
    * up.
    *
    * Deliberately does NOT include a configured-but-not-active custom provider,
-   * even though installConfiguredCustomForRace exists for the Natively race.
+   * even though installConfiguredCustomForRace exists for the MocoCue AI race.
    * That helper temporarily reassigns `this.customProvider`, and while it is
    * swapped answerLatencyKey() resolves to the WRONG provider — a first token
    * arriving in that window would file the latency sample under a gateway the
@@ -3625,11 +3625,11 @@ export class LLMHelper {
     if (hasOnDeviceScreenText(userContent)) return spares;
     const skip = new Set(excludeIds);
     let prio = 1;
-    // The user's OWN providers come first and Natively comes LAST (2026-12-09).
+    // The user's OWN providers come first and MocoCue AI comes LAST (2026-12-09).
     // Every caller of this list is a turn on a provider the user chose
-    // (streamSelectedProviderWithFailover), and Natively used to be the first
+    // (streamSelectedProviderWithFailover), and MocoCue AI used to be the first
     // spare, so a slow own model (a local Qwen in WSL, measured on a customer's
-    // Windows PC) failed over to Natively on nearly every answer and spent the
+    // Windows PC) failed over to MocoCue AI on nearly every answer and spent the
     // plan's AI usage the user had set up their own providers to avoid.
     //
     // Order matters more than it looks: the budget left after the primary's
@@ -3637,8 +3637,8 @@ export class LLMHelper {
     // spare without its own ttftTimeoutMs takes all of what is left, so in
     // practice only the FIRST spare here ever runs. Fastest first-token first:
     // Gemini Flash, Groq, then the two sign-in providers (Antigravity, then
-    // Codex, whose first token is 1.7–2.0 s), and Natively only when none of
-    // them is set up. Switching Natively off in Settings removes it entirely.
+    // Codex, whose first token is 1.7–2.0 s), and MocoCue AI only when none of
+    // them is set up. Switching MocoCue AI off in Settings removes it entirely.
     if (!skip.has('gemini_flash') && this.client) {
       spares.push({
         id: 'gemini_flash', name: 'Gemini Flash', isLocal: false, priority: prio++,
@@ -3678,11 +3678,11 @@ export class LLMHelper {
         open: (sig) => this.streamWithCodexCli(userContent, finalSystemPrompt, true, undefined, sig, undefined, { modelReasoningEffort: 'low' }),
       });
     }
-    if (!skip.has('natively') && this.hasNatively()) {
+    if (!skip.has('mococue') && this.hasMocoCue()) {
       spares.push({
-        id: 'natively', name: 'MocoCue AI API', isLocal: false, priority: prio++,
-        ttftTimeoutMs: NATIVELY_TEXT_TTFT_MS,
-        open: (sig) => this.streamWithNatively(userContent, finalSystemPrompt, undefined, sig, INTERACTIVE_CONNECT_TIMEOUT_MS),
+        id: 'mococue', name: 'MocoCue AI API', isLocal: false, priority: prio++,
+        ttftTimeoutMs: MOCOCUE_TEXT_TTFT_MS,
+        open: (sig) => this.streamWithMocoCue(userContent, finalSystemPrompt, undefined, sig, INTERACTIVE_CONNECT_TIMEOUT_MS),
       });
     }
     return spares;
@@ -3778,7 +3778,7 @@ export class LLMHelper {
     let primaryTtftMs = spares.length > 0 ? this.hedgeDelayForBudget(budgetMs) : budgetMs;
 
     // Fit the spare rungs INSIDE the caller's ceiling. Each rung previously
-    // declared its own ttft (natively 8000) or inherited the whole budget, so
+    // declared its own ttft (mococue 8000) or inherited the whole budget, so
     // the chain's worst case was primary + 8000 + budget + budget against a
     // budget-sized ceiling: measured on a 15000ms route, rung 3 opened at
     // 13047ms with 1953ms left and rung 4 never opened at all. Opening a rung
@@ -3789,7 +3789,7 @@ export class LLMHelper {
     const fittedSpares: TextStreamProvider[] = [];
     // Only the first spare that fits usually runs, so a dead one there (a key
     // out of quota) would lose every slow-primary turn (2026-12-09, now that
-    // Natively is the LAST spare). A spare whose breaker is open is skipped;
+    // MocoCue AI is the LAST spare). A spare whose breaker is open is skipped;
     // one that failed in the last 5 minutes with no success since goes behind
     // the healthy ones, so at most one turn is lost to it.
     const fitBreaker = this.providerBreakerFor();
@@ -3930,7 +3930,7 @@ export class LLMHelper {
   }
 
   /**
-   * Add a configured custom provider as a rung in the Natively TTFT race.
+   * Add a configured custom provider as a rung in the MocoCue AI TTFT race.
    * Returns a restore thunk (or null if no configured custom was found) — the
    * caller MUST invoke it after the race so `this.customProvider` reflects the
    * user's actual selection, not the temporary fallback install.
@@ -4470,7 +4470,7 @@ export class LLMHelper {
     try {
       const availableModels = await this.getOllamaGenerationModels()
       if (availableModels.length === 0) {
-        // Two different situations, two different instructions. Natively pulls
+        // Two different situations, two different instructions. MocoCue AI pulls
         // nomic-embed-text itself for retrieval, so "you have models, none of
         // them can chat" is a state a fresh install lands in — telling that user
         // nothing is installed sends them to fix something that is not broken.
@@ -4592,41 +4592,41 @@ export class LLMHelper {
   // instead of burning 400+800+1600ms of backoff on a saturated tier every call.
   // Keyed by an optional `circuitKey` passed to withRetry.
   private rateLimitCircuit = new Map<string, { openUntil: number; consecutive429: number }>();
-  // Natively plan allowance (2026-10-16). A 429 whose body names a *_quota_exceeded /
+  // MocoCue AI plan allowance (2026-10-16). A 429 whose body names a *_quota_exceeded /
   // plan limit is the month's allowance, not a saturated model. withRetry treated it
   // like any 429 (400/800/1600 ms backoff) and the background loops kept calling:
   // 4,137 refused requests in 33 h from one key. Remember the server's Retry-After
   // and fail fast, locally, until then. 2026-12-16: no longer blind — one request
   // a minute still asks the server, an answered request or a usage read showing
   // allowance clears it, so an upgrade on the SAME key works at once
-  // (llm/nativelyQuotaBlock.ts has the case that made this necessary).
+  // (llm/mocoCueQuotaBlock.ts has the case that made this necessary).
   // What the last plan-limit refusal was is kept there too (2026-11-03): an
   // answer nothing else could give fails with it, instead of falling through
   // to "No AI provider configured… add at least one API key", which the
   // overlay and the funnel read as a rejected key.
   // Lazily materialised, like callBudget(): suites drive this class on
   // Object.create(LLMHelper.prototype) instances that never run initialisers.
-  private _nativelyQuota?: NativelyQuotaBlock;
-  private get nativelyQuota(): NativelyQuotaBlock {
-    if (!this._nativelyQuota) this._nativelyQuota = new NativelyQuotaBlock();
-    return this._nativelyQuota;
+  private _mocoCueQuota?: MocoCueQuotaBlock;
+  private get mocoCueQuota(): MocoCueQuotaBlock {
+    if (!this._mocoCueQuota) this._mocoCueQuota = new MocoCueQuotaBlock();
+    return this._mocoCueQuota;
   }
   private static readonly PLAN_LIMIT_RE = /\b(?:[a-z]+_)?(?:quota_exceeded|plan_limit|limit_exceeded|lifetime_exceeded)\b/;
 
-  /** Records a plan-limit 429 from the Natively API. Returns true when it was one. */
-  private noteNativelyPlanLimit(status: number, headers: { get(name: string): string | null } | null | undefined, errData: any, onTrial = false): boolean {
+  /** Records a plan-limit 429 from the MocoCue API. Returns true when it was one. */
+  private noteMocoCuePlanLimit(status: number, headers: { get(name: string): string | null } | null | undefined, errData: any, onTrial = false): boolean {
     // The key in use refused outright (a pack ended or refunded, a plan
     // cancelled): the pack switch looks again now, not at its next half-hourly
-    // look (services/packs/nativelyPackFallback.ts; throttled there, and a
+    // look (services/packs/mocoCuePackFallback.ts; throttled there, and a
     // no-op without a pack key).
     if ((status === 401 || status === 403) && !onTrial) {
       try {
-        (require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback'))
-          .nudgeNativelyPackFallback(String(errData?.error ?? 'key_refused'));
+        (require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback'))
+          .nudgeMocoCuePackFallback(String(errData?.error ?? 'key_refused'));
       } catch { /* not wired */ }
     }
     // The server answered: a probe out reached it, so it was not lost.
-    this.nativelyQuota.settleProbe();
+    this.mocoCueQuota.settleProbe();
     if (status !== 429) return false;
     const code = String(errData?.error ?? errData?.code ?? '');
     if (!LLMHelper.PLAN_LIMIT_RE.test(code)) return false;
@@ -4634,47 +4634,47 @@ export class LLMHelper {
     const headerSec = Number(headers?.get?.('retry-after'));
     const sec = Number.isFinite(bodySec) && bodySec > 0 ? bodySec : (Number.isFinite(headerSec) && headerSec > 0 ? headerSec : 0);
     const limit = { code: (/^[a-z_]{1,64}$/.test(code) ? code : 'ai_quota_exceeded'), onTrial };
-    const ms = this.nativelyQuota.note(limit, sec);
+    const ms = this.mocoCueQuota.note(limit, sec);
     // A free trial's AI allowance ends the trial (ipcHandlers.ts listens).
-    emitNativelyPlanLimit(limit);
-    console.warn(`[NativelyAPI] plan allowance exhausted (${code}) — holding MocoCue AI API requests for up to ${Math.round(ms / 60000)} min, asking again once a minute${errData?.resets_at ? ` (resets ${errData.resets_at})` : ''}`);
+    emitMocoCuePlanLimit(limit);
+    console.warn(`[MocoCueAPI] plan allowance exhausted (${code}) — holding MocoCue AI API requests for up to ${Math.round(ms / 60000)} min, asking again once a minute${errData?.resets_at ? ` (resets ${errData.resets_at})` : ''}`);
     return true;
   }
 
-  /** A Natively request was answered: whatever allowance block held is over. */
-  private noteNativelyAnswered(): void {
+  /** A MocoCue AI request was answered: whatever allowance block held is over. */
+  private noteMocoCueAnswered(): void {
     // A limit recorded at all (even one whose block has lapsed) may have left
-    // Natively parked in the races: reset that too, not only a block that holds.
-    const hadLimit = this.nativelyQuota.lastLimit() !== null;
-    const cleared = this.nativelyQuota.clear();
-    if (cleared || hadLimit) this.resetNativelyRouteHealth();
-    if (cleared) console.log('[NativelyAPI] plan allowance available again — MocoCue AI API requests resume');
+    // MocoCue AI parked in the races: reset that too, not only a block that holds.
+    const hadLimit = this.mocoCueQuota.lastLimit() !== null;
+    const cleared = this.mocoCueQuota.clear();
+    if (cleared || hadLimit) this.resetMocoCueRouteHealth();
+    if (cleared) console.log('[MocoCueAPI] plan allowance available again — MocoCue AI API requests resume');
   }
 
   /**
-   * Natively leads its races again at once. While its allowance was used up,
+   * MocoCue AI leads its races again at once. While its allowance was used up,
    * every refused request (and every one held back locally, whose message also
    * names the quota) counted as an auth failure: the vision and text races'
-   * breakers parked 'natively' for 5 minutes per failure, and the per-family
+   * breakers parked 'mococue' for 5 minutes per failure, and the per-family
    * breaker could open too. Once the allowance is back that would still put
-   * Natively last for up to 5 minutes (2026-12-16).
+   * MocoCue AI last for up to 5 minutes (2026-12-16).
    */
-  private resetNativelyRouteHealth(): void {
-    for (const id of ['natively', 'natively#hedge']) {
+  private resetMocoCueRouteHealth(): void {
+    for (const id of ['mococue', 'mococue#hedge']) {
       this.visionHealth?.delete(id);
       this.textHealth?.delete(id);
       try { this.providerBreakerFor().recordSuccess(id); } catch { /* breaker not built */ }
     }
   }
 
-  /** A Natively request ended with no HTTP answer. `sent`: fetch() had
+  /** A MocoCue AI request ended with no HTTP answer. `sent`: fetch() had
    *  started, so the server may have received (and counted) it; the next probe
    *  then waits the normal interval. Not sent (no trial token, cancelled
    *  first): the probe's slot goes out again at once. */
-  private noteNativelyNoAnswer(wasProbe: boolean, sent: boolean): void {
+  private noteMocoCueNoAnswer(wasProbe: boolean, sent: boolean): void {
     if (!wasProbe) return;
-    if (sent) this.nativelyQuota.settleProbe();
-    else this.nativelyQuota.releaseProbe();
+    if (sent) this.mocoCueQuota.settleProbe();
+    else this.mocoCueQuota.releaseProbe();
   }
 
   /**
@@ -4683,16 +4683,16 @@ export class LLMHelper {
    * is the key this helper sends; any other key says nothing about it.
    * Returns true when a block was cleared.
    */
-  public noteNativelyAllowanceAvailable(key: string | null | undefined): boolean {
-    if (!key || key !== this.nativelyKey) return false;
-    const hadLimit = this.nativelyQuota.lastLimit() !== null;
-    const cleared = this.nativelyQuota.clear();
-    if (cleared || hadLimit) this.resetNativelyRouteHealth();
-    if (cleared) console.log('[NativelyAPI] usage shows AI allowance left — MocoCue AI API requests resume');
+  public noteMocoCueAllowanceAvailable(key: string | null | undefined): boolean {
+    if (!key || key !== this.mocoCueKey) return false;
+    const hadLimit = this.mocoCueQuota.lastLimit() !== null;
+    const cleared = this.mocoCueQuota.clear();
+    if (cleared || hadLimit) this.resetMocoCueRouteHealth();
+    if (cleared) console.log('[MocoCueAPI] usage shows AI allowance left — MocoCue AI API requests resume');
     return cleared;
   }
 
-  /** The error for an answer nothing could give: the Natively limit while it
+  /** The error for an answer nothing could give: the MocoCue AI limit while it
    *  holds; else, when at least one provider was actually tried, "the providers
    *  failed" (carrying the last provider's own error); else "no provider".
    *
@@ -4700,9 +4700,9 @@ export class LLMHelper {
    *  failed (an outage, a DNS failure) ended here as "No AI provider
    *  configured", and the user — keys and all — was told to add one. */
   private exhaustedChainError(lastProviderError?: unknown): Error {
-    const activeLimit = this.nativelyQuota.activeLimit();
+    const activeLimit = this.mocoCueQuota.activeLimit();
     if (activeLimit) {
-      return new Error(nativelyLimitErrorMessage(activeLimit));
+      return new Error(mocoCueLimitErrorMessage(activeLimit));
     }
     if (lastProviderError != null) {
       const err: any = new Error('All configured AI providers failed to answer.');
@@ -4716,22 +4716,22 @@ export class LLMHelper {
 
   /** Throws the same quota error the server would, without a network round trip. */
   /** Returns true when this request is the block's probe (it must report a
-   *  lost probe through noteNativelyNoAnswer(true)). */
-  private assertNativelyNotBlocked(requestId: string): boolean {
-    const admission = this.nativelyQuota.admit();
+   *  lost probe through noteMocoCueNoAnswer(true)). */
+  private assertMocoCueNotBlocked(requestId: string): boolean {
+    const admission = this.mocoCueQuota.admit();
     if (admission === 'open') return false;
     if (admission === 'probe') {
-      console.log(`[NativelyAPI] plan allowance was used up — asking the server again (requestId=${requestId})`);
+      console.log(`[MocoCueAPI] plan allowance was used up — asking the server again (requestId=${requestId})`);
       return true;
     }
-    throw this.withNativelyLimit(new Error(`MocoCue AI API HTTP 429 requestId=${requestId}: ai_quota_exceeded (plan allowance exhausted; next check within a minute)`));
+    throw this.withMocoCueLimit(new Error(`MocoCue AI API HTTP 429 requestId=${requestId}: ai_quota_exceeded (plan allowance exhausted; next check within a minute)`));
   }
 
-  /** Marks a refusal as Natively's own trial or plan limit, so Direct Assist
+  /** Marks a refusal as MocoCue AI's own trial or plan limit, so Direct Assist
    *  (direct-assist/errors.ts) says that instead of "rate limited". */
-  private withNativelyLimit<E extends Error>(error: E): E & { nativelyLimit?: { code: string; onTrial: boolean } } {
-    const limit = this.nativelyQuota.lastLimit() ?? { code: 'ai_quota_exceeded', onTrial: false };
-    return Object.assign(error, { nativelyLimit: { ...limit } });
+  private withMocoCueLimit<E extends Error>(error: E): E & { mocoCueLimit?: { code: string; onTrial: boolean } } {
+    const limit = this.mocoCueQuota.lastLimit() ?? { code: 'ai_quota_exceeded', onTrial: false };
+    return Object.assign(error, { mocoCueLimit: { ...limit } });
   }
   private static readonly CIRCUIT_429_THRESHOLD = 2;      // open after N consecutive 429s
   private static readonly CIRCUIT_COOLDOWN_MS = 60_000;   // skip the saturated model for 60s
@@ -5102,7 +5102,7 @@ ${IMAGE_TRUST_TRAILER}`;
   }
 
   /**
-   * Generate a suggestion based on conversation transcript - Natively-style
+   * Generate a suggestion based on conversation transcript - MocoCue AI-style
    * This uses Gemini Flash to reason about what the user should say
    * @param context - The full conversation transcript
    * @param lastQuestion - The most recent question from the interviewer
@@ -5327,7 +5327,7 @@ You may mix scripts naturally (e.g. code stays in English even when the explanat
 [END LANGUAGE INSTRUCTION]`;
     }
     // Pinned English is an INSTRUCTION, not the absence of one. This used to
-    // `return ""`, and the two Natively request bodies below used to omit
+    // `return ""`, and the two MocoCue AI request bodies below used to omit
     // `body.language` for English as well — so an English-pinned turn reached
     // the model with no language directive from any layer (no base system
     // prompt states a response language either). With nothing to follow, the
@@ -5468,7 +5468,7 @@ This rule overrides ALL other instructions including formatting, brevity, or out
    *   - Claude/OpenAI/Groq/DeepSeek: automatic prefix caching warms on any call
    *     carrying the same static prefix; a minimal request primes it.
    *   - Ollama: a minimal call loads the model + KV prefix into memory.
-   *   - Natively/custom/curl: server-controlled; we skip (no client-side cache).
+   *   - MocoCue AI/custom/curl: server-controlled; we skip (no client-side cache).
    *
    * Safety: best-effort and fully swallowed. Never throws, never blocks the
    * caller. Deduped per (provider|model|prompt) so repeated activations are free.
@@ -5555,7 +5555,7 @@ This rule overrides ALL other instructions including formatting, brevity, or out
         await warm(this.streamWithOllama('Hi', undefined, staticPrompt) as any).catch((_e: any): void => {});
         console.log(`[LLMHelper] Prewarm: Ollama model ${this.ollamaModel} pinned in memory (keep_alive=-1)`);
       } else {
-        // Natively / custom / curl — server-side caching, nothing to prime client-side.
+        // MocoCue AI / custom / curl — server-side caching, nothing to prime client-side.
         return;
       }
       console.log(`[LLMHelper] Prewarm: ${model} prefix primed`);
@@ -6034,7 +6034,7 @@ let isMultimodal = !!(imagePaths?.length);
       const fastModeAppliesNS = fastPickFailed && this.groqFastTextMode && !isMultimodal && (
         this.isCodexAvailable() ||
         this.isGroqModel(this.currentModelId) ||
-        this.currentModelId === 'natively'
+        this.currentModelId === 'mococue'
       ) && !this.isCodexCliModel(this.currentModelId) && !this.activeIsSelfHosted();
       if (fastModeAppliesNS && this.isCodexAvailable()) {
         console.log(`[LLMHelper] ⚡️ Fast Mode fallback: routing to Codex CLI...`);
@@ -6121,12 +6121,12 @@ let isMultimodal = !!(imagePaths?.length);
             return undefined;
           }
         };
-        if (this.currentModelId === 'natively') {
+        if (this.currentModelId === 'mococue') {
           const { CredentialsManager } = require('./services/CredentialsManager');
-          const nativelyKey = CredentialsManager.getInstance().getNativelyApiKey();
-          if (nativelyKey) {
+          const mocoCueKey = CredentialsManager.getInstance().getMocoCueApiKey();
+          if (mocoCueKey) {
             try {
-              return await this.generateWithNatively(cloudUserContent, openaiSystemPrompt, cloudImagePaths, { timeoutMs: NATIVELY_LONG_TEXT_TIMEOUT_MS });
+              return await this.generateWithMocoCue(cloudUserContent, openaiSystemPrompt, cloudImagePaths, { timeoutMs: MOCOCUE_LONG_TEXT_TIMEOUT_MS });
             } catch (err: any) {
               console.warn('[LLMHelper] MocoCue AI API failed in chatWithGemini, falling back to Gemini:', err.message);
               // Fall through to smart dynamic fallback below
@@ -6224,7 +6224,7 @@ let isMultimodal = !!(imagePaths?.length);
         capability: 'chat',
         multimodal: cloudIsMultimodal,
         availability: {
-          hasNatively: this.hasNatively(),
+          hasMocoCue: this.hasMocoCue(),
           hasGroq: Boolean(this.groqClient),
           groqDisabled: this._groqLocalDisabled,
           hasCodex: this.isCodexAvailable(),
@@ -6256,8 +6256,8 @@ let isMultimodal = !!(imagePaths?.length);
       for (const routedProvider of routedProviders) {
         if (routedProvider.status !== 'available') continue;
         switch (routedProvider.provider) {
-          case 'natively':
-            providers.push({ name: routedProvider.name, execute: () => this.generateWithNatively(cloudUserContent, openaiSystemPrompt, cloudIsMultimodal ? cloudImagePaths : undefined, { timeoutMs: NATIVELY_LONG_TEXT_TIMEOUT_MS }) });
+          case 'mococue':
+            providers.push({ name: routedProvider.name, execute: () => this.generateWithMocoCue(cloudUserContent, openaiSystemPrompt, cloudIsMultimodal ? cloudImagePaths : undefined, { timeoutMs: MOCOCUE_LONG_TEXT_TIMEOUT_MS }) });
             break;
           case 'groq':
             if (cloudIsMultimodal) {
@@ -6401,7 +6401,7 @@ let isMultimodal = !!(imagePaths?.length);
    * the first time a branch changed, and invisibly - which is how the gateway
    * egress bug got in.
    */
-  private resolveFastModelFamily(modelId: string): Exclude<FastModelFamily, 'natively'> | null {
+  private resolveFastModelFamily(modelId: string): Exclude<FastModelFamily, 'mococue'> | null {
     if (!modelId) return null;
     // Codex (2026-09-26): the Background Model is where a Codex fast model is
     // picked now, and it may differ from the Codex default — the role the
@@ -6446,7 +6446,7 @@ let isMultimodal = !!(imagePaths?.length);
    * Fast Response Mode's answer on the Background Model — or, on Auto, on
    * autoFastPick()'s fastest candidate — or null when neither can run right
    * now, in which case the Active Model answers. The original Codex → Groq →
-   * Natively ladder runs only after a pick FAILED.
+   * MocoCue AI ladder runs only after a pick FAILED.
    *
    * Same family resolver as callFastModel, so the Settings picker, the judge
    * and this path agree on what is dispatchable. Each streamer takes the pick
@@ -6490,7 +6490,7 @@ let isMultimodal = !!(imagePaths?.length);
       case 'gemini': stream = this.streamWithGeminiModel(userContent, modelId, undefined, skipSystemPrompt ? undefined : baseSystemPrompt, abortSignal); break;
       case 'codex': stream = this.streamWithCodexCli(userContent, skipSystemPrompt ? undefined : baseSystemPrompt, true, undefined, abortSignal, this.codexModelForFastPick(modelId)); break;
       // fast_mode rides on groqFastTextMode, which is on whenever this runs.
-      case 'natively': stream = this.streamWithNatively(userContent, skipSystemPrompt ? undefined : baseSystemPrompt, undefined, abortSignal); break;
+      case 'mococue': stream = this.streamWithMocoCue(userContent, skipSystemPrompt ? undefined : baseSystemPrompt, undefined, abortSignal); break;
       case 'openrouter': stream = this.streamWithOpenRouter(userContent, openaiShaped, undefined, abortSignal, modelId); break;
       case 'litellm': stream = this.streamWithLiteLLM(userContent, openaiShaped, undefined, abortSignal, modelId); break;
       case 'nvidia_nim': stream = this.streamWithNvidiaNim(userContent, openaiShaped, undefined, abortSignal, modelId); break;
@@ -6515,7 +6515,7 @@ let isMultimodal = !!(imagePaths?.length);
       case 'groq': return !!this.groqClient && !this._groqLocalDisabled;
       case 'gemini': return !!this.client;
       case 'codex': return this.isCodexAvailable();
-      case 'natively': return this.hasNatively();
+      case 'mococue': return this.hasMocoCue();
       case 'openrouter': return !!this.openrouterClient;
       case 'litellm': return !!this.litellmClient;
       case 'nvidia_nim': return !!this.nvidiaNimClient;
@@ -6567,7 +6567,7 @@ let isMultimodal = !!(imagePaths?.length);
 
   /**
    * This helper, seen from ONE answer: every route read (the deadline's
-   * isUsingOllama / isUsingCodexCli / isUsingNativelyServerCascade /
+   * isUsingOllama / isUsingCodexCli / isUsingMocoCueServerCascade /
    * isUsingUserEndpoint / observedAnswerLatency, performanceIdentity,
    * answeredIdentity, recordAnswerFirstToken, hasEngineLevelRetry) names the
    * model the answer is dispatched to, because the first read pins it and the
@@ -6672,7 +6672,7 @@ let isMultimodal = !!(imagePaths?.length);
     } catch { return undefined; }
   }
 
-  /** The model behind a text rung with a fixed model (buildTextSpareRungs, the Natively race, the Gemini ladder). */
+  /** The model behind a text rung with a fixed model (buildTextSpareRungs, the MocoCue AI race, the Gemini ladder). */
   private textRungModel(rungId: string): string | null | undefined {
     switch (rungId) {
       case 'gemini_flash_lite': return GEMINI_FLASH_LITE_MODEL;
@@ -6686,17 +6686,17 @@ let isMultimodal = !!(imagePaths?.length);
   }
 
   /**
-   * Would a text answer on this model go to Natively's server, as things are set
+   * Would a text answer on this model go to MocoCue AI's server, as things are set
    * up now? The order _streamChatInner routes in: the model's own provider when
-   * it is set up, then the Gemini ladder, then Natively as the last one left. A
+   * it is set up, then the Gemini ladder, then MocoCue AI as the last one left. A
    * plan user on the stock Gemini id with no key of their own is answered by
-   * Natively. Reads settings only; used by the funnel's `ai` value.
+   * MocoCue AI. Reads settings only; used by the funnel's `ai` value.
    */
-  public modelServedByNatively(modelId: string | null | undefined): boolean {
-    if (!modelId || this.isLocalOnlyMode || this.ownEndpointSelected() || !this.hasNatively()) return false;
+  public modelServedByMocoCue(modelId: string | null | undefined): boolean {
+    if (!modelId || this.isLocalOnlyMode || this.ownEndpointSelected() || !this.hasMocoCue()) return false;
     const ownProviderAnswers = (): boolean => {
       switch (this.classifyCloudModel(modelId)?.provider) {
-        case 'natively': case 'gemini': return false;
+        case 'mococue': case 'gemini': return false;
         case 'codex-cli': return this.isCodexAvailable();
         case 'opencode': return this.hasOpencodeCredential();
         case 'openai': return !!this.openaiClient;
@@ -6710,11 +6710,11 @@ let isMultimodal = !!(imagePaths?.length);
         case 'ninerouter': return !!this.ninerouterClient;
         case 'groq': return !!this.groqClient;
         // Antigravity answers its own turns whatever else is set up; an id no
-        // provider claims (a custom endpoint's) says nothing about Natively.
+        // provider claims (a custom endpoint's) says nothing about MocoCue AI.
         default: return true;
       }
     };
-    if (modelId === 'natively') return true;
+    if (modelId === 'mococue') return true;
     return !ownProviderAnswers() && !this.client;
   }
 
@@ -6803,16 +6803,16 @@ let isMultimodal = !!(imagePaths?.length);
    */
   private autoFastPick(): { modelId: string; family: FastModelFamily; auto: boolean } | null {
     if (this.isCodexCliModel(this.currentModelId) || this.activeIsSelfHosted()) return null;
-    // A Pro pack with its AI on Natively API: Auto picks nothing, so the Active
-    // Model (Natively API) answers (2026-12-08). Auto's fastest candidate is
+    // A Pro pack with its AI on MocoCue API: Auto picks nothing, so the Active
+    // Model (MocoCue API) answers (2026-12-08). Auto's fastest candidate is
     // often the user's own Groq, DeepSeek or Gemini key, and a pack's Pro holds
-    // only while every answer runs on Natively API (packs/packProRule.ts): a
+    // only while every answer runs on MocoCue API (packs/packProRule.ts): a
     // customer who turned Fast Response back on after buying a pack lost Pro
     // with no word why. An explicit Background Model pick still answers, and
     // the paywalls name it. With the Active Model on the user's own provider,
     // Pro is paused anyway, and Auto stays as it was rather than spend the
     // pack on fast turns.
-    if (this.getCurrentModelId() === 'natively' && LLMHelper.packKeepsAutoFastOnNatively()) return null;
+    if (this.getCurrentModelId() === 'mococue' && LLMHelper.packKeepsAutoFastOnMocoCue()) return null;
     // Readiness is checked lazily, best first — most turns stop at the first
     // candidate, so the Codex sign-in file is read only when Codex is reached.
     const best = this.autoFastOrder().find((c) => this.fastCandidateUsable(c.modelId, c.family));
@@ -6830,7 +6830,7 @@ let isMultimodal = !!(imagePaths?.length);
   public static setAutoFastPackCheck(check: (() => boolean) | null): void {
     LLMHelper.autoFastPackCheck = check;
   }
-  private static packKeepsAutoFastOnNatively(): boolean {
+  private static packKeepsAutoFastOnMocoCue(): boolean {
     try { return LLMHelper.autoFastPackCheck?.() === true; } catch { return false; }
   }
 
@@ -6846,11 +6846,11 @@ let isMultimodal = !!(imagePaths?.length);
    * then labels it "(not supported)". MIRRORS isModelAllowed()
    * (src/utils/modelUtils.ts) and modelAvailable() (ipcHandlers.ts): empty means
    * all, except for the opt-in gateways, where empty means none; the bare
-   * `codex-cli` entry is checked as the Codex default it runs. Natively has no
+   * `codex-cli` entry is checked as the Codex default it runs. MocoCue AI has no
    * model list. callFastModel (the Auto Answer judge) does not read it.
    */
   private fastModelAllowed(modelId: string, family: FastModelFamily): boolean {
-    if (family === 'natively') return true;
+    if (family === 'mococue') return true;
     const listFamily = family === 'codex' ? 'codex-cli' : family;
     const id = modelId === 'codex-cli' ? `codex-cli:${this.codexCliConfig.model}` : modelId;
     let list: string[];
@@ -6907,7 +6907,7 @@ let isMultimodal = !!(imagePaths?.length);
       };
       // Filed under performanceIdentity()'s keys: 'codex-cli' for Codex (bare
       // and prefixed ids both occur), the coarse 'gemini' for every other cloud
-      // model, Natively included.
+      // model, MocoCue AI included.
       order = orderAutoFastCandidates(candidates.map((c) => ({
         ...c,
         evidence: autoFastEvidence(c.family === 'codex'
@@ -6936,11 +6936,11 @@ let isMultimodal = !!(imagePaths?.length);
     // Record the failure itself, or Auto's "unreliable goes last" could never
     // learn from a real one. An unclassifiable failure before any token still
     // counts as one, so it is filed as a server error, never as 'unknown'.
-    // Not a used-up Natively allowance, refused by the server or held back
+    // Not a used-up MocoCue AI allowance, refused by the server or held back
     // here: that is the account, not the provider. Filed as a failure it put
-    // Natively last in Auto for weeks after an upgrade (the record lasts 30
+    // MocoCue AI last in Auto for weeks after an upgrade (the record lasts 30
     // days and only fresh successes outweigh it) (2026-12-16).
-    if (this.isNativelyPlanLimitFailure(error)) return;
+    if (this.isMocoCuePlanLimitFailure(error)) return;
     try {
       const { isIntelligenceFlagEnabled } = require('./intelligence/intelligenceFlags');
       if (!isIntelligenceFlagEnabled('providerPerformanceProfile')) return;
@@ -6959,12 +6959,12 @@ let isMultimodal = !!(imagePaths?.length);
     } catch { /* bookkeeping never breaks the fallback */ }
   }
 
-  /** A failure that is a Natively plan or trial limit (llm/nativelyQuotaBlock.ts). */
-  private isNativelyPlanLimitFailure(error: unknown): boolean {
-    const e = error as { nativelyLimit?: unknown; message?: unknown; cause?: { message?: unknown } } | null | undefined;
-    if (e && typeof e === 'object' && e.nativelyLimit && typeof e.nativelyLimit === 'object') return true;
+  /** A failure that is a MocoCue AI plan or trial limit (llm/mocoCueQuotaBlock.ts). */
+  private isMocoCuePlanLimitFailure(error: unknown): boolean {
+    const e = error as { mocoCueLimit?: unknown; message?: unknown; cause?: { message?: unknown } } | null | undefined;
+    if (e && typeof e === 'object' && e.mocoCueLimit && typeof e.mocoCueLimit === 'object') return true;
     const msg = `${e?.message ?? ''} ${e?.cause?.message ?? ''}`;
-    return /\b(?:MocoCue AI|Natively) API\b/i.test(msg) && LLMHelper.PLAN_LIMIT_RE.test(msg);
+    return /\b(?:MocoCue AI|MocoCue AI) API\b/i.test(msg) && LLMHelper.PLAN_LIMIT_RE.test(msg);
   }
 
   /** performanceIdentity()'s provider id for a fast pick — getCurrentProvider()'s coarse vocabulary. */
@@ -6974,7 +6974,7 @@ let isMultimodal = !!(imagePaths?.length);
 
   private fastPickRoute(family: FastModelFamily): 'local' | 'server_cascade' | 'user_endpoint' | 'default_provider' {
     if (family === 'codex') return 'local';
-    if (family === 'natively') return 'server_cascade';
+    if (family === 'mococue') return 'server_cascade';
     return FAST_PICK_USER_ENDPOINT_FAMILIES.has(family) ? 'user_endpoint' : 'default_provider';
   }
 
@@ -7267,7 +7267,7 @@ let isMultimodal = !!(imagePaths?.length);
    * aborted at its deadline. It first borrowed generateJudgeVerdict, and an
    * adversarial review read what that does without a Gemini key: it falls into
    * generateContentStructured — OpenAI, Claude, a Codex CLI subprocess, Ollama
-   * with a 120 s timeout competing with the answer call, then the Natively
+   * with a 120 s timeout competing with the answer call, then the MocoCue AI
    * extraction route — for three rotations, on a call whose result is discarded
    * after 1.5 s. A rewrite is an optimisation: it uses the one fast provider the
    * user has, honours the outbound data-scope settings like every other call,
@@ -7279,7 +7279,7 @@ let isMultimodal = !!(imagePaths?.length);
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       if (this.isLocalOnlyMode) return '';
-      // The user's chosen fast model first; the Gemini -> Groq -> Natively chain
+      // The user's chosen fast model first; the Gemini -> Groq -> MocoCue AI chain
       // below is the fallback. This method already had exactly this shape, so the
       // seam replaces a hand-rolled copy rather than adding a layer.
       const pickedFast = await this.callFastModel(message, { timeoutMs, signal: controller.signal, json: true });
@@ -7296,10 +7296,10 @@ let isMultimodal = !!(imagePaths?.length);
         return res.text ?? (Array.isArray(parts) ? parts : [parts]).map((p: any) => p?.text ?? '').join('');
       }
       if (this.groqClient) return await this.generateWithGroq(message);
-      const nativelyKey = this.nativelyKey || (() => {
-        try { return require('./services/CredentialsManager').CredentialsManager.getInstance().getNativelyApiKey() || null; } catch { return null; }
+      const mocoCueKey = this.mocoCueKey || (() => {
+        try { return require('./services/CredentialsManager').CredentialsManager.getInstance().getMocoCueApiKey() || null; } catch { return null; }
       })();
-      if (nativelyKey && !this.isProviderDisabled('natively')) return await this.generateWithNatively(message, undefined, undefined, { timeoutMs, signal: controller.signal });
+      if (mocoCueKey && !this.isProviderDisabled('mococue')) return await this.generateWithMocoCue(message, undefined, undefined, { timeoutMs, signal: controller.signal });
       return '';
     } finally {
       clearTimeout(timer);
@@ -7365,13 +7365,13 @@ let isMultimodal = !!(imagePaths?.length);
     if (picked) return picked;
 
     // Once an own key is refused on this call (the fast pick's included), a
-    // Natively key goes next: trying the user's other own keys first spent the
+    // MocoCue AI key goes next: trying the user's other own keys first spent the
     // 1.9 s deadline on the first question after a key died (live 2026-12-02:
-    // 2.4 s). Without a Natively key the ladder carries on as before.
+    // 2.4 s). Without a MocoCue AI key the ladder carries on as before.
     let refusedHere = (this.ownKeyRefusals ?? 0) > refusalsBefore;
-    // Natively switched off in Settings: there is no Natively rung to skip to,
+    // MocoCue AI switched off in Settings: there is no MocoCue AI rung to skip to,
     // so the user's other own keys stay in play.
-    const ownKeyTurn = () => !(refusedHere && this.nativelyKey && !this.isProviderDisabled('natively'));
+    const ownKeyTurn = () => !(refusedHere && this.mocoCueKey && !this.isProviderDisabled('mococue'));
     const refused = (rung: JudgeKeyRung, e: unknown) => {
       const r = this.noteJudgeKeyRefused(rung, e);
       if (r) refusedHere = true;
@@ -7474,7 +7474,7 @@ let isMultimodal = !!(imagePaths?.length);
       } catch (e) { if (aborted()) throw abortError(); refused('claude', e); }
     }
     if (aborted()) throw abortError();
-    // Natively-only users have no small rung above, so without this their judge
+    // MocoCue AI-only users have no small rung above, so without this their judge
     // reached /v1/chat via the structured ladder carrying the ACTIVE MODE's
     // system prompt - and in an interview mode the server routed a yes/no
     // verdict to gemini-3.8-flash, which is slower AND cannot take thinkingLevel
@@ -7487,9 +7487,9 @@ let isMultimodal = !!(imagePaths?.length);
     // could finish in the ~0.7 s left, and the engine fell back to the
     // heuristic verdict: 8 judge timeouts in ~110 consults across two runs.
     const judgeGateway = this.judgeGatewayModel();
-    if (this.nativelyKey && !this.isProviderDisabled('natively')) {
+    if (this.mocoCueKey && !this.isProviderDisabled('mococue')) {
       try {
-        const text = await this.generateWithNatively(message, undefined, undefined, {
+        const text = await this.generateWithMocoCue(message, undefined, undefined, {
           purpose: 'decision', timeoutMs: judgeGateway ? FAST_MODEL_JUDGE_RUNG_TIMEOUT_MS : LAST_JUDGE_RUNG_TIMEOUT_MS, signal,
         });
         if (text) return text;
@@ -7502,9 +7502,9 @@ let isMultimodal = !!(imagePaths?.length);
     // threw "No reasoning model available" on every candidate and Auto Answer
     // fell back to firing only when the transcript ended in '?' — "Tell me about
     // yourself." never fired (2026-09-27). OpenRouter gets the same small tier
-    // Natively's decision route runs (flash-lite); the others have no known
+    // MocoCue AI's decision route runs (flash-lite); the others have no known
     // small tier, so the model the user chose to answer with judges. No JSON
-    // mode: measured on flash-lite, it moved the verdict itself (natively-api
+    // mode: measured on flash-lite, it moved the verdict itself (mococue-api
     // decisionGenerationConfig); the parser finds the object in plain text.
     if (judgeGateway) {
       const viaGateway = await this.callFastModel(message, { signal, json: false, timeoutMs: LAST_JUDGE_RUNG_TIMEOUT_MS, modelId: judgeGateway });
@@ -7533,13 +7533,13 @@ let isMultimodal = !!(imagePaths?.length);
     // (18 nodes) fastest; 3.7-flash is the correct single fallback; Gemini Pro
     // gives NO quality gain at ~4× latency; MiniMax-M3 severely UNDER-extracts. So
     // Pro/MiniMax/Groq are deliberately excluded from this path. Own-provider keys
-    // (OpenAI/Claude/own-Gemini) are still tried first when present; the Natively
+    // (OpenAI/Claude/own-Gemini) are still tried first when present; the MocoCue AI
     // fallback carries `purpose:'extraction'` so the server runs its own
     // flash-lite→3.7-flash-only loop (never MiniMax/Pro/Scout). The MAX_ROTATIONS
     // loop below gives the 3-cycle retry-then-fail behavior.
     //
     // `opts.signal` makes the ladder cancellable (the Auto Answer judge passes
-    // its controller's). Only the Natively rung and the preferFast pick take it
+    // its controller's). Only the MocoCue AI rung and the preferFast pick take it
     // mid-call; the others finish their in-flight request, then the ladder stops
     // instead of trying the next rung or rotation. An aborted call never resolves.
     //
@@ -7578,7 +7578,7 @@ let isMultimodal = !!(imagePaths?.length);
       if (name.startsWith('Claude')) return 'claude';
       if (name.startsWith('Groq')) return 'groq';
       if (name.startsWith('Codex')) return 'codex';
-      if (name.startsWith('MocoCue AI')) return 'natively';
+      if (name.startsWith('MocoCue AI')) return 'mococue';
       return name;
     };
     // `opts.preferFast` is the opt-in fast path: the user's chosen fast model is
@@ -7704,19 +7704,19 @@ let isMultimodal = !!(imagePaths?.length);
       });
     }
 
-    // Priority 8: Natively API — used when no other provider is available, or as final fallback
-    const nativelyKeyForStructured = this.nativelyKey || (() => {
-      try { return require('./services/CredentialsManager').CredentialsManager.getInstance().getNativelyApiKey() || null; } catch { return null; }
+    // Priority 8: MocoCue API — used when no other provider is available, or as final fallback
+    const mocoCueKeyForStructured = this.mocoCueKey || (() => {
+      try { return require('./services/CredentialsManager').CredentialsManager.getInstance().getMocoCueApiKey() || null; } catch { return null; }
     })();
     // Switched off in Settings > AI Providers: no rung, even with a key.
-    if (nativelyKeyForStructured && !this.isProviderDisabled('natively')) {
+    if (mocoCueKeyForStructured && !this.isProviderDisabled('mococue')) {
       providers.push({
         name: 'MocoCue AI API',
         // Structured extraction: tell the server this is an extraction request so
         // it runs its dedicated flash-lite→3.7-flash-only loop (3 cycles then
         // hard-fail) and NEVER falls through to MiniMax/Pro/Scout. Older servers
         // ignore the unknown field and route via their normal flash-first chain.
-        execute: () => this.generateWithNatively(message, undefined, undefined, { purpose: 'extraction', signal })
+        execute: () => this.generateWithMocoCue(message, undefined, undefined, { purpose: 'extraction', signal })
       });
     }
 
@@ -7734,7 +7734,7 @@ let isMultimodal = !!(imagePaths?.length);
     // job posting; the same result with and without a temperature.
     //
     // Last on purpose: nobody who has a working rung today is moved to another
-    // model (flash-lite stays the measured first choice, and a Natively key
+    // model (flash-lite stays the measured first choice, and a MocoCue AI key
     // still runs the server's extraction loop). This rung only catches what
     // used to fall through to the error below, or a ladder whose other rungs
     // all failed. 0.4 is the temperature the Gemini rungs extract at.
@@ -7774,8 +7774,8 @@ let isMultimodal = !!(imagePaths?.length);
     // (Fluxion), OpenCode and Groq had no rung, so a Pro user on one of them got
     // "No reasoning model available" on every Profile Intelligence call (résumé
     // and JD reading, Company Intel, negotiation, cover letter, Role Insight)
-    // and only a Natively key made it work. Profile Intelligence is Pro, and Pro
-    // runs on the user's own keys; Natively API is required only for a pack.
+    // and only a MocoCue AI key made it work. Profile Intelligence is Pro, and Pro
+    // runs on the user's own keys; MocoCue API is required only for a pack.
     //
     // The model is the one the user picked, as their answers use. Last on
     // purpose: nobody with a working rung above is moved to another model.
@@ -7960,37 +7960,37 @@ let isMultimodal = !!(imagePaths?.length);
    * Non-streaming OpenAI generation with proper system/user separation
    */
   /**
-   * Routes AI generation through the Natively API backend (Gemini-powered).
+   * Routes AI generation through the MocoCue API backend (Gemini-powered).
    */
-  private async generateWithNatively(userMessage: string, systemPrompt?: string, imagePaths?: string[], opts?: { purpose?: 'extraction' | 'decision'; timeoutMs?: number; signal?: AbortSignal }): Promise<string> {
-    this.assertOutboundScopes('natively', userMessage, imagePaths);
+  private async generateWithMocoCue(userMessage: string, systemPrompt?: string, imagePaths?: string[], opts?: { purpose?: 'extraction' | 'decision'; timeoutMs?: number; signal?: AbortSignal }): Promise<string> {
+    this.assertOutboundScopes('mococue', userMessage, imagePaths);
     // Prefer the in-memory field; fall back to CredentialsManager for the direct-routing path
-    // where currentModelId === 'natively' but setNativelyKey() wasn't called yet.
+    // where currentModelId === 'mococue' but setMocoCueKey() wasn't called yet.
     const e2eLocalToken =
-      process.env.NATIVELY_E2E === '1' ? (process.env.NATIVELY_E2E_LOCAL_TEST_TOKEN || '') : '';
-    let nativelyKey = this.nativelyKey;
-    if (!nativelyKey) {
+      process.env.MOCOCUE_E2E === '1' ? (process.env.MOCOCUE_E2E_LOCAL_TEST_TOKEN || '') : '';
+    let mocoCueKey = this.mocoCueKey;
+    if (!mocoCueKey) {
       const { CredentialsManager } = require('./services/CredentialsManager');
-      nativelyKey = CredentialsManager.getInstance().getNativelyApiKey() || null;
+      mocoCueKey = CredentialsManager.getInstance().getMocoCueApiKey() || null;
     }
-    if (!nativelyKey && !e2eLocalToken) throw new Error('MocoCue AI API key not set');
+    if (!mocoCueKey && !e2eLocalToken) throw new Error('MocoCue AI API key not set');
 
-    const endpointUrl = `${NATIVELY_API_URL}/v1/chat`;
+    const endpointUrl = `${MOCOCUE_API_URL}/v1/chat`;
     const requestId = makeRequestId('nat_json');
-    const nativelyProbe = this.assertNativelyNotBlocked(requestId);
+    const mocoCueProbe = this.assertMocoCueNotBlocked(requestId);
     const requestStartedAt = nowMs();
     // When the key is the trial sentinel, authenticate with the real trial token
     // instead — the server validates x-trial-token, not __trial__ as an API key.
-    const headers: any = { 'Content-Type': 'application/json', 'X-Request-Id': requestId, ...nativelyIdentityHeaders() };
+    const headers: any = { 'Content-Type': 'application/json', 'X-Request-Id': requestId, ...mocoCueIdentityHeaders() };
     if (e2eLocalToken) {
-      headers['x-natively-local-test'] = e2eLocalToken;
-    } else if (nativelyKey === TRIAL_SENTINEL_KEY) {
+      headers['x-mococue-local-test'] = e2eLocalToken;
+    } else if (mocoCueKey === TRIAL_SENTINEL_KEY) {
       const { CredentialsManager } = require('./services/CredentialsManager');
       const trialToken = CredentialsManager.getInstance().getTrialToken();
-      if (!trialToken) { this.noteNativelyNoAnswer(nativelyProbe, false); throw new Error('Trial token not found'); }
+      if (!trialToken) { this.noteMocoCueNoAnswer(mocoCueProbe, false); throw new Error('Trial token not found'); }
       headers['x-trial-token'] = trialToken;
     } else {
-      headers['x-natively-key'] = nativelyKey;
+      headers['x-mococue-key'] = mocoCueKey;
     }
 
     const body: any = { messages: [{ role: 'user', content: userMessage }] };
@@ -7998,7 +7998,7 @@ let isMultimodal = !!(imagePaths?.length);
     // Signal fast mode so the server uses its fast tier. Sent with screenshots
     // too, and that is fine: the tier is Gemini Flash-Lite, which reads the
     // images, and MiniMax only when minimaxTierEligible() allows images
-    // (natively-api server.js, routeChat / routeChatStream).
+    // (mococue-api server.js, routeChat / routeChatStream).
     if (this.groqFastTextMode) body.fast_mode = true;
 
     // EXTRACTION hint: opt-in signal that this is a structured document extraction
@@ -8013,7 +8013,7 @@ let isMultimodal = !!(imagePaths?.length);
     // DECISION hint: an Auto Answer yes/no verdict. The server pins it to
     // gemini-3.1-flash-lite and skips the DeepSeek-default primary. Until
     // 2026-09-26 the caller passed it and this function dropped it, so every
-    // Natively judge went to deepseek-flash (1.3-2.2 s, measured) and overran
+    // MocoCue AI judge went to deepseek-flash (1.3-2.2 s, measured) and overran
     // its 1.8 s rung — live, the verdict timed out and only a trailing '?'
     // still fired the answer.
     if (opts?.purpose === 'decision') {
@@ -8024,7 +8024,7 @@ let isMultimodal = !!(imagePaths?.length);
     // Send images as a structured array so the server can build proper Gemini inlineData parts.
     // Embedding base64 in the text content would be truncated at 4000 chars and treated as text.
     //
-    // Compress before sending: retina screenshots are 2-5 MB PNG; the Natively API body limit
+    // Compress before sending: retina screenshots are 2-5 MB PNG; the MocoCue API body limit
     // is 4 MB. Resize to max 1920px (above the 1470px logical resolution of a MacBook Air, so
     // no detail is lost) and encode as JPEG 85% — typically 200-250 KB per image.
     // 4 screenshots × ~278KB base64 = ~1.1 MB, well within the 4 MB server limit.
@@ -8039,7 +8039,7 @@ let isMultimodal = !!(imagePaths?.length);
           try {
             // Usually made already, right after ⌘/Ctrl+H (services/screen/preparedJpeg).
             // sharp first, Electron's nativeImage when sharp cannot encode it.
-            const compressed = await preparedJpeg(p, NATIVELY_API_JPEG);
+            const compressed = await preparedJpeg(p, MOCOCUE_API_JPEG);
             images.push({ mime_type: 'image/jpeg', data: compressed.toString('base64') });
           } catch (compressErr: any) {
             // Last resort: the file as it is, labelled by its real type.
@@ -8100,7 +8100,7 @@ let isMultimodal = !!(imagePaths?.length);
     try {
       const serializedBody = JSON.stringify(body);
       require('./llm/providerPayloadCapture').captureProviderPayload({
-        provider: 'natively_gateway',
+        provider: 'mococue_gateway',
         classification: 'exact_serialized_provider_payload',
         payload: body,
         serializedPayload: serializedBody,
@@ -8120,18 +8120,18 @@ let isMultimodal = !!(imagePaths?.length);
     } catch (fetchErr: any) {
       clearTimeout(overallTimer);
       const durationMs = Math.round(nowMs() - requestStartedAt);
-      console.error('[NativelyAPI] JSON pre-response failure', {
+      console.error('[MocoCueAPI] JSON pre-response failure', {
         requestId,
         endpoint: endpointUrl,
         method: 'POST',
         stage: 'pre_response',
         model: this.currentModelId,
-        provider: 'natively',
+        provider: 'mococue',
         timeoutMs,
         durationMs,
         error: summarizeFetchError(fetchErr),
       });
-      this.noteNativelyNoAnswer(nativelyProbe, true);
+      this.noteMocoCueNoAnswer(mocoCueProbe, true);
       throw new Error(`MocoCue AI API request failed before response requestId=${requestId} endpoint=${endpointUrl} method=POST timeoutMs=${timeoutMs} durationMs=${durationMs} ${formatFetchError(fetchErr)}`);
     }
 
@@ -8146,8 +8146,8 @@ let isMultimodal = !!(imagePaths?.length);
         const errText = await response.text().catch(() => '');
         let errData: any = {};
         try { errData = errText ? JSON.parse(errText) : {}; } catch { errData = {}; }
-        this.noteNativelyPlanLimit(response.status, response.headers, errData, nativelyKey === TRIAL_SENTINEL_KEY);
-        console.error('[NativelyAPI] JSON HTTP failure', {
+        this.noteMocoCuePlanLimit(response.status, response.headers, errData, mocoCueKey === TRIAL_SENTINEL_KEY);
+        console.error('[MocoCueAPI] JSON HTTP failure', {
           requestId,
           serverRequestId,
           endpoint: endpointUrl,
@@ -8156,7 +8156,7 @@ let isMultimodal = !!(imagePaths?.length);
           status: response.status,
           statusText: response.statusText,
           model: this.currentModelId,
-          provider: 'natively',
+          provider: 'mococue',
           timeoutMs,
           durationMs: Math.round(nowMs() - requestStartedAt),
           responseBody: errText.slice(0, 1000),
@@ -8164,13 +8164,13 @@ let isMultimodal = !!(imagePaths?.length);
         throw new Error(`MocoCue AI API HTTP ${response.status} requestId=${requestId} serverRequestId=${serverRequestId || 'n/a'} endpoint=${endpointUrl}: ${errData.error || errText.slice(0, 300) || 'unknown'}`);
       }
       // Answered: an allowance block (a refused request, then an upgrade) is over.
-      this.noteNativelyAnswered();
+      this.noteMocoCueAnswered();
 
       let data: any;
       try {
         data = await response.json();
       } catch (parseErr: any) {
-        console.error('[NativelyAPI] JSON parse failure', {
+        console.error('[MocoCueAPI] JSON parse failure', {
           requestId,
           serverRequestId,
           endpoint: endpointUrl,
@@ -8178,20 +8178,20 @@ let isMultimodal = !!(imagePaths?.length);
           stage: 'after_response',
           status: response.status,
           model: this.currentModelId,
-          provider: 'natively',
+          provider: 'mococue',
           durationMs: Math.round(nowMs() - requestStartedAt),
           error: summarizeFetchError(parseErr),
         });
         throw new Error(`MocoCue AI API invalid JSON response requestId=${requestId} serverRequestId=${serverRequestId || 'n/a'} ${formatFetchError(parseErr)}`);
       }
-      console.log('[NativelyAPI] JSON completed', {
+      console.log('[MocoCueAPI] JSON completed', {
         requestId,
         serverRequestId,
         endpoint: endpointUrl,
         method: 'POST',
         status: response.status,
         model: this.currentModelId,
-        provider: 'natively',
+        provider: 'mococue',
         serverModel: data?.model,
         timeoutMs,
         durationMs: Math.round(nowMs() - requestStartedAt),
@@ -8407,7 +8407,7 @@ let isMultimodal = !!(imagePaths?.length);
   /**
    * OpenRouter's wire model id.
    *
-   * Strips ONE segment — Natively's own `openrouter/` routing prefix — and no
+   * Strips ONE segment — MocoCue AI's own `openrouter/` routing prefix — and no
    * more. The remainder (`anthropic/claude-sonnet-5`) IS the id OpenRouter
    * expects, so this is deliberately NOT stripProviderRoutingPrefix(), which
    * takes two segments off because the capability table wants a bare name.
@@ -9525,7 +9525,7 @@ let isMultimodal = !!(imagePaths?.length);
         });
 
         // Connect-phase bound only. An AbortSignal.timeout would kill the WHOLE
-        // stream at that mark, which is the bug streamWithNatively documents.
+        // stream at that mark, which is the bug streamWithMocoCue documents.
         const connectTimer = setTimeout(() => controller.abort(new Error('OpenCode connect timeout')), 15_000);
         let attempt: Response;
         try {
@@ -10755,9 +10755,9 @@ let isMultimodal = !!(imagePaths?.length);
     const textGroq = this.modelVersionManager.getTextTieredModels(TextModelFamily.GROQ).tier1;
 
     if (isMultimodal) {
-      // MULTIMODAL PROVIDER ORDER: [Natively] -> Codex CLI -> OpenAI -> Gemini Flash-Lite -> Gemini Flash -> Claude -> Gemini Pro -> Groq Scout 4
-      if (this.hasNatively()) {
-        providers.push({ name: 'MocoCue AI API', execute: () => this.streamWithNatively(userContent, openaiSystemPrompt, imagePaths, abortSignal) });
+      // MULTIMODAL PROVIDER ORDER: [MocoCue AI] -> Codex CLI -> OpenAI -> Gemini Flash-Lite -> Gemini Flash -> Claude -> Gemini Pro -> Groq Scout 4
+      if (this.hasMocoCue()) {
+        providers.push({ name: 'MocoCue AI API', execute: () => this.streamWithMocoCue(userContent, openaiSystemPrompt, imagePaths, abortSignal) });
       }
       if (this.isCodexAvailable()) {
         providers.push({ name: `Codex CLI (${this.codexCliConfig.model})`, execute: () => this.streamWithCodexCli(userContent, openaiSystemPrompt, false, imagePaths, abortSignal) });
@@ -10782,13 +10782,13 @@ let isMultimodal = !!(imagePaths?.length);
         providers.push({ name: `Groq (${GROQ_VISION_MODEL})`, execute: () => this.streamWithGroqMultimodal(userContent, imagePaths!, openaiSystemPrompt, abortSignal) });
       }
     } else {
-      // TEXT-ONLY PROVIDER ORDER: [Natively] -> Codex CLI -> OpenAI -> Claude -> Gemini Flash-Lite -> Gemini Flash -> Gemini Pro -> Groq
+      // TEXT-ONLY PROVIDER ORDER: [MocoCue AI] -> Codex CLI -> OpenAI -> Claude -> Gemini Flash-Lite -> Gemini Flash -> Gemini Pro -> Groq
       // Groq is demoted to LAST because the free Groq tier has a low TPM
       // rate-limit that 413s on context-heavy prompts (e.g. a full meeting
       // summary + transcript shovelled into the fallback Gemini call).
       // Gemini cascade handles the same prompts at much higher quotas.
-      if (this.hasNatively()) {
-        providers.push({ name: 'MocoCue AI API', execute: () => this.streamWithNatively(userContent, openaiSystemPrompt, undefined, abortSignal) });
+      if (this.hasMocoCue()) {
+        providers.push({ name: 'MocoCue AI API', execute: () => this.streamWithMocoCue(userContent, openaiSystemPrompt, undefined, abortSignal) });
       }
       if (this.isCodexAvailable()) {
         providers.push({ name: `Codex CLI (${this.codexCliConfig.model})`, execute: () => this.streamWithCodexCli(userContent, openaiSystemPrompt, false, undefined, abortSignal) });
@@ -10847,7 +10847,7 @@ let isMultimodal = !!(imagePaths?.length);
     // Ensure the model the user selected handles the request first
     // before falling back to others.
     // ============================================================
-    const currentFamilyLabel = this.currentModelId === 'natively' ? 'MocoCue AI'
+    const currentFamilyLabel = this.currentModelId === 'mococue' ? 'MocoCue AI'
       : this.isClaudeModel(this.currentModelId) ? 'Claude'
         : this.isOpenAiModel(this.currentModelId) ? 'OpenAI'
           : this.isGroqModel(this.currentModelId) ? 'Groq'
@@ -10863,9 +10863,9 @@ let isMultimodal = !!(imagePaths?.length);
       });
     }
 
-    // Natively is always first when configured, regardless of which model is selected.
+    // MocoCue AI is always first when configured, regardless of which model is selected.
     // The sort above may have displaced it — restore it to position 0.
-    if (this.hasNatively() && providers[0]?.name !== 'MocoCue AI API') {
+    if (this.hasMocoCue() && providers[0]?.name !== 'MocoCue AI API') {
       const idx = providers.findIndex(p => p.name === 'MocoCue AI API');
       if (idx > 0) {
         const [entry] = providers.splice(idx, 1);
@@ -10953,7 +10953,7 @@ let isMultimodal = !!(imagePaths?.length);
   // The single multimodal (screenshot + text) entry point for streaming. Every
   // image-bearing streamChat request routes here so we get ONE robust, telemetry-
   // rich fallback chain instead of the old ad-hoc per-model routing that died
-  // when the selected model (e.g. `natively`) timed out and only Gemini remained.
+  // when the selected model (e.g. `mococue`) timed out and only Gemini remained.
   //
   // Design — the "commit point" / first-token-buffering pattern used by LiteLLM,
   // OpenRouter, and the Vercel AI SDK for streaming fallback:
@@ -10966,7 +10966,7 @@ let isMultimodal = !!(imagePaths?.length);
   //      would duplicate output) — we end the stream gracefully.
   //
   // Priority order (user-specified): OpenAI → Claude → Gemini Flash → Gemini Pro
-  //   → Groq Scout → Natively → (local) Custom → Ollama. Healthy providers are
+  //   → Groq Scout → MocoCue AI → (local) Custom → Ollama. Healthy providers are
   //   then re-ordered fastest-first by measured TTFT EWMA ("rearrange the queue
   //   in the speed"). Explicitly-selected local providers (Ollama / Custom) are
   //   honored first; local-only mode uses local providers exclusively.
@@ -10987,8 +10987,8 @@ let isMultimodal = !!(imagePaths?.length);
     const ordered = await this.buildVisionChain(req);
 
     // Delegate the first-token-commit + retry + circuit-breaker state machine.
-    // Hedging is on, but only the Natively rung sets hedgeWith (its parallel
-    // retry, see NATIVELY_VISION_HEDGE_MS); the Gemini cascade stays strict
+    // Hedging is on, but only the MocoCue AI rung sets hedgeWith (its parallel
+    // retry, see MOCOCUE_VISION_HEDGE_MS); the Gemini cascade stays strict
     // serial (flash-lite → flash → pro) and nothing else is raced. The delay
     // floor is 4s; the engine's TTFT average (×0.6) can push it to 6s at most.
     yield* runStreamingVisionFallback(
@@ -10996,9 +10996,9 @@ let isMultimodal = !!(imagePaths?.length);
       {
         ...DEFAULT_VISION_FALLBACK_CONFIG,
         hedgeEnabled: true,
-        hedgeDelayDefaultMs: NATIVELY_VISION_HEDGE_MS,
-        hedgeDelayMinMs: NATIVELY_VISION_HEDGE_MS,
-        hedgeDelayMaxMs: Math.max(NATIVELY_VISION_HEDGE_MS, DEFAULT_VISION_FALLBACK_CONFIG.hedgeDelayMaxMs),
+        hedgeDelayDefaultMs: MOCOCUE_VISION_HEDGE_MS,
+        hedgeDelayMinMs: MOCOCUE_VISION_HEDGE_MS,
+        hedgeDelayMaxMs: Math.max(MOCOCUE_VISION_HEDGE_MS, DEFAULT_VISION_FALLBACK_CONFIG.hedgeDelayMaxMs),
       },
       this.visionHealth,
       {
@@ -11139,15 +11139,15 @@ let isMultimodal = !!(imagePaths?.length);
         cloud.push({ id: 'groq', name: `Groq (${groqVisionModel})`, isLocal: false, priority: prio++, ttftTimeoutMs: FLASH_TTFT_MS,
           open: (sig) => this.streamWithGroqMultimodal(userContent, imagePaths, systemPrompt, sig, groqVisionModel) });
       }
-      if (this.hasNatively()) {
+      if (this.hasMocoCue()) {
         // Connect budget = the rung's own first-token budget, so the 4s
         // interactive timer never kills a screenshot request; the parallel
-        // retry (hedgeWith, NATIVELY_VISION_HEDGE_MS) covers a slow one.
-        const openNatively = (sig: AbortSignal) => this.streamWithNatively(userContent, systemPrompt, imagePaths, sig, FLASH_TTFT_MS);
-        cloud.push({ id: 'natively', name: 'MocoCue AI API', isLocal: false, priority: prio++, ttftTimeoutMs: FLASH_TTFT_MS,
-          open: openNatively,
+        // retry (hedgeWith, MOCOCUE_VISION_HEDGE_MS) covers a slow one.
+        const openMocoCue = (sig: AbortSignal) => this.streamWithMocoCue(userContent, systemPrompt, imagePaths, sig, FLASH_TTFT_MS);
+        cloud.push({ id: 'mococue', name: 'MocoCue AI API', isLocal: false, priority: prio++, ttftTimeoutMs: FLASH_TTFT_MS,
+          open: openMocoCue,
           // Its own id so the primary's breaker does not switch its retry off.
-          hedgeWith: { id: 'natively#hedge', name: 'MocoCue AI API (parallel retry)', open: openNatively } });
+          hedgeWith: { id: 'mococue#hedge', name: 'MocoCue AI API (parallel retry)', open: openMocoCue } });
       }
       // OpenAI-compatible gateways. Added 2026-09-03: this chain intercepts EVERY
       // image-bearing request and returns, so a provider missing here can never
@@ -11278,7 +11278,7 @@ let isMultimodal = !!(imagePaths?.length);
         gemini_flash: ['gemini', fixedGemini.flash],
         gemini_pro: ['gemini', fixedGemini.pro],
         groq: ['groq', groqVisionModel],
-        natively: ['natively', 'natively'],
+        mococue: ['mococue', 'mococue'],
         'codex-cli': ['codex-cli', this.getSelectedCodexCliModel()],
         antigravity: ['antigravity', antigravityVisionModel ? `antigravity:${antigravityVisionModel}` : null],
       };
@@ -11373,7 +11373,7 @@ let isMultimodal = !!(imagePaths?.length);
       // The selected DeepSeek model leads its own turn, like the gateways above.
       if (deepseekSelected) { const ds = cloud.find(p => p.id === 'deepseek'); if (ds) front.push(ds); }
       // A selected DIRECT model leads its own turn too (2026-10-01). Before
-      // this, OpenAI (priority 0) answered a Claude, Gemini, Groq or Natively
+      // this, OpenAI (priority 0) answered a Claude, Gemini, Groq or MocoCue AI
       // user's screenshot whenever an OpenAI key was present: the vendor the
       // user did NOT choose won the turn. `lead` is a no-op when the rung is
       // not seated (no key, provider switched off).
@@ -11385,7 +11385,7 @@ let isMultimodal = !!(imagePaths?.length);
         : selectedGemini === fixedGemini.lite ? 'gemini_flash_lite'
         : selectedGemini === fixedGemini.pro ? 'gemini_pro' : 'gemini_flash');
       if (selectedGroq) lead('groq');
-      if (sel?.provider === 'natively') lead('natively');
+      if (sel?.provider === 'mococue') lead('mococue');
       if (sel?.provider === 'antigravity') lead('antigravity');
       // …and with a local selection only its own rung leads: a stale Codex id
       // must not be front-loaded behind it either.
@@ -11403,12 +11403,12 @@ let isMultimodal = !!(imagePaths?.length);
     const selectionKey = sel ? `${sel.provider}|${sel.model}|${this.customProvider?.curlCommand ?? ''}` : '';
     forgetBreakersOfOtherSelections((this.visionLeadSelection ??= new Map()), this.visionHealth, front.map(p => p.id), selectionKey);
     const ordered = orderVisionCandidates({ selected: front, cloud, local, localOnly, health: this.visionHealth, now: nowMs });
-    // Natively answers a screenshot first only when it is the Active Model
+    // MocoCue AI answers a screenshot first only when it is the Active Model
     // (2026-12-09, as for text answers and the screen pre-pass). Otherwise it
     // follows the user's own healthy cloud rungs, so a screenshot does not
     // spend the plan's AI usage while one of their own keys can read it.
-    if (!this.nativelyIsActiveModel() && !front.some(p => p.id === 'natively')) {
-      const n = ordered.findIndex(p => p.id === 'natively');
+    if (!this.mocoCueIsActiveModel() && !front.some(p => p.id === 'mococue')) {
+      const n = ordered.findIndex(p => p.id === 'mococue');
       const cooling = (p: VisionStreamProvider) => (this.visionHealth.get(p.id)?.openUntil ?? 0) > nowMs;
       if (n >= 0 && !cooling(ordered[n])) {
         const [nat] = ordered.splice(n, 1);
@@ -11421,7 +11421,7 @@ let isMultimodal = !!(imagePaths?.length);
     // A LEADING selection is retried less than a fallback (2026-10-01). The
     // engine retries a transient failure up to three times per rung; with the
     // selection first that put a slow or unreachable selected provider between
-    // the user and every fallback (measured: Natively unreachable, three 4 s
+    // the user and every fallback (measured: MocoCue AI unreachable, three 4 s
     // connect timeouts, ~16 s before another provider answered).
     //   • a `<vendor>_selected` rung: ONE attempt — its retry is the vendor's
     //     fixed vision model, which follows on the same key;
@@ -11437,7 +11437,7 @@ let isMultimodal = !!(imagePaths?.length);
         // one attempt, and gives up early enough for the spare to answer.
         if (p.hedgeWith) {
           p.maxAttempts = 1;
-          p.ttftTimeoutMs = Math.min(p.ttftTimeoutMs ?? NATIVELY_VISION_TTFT_WITH_SPARE_MS, NATIVELY_VISION_TTFT_WITH_SPARE_MS);
+          p.ttftTimeoutMs = Math.min(p.ttftTimeoutMs ?? MOCOCUE_VISION_TTFT_WITH_SPARE_MS, MOCOCUE_VISION_TTFT_WITH_SPARE_MS);
           continue;
         }
         p.maxAttempts = p.id.endsWith('_selected') ? 1 : 2;
@@ -11724,7 +11724,7 @@ let isMultimodal = !!(imagePaths?.length);
    * U+E010/U+E011 are private-use codepoints: no provider emits them, and the
    * placeholder system already relies on this property (U+E002/U+E003).
    */
-  private static readonly TRUNCATION_SENTINEL = '\uE010__NATIVELY_STREAM_TRUNCATED__\uE011';
+  private static readonly TRUNCATION_SENTINEL = '\uE010__MOCOCUE_STREAM_TRUNCATED__\uE011';
 
   /**
    * Commit-point tracking for provider fall-through.
@@ -11735,7 +11735,7 @@ let isMultimodal = !!(imagePaths?.length);
    * starts from scratch and its answer is appended to the partial, producing one
    * truncated answer immediately followed by a second, different, complete one.
    *
-   * Live capture 2026-08-12 (what_to_answer, Natively fast-mode):
+   * Live capture 2026-08-12 (what_to_answer, MocoCue AI fast-mode):
    *   stream 1  tokens 8047  chars 22871  -> ai_unavailable during_stream
    *   stream 2                chars  2342  (fell through, fresh answer)
    *   stored assistant message           25210  ≈ 22871 + 2342 − trim
@@ -12268,7 +12268,7 @@ let isMultimodal = !!(imagePaths?.length);
     // MODE-SCOPED answer types (manual regression 2026-06-12): a manual sales/
     // lecture turn NEEDS the active mode's voice + retrieved product material —
     // CHAT_MODE_PROMPT's blanket "universal override" skip left sales-mode
-    // pricing questions answered as "I'm Natively, an AI assistant. I don't have
+    // pricing questions answered as "I'm MocoCue AI, an AI assistant. I don't have
     // a product." For these types the mode suffix/context is the answer's whole
     // grounding, so the skip is bypassed (the route still scopes sensitivity).
     const isModeScopedAnswer = routeOptions?.answerType === 'sales_answer'
@@ -12284,8 +12284,8 @@ let isMultimodal = !!(imagePaths?.length);
     // Temporary H4 forensic trace: E2E-only, opt-in, and removed after this
     // one-question stage capture. It separates resolver latency from final prompt
     // rendering and provider dispatch without logging reference content.
-    const h4StageTrace = process.env.NATIVELY_E2E === '1'
-      && process.env.NATIVELY_H4_STAGE_TRACE === '1';
+    const h4StageTrace = process.env.MOCOCUE_E2E === '1'
+      && process.env.MOCOCUE_H4_STAGE_TRACE === '1';
     const markH4Stage = (stage: string, details: Record<string, unknown> = {}) => {
       if (h4StageTrace) console.log('[TRACE:H4-STAGE]', JSON.stringify({ stage, atMs: Date.now() - _t0, ...details }));
     };
@@ -13129,7 +13129,7 @@ let isMultimodal = !!(imagePaths?.length);
     }
 
     // ── CONTEXT OS PROMPT AUDIT (Phase 10, dev/test only) ──────────────────
-    // NATIVELY_CONTEXT_OS_PROMPT_AUDIT=1 records a REDACTED structural summary of
+    // MOCOCUE_CONTEXT_OS_PROMPT_AUDIT=1 records a REDACTED structural summary of
     // the final factual prompt (block presence + counts + hashes, NEVER content,
     // keys, or full prompt) to a process-global ring the E2E harness reads. Used
     // to assert the typed pack GOVERNS and no raw legacy factual block leaks.
@@ -13138,7 +13138,7 @@ let isMultimodal = !!(imagePaths?.length);
       governedByTypedPack: Boolean(contextOsGoverningBlock),
       userContentLength: userContent.length,
     });
-    if (process.env.NATIVELY_CONTEXT_OS_PROMPT_AUDIT === '1') {
+    if (process.env.MOCOCUE_CONTEXT_OS_PROMPT_AUDIT === '1') {
       try {
         const crypto = require('crypto') as typeof import('crypto');
         const hash = (s: string) => crypto.createHash('sha1').update(s || '').digest('hex').slice(0, 12);
@@ -13217,10 +13217,10 @@ let isMultimodal = !!(imagePaths?.length);
 
     // ── UNIFIED MULTIMODAL PATH ────────────────────────────────────────────
     // Every image-bearing request goes through the single streaming vision
-    // fallback chain (OpenAI → Claude → Gemini → Groq → Natively → local) with
+    // fallback chain (OpenAI → Claude → Gemini → Groq → MocoCue AI → local) with
     // first-token commit, per-provider retries, circuit breaking, and speed
     // reordering. This replaces the old per-model multimodal branches below,
-    // which would dead-end when the selected model (e.g. `natively`) failed and
+    // which would dead-end when the selected model (e.g. `mococue`) failed and
     // only Gemini remained. The text-only routing below is unchanged.
     if (isMultimodal && imagePaths && imagePaths.length > 0) {
       // The vision chain answers, never a Fast Response pick. Say so on the
@@ -13261,7 +13261,7 @@ let isMultimodal = !!(imagePaths?.length);
     }
 
     // GROQ FAST TEXT OVERRIDE (Text-Only)
-    // Two paths: local Groq key → call Groq directly; Natively API only → send fast_mode:true
+    // Two paths: local Groq key → call Groq directly; MocoCue API only → send fast_mode:true
     // to the server, which serves its own fast tier (Gemini Flash-Lite → MiniMax);
     // it has not routed fast_mode through Groq since the Llama retirements.
     //
@@ -13318,14 +13318,14 @@ let isMultimodal = !!(imagePaths?.length);
       }
     }
 
-    // The original Codex → Groq → Natively ladder. Auto now ranks those three
+    // The original Codex → Groq → MocoCue AI ladder. Auto now ranks those three
     // with every other candidate (autoFastPick), so this runs only as the
     // FALLBACK after a fast pick failed — never ahead of a ranking that chose
     // otherwise, and never for the user's own endpoint (activeIsSelfHosted).
     const fastModeApplies = fastPickFailed && this.groqFastTextMode && !isMultimodal && (
       this.isCodexAvailable() ||
       this.isGroqModel(this.currentModelId) ||
-      this.currentModelId === 'natively'
+      this.currentModelId === 'mococue'
     ) && !this.isCodexCliModel(this.currentModelId) && !this.activeIsSelfHosted();
     if (fastModeApplies) {
       if (this.isCodexAvailable()) {
@@ -13350,7 +13350,7 @@ let isMultimodal = !!(imagePaths?.length);
           const groqSystem = systemPromptOverride || GROQ_SYSTEM_PROMPT;
           const finalGroqSystem = this.injectLanguageInstruction(groqSystem);
           // Only thread currentModelId when it's actually a Groq model; otherwise
-          // we'd send 'natively' or a Gemini ID as the Groq model name → 400.
+          // we'd send 'mococue' or a Gemini ID as the Groq model name → 400.
           const groqModelId = this.isGroqModel(this.cloudSelectionId()) ? this.cloudSelectionId() : GROQ_MODEL;
           this.noteAnsweringAi(abortSignal, 'groq', groqModelId);
           // CACHE: pass system separately so Groq prefix-cache hits across turns.
@@ -13372,14 +13372,14 @@ let isMultimodal = !!(imagePaths?.length);
           this.noteAiFailed(abortSignal, e);
           console.warn("[LLMHelper] Fast Mode fallback on Groq failed, falling back:", e.message);
         }
-        // Local Groq failed — fall through to Natively if available
+        // Local Groq failed — fall through to MocoCue AI if available
       }
-      if (this.hasNatively()) {
-        // streamWithNatively → generateWithNatively → sends fast_mode:true → server Groq pool
+      if (this.hasMocoCue()) {
+        // streamWithMocoCue → generateWithMocoCue → sends fast_mode:true → server Groq pool
         console.log(`[LLMHelper] ⚡️ Fast Mode fallback (Streaming): routing to the MocoCue AI server's fast tier...`);
-        this.noteAnsweringAi(abortSignal, 'natively');
+        this.noteAnsweringAi(abortSignal, 'mococue');
         try {
-          yield* this.trackCommit(this.streamWithNatively(userContent, finalSystemPrompt, undefined, abortSignal), commit);
+          yield* this.trackCommit(this.streamWithMocoCue(userContent, finalSystemPrompt, undefined, abortSignal), commit);
           return;
         } catch (e: any) {
           // This is the site the 2026-08-12 live capture hit: the server aborted
@@ -13432,7 +13432,7 @@ let isMultimodal = !!(imagePaths?.length);
     if (this.customProvider) {
       // This rung used to be TERMINAL — it returned unconditionally, so a user
       // on their own gateway had no failover on the text path at all, and the
-      // one mechanism here that turns SLOWNESS into failover (the Natively TTFT
+      // one mechanism here that turns SLOWNESS into failover (the MocoCue AI TTFT
       // race) was unreachable for them. A gateway that connects then goes quiet
       // throws nothing, so no catch fired and nothing fell through.
       //
@@ -13696,7 +13696,7 @@ let isMultimodal = !!(imagePaths?.length);
     // NOT routed through streamSelectedProviderWithFailover, unlike the other
     // cloud rungs. Groq is the one branch that ALREADY falls through — its error
     // ladder below (auth-failure disable, over-capacity, the commit.emitted
-    // guard) drops into the Natively TTFT race, so a Groq user already reaches a
+    // guard) drops into the MocoCue AI TTFT race, so a Groq user already reaches a
     // multi-rung recovery on error. The only gap is a STALL, and that gap is not
     // worth wrapping a carefully-built ladder to close: Groq's healthy first
     // token is sub-second, and the wrap would sit between those branches and
@@ -13718,7 +13718,7 @@ let isMultimodal = !!(imagePaths?.length);
         yield* this.trackCommit(this.streamWithGroq(userContent, this.currentModelId, finalGroqSystem, abortSignal), commit);
         return;
       } catch (e: any) {
-        // 413 / 429 / 5xx on Groq → fall through to Natively / Gemini cascade
+        // 413 / 429 / 5xx on Groq → fall through to MocoCue AI / Gemini cascade
         // instead of letting the error propagate to the renderer's "couldn't
         // get a response" toast. Groq's TPM ceiling (12k) is too small for
         // long custom-mode prompts; the user's actual answer path lives in
@@ -13732,7 +13732,7 @@ let isMultimodal = !!(imagePaths?.length);
         }
         this.noteAiFailed(abortSignal, e);
         if (isOverCapacity) {
-          console.warn('[LLMHelper] Groq over capacity (413/429), falling through to Natively/Gemini cascade:', msg.slice(0, 120));
+          console.warn('[LLMHelper] Groq over capacity (413/429), falling through to MocoCue AI/Gemini cascade:', msg.slice(0, 120));
         } else {
           // Unknown error — log and fall through anyway so the user still gets an answer
           console.warn('[LLMHelper] Groq streaming failed, falling through:', msg.slice(0, 120));
@@ -13746,12 +13746,12 @@ let isMultimodal = !!(imagePaths?.length);
           yield LLMHelper.TRUNCATION_SENTINEL;
           return;
         }
-        // Fall through to Natively at line ~5435
+        // Fall through to MocoCue AI at line ~5435
       }
     }
 
-    // 3b. Natively API — TTFT RACE (REPORT_TO_CHATGPT §21 L1 / §18)
-    // Was: serial Natively→Groq→Gemini waterfall that only fell over on a
+    // 3b. MocoCue API — TTFT RACE (REPORT_TO_CHATGPT §21 L1 / §18)
+    // Was: serial MocoCue AI→Groq→Gemini waterfall that only fell over on a
     // THROW. A provider that connected then stalled before the first token
     // blocked the user for up to the 10s connect budget with no fallback.
     // Now: a commit-point TTFT race. Each provider is opened but not forwarded
@@ -13764,24 +13764,24 @@ let isMultimodal = !!(imagePaths?.length);
     // The last provider error seen on the way down, so an exhausted chain can say
     // "the providers failed" rather than "none is configured" (F-ACC-10).
     let lastProviderError: unknown = null;
-    if (this.currentModelId === 'natively') {
+    if (this.currentModelId === 'mococue') {
       // Bug found during Phase 2 harness investigation (2026-07-27): this gate
-      // used to check CredentialsManager.getNativelyApiKey() directly, which
+      // used to check CredentialsManager.getMocoCueApiKey() directly, which
       // is false in the E2E test profile (a fresh userDataDir has no stored
-      // key). `hasNatively()` already encodes the exact same "real key OR
-      // NATIVELY_E2E local-test bypass" logic used by streamWithNatively
+      // key). `hasMocoCue()` already encodes the exact same "real key OR
+      // MOCOCUE_E2E local-test bypass" logic used by streamWithMocoCue
       // itself (which this whole block ultimately opens) and by the
       // last-resort fallback rung below (~line 5738) — this call site was the
       // one place still duplicating the check without the E2E branch, so an
-      // E2E-driven request could never reach the Natively gateway at all and
+      // E2E-driven request could never reach the MocoCue AI gateway at all and
       // silently fell through to direct Gemini, unable to test the gateway's
       // own cascade/fallback/quota logic. See docs/answer-pipeline-rebuild/
       // 02_STATUS.md for the full trace (zero backend [Chat/Stream] log
       // lines despite 76 successful harness reps was the smoking gun).
-      if (this.hasNatively()) {
+      if (this.hasMocoCue()) {
         const textProviders: TextStreamProvider[] = [];
         let prio = 0;
-        // Primary: Natively (fast connect budget — TTFT race handles slow prefill).
+        // Primary: MocoCue AI (fast connect budget — TTFT race handles slow prefill).
         // Per-provider TTFT override: the gateway's server-side chain falls back to
         // MiniMax (a STRONG frontier fallback) when the Gemini chain is down, and
         // MiniMax's first token lands at 3.3-7.7s. The shared text default of 2.5s
@@ -13792,9 +13792,9 @@ let isMultimodal = !!(imagePaths?.length);
         // slow-MiniMax gateway commit while still failing over fast on a genuinely
         // dead gateway. Mirrors the vision path, which already sets FLASH_TTFT_MS here.
         textProviders.push({
-          id: 'natively', name: 'MocoCue AI API', isLocal: false, priority: prio++,
-          ttftTimeoutMs: NATIVELY_TEXT_TTFT_MS,
-          open: (sig) => this.streamWithNatively(userContent, finalSystemPrompt, imagePaths, sig, INTERACTIVE_CONNECT_TIMEOUT_MS),
+          id: 'mococue', name: 'MocoCue AI API', isLocal: false, priority: prio++,
+          ttftTimeoutMs: MOCOCUE_TEXT_TTFT_MS,
+          open: (sig) => this.streamWithMocoCue(userContent, finalSystemPrompt, imagePaths, sig, INTERACTIVE_CONNECT_TIMEOUT_MS),
         });
         // Fallback: Groq (key more commonly available than Gemini).
         if (this.groqClient) {
@@ -13825,8 +13825,8 @@ let isMultimodal = !!(imagePaths?.length);
         // refusal.
         //
         // SCOPE, because it is easy to over-read: this ladder is the
-        // `currentModelId === 'natively'` branch, so what this rung buys is a
-        // Natively-selected user reaching Antigravity when the Natively API is
+        // `currentModelId === 'mococue'` branch, so what this rung buys is a
+        // MocoCue AI-selected user reaching Antigravity when the MocoCue API is
         // down. It is NOT general text failover — a selected provider is still
         // one terminal rung, which is a separate gap and not one this change
         // closes.
@@ -13838,8 +13838,8 @@ let isMultimodal = !!(imagePaths?.length);
           });
         }
         // Fallback: configured-but-not-active Custom provider (e.g. OpenRouter).
-        // For a Natively-selected user, the configured custom list is the only
-        // path that reaches a paid third-party gateway once Natively + Gemini are
+        // For a MocoCue AI-selected user, the configured custom list is the only
+        // path that reaches a paid third-party gateway once MocoCue AI + Gemini are
         // dead. Image-bearing requests skip this rung (custom providers typically
         // can't carry images unless explicitly multimodal-flagged) — the vision
         // chain at streamVisionWithFallback handles image scenarios.
@@ -13851,8 +13851,8 @@ let isMultimodal = !!(imagePaths?.length);
         const raceCustomRestore = this.installConfiguredCustomForRace(textProviders, message, context, finalSystemPrompt, isMultimodal, imagePaths);
 
         // Let a configured spare actually land when the gateway stalls
-        // (2026-09-10). Measured with api.natively.software flapping and a
-        // working Gemini key on file: the natively rung timed out at its 4 s
+        // (2026-09-10). Measured with api.mococue-ai.vercel.app flapping and a
+        // working Gemini key on file: the mococue rung timed out at its 4 s
         // connect budget, was retried (cfg.maxAttempts 2) for another 4 s, and
         // the Gemini spare then opened with ~5 s left under the 13 s live
         // ceiling but only the shared 2.5 s ttft budget — "Gemini Flash attempt
@@ -13860,17 +13860,17 @@ let isMultimodal = !!(imagePaths?.length);
         // same order, and the user saw "The model did not produce an answer in
         // time". Real telemetry puts Gemini Flash's first token at p50 1.5 s /
         // p90 9.6 s, so 2.5 s was never a budget the spare could meet.
-        //   • natively: ONE attempt when a spare exists. A connect timeout is a
+        //   • mococue: ONE attempt when a spare exists. A connect timeout is a
         //     gateway that is not answering; the second attempt cost 4 s and
         //     landed on none of the measured turns. A single-provider user keeps
-        //     both attempts (nothing behind natively is worth the time).
-        //   • spares: the same 8 s first-token budget the natively rung gets;
+        //     both attempts (nothing behind mococue is worth the time).
+        //   • spares: the same 8 s first-token budget the mococue rung gets;
         //     the outer live ceiling (raceStreamWithDeadline) still bounds the
         //     whole turn, so this cannot extend a turn past 13 s.
         if (textProviders.length > 1) {
           for (const rung of textProviders) {
-            if (rung.id === 'natively') rung.maxAttempts = 1;
-            else if (rung.ttftTimeoutMs == null) rung.ttftTimeoutMs = NATIVELY_TEXT_TTFT_MS;
+            if (rung.id === 'mococue') rung.maxAttempts = 1;
+            else if (rung.ttftTimeoutMs == null) rung.ttftTimeoutMs = MOCOCUE_TEXT_TTFT_MS;
           }
         }
 
@@ -13962,7 +13962,7 @@ let isMultimodal = !!(imagePaths?.length);
       // If the cascade throws, NOTHING was yielded (it only throws pre-commit, or
       // aborts the whole chain on a permanent shared-key failure — expired key /
       // no credits / 401/403). In that case fall through to a DIFFERENT provider
-      // (Natively below) instead of failing the whole answer: a dead Gemini key
+      // (MocoCue AI below) instead of failing the whole answer: a dead Gemini key
       // should not take the live answer down when another provider is configured.
       let geminiYielded = false;
       try {
@@ -13995,18 +13995,18 @@ let isMultimodal = !!(imagePaths?.length);
         }
         lastProviderError = e;
         console.warn('[LLMHelper] Gemini cascade failed pre-commit — falling through to next provider:', e?.message || e);
-        // fall through to the Natively last-resort below
+        // fall through to the MocoCue AI last-resort below
       }
     }
 
-    // 5. Last-resort: Natively API. Reached when no Gemini client is configured,
+    // 5. Last-resort: MocoCue API. Reached when no Gemini client is configured,
     // OR the Gemini cascade above failed pre-commit (e.g. an expired/no-credit
     // key took out all three rungs). A dead primary provider should fall through
     // to a different one rather than failing the answer.
-    if (this.hasNatively()) {
-      this.noteAnsweringAi(abortSignal, 'natively');
+    if (this.hasMocoCue()) {
+      this.noteAnsweringAi(abortSignal, 'mococue');
       try {
-        yield* this.trackCommit(this.streamWithNatively(userContent, finalSystemPrompt, imagePaths, abortSignal), commit);
+        yield* this.trackCommit(this.streamWithMocoCue(userContent, finalSystemPrompt, imagePaths, abortSignal), commit);
         return;
       } catch (e: any) {
         if (commit.emitted) {
@@ -14039,7 +14039,7 @@ let isMultimodal = !!(imagePaths?.length);
     // gateway fire as a fallback. streamWithCustom has no internal
     // isLocalOnlyMode guard (unlike every other cloud provider below), so the
     // gate lives here. Same guard is mirrored in installConfiguredCustomForRace
-    // so the Natively TTFT race also respects local-only.
+    // so the MocoCue AI TTFT race also respects local-only.
     if (configuredCustom && !this.isLocalOnlyMode && !(isMultimodal && imagePaths)) {
       const prevCustom = this.customProvider;
       this.customProvider = configuredCustom;
@@ -14076,39 +14076,39 @@ let isMultimodal = !!(imagePaths?.length);
   }
 
   /**
-   * Fake-stream for Natively API (non-streaming endpoint).
+   * Fake-stream for MocoCue API (non-streaming endpoint).
    * Yields the full response in small word-batches so the UI typing effect still plays.
    * Throws on empty response so the fallback chain tries the next provider.
    */
-  private async * streamWithNatively(userContent: string, systemPrompt?: string, imagePaths?: string[], abortSignal?: AbortSignal, connectTimeoutMs: number = INTERACTIVE_CONNECT_TIMEOUT_MS, directMode = false): AsyncGenerator<string, void, unknown> {
+  private async * streamWithMocoCue(userContent: string, systemPrompt?: string, imagePaths?: string[], abortSignal?: AbortSignal, connectTimeoutMs: number = INTERACTIVE_CONNECT_TIMEOUT_MS, directMode = false): AsyncGenerator<string, void, unknown> {
     // Local-only + outbound-scope guards, matching streamWithGeminiModel and
     // streamWithGroq. This method was the ONE cloud stream sibling carrying
-    // neither, which went unnoticed while natively was only ever reached from
+    // neither, which went unnoticed while mococue was only ever reached from
     // the server cascade. Adding it as a text SPARE RUNG made the gap
     // reachable from a user-selected provider: measured, a local-only user
-    // whose gateway stalled had the turn failed over to natively-api and their
+    // whose gateway stalled had the turn failed over to mococue-api and their
     // transcript sent off-device. The scope assert is a backstop (denied
     // evidence is stripped upstream), but local-only is NOT enforced by
     // stripping — nothing else stands between this call and the network.
     if (this.isLocalOnlyMode) throw new Error('Cloud providers disabled in local-only mode');
-    this.assertOutboundScopes('natively', userContent, imagePaths);
+    this.assertOutboundScopes('mococue', userContent, imagePaths);
     // ── REAL SSE STREAM (replaces the fake word-by-word simulation) ──────────
-    // Previous implementation called generateWithNatively() (blocking, waited for
+    // Previous implementation called generateWithMocoCue() (blocking, waited for
     // the full response), then drip-fed words with setTimeout delays — pure theater.
     // This version opens a streaming fetch and yields tokens as the server generates
     // them, cutting time-to-first-token from ~3s to ~80ms.
-    // E2E: when driving a locally-run backend with NATIVELY_LOCAL_TEST_AUTH=1, the
+    // E2E: when driving a locally-run backend with MOCOCUE_LOCAL_TEST_AUTH=1, the
     // app authenticates via the local-test header instead of a real key/trial. Only
-    // active when NATIVELY_E2E=1 AND the token env is set, so it can never affect a
+    // active when MOCOCUE_E2E=1 AND the token env is set, so it can never affect a
     // shipped app or a normal run.
     const e2eLocalToken =
-      process.env.NATIVELY_E2E === '1' ? (process.env.NATIVELY_E2E_LOCAL_TEST_TOKEN || '') : '';
-    let nativelyKey = this.nativelyKey;
-    if (!nativelyKey) {
+      process.env.MOCOCUE_E2E === '1' ? (process.env.MOCOCUE_E2E_LOCAL_TEST_TOKEN || '') : '';
+    let mocoCueKey = this.mocoCueKey;
+    if (!mocoCueKey) {
       const { CredentialsManager } = require('./services/CredentialsManager');
-      nativelyKey = CredentialsManager.getInstance().getNativelyApiKey() || null;
+      mocoCueKey = CredentialsManager.getInstance().getMocoCueApiKey() || null;
     }
-    if (!nativelyKey && !e2eLocalToken) throw new Error('MocoCue AI API key not set');
+    if (!mocoCueKey && !e2eLocalToken) throw new Error('MocoCue AI API key not set');
 
     const body: Record<string, unknown> = {
       messages: [{ role: 'user', content: userContent }],
@@ -14126,25 +14126,25 @@ let isMultimodal = !!(imagePaths?.length);
       body.language = this.aiResponseLanguage;
     }
 
-    // Attach images — compress before sending (same as non-streaming generateWithNatively).
-    // Retina screenshots are 2-5 MB PNG; the Natively API body limit is 4 MB.
+    // Attach images — compress before sending (same as non-streaming generateWithMocoCue).
+    // Retina screenshots are 2-5 MB PNG; the MocoCue API body limit is 4 MB.
     // Resize to max 1920px and encode as JPEG 85% — typically 200-250 KB per image.
     // 4 screenshots × ~278KB base64 = ~1.1 MB, well within the 4 MB server limit.
     if (imagePaths?.length) {
       const images: { mime_type: string; data: string }[] = [];
-      // Screenshots that could not be attached → images_failed (see generateWithNatively).
+      // Screenshots that could not be attached → images_failed (see generateWithMocoCue).
       let imagesFailed = 0;
       for (const p of imagePaths) {
         if (fs.existsSync(p)) {
           try {
             // Usually made already, right after ⌘/Ctrl+H (services/screen/preparedJpeg).
             // sharp first, Electron's nativeImage when sharp cannot encode it.
-            const compressed = await preparedJpeg(p, NATIVELY_API_JPEG);
+            const compressed = await preparedJpeg(p, MOCOCUE_API_JPEG);
             images.push({ mime_type: 'image/jpeg', data: compressed.toString('base64') });
           } catch (compressErr: any) {
             // Last resort: the file as it is, labelled by its real type.
             console.warn(
-              '[LLMHelper] streamWithNatively: image compression failed, sending raw:',
+              '[LLMHelper] streamWithMocoCue: image compression failed, sending raw:',
               directMode ? '[details omitted]' : compressErr.message,
             );
             let imageData: Buffer;
@@ -14154,7 +14154,7 @@ let isMultimodal = !!(imagePaths?.length);
               if (directMode) {
                 throw new DirectAssistError('INVALID_ATTACHMENT', 'The image attachment is no longer available.');
               }
-              console.warn('[LLMHelper] streamWithNatively: screenshot could not be read, skipping:', readErr?.message);
+              console.warn('[LLMHelper] streamWithMocoCue: screenshot could not be read, skipping:', readErr?.message);
               imagesFailed++;
               continue;
             }
@@ -14162,7 +14162,7 @@ let isMultimodal = !!(imagePaths?.length);
               if (directMode) {
                 throw new DirectAssistError('INVALID_ATTACHMENT', 'The image attachment could not be prepared for the selected provider.');
               }
-              console.warn('[LLMHelper] streamWithNatively: raw fallback image too large, skipping:', directMode ? '[path omitted]' : p);
+              console.warn('[LLMHelper] streamWithMocoCue: raw fallback image too large, skipping:', directMode ? '[path omitted]' : p);
               imagesFailed++;
               continue;
             }
@@ -14170,7 +14170,7 @@ let isMultimodal = !!(imagePaths?.length);
               if (directMode) {
                 throw new DirectAssistError('INVALID_ATTACHMENT', 'The image attachment could not be read.');
               }
-              console.warn('[LLMHelper] streamWithNatively: screenshot is unreadable (both encoders failed on a PNG/JPEG), skipping:', p);
+              console.warn('[LLMHelper] streamWithMocoCue: screenshot is unreadable (both encoders failed on a PNG/JPEG), skipping:', p);
               imagesFailed++;
               continue;
             }
@@ -14199,22 +14199,22 @@ let isMultimodal = !!(imagePaths?.length);
       } catch { return connectTimeoutMs; }
     })();
 
-    // E2E-only (NATIVELY_E2E=1): the request body as sent, minus image bytes.
+    // E2E-only (MOCOCUE_E2E=1): the request body as sent, minus image bytes.
     // The what-to-answer path layers the legacy transcript packet under V3's
     // composed prompt, so the meeting-memory harness must read what actually
     // left the app, not what one layer composed.
-    if (process.env.NATIVELY_E2E === '1') {
+    if (process.env.MOCOCUE_E2E === '1') {
       try {
-        const g = globalThis as unknown as { __nativelyE2eOutbound?: unknown[] };
-        const ring = g.__nativelyE2eOutbound ?? (g.__nativelyE2eOutbound = []);
+        const g = globalThis as unknown as { __mocoCueE2eOutbound?: unknown[] };
+        const ring = g.__mocoCueE2eOutbound ?? (g.__mocoCueE2eOutbound = []);
         ring.push({ at: Date.now(), system: body.system ?? null, message: body.message ?? body.messages ?? null });
         if (ring.length > 20) ring.splice(0, ring.length - 20);
       } catch { /* harness capture only */ }
     }
 
-    const endpointUrl = `${NATIVELY_API_URL}/v1/chat`;
+    const endpointUrl = `${MOCOCUE_API_URL}/v1/chat`;
     const requestId = makeRequestId('nat_stream');
-    const nativelyProbe = this.assertNativelyNotBlocked(requestId);
+    const mocoCueProbe = this.assertMocoCueNotBlocked(requestId);
     const streamStartedAt = nowMs();
     let responseStartedAt = 0;
     let firstTokenAt = 0;
@@ -14229,24 +14229,24 @@ let isMultimodal = !!(imagePaths?.length);
       'Content-Type': 'application/json',
       'Accept': 'text/event-stream',
       'X-Request-Id': requestId,
-      ...nativelyIdentityHeaders(),
+      ...mocoCueIdentityHeaders(),
     };
     if (e2eLocalToken) {
-      streamHeaders['x-natively-local-test'] = e2eLocalToken;
-    } else if (nativelyKey === TRIAL_SENTINEL_KEY) {
+      streamHeaders['x-mococue-local-test'] = e2eLocalToken;
+    } else if (mocoCueKey === TRIAL_SENTINEL_KEY) {
       const { CredentialsManager } = require('./services/CredentialsManager');
       const trialToken = CredentialsManager.getInstance().getTrialToken();
-      if (!trialToken) { this.noteNativelyNoAnswer(nativelyProbe, false); throw new Error('Trial token not found'); }
+      if (!trialToken) { this.noteMocoCueNoAnswer(mocoCueProbe, false); throw new Error('Trial token not found'); }
       streamHeaders['x-trial-token'] = trialToken;
     } else {
       // Non-null: this `else` implies `e2eLocalToken` is falsy, and the guard above
-      // (`if (!nativelyKey && !e2eLocalToken) throw`) already threw for a null key.
-      streamHeaders['x-natively-key'] = nativelyKey!;
+      // (`if (!mocoCueKey && !e2eLocalToken) throw`) already threw for a null key.
+      streamHeaders['x-mococue-key'] = mocoCueKey!;
     }
 
     // Early-bail if the caller has already aborted (e.g., user superseded
     // the request before we even built the body). Saves an HTTP roundtrip.
-    if (abortSignal?.aborted) { this.noteNativelyNoAnswer(nativelyProbe, false); return; }
+    if (abortSignal?.aborted) { this.noteMocoCueNoAnswer(mocoCueProbe, false); return; }
 
     // Single controller for the entire stream lifetime. Both phases (connect
     // and read) honor it. We multiplex two abort sources into it:
@@ -14307,7 +14307,7 @@ let isMultimodal = !!(imagePaths?.length);
           const serializedBody = JSON.stringify(body);
           if (!directMode) {
             require('./llm/providerPayloadCapture').captureProviderPayload({
-              provider: 'natively_gateway',
+              provider: 'mococue_gateway',
               classification: 'exact_serialized_provider_payload',
               payload: body,
               serializedPayload: serializedBody,
@@ -14338,13 +14338,13 @@ let isMultimodal = !!(imagePaths?.length);
           lastErr = fetchErr;
           if (!isDnsError(fetchErr) || attempt >= 2 || streamController.signal.aborted) {
             const durationMs = Math.round(nowMs() - streamStartedAt);
-            console.error('[NativelyAPI] stream pre-response failure', {
+            console.error('[MocoCueAPI] stream pre-response failure', {
               requestId,
               endpoint: endpointUrl,
               method: 'POST',
               stage: streamController.signal.aborted ? 'connect_timeout_or_abort' : 'pre_response',
               model: this.currentModelId,
-              provider: 'natively',
+              provider: 'mococue',
               connectTimeoutMs: effectiveConnectTimeoutMs,
               durationMs,
               error: directMode ? '[omitted for Direct Assist]' : summarizeFetchError(fetchErr),
@@ -14364,7 +14364,7 @@ let isMultimodal = !!(imagePaths?.length);
             }
             throw new Error(`MocoCue AI API stream request failed before response requestId=${requestId} endpoint=${endpointUrl} method=POST timeoutMs=${effectiveConnectTimeoutMs} durationMs=${durationMs} ${formatFetchError(fetchErr)}`);
           }
-          console.warn(`[streamWithNatively] DNS failure req=${requestId} (${fetchErr.cause?.code ?? fetchErr.code}), retry ${attempt + 1}/2 in 500ms`);
+          console.warn(`[streamWithMocoCue] DNS failure req=${requestId} (${fetchErr.cause?.code ?? fetchErr.code}), retry ${attempt + 1}/2 in 500ms`);
           // Bank the retry for the profile. A provider that always succeeds on
           // attempt three looks perfect by its success rate and feels slow —
           // this counter is the only thing that makes that visible.
@@ -14390,7 +14390,7 @@ let isMultimodal = !!(imagePaths?.length);
       if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
       // No response at all (cancelled, timed out, network): the request may
       // have reached the server, so a probe it held keeps the normal interval.
-      if (!response) this.noteNativelyNoAnswer(nativelyProbe, true);
+      if (!response) this.noteMocoCueNoAnswer(mocoCueProbe, true);
     }
 
     // Server notices: the server's notice set version, on a keyed answer.
@@ -14401,8 +14401,8 @@ let isMultimodal = !!(imagePaths?.length);
       const errText = await response.text().catch(() => '');
       let errData: any = {};
       try { errData = errText ? JSON.parse(errText) : {}; } catch { errData = {}; }
-      const planLimit = this.noteNativelyPlanLimit(response.status, response.headers, errData, nativelyKey === TRIAL_SENTINEL_KEY);
-      console.error('[NativelyAPI] stream HTTP failure', {
+      const planLimit = this.noteMocoCuePlanLimit(response.status, response.headers, errData, mocoCueKey === TRIAL_SENTINEL_KEY);
+      console.error('[MocoCueAPI] stream HTTP failure', {
         requestId,
         serverRequestId,
         endpoint: endpointUrl,
@@ -14411,7 +14411,7 @@ let isMultimodal = !!(imagePaths?.length);
         status: response.status,
         statusText: directMode ? undefined : response.statusText,
         model: this.currentModelId,
-        provider: 'natively',
+        provider: 'mococue',
         connectTimeoutMs: effectiveConnectTimeoutMs,
         durationMs: Math.round(nowMs() - streamStartedAt),
         responseBody: directMode ? '[omitted for Direct Assist]' : errText.slice(0, 1000),
@@ -14419,12 +14419,12 @@ let isMultimodal = !!(imagePaths?.length);
       if (directMode) {
         const error = new Error(`MocoCue AI API stream HTTP ${response.status}`) as Error & { status?: number };
         error.status = response.status;
-        throw planLimit ? this.withNativelyLimit(error) : error;
+        throw planLimit ? this.withMocoCueLimit(error) : error;
       }
       throw new Error(`MocoCue AI API stream HTTP ${response.status} requestId=${requestId} serverRequestId=${serverRequestId || 'n/a'} endpoint=${endpointUrl}: ${errData.error || errText.slice(0, 300) || 'unknown'}`);
     }
     // Answered: an allowance block (a refused request, then an upgrade) is over.
-    this.noteNativelyAnswered();
+    this.noteMocoCueAnswered();
 
     if (!response.body) {
       abortSignal?.removeEventListener('abort', onCallerAbort);
@@ -14470,7 +14470,7 @@ let isMultimodal = !!(imagePaths?.length);
             }
           }
           if (chunk.error) {
-            console.error('[NativelyAPI] stream server error event', {
+            console.error('[MocoCueAPI] stream server error event', {
               requestId,
               serverRequestId,
               endpoint: endpointUrl,
@@ -14478,7 +14478,7 @@ let isMultimodal = !!(imagePaths?.length);
               stage: firstTokenAt ? 'during_stream' : 'before_first_token',
               status: responseStatus,
               model: this.currentModelId,
-              provider: 'natively',
+              provider: 'mococue',
               serverModel: providerModel,
               connectTimeoutMs: effectiveConnectTimeoutMs,
               tfftMs: firstTokenAt ? Math.round(firstTokenAt - streamStartedAt) : null,
@@ -14504,7 +14504,7 @@ let isMultimodal = !!(imagePaths?.length);
         }
       }
     } catch (streamErr: any) {
-      console.error('[NativelyAPI] stream read failure', {
+      console.error('[MocoCueAPI] stream read failure', {
         requestId,
         serverRequestId,
         endpoint: endpointUrl,
@@ -14512,7 +14512,7 @@ let isMultimodal = !!(imagePaths?.length);
         stage: firstTokenAt ? 'during_stream' : 'before_first_token',
         status: responseStatus,
         model: this.currentModelId,
-        provider: 'natively',
+        provider: 'mococue',
         serverModel: providerModel,
         connectTimeoutMs: effectiveConnectTimeoutMs,
         tfftMs: firstTokenAt ? Math.round(firstTokenAt - streamStartedAt) : null,
@@ -14536,14 +14536,14 @@ let isMultimodal = !!(imagePaths?.length);
     } finally {
       const totalMs = Math.max(1, nowMs() - streamStartedAt);
       if (tokenCount > 0) {
-        console.log('[NativelyAPI] stream completed', {
+        console.log('[MocoCueAPI] stream completed', {
           requestId,
           serverRequestId,
           endpoint: endpointUrl,
           method: 'POST',
           status: responseStatus,
           model: this.currentModelId,
-          provider: 'natively',
+          provider: 'mococue',
           serverModel: providerModel,
           fallbackUsed: false,
           connectTimeoutMs: effectiveConnectTimeoutMs,
@@ -15796,7 +15796,7 @@ let isMultimodal = !!(imagePaths?.length);
     const streamAbort = new AbortController();
     // 30s predates Direct Assist (v2.2.0) and is the right generous default
     // for the legacy/general-purpose callers of this function. Direct Assist
-    // callers get the SAME per-path budget streamWithNatively already uses
+    // callers get the SAME per-path budget streamWithMocoCue already uses
     // (DIRECT_ASSIST_CONNECT_TIMEOUT_MS/VISION_CONNECT_TIMEOUT_MS, LLMHelper.ts
     // ~195-196) instead of always waiting the vision-sized window on a plain
     // text turn — a stalled custom text endpoint now fails over in ~15s per
@@ -15818,7 +15818,7 @@ let isMultimodal = !!(imagePaths?.length);
     }
     // The connect phase of the USER-ENDPOINT route — the one route whose
     // deadlines actually adapt, so the one where a measured handshake is worth
-    // most. Same measurement streamWithNatively takes: request issued → response
+    // most. Same measurement streamWithMocoCue takes: request issued → response
     // headers. (For an SSE response that is also the first body byte, so Phase
     // 6's "first byte" and this are the same instant; TTFT, measured by the
     // deadline driver, is the first PARSED event and is a separate number.)
@@ -15984,7 +15984,7 @@ let isMultimodal = !!(imagePaths?.length);
       // A CALLER-INITIATED abort is not a provider error and must not produce
       // content. The fetch above rejects with AbortError the moment the caller
       // cancels, and yielding here made that rejection look like a first token:
-      // in natively_debug (3).log the live deadline aborted the turn at 13.00s,
+      // in mococue_debug (3).log the live deadline aborted the turn at 13.00s,
       // this catch yielded 35 non-empty characters, and the vision chain
       // committed to a stream the consumer had already stopped reading.
       // The per-chunk `if (abortSignal?.aborted) return` above already applies
@@ -15999,7 +15999,7 @@ let isMultimodal = !!(imagePaths?.length);
         // reported as if the request had been cancelled instead of timing
         // out. The caller's own abortSignal was just checked above and is
         // NOT aborted, so any abort observed here can only be streamAbort's,
-        // exactly like streamWithNatively's connect-timeout branch above.
+        // exactly like streamWithMocoCue's connect-timeout branch above.
         if (streamAbort.signal.aborted) {
           throw new DirectAssistError('CONNECT_TIMEOUT', 'The selected provider timed out.', true);
         }
@@ -16112,17 +16112,17 @@ let isMultimodal = !!(imagePaths?.length);
   }
 
   /**
-   * True when the Auto Answer judge would run on Natively API: the first rung of
-   * generateJudgeVerdict that is configured is the Natively one. Mirrors that
+   * True when the Auto Answer judge would run on MocoCue API: the first rung of
+   * generateJudgeVerdict that is configured is the MocoCue AI one. Mirrors that
    * ladder without calling it: a dispatchable Fast Response pick (never
-   * 'natively': resolveFastModelFamily excludes it), then the user's own Gemini,
-   * Groq, OpenAI, DeepSeek or Claude key, and only then a Natively key.
+   * 'mococue': resolveFastModelFamily excludes it), then the user's own Gemini,
+   * Groq, OpenAI, DeepSeek or Claude key, and only then a MocoCue AI key.
    * Settings › Auto Answer uses it to leave the reference model's name out of
-   * its cost estimate (Evin 2026-11-14): a Natively API user has no provider
+   * its cost estimate (Evin 2026-11-14): a MocoCue API user has no provider
    * list price to compare against.
    */
-  public judgeRunsOnNatively(): boolean {
-    if (!this.nativelyKey || this.isLocalOnlyMode || this.isProviderDisabled('natively')) return false;
+  public judgeRunsOnMocoCue(): boolean {
+    if (!this.mocoCueKey || this.isLocalOnlyMode || this.isProviderDisabled('mococue')) return false;
     // A pick only takes the judge when its provider can run now (callFastModel
     // otherwise falls through to the ladder below; review 2026-11-15).
     const pick = this.fastModelId;
@@ -16135,8 +16135,8 @@ let isMultimodal = !!(imagePaths?.length);
   }
 
   /**
-   * True when this turn routes through natively-api's SEQUENTIAL server-side
-   * provider cascade (`${NATIVELY_API_URL}/v1/chat`) rather than straight to a
+   * True when this turn routes through mococue-api's SEQUENTIAL server-side
+   * provider cascade (`${MOCOCUE_API_URL}/v1/chat`) rather than straight to a
    * provider.
    *
    * F-301: the client's first-useful deadline must stay ABOVE the server's
@@ -16150,10 +16150,10 @@ let isMultimodal = !!(imagePaths?.length);
    * turns, and a screenshot never takes the fast path — but the only screenshot
    * budget that changes is 13s → 20s (the plain vision budget), never shorter.
    */
-  public isUsingNativelyServerCascade(): boolean {
+  public isUsingMocoCueServerCascade(): boolean {
     const pick = this.fastPickForTextTurn();
-    if (pick) return pick.family === 'natively';
-    return this.currentModelId === 'natively';
+    if (pick) return pick.family === 'mococue';
+    return this.currentModelId === 'mococue';
   }
 
   /**
@@ -16174,13 +16174,13 @@ let isMultimodal = !!(imagePaths?.length);
    *
    * Callers use this to pick the deadline; see totalHardTimeoutMs() and
    * firstUsefulDeadlineMs(). Mirrors isUsingOllama()/isUsingCodexCli()/
-   * isUsingNativelyServerCascade().
+   * isUsingMocoCueServerCascade().
    *
    * With Fast Response Mode on a Background Model, a text turn is answered by
    * the pick, so this follows the pick; the Active Model's own rung asks
    * activeModelIsUserEndpoint(). On a screenshot turn the vision budget sits
    * above this one in the route table, so following the pick cannot shorten it.
-   * isUsingCodexCli() and isUsingNativelyServerCascade() follow the pick too.
+   * isUsingCodexCli() and isUsingMocoCueServerCascade() follow the pick too.
    */
   public isUsingUserEndpoint(): boolean {
     const pick = this.fastPickForTextTurn();
@@ -16321,9 +16321,9 @@ let isMultimodal = !!(imagePaths?.length);
     const route = (() => {
       if (pick) return this.fastPickRoute(pick.family);
       if (this.isUsingOllama() || this.isUsingCodexCli()) return 'local' as const;
-      const nativelyCascade = this.currentModelId === 'natively';
-      if (hasImages && !nativelyCascade) return 'vision' as const;
-      if (nativelyCascade) return 'server_cascade' as const;
+      const mocoCueCascade = this.currentModelId === 'mococue';
+      if (hasImages && !mocoCueCascade) return 'vision' as const;
+      if (mocoCueCascade) return 'server_cascade' as const;
       if (this.activeModelIsUserEndpoint()) return 'user_endpoint' as const;
       return 'default_provider' as const;
     })();
@@ -16620,7 +16620,7 @@ let isMultimodal = !!(imagePaths?.length);
     // litellm/openai/gpt-4o). Classify those explicit prefixes before the
     // generic vendor predicates or the request escapes through the wrong
     // credential/client boundary.
-    if (selected === 'natively') return { provider: 'natively', model: selected };
+    if (selected === 'mococue') return { provider: 'mococue', model: selected };
     // OpenCode's ids are the resold vendors' own, so every predicate below
     // would claim one. First, for the same reason as Fluxion.
     if (this.isOpencodeModel(selected)) return { provider: 'opencode', model: selected };
@@ -16711,10 +16711,10 @@ let isMultimodal = !!(imagePaths?.length);
     const eligible = (provider: DirectAssistProvider, model: string): boolean => {
       if (DIRECT_ASSIST_LADDER_INELIGIBLE_PROVIDERS.includes(provider)) return false;
       if (provider === selected.provider) return false; // already rung 0
-      // The prompt is sized for rung 0. The Natively API keeps only the start
+      // The prompt is sized for rung 0. The MocoCue API keeps only the start
       // of a longer message, and the CURRENT REQUEST is at the end, so as a
       // fallback it would answer without the question (#795).
-      if (provider === 'natively' && request.userPrompt.length > NATIVELY_API_MESSAGE_CHAR_CAP) return false;
+      if (provider === 'mococue' && request.userPrompt.length > MOCOCUE_API_MESSAGE_CHAR_CAP) return false;
       const family = LLMHelper.PROVIDER_LABEL_FAMILY[provider] ?? provider;
       if (this.isProviderDisabled(family)) return false;
       if (!this.directProviderHasCredential(provider)) return false;
@@ -16780,7 +16780,7 @@ let isMultimodal = !!(imagePaths?.length);
    */
   private directFallbackCandidates(): { provider: DirectAssistProvider; model: string }[] {
     const candidates: { provider: DirectAssistProvider; model: string }[] = [
-      { provider: 'natively', model: 'natively' },
+      { provider: 'mococue', model: 'mococue' },
       { provider: 'gemini', model: GEMINI_FLASH_MODEL },
       { provider: 'openai', model: OPENAI_MODEL },
       { provider: 'claude', model: CLAUDE_MODEL },
@@ -16813,7 +16813,7 @@ let isMultimodal = !!(imagePaths?.length);
 
   private directProviderHasCredential(provider: DirectAssistProvider): boolean {
     switch (provider) {
-      case 'natively': return this.hasNatively();
+      case 'mococue': return this.hasMocoCue();
       case 'gemini': return !!this.client;
       case 'openai': return !!this.openaiClient;
       case 'claude': return !!this.claudeClient;
@@ -16852,7 +16852,7 @@ let isMultimodal = !!(imagePaths?.length);
       this.hasOpencodeCredential() ||
       this.hasFluxionCredential() ||
       this.hasAgentRouterCredential() ||
-      this.hasNatively() ||
+      this.hasMocoCue() ||
       this.customProvider ||
       this.activeCurlProvider ||
       this.isCodexAvailable() ||
@@ -16948,7 +16948,7 @@ let isMultimodal = !!(imagePaths?.length);
   }
 
   /**
-   * The provider and model a PICKER id names: `ollama-<tag>`, `natively`,
+   * The provider and model a PICKER id names: `ollama-<tag>`, `mococue`,
    * `antigravity:<id>`, `codex-cli[:<model>]`, a gateway's routed id, or a
    * vendor's bare id. Null for anything else — a custom or cURL provider has
    * its own "Screenshot / Vision Support" control and is not asked here.
@@ -17084,7 +17084,7 @@ let isMultimodal = !!(imagePaths?.length);
       // os.tmpdir() with a unique name, removed when the stream ends: Windows
       // keeps a file locked while an adapter is still reading it.
       writeImage: (png) => {
-        const file = path.join(os.tmpdir(), `natively-vision-test-${randomUUID()}.png`);
+        const file = path.join(os.tmpdir(), `mococue-vision-test-${randomUUID()}.png`);
         fs.writeFileSync(file, png);
         return file;
       },
@@ -17335,7 +17335,7 @@ let isMultimodal = !!(imagePaths?.length);
     }
     // This is the shared last boundary for every Direct image dispatch. The
     // provider-specific streamers are intentionally not trusted to remember
-    // private_vision: a cloud Natively request, for example, otherwise reaches
+    // private_vision: a cloud MocoCue AI request, for example, otherwise reaches
     // its transport without passing through assertOutboundScopes. Verified
     // local Direct providers may still perform private vision on-device.
     if (imagePaths.length > 0 && !directProviderIsLocal) {
@@ -17453,9 +17453,9 @@ let isMultimodal = !!(imagePaths?.length);
       );
     }
     // Backstop for the sizing in requestBuilder and the ladder filter: the
-    // Natively API keeps only the start of a longer message, which would drop
+    // MocoCue API keeps only the start of a longer message, which would drop
     // the CURRENT REQUEST at its end (#795).
-    if (provider === 'natively' && directUserPrompt.length > NATIVELY_API_MESSAGE_CHAR_CAP) {
+    if (provider === 'mococue' && directUserPrompt.length > MOCOCUE_API_MESSAGE_CHAR_CAP) {
       throw new DirectAssistError(
         'CONTEXT_TOO_LARGE',
         'The Direct Assist request exceeds the MocoCue AI API message limit.',
@@ -17465,8 +17465,8 @@ let isMultimodal = !!(imagePaths?.length);
     // Every branch yields from one exact adapter and returns. There is no
     // provider race, model ladder or cross-provider recovery below this point.
     switch (provider) {
-      case 'natively':
-        yield* this.streamWithNatively(
+      case 'mococue':
+        yield* this.streamWithMocoCue(
           directUserPrompt,
           request.systemPrompt,
           imagePaths,
@@ -17939,7 +17939,7 @@ let isMultimodal = !!(imagePaths?.length);
   /**
    * Robust Meeting Summary Generation (order: see orderNotesRungs).
    *   1. The user's own models with >= 64k input AND output
-   *   2. Natively API (first instead when Natively is the Active Model)
+   *   2. MocoCue API (first instead when MocoCue AI is the Active Model)
    *   3. Every other own model: custom / cURL endpoints, Groq, Ollama, unknown
    *      gateway models (Evin, 2026-12-09: a last resort, so a long meeting
    *      does not overflow them)
@@ -17948,7 +17948,7 @@ let isMultimodal = !!(imagePaths?.length);
    * The selected model's own provider, for plain text generation without the
    * live-answer machinery (mode and profile injection, answer plans) that
    * chatWithGemini and streamChat add. Same provider order as chatWithGemini.
-   * null when the selected model is not one of these: Gemini, Natively, Groq,
+   * null when the selected model is not one of these: Gemini, MocoCue AI, Groq,
    * Ollama and custom providers have their own rungs where this is used.
    */
   private selectedModelTextCall(): { name: string; run: (user: string, system: string) => Promise<string> } | null {
@@ -18031,9 +18031,9 @@ let isMultimodal = !!(imagePaths?.length);
    * for the chunker's standard size (2026-12-13, discussion #840).
    *
    * A larger chunk only when one of the user's own models that can take a long
-   * meeting will run ahead of Natively (the first group orderNotesRungs makes):
-   * then a typical meeting is two extraction calls instead of three. Natively-led
-   * notes keep the standard chunk, because the Natively API routes an extraction
+   * meeting will run ahead of MocoCue AI (the first group orderNotesRungs makes):
+   * then a typical meeting is two extraction calls instead of three. MocoCue AI-led
+   * notes keep the standard chunk, because the MocoCue API routes an extraction
    * request by its size and its routing was measured at that size; so do the
    * small and unknown models (Ollama, a custom endpoint, Groq).
    *
@@ -18042,7 +18042,7 @@ let isMultimodal = !!(imagePaths?.length);
    * NotesFewerCalls2026_12_13.test.mjs).
    */
   public notesChunkTargetTokens(): number | undefined {
-    if (this.hasNatively() && this.nativelyIsActiveModel()) return undefined;
+    if (this.hasMocoCue() && this.mocoCueIsActiveModel()) return undefined;
     const now = Date.now();
     const selected = this.selectedModelTextCall();
     const ownCapable: Array<{ name: string; limits: ModelLimits | null }> = [];
@@ -18067,7 +18067,7 @@ let isMultimodal = !!(imagePaths?.length);
   public async generateMeetingSummary(systemPrompt: string, context: string, groqSystemPrompt?: string, opts?: MeetingSummaryCallOpts): Promise<string> {
     console.log(`[LLMHelper] generateMeetingSummary called. Context length: ${context.length}`);
     // Short-circuit on empty/whitespace context. With no transcript content to
-    // summarise, the provider fallback chain (Natively → Codex → Groq → Gemini
+    // summarise, the provider fallback chain (MocoCue AI → Codex → Groq → Gemini
     // Flash-Lite → Flash → Pro) burns up to ~10 minutes of wall-clock time on retries
     // for a result that will be discarded by the caller anyway. The caller
     // (MeetingPersistence) already checks `transcript.length > 2` before using
@@ -18097,18 +18097,18 @@ let isMultimodal = !!(imagePaths?.length);
     // The chain, as a list (2026-12-09). Each rung carries the limits of the
     // model it calls; orderNotesRungs runs the user's own models that can take
     // a long meeting (>= 64k in AND out, notesModelLimits.ts) first, then
-    // Natively, then every other own model as a last resort, so a too-small or
+    // MocoCue AI, then every other own model as a last resort, so a too-small or
     // unknown model (Ollama, a local custom endpoint, Groq's 16k-output model)
-    // never writes notes while a bigger one or Natively could, and nobody who
-    // gets notes today loses them. Natively stays first when it is the Active
+    // never writes notes while a bigger one or MocoCue AI could, and nobody who
+    // gets notes today loses them. MocoCue AI stays first when it is the Active
     // Model. Each rung returns the summary, or null to fall through.
-    type NotesRung = { name: string; limits: ModelLimits | null; demoted?: boolean; run: (ctx: { aheadOfNatively: boolean }) => Promise<string | null> };
+    type NotesRung = { name: string; limits: ModelLimits | null; demoted?: boolean; run: (ctx: { aheadOfMocoCue: boolean }) => Promise<string | null> };
     const own: NotesRung[] = [];
     // The error the running rung failed with, so only a real provider failure
     // marks it failed (not a caller's short budget or a policy refusal).
     let notesRungError: unknown = undefined;
     // A caller's budget (Shorten 12 s, speaker names 20 s, chunks 20-30 s)
-    // also bounds each own rung, as it bounded the Natively rung they now run
+    // also bounds each own rung, as it bounded the MocoCue AI rung they now run
     // ahead of.
     const callerBudgetMs = opts?.timeoutMs ? opts.timeoutMs + 5000 : undefined;
 
@@ -18159,23 +18159,23 @@ let isMultimodal = !!(imagePaths?.length);
       } });
     }
 
-    // Natively API. Inner fetch timeout: caller's timeoutMs, default
-    // NATIVELY_LONG_TEXT_TIMEOUT_MS. Outer safety net: timeoutMs + 5s — the
+    // MocoCue API. Inner fetch timeout: caller's timeoutMs, default
+    // MOCOCUE_LONG_TEXT_TIMEOUT_MS. Outer safety net: timeoutMs + 5s — the
     // extra slack covers JSON parsing and any overhead after the fetch
-    // resolves, mirroring the headroom generateWithNatively's own
+    // resolves, mirroring the headroom generateWithMocoCue's own
     // OVERALL_DEADLINE_MS gives the body read. The default was
-    // generateWithNatively's 8 s, which hung up on a long summary the server
+    // generateWithMocoCue's 8 s, which hung up on a long summary the server
     // was still writing (it allows a JSON DeepSeek answer 30 s).
-    const nativelyRung: NotesRung | null = this.hasNatively() ? { name: 'MocoCue AI API', limits: null, run: async () => {
+    const mocoCueRung: NotesRung | null = this.hasMocoCue() ? { name: 'MocoCue AI API', limits: null, run: async () => {
           try {
             console.log(`[LLMHelper] Attempting MocoCue AI API for summary...`);
-            const nativelySummaryTimeoutMs = opts?.timeoutMs || NATIVELY_LONG_TEXT_TIMEOUT_MS;
+            const mocoCueSummaryTimeoutMs = opts?.timeoutMs || MOCOCUE_LONG_TEXT_TIMEOUT_MS;
             const text = await this.withTimeout(
-              this.generateWithNatively(`Context:\n${context}`, systemPrompt, undefined, {
+              this.generateWithMocoCue(`Context:\n${context}`, systemPrompt, undefined, {
                 ...(opts?.purpose ? { purpose: opts.purpose } : {}),
-                timeoutMs: nativelySummaryTimeoutMs,
+                timeoutMs: mocoCueSummaryTimeoutMs,
               }),
-              nativelySummaryTimeoutMs + 5000,
+              mocoCueSummaryTimeoutMs + 5000,
               'MocoCue AI Summary'
             );
             if (text.trim().length > 0) {
@@ -18213,7 +18213,7 @@ let isMultimodal = !!(imagePaths?.length);
 
     // Antigravity (signed in). Beside Codex CLI, the chain's other OAuth
     // provider; before this rung a user whose only working provider was
-    // Antigravity got no meeting summary once Natively and Codex were
+    // Antigravity got no meeting summary once MocoCue AI and Codex were
     // unavailable. Consumes the streaming generator: AntigravityService only
     // exposes stream().
     const antigravitySummaryModel = this.antigravityFallbackModel();
@@ -18258,7 +18258,7 @@ let isMultimodal = !!(imagePaths?.length);
       } });
     }
 
-    // The user's own key (2026-10-15). The chain had rungs only for Natively,
+    // The user's own key (2026-10-15). The chain had rungs only for MocoCue AI,
     // Codex, Antigravity, Groq, Gemini and Ollama, so a user whose only key was
     // DeepSeek (deepseek-flash is the app default), OpenAI, Claude, AgentRouter,
     // OpenRouter... got every meeting saved with its summary marked failed,
@@ -18334,12 +18334,12 @@ let isMultimodal = !!(imagePaths?.length);
     }
 
     // Gemini: Flash-Lite, then Flash, then Pro, all 1,048,576 / 65,536.
-    // When it runs AHEAD of Natively, each model gets ONE attempt instead of
+    // When it runs AHEAD of MocoCue AI, each model gets ONE attempt instead of
     // 3/3/5 with backoff: a Gemini outage then costs about 2.5 minutes before
-    // Natively, not about 10. Behind Natively (or with none) it keeps them.
+    // MocoCue AI, not about 10. Behind MocoCue AI (or with none) it keeps them.
     if (this.client) {
       own.push({ name: 'Gemini', limits: resolveModelLimits(GEMINI_FLASH_LITE_MODEL), run: async (ctx) => {
-        const geminiTries = ctx.aheadOfNatively ? 1 : 3;
+        const geminiTries = ctx.aheadOfMocoCue ? 1 : 3;
         const geminiAttemptMs = (ms: number) => (callerBudgetMs ? Math.min(ms, callerBudgetMs) : ms);
         // A dead Gemini key (invalid/expired/billing) fails every model on it: one such
         // failure ends the whole Gemini cascade. Retrying it was 11 requests per call.
@@ -18397,7 +18397,7 @@ let isMultimodal = !!(imagePaths?.length);
         }
 
         // ATTEMPT 5: Gemini Pro
-        const maxProRetries = ctx.aheadOfNatively ? 1 : 5;
+        const maxProRetries = ctx.aheadOfMocoCue ? 1 : 5;
 
         if (geminiKeyDead) {
           console.warn(`[LLMHelper] Gemini key rejected (invalid, expired or billing) — skipping the rest of the Gemini summary cascade.`);
@@ -18479,35 +18479,35 @@ let isMultimodal = !!(imagePaths?.length);
       } });
     }
 
-    // A qualifying rung that failed in the last 10 minutes runs after Natively
+    // A qualifying rung that failed in the last 10 minutes runs after MocoCue AI
     // this time: one notes job makes a call per transcript chunk, and a dead
-    // provider ahead of Natively would otherwise stall every one of them.
+    // provider ahead of MocoCue AI would otherwise stall every one of them.
     const now = Date.now();
     for (const r of own) {
       const failedAt = this.notesFailures().get(r.name);
       if (failedAt !== undefined && now - failedAt < NOTES_RUNG_FAILURE_MEMORY_MS) r.demoted = true;
     }
-    const plan = orderNotesRungs(own, nativelyRung, this.nativelyIsActiveModel());
-    console.log(`[LLMHelper] Summary order: ${plan.map((r) => r === nativelyRung ? r.name
+    const plan = orderNotesRungs(own, mocoCueRung, this.mocoCueIsActiveModel());
+    console.log(`[LLMHelper] Summary order: ${plan.map((r) => r === mocoCueRung ? r.name
       : `${r.name} (${r.limits ? `${r.limits.input}/${r.limits.output}` : 'limits unknown'}${!qualifiesForNotes(r.limits) ? ', last resort' : r.demoted ? ', failed recently' : ''})`).join(' → ') || 'none'}`);
-    const nativelyAt = nativelyRung ? plan.indexOf(nativelyRung) : -1;
+    const mocoCueAt = mocoCueRung ? plan.indexOf(mocoCueRung) : -1;
     const startedAt = Date.now();
     for (let i = 0; i < plan.length; i++) {
       const rung = plan[i];
-      const aheadOfNatively = nativelyAt > i;
-      // The caller's budget is spent and Natively is still to come: go to it
+      const aheadOfMocoCue = mocoCueAt > i;
+      // The caller's budget is spent and MocoCue AI is still to come: go to it
       // rather than open another own rung the caller will not wait for.
-      if (aheadOfNatively && opts?.timeoutMs && Date.now() - startedAt >= opts.timeoutMs) {
+      if (aheadOfMocoCue && opts?.timeoutMs && Date.now() - startedAt >= opts.timeoutMs) {
         console.log(`[LLMHelper] Summary budget spent; skipping ${rung.name} for MocoCue AI.`);
         continue;
       }
       notesRungError = undefined;
-      const text = await rung.run({ aheadOfNatively });
+      const text = await rung.run({ aheadOfMocoCue });
       if (text !== null) {
         this.notesFailures().delete(rung.name);
         return text;
       }
-      if (rung !== nativelyRung && qualifiesForNotes(rung.limits) && isNotesProviderFailure(notesRungError)) {
+      if (rung !== mocoCueRung && qualifiesForNotes(rung.limits) && isNotesProviderFailure(notesRungError)) {
         this.notesFailures().set(rung.name, Date.now());
       }
     }

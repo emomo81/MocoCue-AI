@@ -24,7 +24,7 @@ const skip = !existsSync(PREMIUM) && 'premium not checked out';
 // Windows checkouts can carry CRLF; the multi-line matches below expect \n.
 const code = (name) => readFileSync(resolve(PREMIUM, `${name}.tsx`), 'utf8').replace(/\r\n/g, '\n');
 
-const ADS = ['ProfileFeatureToaster', 'JDAwarenessToaster', 'MaxUltraUpgradeToaster', 'NativelyApiPromoToaster'];
+const ADS = ['ProfileFeatureToaster', 'JDAwarenessToaster', 'MaxUltraUpgradeToaster', 'MocoCueApiPromoToaster'];
 
 for (const name of ADS) {
   test(`${name}: a plain close plays the genie, then reports`, { skip }, () => {
@@ -45,12 +45,12 @@ test('MaxUltraUpgradeToaster: "I\'m happy with Pro" and a plan close first', { s
   assert.ok(plan.indexOf('openExternal') < plan.indexOf('closeThen('), 'checkout opens at once, not after the genie');
 });
 
-test('NativelyApiPromoToaster: the decline closes first', { skip }, () => {
-  assert.ok(code('NativelyApiPromoToaster').includes("const handleDecline = () => { closeThen(() => onDismiss('never')); };"));
+test('MocoCueApiPromoToaster: the decline closes first', { skip }, () => {
+  assert.ok(code('MocoCueApiPromoToaster').includes("const handleDecline = () => { closeThen(() => onDismiss('never')); };"));
 });
 
 test('hand-overs stay instant', { skip }, () => {
-  assert.ok(code('NativelyApiPromoToaster').includes("setHandingOver(true); onDismiss('acted'); onOpenSettings('natively-api');"));
+  assert.ok(code('MocoCueApiPromoToaster').includes("setHandingOver(true); onDismiss('acted'); onOpenSettings('mococue-api');"));
   assert.ok(code('MaxUltraUpgradeToaster').includes("setHandingOver(true); onDismiss('acted'); onUpgrade();"));
   for (const name of ['ProfileFeatureToaster', 'JDAwarenessToaster']) {
     const act = code(name).slice(code(name).indexOf('const handleAction'));

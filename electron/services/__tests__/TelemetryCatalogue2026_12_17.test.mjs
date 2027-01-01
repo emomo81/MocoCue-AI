@@ -193,11 +193,11 @@ const VARIABLE_SENDERS = [
     drift: () => { const s = read('electron/llm/performance/recorder.ts'); const fn = s.slice(s.indexOf('export function telemetryFor')); return [...new Set([...fn.slice(0, fn.indexOf('\n}\n')).matchAll(/name: '([a-z_]+)'/g)].map((m) => m[1]))] },
   },
   {
-    where: 'electron/audio/NativelyProSTT.ts (getTelemetry → emitTelemetry)',
-    file: 'electron/audio/NativelyProSTT.ts',
+    where: 'electron/audio/MocoCueProSTT.ts (getTelemetry → emitTelemetry)',
+    file: 'electron/audio/MocoCueProSTT.ts',
     pin: /telemetryService\.record\(name, properties\)/,
     names: ['relay_connected', 'first_transcript_latency_bucket', 'stt_relay_disabled_flag_off', 'relay_session_resolved', 'relay_selected', 'relay_failed', 'relay_fallback_used'],
-    drift: () => [...new Set([...read('electron/audio/NativelyProSTT.ts').matchAll(/emitTelemetry\('([a-z_]+)'/g)].map((m) => m[1]))],
+    drift: () => [...new Set([...read('electron/audio/MocoCueProSTT.ts').matchAll(/emitTelemetry\('([a-z_]+)'/g)].map((m) => m[1]))],
   },
   {
     where: 'electron/services/telemetry/PiLatencyTracer.ts (mark → track({ name: milestone }))',
@@ -314,7 +314,7 @@ describe('the catalogue covers what the code sends', () => {
 
 // ── The entries themselves ───────────────────────────────────────────────────
 
-// natively-api lib/desktopTelemetry.js @ 70fb98b: the property names its cleaner drops.
+// mococue-api lib/desktopTelemetry.js @ 70fb98b: the property names its cleaner drops.
 // A catalogue field named like one of these would be listed here and vanish there.
 const bareName = (name) => String(name).toLowerCase().replace(/_/g, '')
 const ID_SUFFIXES = ['deviceid', 'hardwareid', 'hwid', 'machineid', 'machineguid', 'keyid', 'trialid', 'licenceid', 'licenseid']
@@ -374,7 +374,7 @@ describe('every entry is well formed', () => {
 // ── filterByCatalogue ────────────────────────────────────────────────────────
 
 const FIXTURE = [
-  { name: 'answer_finished', tells: 'one per answer request: who answered and how it ended', fields: { route: { type: 'string', meaning: 'who served it', values: ['natively', 'own', 'local'] }, total_ms: { type: 'number', meaning: 'ms to the end' }, ok: { type: 'boolean', meaning: 'it answered' }, layers: { type: 'string', meaning: 'layers used', list: true } }, relay: false },
+  { name: 'answer_finished', tells: 'one per answer request: who answered and how it ended', fields: { route: { type: 'string', meaning: 'who served it', values: ['mococue', 'own', 'local'] }, total_ms: { type: 'number', meaning: 'ms to the end' }, ok: { type: 'boolean', meaning: 'it answered' }, layers: { type: 'string', meaning: 'layers used', list: true } }, relay: false },
   { name: 'shortcut_refused', tells: 'the OS refused a shortcut another app holds', fields: { action: { type: 'string', meaning: 'which action' } }, expected: true },
 ]
 
@@ -389,8 +389,8 @@ describe('filterByCatalogue', () => {
   })
 
   test('unlisted fields are dropped', () => {
-    const r = filterByCatalogue({ name: 'answer_finished', properties: { route: 'natively', prompt: 'x' } }, FIXTURE)
-    assert.deepEqual(r.event.properties, { route: 'natively' })
+    const r = filterByCatalogue({ name: 'answer_finished', properties: { route: 'mococue', prompt: 'x' } }, FIXTURE)
+    assert.deepEqual(r.event.properties, { route: 'mococue' })
     assert.deepEqual(r.droppedFields, ['prompt'])
     // On the real catalogue: provider_error from the text race carries path and stage, nothing invented.
     const real = filterByCatalogue({ name: 'provider_error', properties: { path: 'text', stage: 'race_exhausted', attempt: 2 } }, CATALOGUE)
@@ -453,7 +453,7 @@ function harness(catalogue) {
   const logFilePath = path.join(dir, 'telemetry.jsonl')
   const posts = []
   const relay = createDesktopRelay({ endpoint: 'https://x.test/v1/telemetry/desktop', getInstallId: () => 'i', getToken: () => 't', fetchImpl: async (u, o) => { posts.push(JSON.parse(o.body)); return { status: 200 } }, setTimer: () => 0, clearTimer: () => {} })
-  const svc = new svcMod.TelemetryService({ logFilePath, sinks: [{ name: 'natively', enabled: true }, { name: 'posthog', enabled: true, apiKey: 'k' }], ...(catalogue ? { catalogue } : {}) })
+  const svc = new svcMod.TelemetryService({ logFilePath, sinks: [{ name: 'mococue', enabled: true }, { name: 'posthog', enabled: true, apiKey: 'k' }], ...(catalogue ? { catalogue } : {}) })
   svc.setRelay((r) => relay.enqueue(r))
   const local = () => (fs.existsSync(logFilePath) ? fs.readFileSync(logFilePath, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [])
   return { svc, relay, posts, local }
@@ -483,7 +483,7 @@ describe('TelemetryService enforces the catalogue', () => {
   test('relay: false never reaches the relay queue or any other remote sink; the local log keeps it', () => {
     const h = harness(FIXTURE)
     withFetch((calls) => {
-      h.svc.track({ name: 'answer_finished', properties: { route: 'natively', total_ms: 900 } })
+      h.svc.track({ name: 'answer_finished', properties: { route: 'mococue', total_ms: 900 } })
       assert.equal(h.relay.size(), 0, 'not queued for the relay')
       assert.equal(calls.length, 0, 'not sent to posthog either')
       h.svc.track({ name: 'shortcut_refused', properties: { action: 'ask' } })
@@ -491,7 +491,7 @@ describe('TelemetryService enforces the catalogue', () => {
       assert.equal(calls.length, 1)
     })
     assert.deepEqual(h.local().map((r) => r.name), ['answer_finished', 'shortcut_refused'])
-    assert.deepEqual(h.local()[0].properties, { route: 'natively', total_ms: 900 })
+    assert.deepEqual(h.local()[0].properties, { route: 'mococue', total_ms: 900 })
   })
 
   test('the in-app Sentry sink skips an expected failure, as the server does', () => {
@@ -635,7 +635,7 @@ describe('failure events say why', () => {
       assert.deepEqual([p.rerankerId, p.error_message, p.error_code, p.http_status, p.error_type], [rerankerId, message, undefined, 404, 'TypeError'])
       assert.doesNotMatch(JSON.stringify(p), /acme|globex|Ann/i)
     }
-    // One of Natively's own, and a hosted one: as they were.
+    // One of MocoCue AI's own, and a hosted one: as they were.
     const listed = await sent({ source: from('registry:com.acme.rerank') })
     assert.deepEqual([listed.rerankerId, listed.error_code], ['com.acme.rerank', 'acme_gone'])
     assert.match(listed.error_message, /^acme-rerank-v2 is not on/)

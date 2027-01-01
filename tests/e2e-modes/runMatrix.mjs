@@ -10,8 +10,8 @@
 //
 // Writes everything to test-results/modes-autopilot/run-N/.
 //
-// Env: NATIVELY_API_BASE (default http://localhost:3000), RUN_N (default 1),
-//      NATIVELY_E2E_LOCAL_TEST_TOKEN (default local-test), JUDGE=1 to enable
+// Env: MOCOCUE_API_BASE (default http://localhost:3000), RUN_N (default 1),
+//      MOCOCUE_E2E_LOCAL_TEST_TOKEN (default local-test), JUDGE=1 to enable
 //      the semantic LLM-judge pass.
 //
 // Usage: node tests/e2e-modes/runMatrix.mjs
@@ -30,7 +30,7 @@ const REPO = path.resolve(__dirname, '../..');
 const GEN_DIR = path.join(REPO, 'test-results/modes-autopilot/generated-modes');
 const RUN_N = process.env.RUN_N || '1';
 const OUT_DIR = path.join(REPO, `test-results/modes-autopilot/run-${RUN_N}`);
-const LOCAL_TOKEN = process.env.NATIVELY_LOCAL_TEST_TOKEN || 'local-test';
+const LOCAL_TOKEN = process.env.MOCOCUE_LOCAL_TEST_TOKEN || 'local-test';
 const ASK_TIMEOUT = Number(process.env.ASK_TIMEOUT_MS || 90000);
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -59,14 +59,14 @@ async function main() {
   const geminiKeys = loadGeminiKeysFromEnv();
   const launchEnv = {
     ...process.env,
-    NATIVELY_E2E: '1',
-    NATIVELY_API_URL: process.env.NATIVELY_API_BASE || 'http://localhost:3000',
+    MOCOCUE_E2E: '1',
+    MOCOCUE_API_URL: process.env.MOCOCUE_API_BASE || 'http://localhost:3000',
     NODE_ENV: 'development',
-    NATIVELY_DEV_BYPASS_SCREEN_TCC: '1',
-    NATIVELY_E2E_LOCAL_TEST_TOKEN: LOCAL_TOKEN,
+    MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1',
+    MOCOCUE_E2E_LOCAL_TEST_TOKEN: LOCAL_TOKEN,
     OPENAI_API_KEY: '',
     OLLAMA_URL: 'http://127.0.0.1:1',  // dead — force Gemini to win over any local Ollama
-    NATIVELY_GEMINI_EMBED_DIMS: '768',
+    MOCOCUE_GEMINI_EMBED_DIMS: '768',
   };
   // Inject the pool as GEMINI_API_KEY(_2.._N) so main.ts's pool-gatherer picks them all up.
   geminiKeys.forEach((k, i) => { launchEnv[i === 0 ? 'GEMINI_API_KEY' : `GEMINI_API_KEY_${i + 1}`] = k; });
@@ -112,11 +112,11 @@ async function main() {
           // processes bound to this run's --user-data-dir; those alone were
           // enough to make the relaunch's fresh Electron.launch() itself fail
           // ("Process failed to launch!"), which then exhausted all 6 relaunch
-          // attempts. Kill any Electron Helper still holding a natively-e2e
+          // attempts. Kill any Electron Helper still holding a mococue-e2e
           // temp profile before retrying.
           try {
             const { execSync } = await import('node:child_process');
-            execSync("pkill -9 -f 'natively-e2e-udd' 2>/dev/null || true");
+            execSync("pkill -9 -f 'mococue-e2e-udd' 2>/dev/null || true");
           } catch { /* best-effort, non-fatal */ }
           await new Promise((r) => setTimeout(r, 2500));
           try {

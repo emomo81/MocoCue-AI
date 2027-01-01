@@ -3,7 +3,7 @@
 // Résumé: "Cut finished-goods stock from 41 days of cover to 26 days in 2024." Meeting in March 2027. "Last year that
 // work cut finished-goods cover from 41 days to 26" in 14 of 16 replays; two wordings in the prompt did not move it.
 // Checked in the stream before the text is shown: on those 16 answers, 14 said it before the check and 0 after.
-// NATIVELY_LAST_YEAR_FIX=0 turns it off.
+// MOCOCUE_LAST_YEAR_FIX=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -106,7 +106,7 @@ describe('when it does nothing', () => {
     assert.equal(f.feed('Last year we cut stock from 41 days to 26.') + f.finish(), 'Last year we cut stock from 41 days to 26.');
   });
   test('the switch', () => {
-    process.env.NATIVELY_LAST_YEAR_FIX = '0';
-    try { assert.equal(lastYearFixContext(`# Evidence\n${RESUME}\n\n${TODAY}`), null); } finally { delete process.env.NATIVELY_LAST_YEAR_FIX; }
+    process.env.MOCOCUE_LAST_YEAR_FIX = '0';
+    try { assert.equal(lastYearFixContext(`# Evidence\n${RESUME}\n\n${TODAY}`), null); } finally { delete process.env.MOCOCUE_LAST_YEAR_FIX; }
   });
 });

@@ -5,7 +5,7 @@
 // meeting for the style profile; an untouched draft records nothing.
 //
 // Run under the electron runner (better-sqlite3's ABI), after `npm run build:electron`:
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 // Paths go through node:path and os.tmpdir(); no platform branch is involved.
 import { test, describe, before, after } from 'node:test';
@@ -67,7 +67,7 @@ describe('applying an edit (pure)', () => {
 
 describe('one learned sample per meeting', () => {
     test('a newer edit of the same meeting replaces the older sample; other meetings keep theirs', () => {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-fu-style-'));
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-fu-style-'));
         try {
             const svc = new style.WritingStyleService({ dir });
             assert.equal(svc.recordFollowUp(EDITED, DRAFT.body, 'm1'), true);
@@ -92,8 +92,8 @@ describe('saved with the meeting, through the IPC handler', () => {
     const originalLoad = Module._load;
 
     before(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-fu-edit-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-fu-edit-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
         const electronStub = {
             app: { getPath: () => tmpDir, isPackaged: false, isReady: () => true, getVersion: () => '0.0.0', getLocale: () => 'en-US', on: () => {}, once: () => {}, whenReady: () => Promise.resolve(), focus: () => {} },
             BrowserWindow: { getAllWindows: () => [], fromWebContents: () => null },

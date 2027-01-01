@@ -34,9 +34,9 @@ const FIGURE_RE = new RegExp(`(?<![\\d.,])(${NUM})(?:(\\s?)(${UNIT}${NOT_A_LETTE
 // "12-hour days", "a 30-minute slot": the unit after a hyphen is that number's unit (2026-12-20). Read without it,
 // "seven 12-hour days is 84 hours at DKK 245, so DKK 20,580" had no "12 hours" to be the product of, the 84 hours was
 // sent to a rewrite, and the rewrite said "I haven't got the seven-day total worked out in front of me".
-// NATIVELY_DOC_CHECK_MORE_WORKING=0 reads figures the old way.
+// MOCOCUE_DOC_CHECK_MORE_WORKING=0 reads figures the old way.
 const FIGURE_HYPHEN_RE = new RegExp(`(?<![\\d.,])(${NUM})(?:([\\s-]?)(${UNIT}${NOT_A_LETTER}|%))?`, 'gi');
-const moreWorking = (): boolean => process.env.NATIVELY_DOC_CHECK_MORE_WORKING !== '0';
+const moreWorking = (): boolean => process.env.MOCOCUE_DOC_CHECK_MORE_WORKING !== '0';
 // The unit one or two plain words after a bare number: "10 working days", "a 32-hour week". A rate word in between
 // ("12 per staff member a month", "3 lorries a day") means the unit is not that number's.
 const UNIT_NEARBY_RE = new RegExp(`^[\\s-]*((?:[a-z]+[\\s-]+){0,2}?)(${UNIT})${NOT_A_LETTER}`, 'i');
@@ -236,7 +236,7 @@ export function figureCarriedBy(figure: Figure, answer: string, m: Material): st
 /**
  * The flagged tokens that are carried after all. `matches` are the document check's own matches in the answer (text
  * and position) and `normalize` its own token form, so this reads exactly the figures that check flagged.
- * NATIVELY_DOC_CHECK_CARRIED_FIGURES=0 turns it off.
+ * MOCOCUE_DOC_CHECK_CARRIED_FIGURES=0 turns it off.
  */
 export function carriedFigureTokens(
   flagged: readonly string[], answer: string, block: string, question: string,
@@ -244,7 +244,7 @@ export function carriedFigureTokens(
   env: NodeJS.ProcessEnv = process.env,
 ): Set<string> {
   const carried = new Set<string>();
-  if (env.NATIVELY_DOC_CHECK_CARRIED_FIGURES === '0' || flagged.length === 0) return carried;
+  if (env.MOCOCUE_DOC_CHECK_CARRIED_FIGURES === '0' || flagged.length === 0) return carried;
   const material = readMaterial(block, question);
   const mine = figuresIn(answer || '');
   for (const token of flagged) {
@@ -269,7 +269,7 @@ export function carriedFigureTokens(
 // A "word number" token is not a name when the word is a plain function word, or when the notes or the question use
 // that word themselves and also hold the number. "Gemma 3" where the notes never say "gemma" stays flagged, and so
 // does every hyphenated, glued or mixed-case name ("GPT-4", "PS4", "NetSuite"): those are left to the old rule.
-// NATIVELY_DOC_CHECK_PLAIN_WORD_FIGURE=0 turns it off.
+// MOCOCUE_DOC_CHECK_PLAIN_WORD_FIGURE=0 turns it off.
 
 const FUNCTION_WORDS = new Set(('the a an about around roughly approximately nearly almost over under above below at for from with within without on in by to of and or but so then '
   + 'that this these those which what when where who how is are was were be been would will can could should does do did has have had our your their my its his her we you they it i yes no only just '
@@ -279,7 +279,7 @@ const CURRENCY_WORDS = new Set(('usd eur gbp inr rs dkk sek nok isk chf pln czk 
 
 export function plainWordFigureTokens(flagged: readonly string[], block: string, question: string, env: NodeJS.ProcessEnv = process.env): Set<string> {
   const plain = new Set<string>();
-  if (env.NATIVELY_DOC_CHECK_PLAIN_WORD_FIGURE === '0' || flagged.length === 0) return plain;
+  if (env.MOCOCUE_DOC_CHECK_PLAIN_WORD_FIGURE === '0' || flagged.length === 0) return plain;
   let words: Set<string> | null = null;
   let values: Set<number> | null = null;
   for (const token of flagged) {
@@ -291,8 +291,8 @@ export function plainWordFigureTokens(flagged: readonly string[], block: string,
     // "dkk 20". 55 of the 63 rewrites this check asked for in 1,090 recorded turns were that; none named a product, and
     // three of the rewrites dropped a correct total ("I haven't got the seven-day total worked out in front of me").
     // An amount is not a name, whichever excerpt of the notes was retrieved: whether it is right is the calculation
-    // check's and the claim pass's business. NATIVELY_DOC_CHECK_MONEY_NAME=0 turns this off.
-    if (env.NATIVELY_DOC_CHECK_MONEY_NAME !== '0' && CURRENCY_WORDS.has(m[1])) { plain.add(token); continue; }
+    // check's and the claim pass's business. MOCOCUE_DOC_CHECK_MONEY_NAME=0 turns this off.
+    if (env.MOCOCUE_DOC_CHECK_MONEY_NAME !== '0' && CURRENCY_WORDS.has(m[1])) { plain.add(token); continue; }
     if (!words) words = new Set(`${block || ''}\n${question || ''}`.toLowerCase().split(/[^a-z\u00C0-\u024F]+/).filter(Boolean));
     if (!words.has(m[1])) continue;
     if (!values) values = readMaterial(block, question).values;

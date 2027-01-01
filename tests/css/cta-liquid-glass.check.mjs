@@ -151,7 +151,7 @@ const countRings = (shadow) => (String(shadow).match(/inset/g) || []).length;
 
 async function measure() {
   const win = new BrowserWindow({ width: 900, height: 700, show: false });
-  const fixture = join(tmpdir(), 'natively-cta-liquid-glass.html');
+  const fixture = join(tmpdir(), 'mococue-cta-liquid-glass.html');
   writeFileSync(fixture, page(loadCss()));
   try {
     await win.loadFile(fixture);

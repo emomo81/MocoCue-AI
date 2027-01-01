@@ -47,7 +47,7 @@ export function wasSpokenOverOtherParty(userLine: TimedLine, otherPartyLine: Tim
 
 // Kept in the prompt, the overlapping line still steered the answer: with the
 // interviewer's question chosen, 3/3 live answers to the issue's transcript were
-// still about certificates (Natively API, 2026-11-21). These two helpers leave
+// still about certificates (MocoCue API, 2026-11-21). These two helpers leave
 // that one line out of a single answer's speech window and live evidence; the
 // session keeps it.
 

@@ -17,7 +17,7 @@
  *
  * UNVERIFIED (2026-10-15): the wording and tree shapes are taken from the
  * apps' published accessibility labels, not from a recorded call. Each app and
- * OS needs a recorded tree (NATIVELY_DUMP_CALL_TREE=1) pinned as a fixture in
+ * OS needs a recorded tree (MOCOCUE_DUMP_CALL_TREE=1) pinned as a fixture in
  * electron/services/__tests__/fixtures/ before this is trusted, and again on
  * each app update. Pure: platform is passed in.
  */

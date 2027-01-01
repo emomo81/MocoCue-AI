@@ -1,7 +1,7 @@
 // electron/services/__tests__/TechnicalInterviewClarifyThenAnswer2026_12_16.test.mjs
 //
 // Technical Interview, an incomplete coding problem (owner decision 2026-12-16):
-//   turn 1  Natively shows the one or two clarifying questions for the user to read aloud;
+//   turn 1  MocoCue AI shows the one or two clarifying questions for the user to read aloud;
 //   turn 2  the interviewer replies, and the answer is the full solution.
 //
 // Two things broke that before:
@@ -26,8 +26,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 const require = createRequire(import.meta.url);
-if (!process.env.NATIVELY_TEST_USERDATA) {
-  process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'ti-clarify-then-answer-'));
+if (!process.env.MOCOCUE_TEST_USERDATA) {
+  process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'ti-clarify-then-answer-'));
 }
 const { SessionTracker } = require(path.resolve(repoRoot, 'dist-electron/electron/SessionTracker.js'));
 const { IntelligenceEngine } = require(path.resolve(repoRoot, 'dist-electron/electron/IntelligenceEngine.js'));

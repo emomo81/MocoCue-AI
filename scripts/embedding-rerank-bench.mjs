@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // scripts/embedding-rerank-bench.mjs
 //
-// R&D ONLY. §14: how much Natively's real local cross-encoder recovers on top
+// R&D ONLY. §14: how much MocoCue AI's real local cross-encoder recovers on top
 // of each embedding candidate, and — the question §14 actually cares about —
 // whether a model with mediocre top-1 but strong pool recall is still a good
-// choice for Natively.
+// choice for MocoCue AI.
 //
 // Reuses the per-model sqlite-vec index already on disk, so nothing is
 // re-embedded at the document side. Only the queries are embedded.
@@ -27,9 +27,9 @@ import Module from 'module';
 import { fileURLToPath } from 'url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KEY = process.env.NATIVELY_EMBEDDING_EXPERIMENT || 'minilm-baseline';
-const CACHE = process.env.NATIVELY_EMBEDDING_EXPERIMENT_CACHE
-  || path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const KEY = process.env.MOCOCUE_EMBEDDING_EXPERIMENT || 'minilm-baseline';
+const CACHE = process.env.MOCOCUE_EMBEDDING_EXPERIMENT_CACHE
+  || path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 const N_QUERIES = Number(process.env.RERANK_QUERIES || 120);
 const POOL = Number(process.env.RERANK_POOL || 50);
 const TOPK = 10;
@@ -39,7 +39,7 @@ Module._load = function (request) {
   if (request === 'electron') return { app: { isPackaged: false, getAppPath: () => REPO, getPath: () => os.tmpdir() } };
   return realLoad.apply(this, arguments);
 };
-process.env.NATIVELY_LOCAL_MODELS_PATH =
+process.env.MOCOCUE_LOCAL_MODELS_PATH =
   path.join(CACHE, KEY);
 
 const { LocalEmbeddingProvider } = await import(path.join(REPO, 'dist-electron/electron/rag/providers/LocalEmbeddingProvider.js'));
@@ -57,7 +57,7 @@ const queries = snap.queries.filter((_, i) => i % step === 0).slice(0, N_QUERIES
 
 const provider = new LocalEmbeddingProvider();
 const DIM = provider.dimensions;
-const dbFile = path.join(REPO, 'results', 'indexes', `natively_refs__${KEY}__${DIM}d__v1.sqlite`);
+const dbFile = path.join(REPO, 'results', 'indexes', `mococue_refs__${KEY}__${DIM}d__v1.sqlite`);
 if (!fs.existsSync(dbFile)) throw new Error(`no index for ${KEY}`);
 const db = new Database(dbFile, { readonly: true });
 db.loadExtension(sqliteVec.getLoadablePath().replace('app.asar', 'app.asar.unpacked').replace(/\.(dylib|so|dll)$/, ''));

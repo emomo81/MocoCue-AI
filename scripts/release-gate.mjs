@@ -21,7 +21,7 @@
 //
 // Usage:
 //   node scripts/release-gate.mjs           # default
-//   NATIVELY_ALLOW_UNTAGGED_RELEASE=1 node scripts/release-gate.mjs
+//   MOCOCUE_ALLOW_UNTAGGED_RELEASE=1 node scripts/release-gate.mjs
 //                                       # for hotfixes that intentionally
 //                                       # bypass the tag-driven workflow
 //
@@ -34,7 +34,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 
 // The on-disk app identity is disguised at build time (productName, sourced from
-// scripts/disguise-name.cjs) — the packaged .app is NOT "Natively.app".
+// scripts/disguise-name.cjs) — the packaged .app is NOT "MocoCue AI.app".
 const require = createRequire(import.meta.url);
 const APP_NAME = require('./disguise-name.cjs').darwin;
 
@@ -77,8 +77,8 @@ check('package.json#version is set and well-formed semver', () => {
 });
 
 check('latest git tag (if any) is <= current version', () => {
-  if (process.env.NATIVELY_ALLOW_UNTAGGED_RELEASE === '1') {
-    console.log('    skipped (NATIVELY_ALLOW_UNTAGGED_RELEASE=1)');
+  if (process.env.MOCOCUE_ALLOW_UNTAGGED_RELEASE === '1') {
+    console.log('    skipped (MOCOCUE_ALLOW_UNTAGGED_RELEASE=1)');
     return;
   }
   const tags = shell('git tag --list "v*" --sort=-v:refname').split('\n').filter(Boolean);
@@ -176,11 +176,11 @@ check('packaged app-update.yml has provider=github + releaseType=release', () =>
     if (!/provider:\s*github/.test(text)) {
       throw new Error(`${f}: provider is not github:\n${text}`);
     }
-    if (!/owner:\s*Natively-AI-assistant/.test(text)) {
-      throw new Error(`${f}: owner is not Natively-AI-assistant:\n${text}`);
+    if (!/owner:\s*MocoCue AI-AI-assistant/.test(text)) {
+      throw new Error(`${f}: owner is not MocoCue AI-AI-assistant:\n${text}`);
     }
-    if (!/repo:\s*natively-cluely-ai-assistant/.test(text)) {
-      throw new Error(`${f}: repo is not natively-cluely-ai-assistant:\n${text}`);
+    if (!/repo:\s*mococue-cluely-ai-assistant/.test(text)) {
+      throw new Error(`${f}: repo is not mococue-cluely-ai-assistant:\n${text}`);
     }
     if (!/releaseType:\s*release/.test(text)) {
       throw new Error(`${f}: releaseType is not "release":\n${text}`);

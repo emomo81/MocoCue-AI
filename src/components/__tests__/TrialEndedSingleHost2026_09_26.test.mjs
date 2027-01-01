@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');
 const app = read('../App.tsx');
-const settings = read('settings/NativelyApiSettings.tsx');
+const settings = read('settings/MocoCueApiSettings.tsx');
 const modal = read('trial/FreeTrialModal.tsx');
 
 const appCard = app.slice(app.indexOf('showTrialExpiredModal && !guideHoldsScreen && ('), app.indexOf('{/* Ad toasters */}'));

@@ -58,7 +58,7 @@ describe('ProfileTree deterministic fast path — profile-owned JIT prompt, no f
     assert.match(a, /<answer_type>identity_answer<\/answer_type>/);
     assert.match(a, /value=Evin John/, 'evidence must carry the real candidate name');
     assert.match(a, /Do not add facts.*unless present above/, 'must forbid fabrication beyond the listed evidence');
-    assert.doesNotMatch(a, /(?:MocoCue AI|Natively), an AI|I am (?:MocoCue AI|Natively)/i, 'must never instruct the app-identity voice');
+    assert.doesNotMatch(a, /(?:MocoCue AI|MocoCue AI), an AI|I am (?:MocoCue AI|MocoCue AI)/i, 'must never instruct the app-identity voice');
   });
 
   test('intro → grounded in the candidate\'s own resume/projects/skills, never "I\'m MocoCue AI"', () => {
@@ -66,7 +66,7 @@ describe('ProfileTree deterministic fast path — profile-owned JIT prompt, no f
     assert.match(a, /<source_owner>profile<\/source_owner>/);
     assert.match(a, /value=Evin John/);
     assert.match(a, /value=Software Engineer/, 'must surface the candidate\'s real experience as evidence');
-    assert.doesNotMatch(a, /(?:MocoCue AI|Natively), an AI|I am (?:MocoCue AI|Natively)/i);
+    assert.doesNotMatch(a, /(?:MocoCue AI|MocoCue AI), an AI|I am (?:MocoCue AI|MocoCue AI)/i);
   });
 
   test('skills/projects → profile-owned evidence for the correct answer type', () => {
@@ -74,8 +74,8 @@ describe('ProfileTree deterministic fast path — profile-owned JIT prompt, no f
     const projects = svc.getProjects();
     assert.match(skills, /<answer_type>skills_answer<\/answer_type>/);
     assert.match(skills, /value=\["Python","SQL","React"\]/);
-    assert.match(projects, /value=(?:MocoCue AI|Natively)/);
-    assert.doesNotMatch(skills, /value=(?:MocoCue AI|Natively)/, 'skills evidence must not smuggle in project facts');
+    assert.match(projects, /value=(?:MocoCue AI|MocoCue AI)/);
+    assert.doesNotMatch(skills, /value=(?:MocoCue AI|MocoCue AI)/, 'skills evidence must not smuggle in project facts');
   });
 
   // Profile-family sources only — never transcript/reference-files/meeting/browser

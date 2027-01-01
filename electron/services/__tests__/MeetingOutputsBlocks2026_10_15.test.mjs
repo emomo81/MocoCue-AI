@@ -4,7 +4,7 @@
 // and the darwin / win32 path branches. Network is a fake fetch only.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -48,7 +48,7 @@ function v3Meeting(over = {}) {
             { speaker: 'interviewer', text: 'Sure.', timestamp: T0 + 5_000 },
             { speaker: 'x', speakerId: 'speaker_2', text: 'Pricing first.', timestamp: T0 + 65_000 },
         ],
-        calendarEvent: { attendees: [{ email: 'Dana@Acme.com', name: 'Dana Lee' }, { email: 'dana@acme.com' }, { email: 'me@natively.app' }] },
+        calendarEvent: { attendees: [{ email: 'Dana@Acme.com', name: 'Dana Lee' }, { email: 'dana@acme.com' }, { email: 'me@mococue.ai' }] },
         ...over,
     };
 }
@@ -97,7 +97,7 @@ describe('notes document', () => {
     test('transcript speakers named like the meeting page; offsets from the first line; attendees deduped and lowercased', () => {
         const d = notes.buildNotesDocument(v3Meeting(), { selfName: 'Evin' });
         assert.deepEqual(d.transcript.map((l) => [l.speaker, l.offsetMs]), [['Evin', 0], ['Speaker 1', 5000], ['Priya', 65000]]);
-        assert.deepEqual(d.attendees.map((a) => a.email), ['dana@acme.com', 'me@natively.app']);
+        assert.deepEqual(d.attendees.map((a) => a.email), ['dana@acme.com', 'me@mococue.ai']);
         assert.equal(notes.formatOffset(65000), '1:05');
         assert.equal(notes.formatOffset(3_725_000), '1:02:05');
     });

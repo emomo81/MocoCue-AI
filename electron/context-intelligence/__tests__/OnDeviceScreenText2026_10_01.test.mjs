@@ -23,14 +23,14 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'on-device-screen-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'on-device-screen-'));
 const require = createRequire(import.meta.url);
 const root = process.cwd();
 const dist = (p) => path.join(root, 'dist-electron/electron', p);
 const electronPath = require.resolve('electron');
 require.cache[electronPath] = {
   id: electronPath, filename: electronPath, loaded: true,
-  exports: { app: { isReady: () => true, getPath: () => process.env.NATIVELY_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
+  exports: { app: { isReady: () => true, getPath: () => process.env.MOCOCUE_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
     BrowserWindow: { getAllWindows: () => [] } },
 };
 const base = dist('context-intelligence');
@@ -46,8 +46,8 @@ process.env[CONTEXT_INTELLIGENCE_V3_ENV_KEY] = '1';
 const SECRET = 'orbit-router';
 const SCREEN = `VS Code on graph.py; sidebar shows project ${SECRET} with 12 files.`;
 const result = (extra = {}) => ({ status: 'available', source: 'vision_extract', screenType: 'code', attempts: [], confidence: 0.9, imagePaths: [], capturedAt: 1, durationMs: 1, warnings: [], visibleSummary: SCREEN, ...extra });
-const selection = (onDevice) => { globalThis.__nativelyGetLLMHelper = () => ({ selectionStaysOnDevice: () => onDevice }); };
-afterEach(() => { delete globalThis.__nativelyGetLLMHelper; });
+const selection = (onDevice) => { globalThis.__mocoCueGetLLMHelper = () => ({ selectionStaysOnDevice: () => onDevice }); };
+afterEach(() => { delete globalThis.__mocoCueGetLLMHelper; });
 
 describe('the mark', () => {
   test('a description made while screenshots are kept on this device carries it; any other does not', () => {
@@ -130,7 +130,7 @@ describe('through the prompt builder: the same conversation, two selections', ()
     assert.match(all, /Line 14 fails because visited is a list\./, 'the rest of the conversation is intact');
   });
   test('nothing can say where the turn goes (no helper): withheld — it fails closed', async () => {
-    delete globalThis.__nativelyGetLLMHelper;
+    delete globalThis.__mocoCueGetLLMHelper;
     const t2 = await followUp('od-unknown');
     assert.ok(!`${t2.system ?? ''}\n${t2.user ?? ''}`.includes(SECRET));
   });
@@ -170,7 +170,7 @@ describe('the last boundary before a cloud provider', () => {
     getProviderScopePolicy: () => ({}), scopesForPayload: () => [], ...state,
   });
   const curl = (url) => ({ id: 'c', name: 'c', curlCommand: `curl ${url} -d '{"q":"{{TEXT}}"}'` });
-  for (const provider of ['openai', 'claude', 'gemini', 'groq', 'deepseek', 'natively', 'openrouter', 'fluxion', 'agentrouter', 'litellm', 'ninerouter', 'nvidia_nim', 'codex', 'antigravity']) {
+  for (const provider of ['openai', 'claude', 'gemini', 'groq', 'deepseek', 'mococue', 'openrouter', 'fluxion', 'agentrouter', 'litellm', 'ninerouter', 'nvidia_nim', 'codex', 'antigravity']) {
     test(`${provider}: a payload carrying kept-on-device screen text is refused`, () => {
       assert.throws(() => helper().assertOutboundScopes(provider, marked), (e) => e.name === 'VisionPolicyError' && /kept on this device/i.test(e.userMessage), provider);
       assert.doesNotThrow(() => helper().assertOutboundScopes(provider, plain), 'screen text that was not kept on device passes as before');
@@ -183,7 +183,7 @@ describe('the last boundary before a cloud provider', () => {
     assert.doesNotThrow(() => helper({ activeCurlProvider: curl('http://127.0.0.1:9000/gen') }).assertOutboundScopes('custom_curl', marked));
   });
   test('a local selection\'s cloud helpers are not offered the turn: no Background Model pick, no cloud spare', () => {
-    const h = helper({ isLocalOnlyMode: false, hasNatively: () => true, client: {}, groqClient: {}, isCodexAvailable: () => false, antigravityFallbackModel: () => null });
+    const h = helper({ isLocalOnlyMode: false, hasMocoCue: () => true, client: {}, groqClient: {}, isCodexAvailable: () => false, antigravityFallbackModel: () => null });
     assert.deepEqual(h.buildTextSpareRungs(marked, 'sys', 0).map((r) => r.id), [], 'a spare would only be refused at the boundary: do not offer it');
     assert.ok(h.buildTextSpareRungs(plain, 'sys', 0).length > 0, 'control: spares exist for an ordinary turn');
     let asked = false;
@@ -206,7 +206,7 @@ describe('Direct Assist', () => {
       inferEmbeddedMessageScopes: () => [], assertOutboundScopes: () => {}, getProviderScopePolicy: () => ({}),
       ...state,
     });
-    for (const name of ['streamWithGeminiModel', 'streamWithOpenai', 'streamWithOpenRouter', 'streamWithNatively', 'streamWithOllama', 'streamWithAntigravity', 'streamWithCodexCli', 'streamWithCustom']) {
+    for (const name of ['streamWithGeminiModel', 'streamWithOpenai', 'streamWithOpenRouter', 'streamWithMocoCue', 'streamWithOllama', 'streamWithAntigravity', 'streamWithCodexCli', 'streamWithCustom']) {
       h[name] = async function* (...args) { sent.push(name); yield 'answer'; };
     }
     return { h, sent };
@@ -216,7 +216,7 @@ describe('Direct Assist', () => {
     for await (const p of h.streamDirectAssistFrozen({ requestId: 'r', selection: { provider, model }, systemPrompt: 's', userPrompt: marked, imagePaths: [] }, custom, null)) out.push(p);
     return out.join('');
   };
-  for (const [provider, model, adapter] of [['gemini', 'gemini-3.8-flash', 'streamWithGeminiModel'], ['openai', 'gpt-5.5', 'streamWithOpenai'], ['natively', 'natively', 'streamWithNatively'], ['antigravity', 'antigravity:claude-opus-5', 'streamWithAntigravity'], ['codex-cli', 'gpt-5.5', 'streamWithCodexCli']]) {
+  for (const [provider, model, adapter] of [['gemini', 'gemini-3.8-flash', 'streamWithGeminiModel'], ['openai', 'gpt-5.5', 'streamWithOpenai'], ['mococue', 'mococue', 'streamWithMocoCue'], ['antigravity', 'antigravity:claude-opus-5', 'streamWithAntigravity'], ['codex-cli', 'gpt-5.5', 'streamWithCodexCli']]) {
     test(`${provider}: a request whose history carries kept-on-device screen text is refused before the adapter`, async () => {
       const { h, sent } = helper();
       await assert.rejects(() => drive(h, provider, model), (e) => /kept on this device/i.test(e.message));
@@ -243,7 +243,7 @@ describe('Direct Assist', () => {
 describe('the screen-reading service says when a result was read under "keep on this device"', () => {
   const { ScreenUnderstandingService } = require(dist('services/screen/ScreenUnderstandingService.js'));
   const { renderDigitsPng } = require(dist('llm/visionTestImage.js'));
-  const png = path.join(process.env.NATIVELY_TEST_USERDATA, 'svc.png');
+  const png = path.join(process.env.MOCOCUE_TEST_USERDATA, 'svc.png');
   const localRung = { id: 'custom', displayName: 'Local', modelId: 'm', isLocal: true, isConfigured: true, supportsVision: true, scopeAllowsScreenshots: true, hint: 'custom',
     invoke: async () => JSON.stringify({ visibleSummary: SCREEN, extractedText: SCREEN }) };
   let n = 0;

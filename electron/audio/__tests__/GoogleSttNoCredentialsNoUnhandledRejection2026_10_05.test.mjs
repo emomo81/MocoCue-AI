@@ -36,7 +36,7 @@ import fs from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SANDBOX = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-stt-nocreds-'));
+const SANDBOX = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-stt-nocreds-'));
 delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
 process.env.HOME = SANDBOX;
 process.env.APPDATA = SANDBOX;
@@ -289,10 +289,10 @@ test('a failed check disables the channel until setCredentials(), which revives 
   const DUMMY_KEY = path.join(SANDBOX, 'dummy-key.json');
   fs.writeFileSync(DUMMY_KEY, JSON.stringify({
     type: 'service_account',
-    project_id: 'natively-stt-test',
+    project_id: 'mococue-stt-test',
     private_key_id: 'test',
     private_key: '-----BEGIN PRIVATE KEY-----\nMIIBVAIBADAN\n-----END PRIVATE KEY-----\n',
-    client_email: 'test@natively-stt-test.iam.gserviceaccount.com',
+    client_email: 'test@mococue-stt-test.iam.gserviceaccount.com',
     client_id: '0',
     token_uri: 'https://oauth2.googleapis.com/token',
   }));

@@ -1,11 +1,11 @@
-// Saving a Natively key must rebuild speech-to-text whenever the live providers
+// Saving a MocoCue AI key must rebuild speech-to-text whenever the live providers
 // hold other credentials, not only when the speech PROVIDER changes.
 //
 // 14 Dec 2026, Windows 3.3.1: a buyer's free-trial meeting transcribed fine; she
 // pasted the key she had just bought and every meeting after that had no
 // transcript. The providers are built once per app run and keep the key they
-// were built with. Trial → bought key keeps the provider on 'natively', so
-// `set-natively-api-key` rebuilt nothing; the purchase then cleared the trial
+// were built with. Trial → bought key keeps the provider on 'mococue', so
+// `set-mococue-api-key` rebuilt nothing; the purchase then cleared the trial
 // token, and the providers, still holding the trial sentinel, sent no key at
 // all. Railway logged 37 `auth_required for MISSING` refusals from her IP in
 // 32 minutes; the client treats that error as final, so it never recovered.
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const SENTINEL = '__trial__';
-const REAL_KEY = 'natively_sk_test_key_0123456789';
+const REAL_KEY = 'mococue_sk_test_key_0123456789';
 
 const handlers = new Map();
 let sends = [];
@@ -40,13 +40,13 @@ let reconfigures = [];
 let rebuildCalls = [];
 
 const inMinutes = (n) => new Date(Date.now() + n * 60_000).toISOString();
-const currentSig = () => sig.sttCredentialSignature(cm.getSttProvider(), cm.getNativelyApiKey());
+const currentSig = () => sig.sttCredentialSignature(cm.getSttProvider(), cm.getMocoCueApiKey());
 
 /** A running trial whose meeting already built the STT providers (with the sentinel). */
 function trialWithLiveProviders() {
   cm.setTrialToken('trial_tok_test', inMinutes(20), new Date().toISOString());
-  cm.setNativelyApiKey(SENTINEL);
-  assert.equal(cm.getSttProvider(), 'natively', 'precondition: the trial put speech on MocoCue AI');
+  cm.setMocoCueApiKey(SENTINEL);
+  assert.equal(cm.getSttProvider(), 'mococue', 'precondition: the trial put speech on MocoCue AI');
   built = currentSig();
   sends = []; modelChanged = []; llmCalls = []; reconfigures = []; rebuildCalls = [];
 }
@@ -58,7 +58,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -103,7 +103,7 @@ before(() => {
     processingHelper: {
       getLLMHelper: () => ({
         setModel: (modelId) => llmCalls.push(['setModel', modelId]),
-        setNativelyKey: (key) => llmCalls.push(['setNativelyKey', key]),
+        setMocoCueKey: (key) => llmCalls.push(['setMocoCueKey', key]),
         getCodexCliConfig: () => ({ enabled: false }),
       }),
     },
@@ -114,7 +114,7 @@ before(() => {
     // sttCredentialSignature module) against the real stored credentials.
     reconfigureSttProvider: async () => { reconfigures.push(currentSig()); built = null; },
     rebuildSttIfCredentialsChanged: async (reason) => {
-      rebuildCalls.push({ reason, key: cm.getNativelyApiKey(), trialToken: cm.getTrialToken(), provider: cm.getSttProvider() });
+      rebuildCalls.push({ reason, key: cm.getMocoCueApiKey(), trialToken: cm.getTrialToken(), provider: cm.getSttProvider() });
       if (built === null || !sig.hasStaleSttProvider([built], currentSig())) return false;
       await appState.reconfigureSttProvider();
       return true;
@@ -129,25 +129,25 @@ before(() => {
 
 describe('sttCredentialSignature', () => {
   test('a different MocoCue AI key is a different signature; the key itself never appears', () => {
-    const a = sig.sttCredentialSignature('natively', SENTINEL);
-    const b = sig.sttCredentialSignature('natively', REAL_KEY);
+    const a = sig.sttCredentialSignature('mococue', SENTINEL);
+    const b = sig.sttCredentialSignature('mococue', REAL_KEY);
     assert.notEqual(a, b);
     assert.ok(!b.includes(REAL_KEY) && !b.includes('0123456789'), 'only a hash may be kept');
-    assert.equal(b, sig.sttCredentialSignature('natively', `  ${REAL_KEY} `), 'a stray space is the same key');
+    assert.equal(b, sig.sttCredentialSignature('mococue', `  ${REAL_KEY} `), 'a stray space is the same key');
   });
   test('no key is its own signature, so a keyless provider is rebuilt once a key lands', () => {
-    assert.equal(sig.sttCredentialSignature('natively', ''), 'natively:nokey');
-    assert.equal(sig.sttCredentialSignature('natively', undefined), 'natively:nokey');
-    assert.notEqual(sig.sttCredentialSignature('natively', REAL_KEY), 'natively:nokey');
+    assert.equal(sig.sttCredentialSignature('mococue', ''), 'mococue:nokey');
+    assert.equal(sig.sttCredentialSignature('mococue', undefined), 'mococue:nokey');
+    assert.notEqual(sig.sttCredentialSignature('mococue', REAL_KEY), 'mococue:nokey');
   });
   test('other providers: the provider alone (their own key saves rebuild already)', () => {
     assert.equal(sig.sttCredentialSignature('deepgram', REAL_KEY), 'deepgram');
     assert.equal(sig.sttCredentialSignature(undefined, undefined), 'unset');
   });
   test('stale when any live provider differs; untracked counts as stale; none live is not stale', () => {
-    const cur = sig.sttCredentialSignature('natively', REAL_KEY);
+    const cur = sig.sttCredentialSignature('mococue', REAL_KEY);
     assert.equal(sig.hasStaleSttProvider([cur, cur], cur), false);
-    assert.equal(sig.hasStaleSttProvider([cur, 'natively:nokey'], cur), true);
+    assert.equal(sig.hasStaleSttProvider([cur, 'mococue:nokey'], cur), true);
     assert.equal(sig.hasStaleSttProvider([undefined], cur), true);
     assert.equal(sig.hasStaleSttProvider([], cur), false);
   });
@@ -158,10 +158,10 @@ describe('trial → bought key rebuilds speech-to-text (the 14 Dec bug)', () => 
     trialWithLiveProviders();
     verifyReply = { status: 200, body: { ok: true, has_pro: true, plan: 'pro' } };
 
-    const res = await handlers.get('set-natively-api-key')({}, REAL_KEY);
+    const res = await handlers.get('set-mococue-api-key')({}, REAL_KEY);
 
     assert.equal(res.success, true, `save failed: ${JSON.stringify(res)}`);
-    assert.equal(cm.getSttProvider(), 'natively', 'the provider did not change: the case the old check missed');
+    assert.equal(cm.getSttProvider(), 'mococue', 'the provider did not change: the case the old check missed');
     assert.equal(cm.getTrialToken(), undefined, 'the purchase ended the trial');
     const last = rebuildCalls.at(-1);
     assert.ok(last, 'the save must ask for an STT rebuild');
@@ -174,19 +174,19 @@ describe('trial → bought key rebuilds speech-to-text (the 14 Dec bug)', () => 
   test('a second save of the same key rebuilds nothing', async () => {
     built = currentSig(); // the next meeting built them with the real key
     reconfigures = [];
-    const res = await handlers.get('set-natively-api-key')({}, REAL_KEY);
+    const res = await handlers.get('set-mococue-api-key')({}, REAL_KEY);
     assert.equal(res.success, true);
     assert.equal(reconfigures.length, 0, 'providers already built for this key are left alone');
   });
 
   test('a provider built with no key (pre-warmed before the key) is rebuilt by the save', async () => {
     cm.clearTrialToken();
-    cm.setNativelyApiKey(REAL_KEY);
-    cm.setSttProvider?.('natively');
-    built = sig.sttCredentialSignature('natively', '');
+    cm.setMocoCueApiKey(REAL_KEY);
+    cm.setSttProvider?.('mococue');
+    built = sig.sttCredentialSignature('mococue', '');
     reconfigures = [];
     verifyReply = { status: 200, body: { ok: true, has_pro: true, plan: 'pro' } };
-    await handlers.get('set-natively-api-key')({}, REAL_KEY);
+    await handlers.get('set-mococue-api-key')({}, REAL_KEY);
     assert.equal(reconfigures.length, 1, 'a keyless provider must not survive a key being saved');
   });
 });
@@ -196,10 +196,10 @@ describe('a refused key hands the trial back, speech included', () => {
     trialWithLiveProviders();
     verifyReply = { status: 401, body: { ok: false, error: 'key_not_found' } };
 
-    const res = await handlers.get('set-natively-api-key')({}, REAL_KEY);
+    const res = await handlers.get('set-mococue-api-key')({}, REAL_KEY);
 
     assert.equal(res.success, false);
-    assert.equal(cm.getNativelyApiKey(), SENTINEL, 'the trial got its route back');
+    assert.equal(cm.getMocoCueApiKey(), SENTINEL, 'the trial got its route back');
     assert.ok(cm.getTrialToken(), 'and its token');
     const last = rebuildCalls.at(-1);
     assert.ok(last, 'the final check still runs after a refusal');

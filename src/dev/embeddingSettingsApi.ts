@@ -16,11 +16,11 @@
 // no mocked styling, no re-implemented markup.
 
 // Realistic fixture: Ollama running with three embedders, an OpenAI key present,
-// no Gemini key, no Natively key, MiniLM currently active.
+// no Gemini key, no MocoCue AI key, MiniLM currently active.
 const CATALOG = {
     providers: [
         {
-            id: 'natively', name: 'MocoCue AI', cloud: true, managed: true,
+            id: 'mococue', name: 'MocoCue AI', cloud: true, managed: true,
             available: true,
             models: [{ id: 'gemini-embedding-2', label: 'gemini-embedding-2', dimensions: 3072, dimensionsVerified: true, recommended: true, note: 'Managed by MocoCue AI. Nothing to configure.' }],
         },

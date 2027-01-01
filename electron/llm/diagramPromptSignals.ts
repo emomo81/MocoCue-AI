@@ -81,7 +81,7 @@ const NO_DIAGRAM_TURN: DiagramTurn = Object.freeze({
 });
 
 /**
- * Master switch (env NATIVELY_SYSTEM_DESIGN_DIAGRAMS > setting > default ON).
+ * Master switch (env MOCOCUE_SYSTEM_DESIGN_DIAGRAMS > setting > default ON).
  * Lazy-required so this module stays importable from tests without
  * SettingsManager. Never throws; an unreadable registry means ON, the default.
  */
@@ -102,7 +102,7 @@ export function isSystemDesignDiagramsEnabled(): boolean {
 // globalThis slot discipline, as userInstructionContract's provider): esbuild
 // inlines this module into every entry bundle, so module-level state would not
 // be shared between them.
-const ACTIVE_DESIGN_PROVIDER_SLOT = '__nativelyActiveDesignProvider';
+const ACTIVE_DESIGN_PROVIDER_SLOT = '__mocoCueActiveDesignProvider';
 type ActiveDesignProvider = () => ActiveDesign | null | undefined;
 
 /** Register (or, with null, clear) the reader for the session's active design. */
@@ -112,7 +112,7 @@ export function registerActiveDesignProvider(provider: ActiveDesignProvider | nu
 
 // The session is told when a turn follows up on the artifact, so it stays in
 // focus through the answer (see activeDesign.touch). Same slot discipline.
-const ACTIVE_DESIGN_TOUCH_SLOT = '__nativelyActiveDesignTouch';
+const ACTIVE_DESIGN_TOUCH_SLOT = '__mocoCueActiveDesignTouch';
 
 /** Register (or, with null, clear) the function that marks the current turn as a follow-up on the active design. */
 export function registerActiveDesignToucher(touch: ((followsUp: boolean, mayFollowUp?: boolean) => void) | null): void {
@@ -176,14 +176,14 @@ export function isDesignFollowUpTurn(question: string | null | undefined, answer
 // user mode called "Sales" built on the General template is a custom mode, not
 // the Sales mode. ModesManager (the owner) registers the reader once, the same
 // way it registers the user-instruction provider.
-const VISUAL_MODE_PROVIDER_SLOT = '__nativelyVisualModeProvider';
+const VISUAL_MODE_PROVIDER_SLOT = '__mocoCueVisualModeProvider';
 type VisualModeProvider = (pinnedModeId?: string) => string | null | undefined;
 
 // What was said in the conversation so far, for one deterministic question: was
 // a calculation's input (a starting value, a rate) stated ANYWHERE? The session
 // owner registers the reader; with none (unit tests, a transport with no
 // session) the conversation is unknown and nothing changes.
-const CONVERSATION_TEXT_PROVIDER_SLOT = '__nativelyDiagramConversationTextProvider';
+const CONVERSATION_TEXT_PROVIDER_SLOT = '__mocoCueDiagramConversationTextProvider';
 type ConversationTextProvider = () => string | null | undefined;
 
 /** Register (or, with null, clear) the reader for the conversation so far. */
@@ -294,7 +294,7 @@ export function visualTurnRoute(question: string | null | undefined, answerType:
 
 /** How many reference examples ride a fresh design turn (0–2). Env override for evaluation. */
 export function diagramExampleCount(): number {
-  const raw = Number.parseInt(String(process.env.NATIVELY_DIAGRAM_EXAMPLES ?? ''), 10);
+  const raw = Number.parseInt(String(process.env.MOCOCUE_DIAGRAM_EXAMPLES ?? ''), 10);
   return Number.isFinite(raw) ? Math.max(0, Math.min(2, raw)) : 1;
 }
 

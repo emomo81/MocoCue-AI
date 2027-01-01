@@ -503,7 +503,7 @@ test('pinned commit gone and main holds other files: no download, and the user i
     for (const platform of ['darwin', 'win32']) {
       assert.equal(classifyLocalModelLoadFailure(reported, { platform }), 'source-unavailable', platform);
       const sentence = describeLocalModelLoadFailure(reported, { platform, reinstallReplacesDamaged: true });
-      assert.match(sentence, /Update (?:MocoCue AI|Natively)/);
+      assert.match(sentence, /Update (?:MocoCue AI|MocoCue AI)/);
       assert.doesNotMatch(sentence, /internet connection/, 'trying again cannot work, so it is not blamed on the connection');
     }
   }

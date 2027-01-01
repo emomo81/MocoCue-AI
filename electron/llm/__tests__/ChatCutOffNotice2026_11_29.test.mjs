@@ -5,7 +5,7 @@
 // mid-sentence with no notice. Main had sent `incomplete: true` with
 // `incompleteReason: 'provider_failed_after_first_token'` (V3 path), but the
 // overlay's chat done handler mapped reasons through ownStopFailure, which only
-// knows Natively's own stops. The legacy manual path did not track the
+// knows MocoCue AI's own stops. The legacy manual path did not track the
 // outcome at all. Both are source-wiring facts, pinned here; the wording
 // itself is pinned by liveAnswerCutOffNotice2026_11_13.
 import { test } from 'node:test';
@@ -19,7 +19,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const { liveAnswerStopFailure, directAssistNoticeView } = await import(pathToFileURL(path.join(root, 'src/lib/directAssistFailure.mjs')).href);
 
 test('the chat done handler maps a provider break-off to the cut-off notice', () => {
-  const overlay = read('src/components/NativelyInterface.tsx');
+  const overlay = read('src/components/MocoCueInterface.tsx');
   const start = overlay.indexOf('window.electronAPI.onGeminiStreamDone((data) => {');
   assert.ok(start > 0, 'the chat done handler is where it was');
   const handler = overlay.slice(start, overlay.indexOf('analytics.trackModelUsed(', start));

@@ -18,7 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 const compiledServicePath = path.resolve(repoRoot, 'dist-electron/electron/services/PhoneMirrorService.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-lan-consent-test-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-lan-consent-test-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class { static getAllWindows() { return []; } static getFocusedWindow() { return null; } },

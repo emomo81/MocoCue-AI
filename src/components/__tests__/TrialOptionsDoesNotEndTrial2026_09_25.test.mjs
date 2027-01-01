@@ -12,7 +12,7 @@
  *      closing the card removed the active-trial card and its countdown. The
  *      trial was still live server-side (the API only refuses a trial once
  *      `converted_to === 'byok'`), but the app no longer showed one.
- *   2. The card said "Natively trial ended" / "That was the trial." while the
+ *   2. The card said "MocoCue AI trial ended" / "That was the trial." while the
  *      trial was running.
  *   3. The choose step had NO dismissal — no close control and no backdrop
  *      handler. The only exits were a plan tile (opens a browser tab, card
@@ -36,7 +36,7 @@ const stripComments = (src) =>
   src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 const modal = stripComments(read('../trial/FreeTrialModal.tsx'));
-const settings = stripComments(read('../settings/NativelyApiSettings.tsx'));
+const settings = stripComments(read('../settings/MocoCueApiSettings.tsx'));
 const app = stripComments(read('../../App.tsx'));
 
 describe('closing the options card does not end the trial', () => {
@@ -107,7 +107,7 @@ describe('the card tells the truth while the trial is running', () => {
     );
     assert.ok(
       !/function useTrialRemaining/.test(settings),
-      'the local definition must be gone; NativelyApiSettings imports FreeTrialModal, so the modal cannot import back',
+      'the local definition must be gone; MocoCueApiSettings imports FreeTrialModal, so the modal cannot import back',
     );
   });
 

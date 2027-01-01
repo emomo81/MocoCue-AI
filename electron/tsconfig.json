@@ -35,7 +35,7 @@
     // private submodule and is still fully type-checked as a *dependency* of the
     // files that import it (verified: 0 x TS2307) — only its internal strict
     // findings stop being reported here. Making premium strict is a separate
-    // change in natively-premium.
+    // change in mococue-premium.
   ],
   "exclude": [
     "db/seedDemo.ts",

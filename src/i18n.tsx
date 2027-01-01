@@ -27,7 +27,7 @@ import { FOUND_US_RU, FOUND_US_ZH, FOUND_US_JA, FOUND_US_ES, FOUND_US_PT } from 
 // active language (ru / zh / ja / es / pt), falling back to the English source when
 // a phrase isn't in the dictionary. `en` returns the English source unchanged.
 // Keying the dictionary by the English source string keeps call sites readable
-// (`{t('Start Natively')}`) and means untranslated phrases degrade gracefully to
+// (`{t('Start MocoCue AI')}`) and means untranslated phrases degrade gracefully to
 // English instead of showing a raw key.
 //
 // Scope: key screens only (launcher home, settings menu, AI Providers, Audio,
@@ -36,7 +36,7 @@ import { FOUND_US_RU, FOUND_US_ZH, FOUND_US_JA, FOUND_US_ES, FOUND_US_PT } from 
 
 export type Lang = 'en' | 'ru' | 'zh' | 'ja' | 'es' | 'pt';
 
-const STORAGE_KEY = 'natively_lang';
+const STORAGE_KEY = 'mococue_lang';
 const SUPPORTED_LANGS: Lang[] = ['en', 'ru', 'zh', 'ja', 'es', 'pt'];
 
 // Each language named in itself, never passed through t(): a language picker

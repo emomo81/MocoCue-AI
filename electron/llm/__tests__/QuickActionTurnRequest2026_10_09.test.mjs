@@ -50,7 +50,7 @@ const makeLLMHelper = (calls, tier = 'full') => ({
 const drain = async (gen) => { for await (const _ of gen) { /* drain */ } };
 
 // The flag is read per call, so each block sets it and puts it back.
-const FLAG = 'NATIVELY_PROMPT_SYSTEM_V2';
+const FLAG = 'MOCOCUE_PROMPT_SYSTEM_V2';
 const withFlag = (value) => {
   let saved;
   before(() => { saved = process.env[FLAG]; process.env[FLAG] = value; });
@@ -243,13 +243,13 @@ describe('3. the legacy mode template is not stacked on a v2 prompt that had a r
   // is the v2 core it begins with, which is what an appended rule leaves intact.
   let userData; let LLMHelper; let v2;
   before(() => {
-    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-quick-action-'));
-    process.env.NATIVELY_TEST_USERDATA = userData;
+    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-quick-action-'));
+    process.env.MOCOCUE_TEST_USERDATA = userData;
     const electronPath = require.resolve('electron');
     require.cache[electronPath] = {
       id: electronPath, filename: electronPath, loaded: true,
       exports: {
-        app: { getPath: () => userData, getName: () => 'natively-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
+        app: { getPath: () => userData, getName: () => 'mococue-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
         safeStorage: { isEncryptionAvailable: () => false, encryptString: (x) => Buffer.from(String(x)), decryptString: (b) => b.toString() },
         ipcMain: { handle() {}, on() {}, removeHandler() {} }, BrowserWindow: { getAllWindows: () => [] },
         shell: {}, dialog: {}, screen: {}, nativeTheme: { on() {} }, powerMonitor: { on() {} }, systemPreferences: {},

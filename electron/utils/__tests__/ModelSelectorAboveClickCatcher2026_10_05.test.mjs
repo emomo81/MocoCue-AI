@@ -2,13 +2,13 @@
 //
 // While a dropdown is open over the meeting overlay, WindowHelper shows a
 // full-display transparent "catcher" window so a click anywhere outside
-// Natively closes the dropdown. The catcher has to sit BELOW Natively's own
+// MocoCue AI closes the dropdown. The catcher has to sit BELOW MocoCue AI's own
 // windows, or it takes their clicks too: a click on a model row would then
 // only close the picker, and no model would be chosen.
 //
 // On macOS that order is a window level (the catcher is 'floating' -1). On
 // Windows there is no such level, so syncPopoverCatcher re-raises each
-// Natively window with moveTop() after showing the catcher, and it skips
+// MocoCue AI window with moveTop() after showing the catcher, and it skips
 // windows that are not visible (moveTop would show them).
 //
 // The settings dropdown shows itself and THEN reports that it is open, so it

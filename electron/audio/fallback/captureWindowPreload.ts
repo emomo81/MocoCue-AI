@@ -4,7 +4,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import { CAPTURE_COMMAND_CHANNEL, CAPTURE_EVENT_CHANNEL } from './captureChannels';
 
-contextBridge.exposeInMainWorld('nativelyCapture', {
+contextBridge.exposeInMainWorld('mocoCueCapture', {
   onCommand(callback: (command: unknown) => void): void {
     ipcRenderer.on(CAPTURE_COMMAND_CHANNEL, (_event, command) => callback(command));
   },

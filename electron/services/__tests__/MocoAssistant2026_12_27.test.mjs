@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'moco assistant é-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
+process.env.MOCOCUE_TEST_USERDATA = userData;
 const require = createRequire(import.meta.url);
 const electronPath = require.resolve('electron');
 require.cache[electronPath] = {

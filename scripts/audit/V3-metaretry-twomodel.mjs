@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const REPO = '/tmp/natively-land-wt';
+const REPO = '/tmp/mococue-land-wt';
 const SRC = fs.readFileSync(path.join(REPO, 'electron/ipcHandlers.ts'), 'utf8');
 const env = fs.readFileSync(path.join(REPO, '.env'), 'utf8');
 const key = (n) => env.split('\n').find((l) => l.startsWith(n + '='))

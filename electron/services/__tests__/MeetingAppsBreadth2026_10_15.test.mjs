@@ -16,8 +16,8 @@ const { detectMeeting } = require(dist('meetingDetection/detectMeeting.js'));
 const { MeetingDetector } = require(dist('meetingDetection/MeetingDetector.js'));
 const { micAppsOf } = require(dist('meeting/wireMeetingAutoStop.js'));
 
-const MAC_SELF = { pid: 500, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' };
-const WIN_SELF = { pid: 500, execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\Natively\\Natively.exe' };
+const MAC_SELF = { pid: 500, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' };
+const WIN_SELF = { pid: 500, execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\MocoCue AI\\MocoCue AI.exe' };
 
 // [process as macOS reports it, expected app, expected kind]
 const MAC = [

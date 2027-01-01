@@ -2,7 +2,7 @@
 //
 // TECHNICAL INTERVIEW, AN OPEN DESIGN QUESTION (2026-12-17).
 //
-// The owner's decision for Technical Interview (2026-12-16): when the interviewer's problem is unclear, Natively shows
+// The owner's decision for Technical Interview (2026-12-16): when the interviewer's problem is unclear, MocoCue AI shows
 // the questions to ask, the user reads them aloud, and the full answer follows once the interviewer has replied. That
 // worked for coding problems. For "Okay. Now design a rate limiter." it did not: 0 of 6 recorded answers asked
 // anything. The request told the model three ways not to: the diagram contract ("Do not stop to ask a clarifying
@@ -20,11 +20,11 @@
 // interviewer's speech after the questions reached the screen counts, so a second press with nothing said since is
 // not a reply. "It's up to you" is one: the design then comes with its assumptions stated.
 //
-// Pure, no platform branch: the same on macOS and Windows. NATIVELY_DESIGN_CLARIFY_FIRST=0 switches it off.
+// Pure, no platform branch: the same on macOS and Windows. MOCOCUE_DESIGN_CLARIFY_FIRST=0 switches it off.
 
 export const DESIGN_CLARIFY_MODE = 'technical-interview';
 export const DESIGN_CLARIFY_WINDOW_MS = 3 * 60 * 1000;
-export const designClarifyFirstOn = (): boolean => process.env.NATIVELY_DESIGN_CLARIFY_FIRST !== '0';
+export const designClarifyFirstOn = (): boolean => process.env.MOCOCUE_DESIGN_CLARIFY_FIRST !== '0';
 
 // "Design a rate limiter." / "Okay, now design a URL shortener." / "How would you design the news feed?" /
 // "Let's architect a chat service." The verb has to be an ask for a NEW design: "how did you design the refunds
@@ -65,7 +65,7 @@ const NO_OWN_SUBJECT_ANSWER_TYPES: ReadonlySet<string> = new Set(['general_meeti
 // "Whatever you think is reasonable." / "You decide." / "What would you assume?": the candidate is told to go on.
 const LEFT_TO_THE_CANDIDATE_RE = /\b(?:up\s+to\s+you|your\s+call|you\s+(?:decide|choose|pick|tell\s+me)|whatever\s+you|what\s+(?:would|do)\s+you\s+(?:assume|think)|make\s+(?:your\s+own\s+)?(?:an?\s+)?assumptions?|assume\s+(?:what|whatever|anything)|reasonable\s+assumptions?|just\s+(?:assume|design|go\s+ahead|start)|go\s+ahead)\b/i;
 
-/** Is this heard turn the interviewer's reply to the design questions Natively showed? */
+/** Is this heard turn the interviewer's reply to the design questions MocoCue AI showed? */
 export function isDesignClarificationReply(input: {
   /** Set by the engine when the shown answer to the design prompt was the questions; null otherwise. */
   asked: { problem: string; at: number } | null;

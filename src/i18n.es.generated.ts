@@ -1,11 +1,11 @@
-// Auto-generated ES translations for the Natively renderer.
+// Auto-generated ES translations for the MocoCue AI renderer.
 // Each entry: English source string → Spanish translation.
 // Falls back to English if a key is not present, so missing entries degrade
-// gracefully. Covers SettingsOverlay, HelpSettings, NativelyInterface,
+// gracefully. Covers SettingsOverlay, HelpSettings, MocoCueInterface,
 // MeetingDetails, ProfileIntelligenceSettings, Launcher, AboutSection, etc.
 //
 // Style notes:
-//  - "Natively" stays as-is (brand name, no translation)
+//  - "MocoCue AI" stays as-is (brand name, no translation)
 //  - Abbreviations like API, AI, STT, RAG, URL, JSON, etc. are kept in English
 //  - Use neutral Spanish (es-ES neutral, no regional slang)
 //  - Tone is friendly + clear, matching the Russian translations

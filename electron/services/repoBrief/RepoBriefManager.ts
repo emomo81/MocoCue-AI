@@ -1,7 +1,7 @@
 // The user's GitHub repositories and their interview briefs (#781).
 //
 // The user adds up to five public repositories (offered from the résumé's
-// project links, or pasted). For each, the Natively API reads the repository on
+// project links, or pasted). For each, the MocoCue API reads the repository on
 // its side and writes a brief: what each important function does and where it
 // lives, file and line. This class asks for those builds one at a time in the
 // background, follows each job until it settles, and keeps the result on this
@@ -54,7 +54,7 @@ export interface RepoBriefManagerDeps {
 const WAITING_CODES = new Set(['no_key', 'paid_key_required', 'unavailable', 'not_found', 'unauthorized', 'invalid_key', 'daily_limit', 'license_inactive', 'trial_expired', 'trial_ended', 'invalid_trial_token']);
 
 /**
- * Longest wait for GitHub's allowance. The Natively API reads GitHub without a
+ * Longest wait for GitHub's allowance. The MocoCue API reads GitHub without a
  * token (60 calls an hour for all users) and says when the allowance returns,
  * which is within the hour.
  */

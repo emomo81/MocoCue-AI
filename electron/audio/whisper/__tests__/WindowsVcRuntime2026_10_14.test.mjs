@@ -23,7 +23,7 @@ const { listMissingVcRuntimeDlls, VC_RUNTIME_DLLS, VC_REDIST_DOWNLOAD_URL } = aw
 );
 
 const SYSTEM32 = 'C:\\Windows\\System32';
-const BINDING = 'C:\\Program Files\\Natively\\resources\\app.asar.unpacked\\node_modules\\onnxruntime-node\\bin\\napi-v6\\win32\\x64';
+const BINDING = 'C:\\Program Files\\MocoCue AI\\resources\\app.asar.unpacked\\node_modules\\onnxruntime-node\\bin\\napi-v6\\win32\\x64';
 const has = (...files) => (file) => files.includes(file);
 const inDir = (dir, dlls = VC_RUNTIME_DLLS) => dlls.map((d) => `${dir}\\${d}`);
 

@@ -4,7 +4,7 @@
 // with me." The user: "Good morning, Joost, good morning, Sanne." The question to Sanne was answered as the user in
 // 4 of 4 recordings of two interviews ("Thank you, Sanne, I'd like to hear how the team is set up. I'm used to
 // planning 46 refrigerated trucks ..."). None of the earlier signs applies in an interview. Nobody greets themself,
-// so a name the user has greeted aloud is someone else's. NATIVELY_NAME_GREETED_BY_USER=0 turns it off.
+// so a name the user has greeted aloud is someone else's. MOCOCUE_NAME_GREETED_BY_USER=0 turns it off.
 // String work only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { namedAddresseeNote, userGreeted } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
-const off = (fn) => { process.env.NATIVELY_NAME_GREETED_BY_USER = '0'; try { return fn(); } finally { delete process.env.NATIVELY_NAME_GREETED_BY_USER; } };
+const off = (fn) => { process.env.MOCOCUE_NAME_GREETED_BY_USER = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_NAME_GREETED_BY_USER; } };
 
 const call = (...lines) => lines.join('\n');
 const LFW = ['[INTERVIEWER]: Goedemorgen Elif, can you hear us? I am Joost, and Sanne Bakker, one of our senior planners, is with me.', '[ME]: Yes, clearly. Good morning, Joost, good morning, Sanne.'];

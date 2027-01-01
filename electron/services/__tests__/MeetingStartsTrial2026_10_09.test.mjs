@@ -1,5 +1,5 @@
 // A meeting that starts with no AI to answer it starts the free trial by
-// itself (2026-10-09). It replaced the "try Natively" card on Home, which
+// itself (2026-10-09). It replaced the "try MocoCue AI" card on Home, which
 // reached about one new install in twelve while half of them started their
 // first meeting with nothing configured, and so with no transcript either
 // (with no keys the transcription provider is 'none').

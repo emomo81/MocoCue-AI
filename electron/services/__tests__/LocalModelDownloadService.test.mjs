@@ -755,7 +755,7 @@ test('a beforeSpawn that rejects never blocks the download', async () => {
 
 test('every bundle reaches the same service instance (globalThis, not a static field)', () => {
   const a = LocalModelDownloadService.getInstance();
-  assert.strictEqual(globalThis.__nativelyLocalModelDownloadServiceV1__, a);
+  assert.strictEqual(globalThis.__mocoCueLocalModelDownloadServiceV1__, a);
   assert.strictEqual(LocalModelDownloadService.getInstance(), a);
   LocalModelDownloadService.__resetForTests();
   assert.notStrictEqual(LocalModelDownloadService.getInstance(), a);
@@ -851,11 +851,11 @@ test('Nemotron: cleanup after an interruption keeps complete files and removes o
   const nd = await import(pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/audio/whisper/nemotron/downloadFiles.js')).href);
   const dir = path.join(tmpUserData, 'nemotron model');
   fs.mkdirSync(dir, { recursive: true });
-  for (const f of ['encoder.onnx', 'encoder.onnx.data', 'decoder.onnx.partial.123.456.abc', '.natively-download-incomplete']) {
+  for (const f of ['encoder.onnx', 'encoder.onnx.data', 'decoder.onnx.partial.123.456.abc', '.mococue-download-incomplete']) {
     fs.writeFileSync(path.join(dir, f), 'x');
   }
   nd.deletePartialNemotronFiles(dir);
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['.natively-download-incomplete', 'encoder.onnx', 'encoder.onnx.data'],
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['.mococue-download-incomplete', 'encoder.onnx', 'encoder.onnx.data'],
     'BUG: a quit during the final load deleted 700 MB of finished files');
   nd.discardNemotronFiles(dir);
   assert.equal(fs.existsSync(dir), false);

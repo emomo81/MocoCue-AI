@@ -25,7 +25,7 @@ const modPath = path.resolve(root, 'dist-electron/electron/rag/embeddingSelectio
 const { validateEmbeddingSelection } = await import(pathToFileURL(modPath).href);
 
 const CATALOG = [
-  { id: 'natively', name: 'MocoCue AI', available: false, unavailableReason: 'no_key', models: [] },
+  { id: 'mococue', name: 'MocoCue AI', available: false, unavailableReason: 'no_key', models: [] },
   { id: 'gemini', name: 'Gemini', available: false, unavailableReason: 'no_key', models: [] },
   { id: 'openai', name: 'OpenAI', available: true, models: [{ id: 'text-embedding-3-small' }] },
   { id: 'ollama', name: 'Ollama', available: false, unavailableReason: 'not_running', models: [] },

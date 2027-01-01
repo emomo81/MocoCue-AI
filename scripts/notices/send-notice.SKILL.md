@@ -1,6 +1,6 @@
 ---
 name: send-notice
-description: Compose, preview, sign, test, send and measure a server notice (a card the Natively app shows when the server sends one). Use when Evin asks to tell users something inside the app, run an in-app sale or announcement, stop a running notice, or see how one performed.
+description: Compose, preview, sign, test, send and measure a server notice (a card the MocoCue AI app shows when the server sends one). Use when Evin asks to tell users something inside the app, run an in-app sale or announcement, stop a running notice, or see how one performed.
 ---
 
 # Send a server notice
@@ -20,16 +20,16 @@ Windows. All commands are run from the repo root.
    end time, and wait for the answer. Stopping a campaign (`stopped`) never needs
    a yes: do it at once when Evin asks.
 2. **Never generate, copy, move, print or read a production signing key.** Sign
-   only with a key that already exists in `~/.natively-notices` (`sign.mjs`
+   only with a key that already exists in `~/.mococue-notices` (`sign.mjs`
    reads it itself). If the key is missing, stop and tell Evin. Do not run
    `keygen.mjs` on your own, and never put a key in the repo, a payload or chat.
-3. **`NATIVELY_ADMIN_SECRET` comes from the environment.** Never print it, echo
+3. **`MOCOCUE_ADMIN_SECRET` comes from the environment.** Never print it, echo
    it, write it to a file, or pass it on a command line. `notice.mjs` never
    prints it. If it is not set, ask Evin to export it in the shell that runs
    Claude Code.
 4. Only schema 1 blocks. No HTML, no styles as strings, no scripts. If Evin wants
    something the blocks cannot do, say so; do not work around it.
-5. Few dashes, no emoji, plain words, like all Natively copy.
+5. Few dashes, no emoji, plain words, like all MocoCue AI copy.
 
 ## Files
 
@@ -56,7 +56,7 @@ is what goes live. Nothing in the folder is committed.
    `text`). A `side_panel` of kind `color` takes `color` (the light theme) and
    an optional `color_dark` (the dark theme); without `color_dark` the one
    `color` is used in both themes, so then pick one that reads well next to the
-   light card and the dark card alike, a mid-tone such as the Natively
+   light card and the dark card alike, a mid-tone such as the MocoCue AI
    periwinkle, not near-white or near-black. Give `color_dark` whenever the
    light colour is pale (it would glare on the dark card). The close button's
    colour follows the panel colour of each theme. Blocks: `eyebrow`, `heading`, `text`, `list`, `price`, `countdown`,
@@ -82,7 +82,7 @@ is what goes live. Nothing in the folder is committed.
    The pictures live in the `notice-images` Supabase Storage bucket. It must
    exist, be **public**, and be in the same Supabase project the app loads
    pictures from: `NOTICE_IMAGE_BASE` in `src/lib/notices/noticeKeys.mjs`
-   (project `fvflvlobvwbywjhzifng`). Railway's `SUPABASE_URL` for natively-api
+   (project `fvflvlobvwbywjhzifng`). Railway's `SUPABASE_URL` for mococue-api
    must be that same project, or the upload goes to a bucket the app never
    reads. If `upload-image` fails with a bucket error, stop and tell Evin: the
    bucket is created once by hand in the Supabase dashboard, never from here.
@@ -99,8 +99,8 @@ is what goes live. Nothing in the folder is committed.
    validation error, the app would not show the card at all.
 
 5. **Sign with rank 1.** Find the rank 1 key id: list the file names (names
-   only, never the contents) in the key folder (`.natively-notices` in the home
-   folder; `%USERPROFILE%\.natively-notices` on Windows). They look like
+   only, never the contents) in the key folder (`.mococue-notices` in the home
+   folder; `%USERPROFILE%\.mococue-notices` on Windows). They look like
    `key-<id>.pem`, and the ids with their ranks are in `NOTICE_PUBLIC_KEYS` in
    `src/lib/notices/noticeKeys.mjs`. Then:
 
@@ -121,7 +121,7 @@ is what goes live. Nothing in the folder is committed.
        node scripts/notices/notice.mjs count <id>
 
    The app picks up a new or edited test through its next paid usage call
-   (it needs a Natively key in use), usually within about 10 minutes; without
+   (it needs a MocoCue AI key in use), usually within about 10 minutes; without
    one it waits for its next daily check. Then tell Evin to bring the launcher
    into view: the card shows there. A test needs "Usage
    statistics" on in his app: with it off the app sends no install id, holds
@@ -148,10 +148,10 @@ is what goes live. Nothing in the folder is committed.
    user-data folder (written by `getOrCreateInstallId` in
    `electron/services/InstallPingManager.ts` as
    `path.join(app.getPath('userData'), 'install_id.txt')`). `userData` is
-   Electron's per-app data folder, named after the product, `Natively`:
-   - macOS: `~/Library/Application Support/Natively/install_id.txt`
-   - Windows: `%APPDATA%\Natively\install_id.txt`
-     (`C:\Users\<name>\AppData\Roaming\Natively\install_id.txt`)
+   Electron's per-app data folder, named after the product, `MocoCue AI`:
+   - macOS: `~/Library/Application Support/MocoCue AI/install_id.txt`
+   - Windows: `%APPDATA%\MocoCue AI\install_id.txt`
+     (`C:\Users\<name>\AppData\Roaming\MocoCue AI\install_id.txt`)
    Read that file with the Read tool (it is a UUID). If it is not there, look for
    `install_id.txt` in the sibling folders of `Application Support` (macOS) or
    `Roaming` (Windows): a renamed or development profile has its own folder. A
@@ -212,7 +212,7 @@ everything, `include` included.
 | --- | --- |
 | `kinds` | `pro_licence`, `api_plan`, `trial_running`, `trial_ended`, `free` |
 | `pro_licence_types` | `lifetime`, `yearly` |
-| `plans` | canonical plan names from `natively-api/lib/plans.js`: `standard`, `pro`, `max`, `ultra`, `unlimited`, `developer`, `pack_light`, `pack_heavy` (the old name `starter` is `standard`) |
+| `plans` | canonical plan names from `mococue-api/lib/plans.js`: `standard`, `pro`, `max`, `ultra`, `unlimited`, `developer`, `pack_light`, `pack_heavy` (the old name `starter` is `standard`) |
 | `billing_periods` | `monthly`, `yearly`, `pack` (lifetime is a `pro_licence_types` value, not this one) |
 | `key_status` | `active`, `cancelled`, `expired` |
 | `own_keys` | `true` or `false`: uses own API keys |
@@ -244,8 +244,8 @@ campaign: only on Evin's word.
 
 `node scripts/notices/mockServer.mjs --envelopes <folder>` serves every
 `*.json` envelope in a folder on 127.0.0.1 and prints its port. Start the dev app
-with `NATIVELY_NOTICES_URL=http://127.0.0.1:<port>/v1/notices` and
-`NATIVELY_NOTICES_TEST_KEYS=<file>` (a JSON file with the public key entry that
+with `MOCOCUE_NOTICES_URL=http://127.0.0.1:<port>/v1/notices` and
+`MOCOCUE_NOTICES_TEST_KEYS=<file>` (a JSON file with the public key entry that
 signed the envelopes; a throwaway key made with `keygen.mjs --dir <scratch>`, never
 the production key). The mock cannot serve pictures (the app loads them only from
 the one allowed bucket), so use a payload without pictures or one with a picture

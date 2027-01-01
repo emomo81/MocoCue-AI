@@ -34,15 +34,15 @@ export const DIRECT_ASSIST_CURRENT_TURN_SPEECH_MARKER = 'CURRENT TURN SPEECH (PA
 const MIN_MAX_CONTEXT_CHARS = 1_024;
 const MAX_MAX_CONTEXT_CHARS = 1_000_000;
 /**
- * The most of one chat message the Natively API passes to its model:
- * natively-api /v1/chat keeps the first DEEPSEEK_MSG_CHAR_CAP characters of
+ * The most of one chat message the MocoCue API passes to its model:
+ * mococue-api /v1/chat keeps the first DEEPSEEK_MSG_CHAR_CAP characters of
  * every message (lib/deepseekProvider.js, 100 000) and drops the rest without
  * an error. Direct Assist sends its whole user prompt as one message with the
  * CURRENT REQUEST last, so a longer prompt reaches the model without the
  * question. Measured live (#795): at ~190 000 chars the answers were "the
  * request itself didn't come through". Keep in step with the server.
  */
-export const NATIVELY_API_MESSAGE_CHAR_CAP = 100_000;
+export const MOCOCUE_API_MESSAGE_CHAR_CAP = 100_000;
 /**
  * The budget for a model whose window the app only assumes (a custom endpoint,
  * a gateway model no table lists, with no window reported). It was every
@@ -497,7 +497,7 @@ export function buildDirectAssistRequest(input: DirectAssistRequestInput): Direc
       : input.selection.model;
   const isOllama = input.selection.provider === 'ollama';
   const capabilities = getModelCapabilities(capabilityModel, isOllama);
-  // The window the prompt really goes into. Ollama runs at the num_ctx Natively
+  // The window the prompt really goes into. Ollama runs at the num_ctx MocoCue AI
   // asks for, not the model's native window (a 128k llama3.1 gets 16k), and its
   // adapter cuts anything larger from the oldest line, mid reference block. A
   // gateway may have reported a smaller ceiling than the cloud tier assumes.
@@ -524,8 +524,8 @@ export function buildDirectAssistRequest(input: DirectAssistRequestInput): Direc
   const requestedMax = Number.isFinite(input.maxContextChars)
     ? Number(input.maxContextChars)
     : windowIsAssumed ? ASSUMED_WINDOW_MAX_CONTEXT_CHARS : Number.POSITIVE_INFINITY;
-  const providerMessageCap = input.selection.provider === 'natively'
-    ? NATIVELY_API_MESSAGE_CHAR_CAP
+  const providerMessageCap = input.selection.provider === 'mococue'
+    ? MOCOCUE_API_MESSAGE_CHAR_CAP
     : Number.POSITIVE_INFINITY;
   const maxContextChars = Math.max(
     MIN_MAX_CONTEXT_CHARS,

@@ -27,7 +27,7 @@ const ARTIFACTS = {
 
 function runBuildNative(platform) {
   const { arch, file } = ARTIFACTS[platform];
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-build-bindings-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-build-bindings-'));
   const nativeDir = path.join(tmp, 'native-module');
   fs.mkdirSync(nativeDir, { recursive: true });
   const committed = { 'index.js': 'COMMITTED JS', 'index.d.ts': 'COMMITTED DTS' };
@@ -65,10 +65,10 @@ function runBuildNative(platform) {
   // A set CARGO_TARGET_DIR is used as is, so the build never looks for other
   // storage on this machine. The script only reads these.
   const saved = {
-    NATIVELY_BUILD_ALL_MAC_ARCHES: process.env.NATIVELY_BUILD_ALL_MAC_ARCHES,
+    MOCOCUE_BUILD_ALL_MAC_ARCHES: process.env.MOCOCUE_BUILD_ALL_MAC_ARCHES,
     CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR,
   };
-  delete process.env.NATIVELY_BUILD_ALL_MAC_ARCHES;
+  delete process.env.MOCOCUE_BUILD_ALL_MAC_ARCHES;
   process.env.CARGO_TARGET_DIR = path.join(tmp, 'cargo-target');
   try {
     // eslint-disable-next-line no-new-func

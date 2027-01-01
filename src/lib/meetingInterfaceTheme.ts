@@ -1,6 +1,6 @@
 export type MeetingInterfaceTheme = 'default' | 'liquid-glass' | 'modern' | 'lavender';
 
-const STORAGE_KEY = 'natively_meeting_interface_theme';
+const STORAGE_KEY = 'mococue_meeting_interface_theme';
 
 const VALID_THEMES: ReadonlySet<MeetingInterfaceTheme> = new Set([
     'default',

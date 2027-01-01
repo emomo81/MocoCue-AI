@@ -20,7 +20,7 @@
 // WHY IT LIVES UNDER electron/ AND NOT src/lib (2026-09-04): this is
 // main-process policy that the renderer happens to consume, and the renderer
 // already reaches the other way for exactly that reason — see
-// NativelyInterface importing '../../electron/utils/rollingTranscriptState.ts'.
+// MocoCueInterface importing '../../electron/utils/rollingTranscriptState.ts'.
 //
 // The first cut put it in src/lib, which broke a test nothing else catches:
 // EvidenceResolverWiringIdentity emits an UNBUNDLED tree with tsc

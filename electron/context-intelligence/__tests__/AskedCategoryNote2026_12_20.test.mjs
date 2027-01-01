@@ -4,7 +4,7 @@
 // the question (the posting asks for it, the record does not use those words, and the shape if nothing in the record
 // is one): "I haven't used one directly" first, 16 of 16; look-alikes the résumé does answer stay right, 48 of 48.
 // "another document above names ..." in place of "the job posting asks for ..." denied listed tools in 4 of 8, so the
-// line is written only for a job posting. NATIVELY_ASKED_CATEGORY_NOTE=0 turns it off.
+// line is written only for a job posting. MOCOCUE_ASKED_CATEGORY_NOTE=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ const composer = require(path.join(DIST, 'context-intelligence/generation/prompt
 const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 
-const off = (fn) => { process.env.NATIVELY_ASKED_CATEGORY_NOTE = '0'; try { return fn(); } finally { delete process.env.NATIVELY_ASKED_CATEGORY_NOTE; } };
+const off = (fn) => { process.env.MOCOCUE_ASKED_CATEGORY_NOTE = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_ASKED_CATEGORY_NOTE; } };
 // A made-up person and employer.
 const RESUME = '# Ama Owusu\n- 2022 to now: Senior Supply Planner, Asantewaa Cocoa Processing.\n- Systems: SAP ERP (MM and PP modules), Excel (advanced), Qlik Sense.';
 const POSTING = '# Supply Planning Lead, Brunnmatt Chocolatiers\n- At least 5 years in supply planning.\n- Experience with an advanced planning system.\n- Experience with an ERP system and reporting tools.';

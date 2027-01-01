@@ -169,9 +169,9 @@ describe('componentFrom: the nearest component name, never a prop or a text', ()
   test('React 19 component stacks, dev and packaged', () => {
     const dev = '\n    at AnswerCard (http://localhost:5180/src/components/AnswerCard.tsx:12:3)\n    at div\n    at ErrorBoundary (http://localhost:5180/src/components/ErrorBoundary.tsx:20:5)'
     assert.equal(componentFrom(dev), 'AnswerCard')
-    const hostFirst = '\n    at span\n    at div\n    at MeetingNotes (file:///C:/Program%20Files/Natively/resources/app.asar/dist/assets/index-abc.js:1:234)\n    at App'
+    const hostFirst = '\n    at span\n    at div\n    at MeetingNotes (file:///C:/Program%20Files/MocoCue AI/resources/app.asar/dist/assets/index-abc.js:1:234)\n    at App'
     assert.equal(componentFrom(hostFirst), 'MeetingNotes')
-    assert.equal(componentFrom('\n    at Xt (file:///Applications/Natively.app/Contents/Resources/app.asar/dist/assets/index-abc.js:1:2)'), 'Xt')
+    assert.equal(componentFrom('\n    at Xt (file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/assets/index-abc.js:1:2)'), 'Xt')
     assert.equal(componentFrom('\n    in Bomb (at App.js:12)\n    in div'), 'Bomb')
   })
 
@@ -210,9 +210,9 @@ describe('readRendererPayload: the renderer is not trusted', () => {
 
   test('window comes from the sender\'s own page: the ?window= name from a fixed list', () => {
     const app = [
-      'file:///Applications/Natively.app/Contents/Resources/app.asar/dist/index.html',
-      'file:///C:/Users/Zo%C3%AB/AppData/Local/Programs/natively/resources/app.asar/dist/index.html',
-      'file://C:\\Users\\Zoë\\AppData\\Local\\Programs\\natively\\resources\\app.asar\\dist\\index.html',
+      'file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/index.html',
+      'file:///C:/Users/Zo%C3%AB/AppData/Local/Programs/mococue/resources/app.asar/dist/index.html',
+      'file://C:\\Users\\Zoë\\AppData\\Local\\Programs\\mococue\\resources\\app.asar\\dist\\index.html',
       'http://localhost:5180/', 'http://127.0.0.1:5181/',
     ]
     for (const base of app) {
@@ -224,7 +224,7 @@ describe('readRendererPayload: the renderer is not trusted', () => {
       assert.equal(windowFromUrl(`${base}?window=Acmecorp`), 'other')
     }
     // Not one of our pages: nothing is read from it.
-    for (const url of ['data:text/html;charset=utf-8,%3Ch1%3E', 'devtools://devtools/bundled/x.html', 'file:///Applications/Natively.app/Contents/Resources/app.asar/dist-electron/electron/audio/fallback/capture.html', 'https://example.com/?window=overlay', 'about:blank', '', undefined, 42, 'not a url']) {
+    for (const url of ['data:text/html;charset=utf-8,%3Ch1%3E', 'devtools://devtools/bundled/x.html', 'file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist-electron/electron/audio/fallback/capture.html', 'https://example.com/?window=overlay', 'about:blank', '', undefined, 42, 'not a url']) {
       assert.equal(windowFromUrl(url), null, String(url))
     }
     for (const w of RENDERER_WINDOWS) assert.ok(entry('renderer_error').fields.window.values.includes(w), w)
@@ -298,15 +298,15 @@ describe('createRendererErrorReporter: at most 10 a launch, identical ones once'
   test('error_where names a renderer script file: development and packaged paths, macOS and Windows', () => {
     const cases = [
       ['darwin dev', 'http://localhost:5180/src/components/AnswerCard.tsx?t=1734480000000:12:3', 'AnswerCard.tsx:12'],
-      ['win32 dev', 'http://localhost:5180/@fs/C:/Users/Zo%C3%AB%20M%C3%BCller/natively/src/App.tsx:40:9', 'App.tsx:40'],
-      ['darwin packaged', 'file:///Applications/Natively.app/Contents/Resources/app.asar/dist/assets/index-abc123.js:1:2345', 'index-abc123.js:1'],
-      ['darwin packaged, own volume', 'file:///Volumes/John%20Smith%20SSD/Natively.app/Contents/Resources/app.asar/dist/assets/Settings-Bx9.js:1:99', 'Settings-Bx9.js:1'],
-      ['win32 packaged per user', 'file:///C:/Users/Zo%C3%AB%20M%C3%BCller/AppData/Local/Programs/natively/resources/app.asar/dist/assets/index-abc123.js:1:2345', 'index-abc123.js:1'],
-      ['win32 packaged all users', 'file:///C:/Program%20Files%20(x86)/Natively/resources/app.asar/dist/assets/SettingsOverlay-Bx9.js:1:99', 'SettingsOverlay-Bx9.js:1'],
+      ['win32 dev', 'http://localhost:5180/@fs/C:/Users/Zo%C3%AB%20M%C3%BCller/mococue/src/App.tsx:40:9', 'App.tsx:40'],
+      ['darwin packaged', 'file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/assets/index-abc123.js:1:2345', 'index-abc123.js:1'],
+      ['darwin packaged, own volume', 'file:///Volumes/John%20Smith%20SSD/MocoCue AI.app/Contents/Resources/app.asar/dist/assets/Settings-Bx9.js:1:99', 'Settings-Bx9.js:1'],
+      ['win32 packaged per user', 'file:///C:/Users/Zo%C3%AB%20M%C3%BCller/AppData/Local/Programs/mococue/resources/app.asar/dist/assets/index-abc123.js:1:2345', 'index-abc123.js:1'],
+      ['win32 packaged all users', 'file:///C:/Program%20Files%20(x86)/MocoCue AI/resources/app.asar/dist/assets/SettingsOverlay-Bx9.js:1:99', 'SettingsOverlay-Bx9.js:1'],
     ]
     for (const [label, loc, want] of cases) {
       const { out, reporter } = sent()
-      const stack = `TypeError: Cannot read properties of undefined (reading 'map')\n    at Ay (http://localhost:5180/node_modules/.vite/deps/react-dom_client.js?v=1:9:1)\n    at Notes (${loc})\n    at file:///Applications/Natively.app/Contents/Resources/app.asar/node_modules/x/y.js:1:1`
+      const stack = `TypeError: Cannot read properties of undefined (reading 'map')\n    at Ay (http://localhost:5180/node_modules/.vite/deps/react-dom_client.js?v=1:9:1)\n    at Notes (${loc})\n    at file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/node_modules/x/y.js:1:1`
       reporter.report('launcher', { source: 'onerror', name: 'TypeError', message: "Cannot read properties of undefined (reading 'map')", stack })
       assert.equal(out[0].props.error_where, want, label)
       assert.ok(!/[\\/]/.test(out[0].props.error_where), label)
@@ -533,7 +533,7 @@ describe('wiring', () => {
 // ── Through the real TelemetryService, relay and exits ───────────────────────
 
 const MEETING = '0f0e8d1c-2b3a-4c5d-8e6f-7a8b9c0d1e2f'
-process.env.NATIVELY_TELEMETRY_ENDPOINT = 'http://127.0.0.1:9/never-reached'
+process.env.MOCOCUE_TELEMETRY_ENDPOINT = 'http://127.0.0.1:9/never-reached'
 const js = (code) => ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText
 const run = (code, scope) => new Function(...Object.keys(scope), `${js(`const __it = ${code}`)}\nreturn __it`)(...Object.values(scope))
 const folders = []
@@ -554,7 +554,7 @@ async function launch({ platform = 'darwin', enabled = true, meeting = true } = 
       b.onLoad({ filter: /.*/, namespace: 'fake' }, () => ({ contents: fakeElectron, loader: 'js' }))
     } }],
   })
-  const dir = path.join(ROOT, 'node_modules/.cache/natively-tests')
+  const dir = path.join(ROOT, 'node_modules/.cache/mococue-tests')
   fs.mkdirSync(dir, { recursive: true })
   const file = path.join(fs.mkdtempSync(path.join(dir, 'renderer-resources-')), 'bundle.cjs')
   fs.writeFileSync(file, out.outputFiles[0].text)
@@ -563,7 +563,7 @@ async function launch({ platform = 'darwin', enabled = true, meeting = true } = 
 
   const relay = m.startDesktopRelay()
   assert.ok(relay, 'the relay runs')
-  m.telemetryService.configure({ enabled, localEnabled: false, userDataPath: userData, sinks: [{ name: 'natively', enabled: true }] })
+  m.telemetryService.configure({ enabled, localEnabled: false, userDataPath: userData, sinks: [{ name: 'mococue', enabled: true }] })
   const resourceUsage = m.createResourceUsage()
   resourceUsage.sample([metric('Browser', 300 * 1024, 0, 1)]) // the heartbeat's first reading: the CPU baseline
   if (meeting) { m.telemetryService.setMeetingId(MEETING); resourceUsage.meetingStarted() }

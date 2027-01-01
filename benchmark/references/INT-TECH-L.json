@@ -1,7 +1,7 @@
 {
   "id": "INT-TECH-L",
   "category": "interview",
-  "natively_mode": "recruiting",
+  "mococue_mode": "recruiting",
   "length_bucket": "long",
   "speakers": [
     {

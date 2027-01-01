@@ -190,7 +190,7 @@ test('wired in: prompts blocked means no panel and no countdown either; otherwis
     const detector = wireMeetingDetection({
         platform: 'win32',
         native: { getMicUsers: () => [{ path: 'C:\\z\\Zoom.exe' }], getVisibleWindows: () => [] },
-        self: { pid: 1, execPath: 'C:\\n\\Natively.exe' },
+        self: { pid: 1, execPath: 'C:\\n\\MocoCue AI.exe' },
         isMeetingActive: () => false,
         promptsBlocked: () => blocked,
         events: () => null,
@@ -212,7 +212,7 @@ test('wired in: prompts blocked means no panel and no countdown either; otherwis
     const d2 = wireMeetingDetection({
         platform: 'darwin',
         native: { getMicUsers: () => [{ bundleId: 'app.tuple.app' }], getVisibleWindows: () => [] },
-        self: { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' },
+        self: { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' },
         isMeetingActive: () => false,
         promptsBlocked: () => false,
         events: () => null,

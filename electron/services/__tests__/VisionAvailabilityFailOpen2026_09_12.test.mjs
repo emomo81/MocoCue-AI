@@ -35,8 +35,8 @@ require.cache[electronPath] = {
 
 const { LLMHelper } = require(dist('LLMHelper.js'));
 
-const CRED_SLOT = '__nativelyCredentialsManagerV1__';
-const ANTIGRAVITY_SLOT = '__nativelyAntigravityServiceV1__';
+const CRED_SLOT = '__mocoCueCredentialsManagerV1__';
+const ANTIGRAVITY_SLOT = '__mocoCueAntigravityServiceV1__';
 let credBefore;
 
 beforeEach(() => {

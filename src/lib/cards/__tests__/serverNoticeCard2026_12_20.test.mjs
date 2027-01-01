@@ -87,7 +87,7 @@ test('a server notice after another server notice has no ledger wait (the global
 test('onboarding and survey timing is unchanged by a server notice', () => {
   const plain = emptyLedger(T0);
   const withNotice = apply(emptyLedger(T0), 'server_notice', ['shown', LATE]);
-  for (const id of ['plans', 'browser_extension', 'trial_promo', 'demo_video', 'natively_api_new', 'purchase_reason', 'found_us', 'auto_answer_paid', 'auto_answer_free']) {
+  for (const id of ['plans', 'browser_extension', 'trial_promo', 'demo_video', 'mococue_api_new', 'purchase_reason', 'found_us', 'auto_answer_paid', 'auto_answer_free']) {
     assert.equal(msUntilCardAllowed(withNotice, id, LATE + H), msUntilCardAllowed(plain, id, LATE + H), id);
   }
   // an onboarding card that showed does not delay a notice

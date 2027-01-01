@@ -54,7 +54,7 @@ export function saveOwnAnswer(key: string, text: unknown): { ok: boolean; text: 
   if (!q || !d) return { ok: false, text: '' };
   const cleaned = cleanOwnAnswer(q.key, text);
   if (!cleaned) { d.prepare('DELETE FROM profile_own_answers WHERE key = ?').run(q.key); return { ok: true, text: '' }; }
-  // Saving a draft's words unchanged is the same as pressing Use: still Natively's draft.
+  // Saving a draft's words unchanged is the same as pressing Use: still MocoCue AI's draft.
   const before = d.prepare('SELECT answer, origin FROM profile_own_answers WHERE key = ?').get(q.key) as { answer?: string; origin?: string } | undefined;
   const origin = before?.origin === 'drafted' && String(before.answer ?? '').trim() === cleaned.trim() ? 'drafted' : 'user';
   d.prepare(UPSERT).run(q.key, cleaned, 'saved', origin);

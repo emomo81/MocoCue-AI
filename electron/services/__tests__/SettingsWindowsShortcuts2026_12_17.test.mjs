@@ -66,7 +66,7 @@ function rig({ enabled = true, sentry = false } = {}) {
   const records = []
   const fetches = []
   const svc = app.telemetryService
-  svc.configure({ enabled, localEnabled: false, sinks: [{ name: 'natively', enabled: true }, ...(sentry ? [{ name: 'sentry', enabled: true, dsn: SENTRY_DSN }] : [])] })
+  svc.configure({ enabled, localEnabled: false, sinks: [{ name: 'mococue', enabled: true }, ...(sentry ? [{ name: 'sentry', enabled: true, dsn: SENTRY_DSN }] : [])] })
   svc.setRelay((r) => records.push(r))
   svc.setMeetingId(null)
   const orig = globalThis.fetch
@@ -105,11 +105,11 @@ describe('settingChange', () => {
   })
 
   test("ai_route for the user's own endpoint carries the route only", () => {
-    const own = settingChange('ai_route', 'natively', { model: 'custom-7f3a', local: false })
-    assert.deepEqual(own, { setting: 'ai_route', from: 'natively', to: 'own', by: 'app' })
+    const own = settingChange('ai_route', 'mococue', { model: 'custom-7f3a', local: false })
+    assert.deepEqual(own, { setting: 'ai_route', from: 'mococue', to: 'own', by: 'app' })
     assert.deepEqual(settingChange('ai_route', 'gpt-5.2', { model: 'custom-7f3a', local: true }), { setting: 'ai_route', from: 'own', to: 'local', by: 'app' })
     assert.equal(aiRoute('ollama-llama3.2'), 'local')
-    assert.equal(aiRoute('natively'), 'natively')
+    assert.equal(aiRoute('mococue'), 'mococue')
     assert.equal(aiRoute(undefined), 'none')
     assert.doesNotMatch(JSON.stringify(own), /custom-7f3a/)
   })
@@ -158,22 +158,22 @@ describe('setting_changed, sent', () => {
       app.tellRoutes(stored)
       await turn()
       assert.equal(h.records.length, 0, 'start-up and a save that changed no route')
-      // A Natively key stored: the app moves both choices to Natively (setNativelyApiKey).
-      app.tellRoutes({ ...stored, defaultModel: 'natively', sttProvider: 'natively' })
+      // A MocoCue AI key stored: the app moves both choices to MocoCue AI (setMocoCueApiKey).
+      app.tellRoutes({ ...stored, defaultModel: 'mococue', sttProvider: 'mococue' })
       await turn()
       assert.deepEqual(h.named('setting_changed').map((r) => r.properties), [
-        { setting: 'ai_route', from: 'own', to: 'natively', by: 'app' },
-        { setting: 'stt_route', from: 'none', to: 'natively', by: 'app' },
+        { setting: 'ai_route', from: 'own', to: 'mococue', by: 'app' },
+        { setting: 'stt_route', from: 'none', to: 'mococue', by: 'app' },
       ])
       // The user picks their own endpoint on this computer's network; its id and address stay out.
       const endpoint = { id: 'cp-7f3a', name: 'Home box', curlCommand: 'curl http://192.168.1.20:8080/v1/chat/completions -d "{}"' }
-      app.asUser(() => app.tellRoutes({ ...stored, defaultModel: 'cp-7f3a', sttProvider: 'natively', customProviders: [endpoint] }))
+      app.asUser(() => app.tellRoutes({ ...stored, defaultModel: 'cp-7f3a', sttProvider: 'mococue', customProviders: [endpoint] }))
       await turn()
       const last = h.named('setting_changed').at(-1)
-      assert.deepEqual(last.properties, { setting: 'ai_route', from: 'natively', to: 'local', by: 'user' })
+      assert.deepEqual(last.properties, { setting: 'ai_route', from: 'mococue', to: 'local', by: 'user' })
       assert.doesNotMatch(JSON.stringify(h.records), /cp-7f3a|192\.168|Home box/)
       // The same endpoint at a public address is the user's own.
-      app.tellRoutes({ ...stored, defaultModel: 'cp-7f3a', sttProvider: 'natively', customProviders: [{ ...endpoint, curlCommand: 'curl https://api.example.com/v1/chat -d "{}"' }] })
+      app.tellRoutes({ ...stored, defaultModel: 'cp-7f3a', sttProvider: 'mococue', customProviders: [{ ...endpoint, curlCommand: 'curl https://api.example.com/v1/chat -d "{}"' }] })
       await turn()
       assert.deepEqual(h.named('setting_changed').at(-1).properties, { setting: 'ai_route', from: 'local', to: 'own', by: 'app' })
     } finally { h.done() }
@@ -236,7 +236,7 @@ describe('window signals', () => {
 
   test('renderer_gone carries the window name only, once per crash', () => {
     const { s, sent } = signalsRig()
-    const url = 'file:///Users/Ann%20Lee/Applications/Natively.app/Contents/Resources/app.asar/dist/index.html?window=overlay&token=abc'
+    const url = 'file:///Users/Ann%20Lee/Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/index.html?window=overlay&token=abc'
     s.rendererGone(rendererWindowName(url), { reason: 'crashed', exitCode: 11, title: 'Interview with Acme' })
     s.rendererGone(rendererWindowName(url), { reason: 'crashed', exitCode: 11 })
     assert.deepEqual(sent, [
@@ -245,8 +245,8 @@ describe('window signals', () => {
     ])
     assert.doesNotMatch(JSON.stringify(sent), /Ann|Acme|token|asar/)
     assert.equal(rendererWindowName('http://localhost:5173/?window=overlay-pill'), 'overlay-pill')
-    assert.equal(rendererWindowName('C:\\Users\\Ann\\AppData\\Local\\Programs\\natively\\resources\\app.asar\\dist\\index.html?window=launcher'), 'launcher', 'a bare Windows path: still only the ?window= name is read')
-    assert.equal(rendererWindowName('file:///C:/Program%20Files/Natively/resources/app.asar/dist/index.html?window=launcher'), 'launcher')
+    assert.equal(rendererWindowName('C:\\Users\\Ann\\AppData\\Local\\Programs\\mococue\\resources\\app.asar\\dist\\index.html?window=launcher'), 'launcher', 'a bare Windows path: still only the ?window= name is read')
+    assert.equal(rendererWindowName('file:///C:/Program%20Files/MocoCue AI/resources/app.asar/dist/index.html?window=launcher'), 'launcher')
     assert.equal(rendererWindowName('file:///opt/x/capture.html'), 'capture')
     assert.equal(rendererWindowName('https://example.com/?window=my-secret-window'), 'other')
     assert.equal(rendererWindowName(''), 'unknown')

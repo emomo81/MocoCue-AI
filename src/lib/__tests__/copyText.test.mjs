@@ -1,6 +1,6 @@
 // src/lib/__tests__/copyText.test.mjs
 //
-// Every copy button in Natively routes through copyText. The reason is the
+// Every copy button in MocoCue AI routes through copyText. The reason is the
 // Windows overlay: it is WS_EX_NOACTIVATE and never a focused document, and
 // `navigator.clipboard.writeText` rejects with NotAllowedError unless the
 // document is focused — so the direct calls these replaced silently did nothing
@@ -42,7 +42,7 @@ test('the main-process bridge is used when present, and navigator is left alone'
   assert.deepEqual(calls.nav, [], 'a working bridge must not also hit navigator.clipboard.');
 });
 
-test('falls back to navigator.clipboard with no bridge (harness pages, natively-browser)', async () => {
+test('falls back to navigator.clipboard with no bridge (harness pages, mococue-browser)', async () => {
   const calls = setup({ nav: () => {} });
   await copyText('hello');
   assert.deepEqual(calls.nav, ['hello']);

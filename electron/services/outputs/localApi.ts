@@ -1,5 +1,5 @@
 // The local API that personal API keys open (Settings › Connectors › API keys):
-// a small read-only JSON server for the user's own scripts. Natively keeps notes
+// a small read-only JSON server for the user's own scripts. MocoCue AI keeps notes
 // on this computer, so instead of Granola's cloud API this answers on
 // http://127.0.0.1:<port>/v1, and only while at least one active key exists.
 //

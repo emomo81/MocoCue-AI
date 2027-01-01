@@ -1,7 +1,7 @@
 // 2026-11-19. A Pro pack key pasted into the Pro licence box (license:activate)
 // stored the pack licence but never saved the key for the AI, so the buyer,
 // still on their own AI, stayed paywalled: a pack gives Pro only with the AI
-// and speech-to-text on Natively API. Now a pack licence from that box saves
+// and speech-to-text on MocoCue API. Now a pack licence from that box saves
 // the key as if pasted under AI Providers, and the pack switch runs. A plan
 // key pasted there is left as before (licence only).
 //
@@ -20,8 +20,8 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const BUNDLE = path.join(ROOT, 'dist-electron/electron/ipcHandlers.js');
 const HAVE_BUILD = fs.existsSync(BUNDLE);
-const PACK_KEY = 'natively_sk_test_pack_0123456789';
-const PLAN_KEY = 'natively_sk_test_plan_0123456789';
+const PACK_KEY = 'mococue_sk_test_pack_0123456789';
+const PLAN_KEY = 'mococue_sk_test_plan_0123456789';
 
 const handlers = new Map();
 let cm;
@@ -36,7 +36,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -74,7 +74,7 @@ before(() => {
   const appState = {
     processingHelper: {
       getLLMHelper: () => ({
-        setModel: noop, setNativelyKey: noop, getCodexCliConfig: () => ({ enabled: false }),
+        setModel: noop, setMocoCueKey: noop, getCodexCliConfig: () => ({ enabled: false }),
         getCurrentModelId: () => 'gpt-5', setGroqFastTextMode: noop,
       }),
     },
@@ -88,51 +88,51 @@ before(() => {
 
 beforeEach(() => {
   if (!HAVE_BUILD) return;
-  cm.setNativelyPackApiKey?.(null);
-  cm.setNativelyApiKey('');
+  cm.setMocoCuePackApiKey?.(null);
+  cm.setMocoCueApiKey('');
 });
 
 test('a pack key pasted into the licence box is saved as the MocoCue AI key', { skip: !HAVE_BUILD && 'build:electron not run' }, async () => {
-  licence = { isPremium: true, provider: 'natively_api', plan: 'pack_light' };
+  licence = { isPremium: true, provider: 'mococue_api', plan: 'pack_light' };
   const res = await handlers.get('license:activate')({}, `  ${PACK_KEY} `);
   assert.equal(res.success, true);
-  const saved = [cm.getMainNativelyApiKey(), cm.getNativelyPackApiKey()];
+  const saved = [cm.getMainMocoCueApiKey(), cm.getMocoCuePackApiKey()];
   assert.ok(saved.includes(PACK_KEY), 'the pack key is stored for the AI');
 });
 
 test('a plan key pasted there stays licence only, as before', { skip: !HAVE_BUILD && 'build:electron not run' }, async () => {
-  licence = { isPremium: true, provider: 'natively_api', plan: 'pro_monthly' };
+  licence = { isPremium: true, provider: 'mococue_api', plan: 'pro_monthly' };
   const res = await handlers.get('license:activate')({}, PLAN_KEY);
   assert.equal(res.success, true);
-  assert.equal(cm.getMainNativelyApiKey(), undefined);
-  assert.equal(cm.getNativelyPackApiKey(), undefined);
+  assert.equal(cm.getMainMocoCueApiKey(), undefined);
+  assert.equal(cm.getMocoCuePackApiKey(), undefined);
 });
 
 test('a refused activation saves nothing', { skip: !HAVE_BUILD && 'build:electron not run' }, async () => {
-  licence = { isPremium: true, provider: 'natively_api', plan: 'pack_heavy' };
+  licence = { isPremium: true, provider: 'mococue_api', plan: 'pack_heavy' };
   const was = lm.activateLicense;
   lm.activateLicense = async () => ({ success: false, error: 'invalid' });
   try {
     const res = await handlers.get('license:activate')({}, PACK_KEY);
     assert.equal(res.success, false);
-    assert.equal(cm.getMainNativelyApiKey(), undefined);
+    assert.equal(cm.getMainMocoCueApiKey(), undefined);
   } finally { lm.activateLicense = was; }
 });
 
-// ── Search follows a Natively key (2026-11-19) ──────────────────────────────
-// With a plan or pack key, Natively API search first, the user's Tavily key
+// ── Search follows a MocoCue AI key (2026-11-19) ──────────────────────────────
+// With a plan or pack key, MocoCue API search first, the user's Tavily key
 // the fallback. Without one (or on the trial), Tavily first, as before.
 test('search: a MocoCue AI key searches on MocoCue AI API even with a Tavily key; no key, Tavily', { skip: !HAVE_BUILD && 'build:electron not run' }, () => {
   const { resolveCompanySearchProvider } = require(path.join(ROOT, 'dist-electron/electron/services/resolveCompanySearchProvider.js'));
   cm.setTavilyApiKey('tvly-test-0123456789');
   try {
-    cm.setNativelyApiKey('');
+    cm.setMocoCueApiKey('');
     assert.equal(resolveCompanySearchProvider()?.constructor?.name, 'TavilySearchProvider');
-    cm.setNativelyApiKey(PLAN_KEY);
-    assert.equal(resolveCompanySearchProvider()?.constructor?.name, 'NativelySearchProvider');
+    cm.setMocoCueApiKey(PLAN_KEY);
+    assert.equal(resolveCompanySearchProvider()?.constructor?.name, 'MocoCueSearchProvider');
   } finally {
     cm.setTavilyApiKey('');
-    cm.setNativelyApiKey('');
+    cm.setMocoCueApiKey('');
   }
 });
 
@@ -157,19 +157,19 @@ test('search: research run out on MocoCue AI API, the Tavily key is asked', { sk
   };
   const was = globalThis.fetch;
   globalThis.fetch = async (url) => {
-    if (String(url).includes('/v1/search')) { asked.push('natively'); return { ok: false, status: 429, json: async () => ({ error: 'quota' }) }; }
+    if (String(url).includes('/v1/search')) { asked.push('mococue'); return { ok: false, status: 429, json: async () => ({ error: 'quota' }) }; }
     return { ok: false, status: 503, json: async () => ({}) };
   };
   cm.setTavilyApiKey('tvly-test-0123456789');
-  cm.setNativelyApiKey(PLAN_KEY);
+  cm.setMocoCueApiKey(PLAN_KEY);
   try {
     await resolveCompanySearchProvider().search('acme', 3);
-    assert.deepEqual(asked.filter((a) => a === 'natively' || a === 'tavily').slice(0, 2), ['natively', 'tavily']);
+    assert.deepEqual(asked.filter((a) => a === 'mococue' || a === 'tavily').slice(0, 2), ['mococue', 'tavily']);
   } finally {
     https.request = httpsRequest;
     globalThis.fetch = was;
     cm.setTavilyApiKey('');
-    cm.setNativelyApiKey('');
+    cm.setMocoCueApiKey('');
   }
 });
 

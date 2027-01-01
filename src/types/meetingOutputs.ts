@@ -5,7 +5,7 @@
 // Secrets never cross this boundary: the renderer sends a token or webhook URL
 // once, to save it, and only ever reads back whether one is saved.
 
-/** The longest Slack draft Natively sends (the composer shows a counter against it). */
+/** The longest Slack draft MocoCue AI sends (the composer shows a counter against it). */
 export const SLACK_DRAFT_MAX_CHARS = 40_000;
 
 export type ConnectionService = 'slack' | 'notion' | 'hubspot' | 'attio' | 'affinity' | 'salesforce' | 'clearbit';
@@ -26,7 +26,7 @@ export type ConnectionErrorKind =
     | 'server'
     | 'too_large'
     | 'storage_unavailable'
-    /** Connectors are Natively Pro (or a trial): electron/services/outputs/connectorAccess.ts. */
+    /** Connectors are MocoCue Pro (or a trial): electron/services/outputs/connectorAccess.ts. */
     | 'pro_required'
     | 'unknown';
 
@@ -63,7 +63,7 @@ export interface McpServerStatus {
     error?: string;
 }
 
-/** Services whose Connect button can sign in with the browser (natively-api holds their client). */
+/** Services whose Connect button can sign in with the browser (mococue-api holds their client). */
 export type OAuthConnectorService = 'slack' | 'notion' | 'hubspot' | 'salesforce' | 'pipedrive' | 'attio';
 
 /** How a token-based connection was made, and whose account it is (browser sign-ins only). */
@@ -147,7 +147,7 @@ export interface MeetingOutputsApi {
     saveToken: (service: 'notion' | CrmService | EnrichmentService, token: string, instanceUrl?: string) => Promise<OutputResult>;
     testConnection: (service: 'notion' | CrmService | EnrichmentService) => Promise<OutputResult>;
     disconnect: (service: 'notion' | CrmService | EnrichmentService) => Promise<OutputResult>;
-    /** Which services sign in with the browser right now. All false when natively-api cannot be reached. */
+    /** Which services sign in with the browser right now. All false when mococue-api cannot be reached. */
     oauthServices: () => Promise<Record<OAuthConnectorService, boolean>>;
     /** Opens the service's sign-in in the browser and resolves once it is saved, refused or cancelled. */
     connectWithBrowser: (service: OAuthConnectorService) => Promise<OutputResult>;
@@ -201,6 +201,6 @@ export interface MeetingOutputsApi {
         draft?: { subject?: string; body: string; tone?: string; styled?: boolean; editedAt?: number; generated?: { subject?: string; body: string } };
         recorded?: boolean;
     }>;
-    /** Opens a Notion page Natively just made, in the browser. Only notion.so / notion.site links. */
+    /** Opens a Notion page MocoCue AI just made, in the browser. Only notion.so / notion.site links. */
     openNotionPage: (url: string) => Promise<boolean>;
 }

@@ -13,11 +13,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-oss-'));
-process.env.NATIVELY_TEST_USERDATA = USERDATA;
+process.env.MOCOCUE_TEST_USERDATA = USERDATA;
 const require = createRequire(import.meta.url);
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 // main.ts marks the source-available build on globalThis (see featureGate.ts).
-const ABSENT = '__nativelyPremiumAbsentV1__';
+const ABSENT = '__mocoCuePremiumAbsentV1__';
 const setPremium = (v) => { if (v) delete globalThis[ABSENT]; else globalThis[ABSENT] = true; };
 const { buildV3Prompt } = require(path.join(dist, 'context-intelligence/orchestration/engine-bridge.js'));
 const { CONTEXT_INTELLIGENCE_V3_ENV_KEY } = require(path.join(dist, 'context-intelligence/contracts/flag.js'));

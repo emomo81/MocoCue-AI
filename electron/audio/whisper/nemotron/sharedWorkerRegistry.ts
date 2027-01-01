@@ -43,7 +43,7 @@ export interface SharedWorkerFamily {
 }
 
 const NEMOTRON_FAMILY: SharedWorkerFamily = {
-  stateKey: '__nativelySharedNemotronWorkerV1__',
+  stateKey: '__mocoCueSharedNemotronWorkerV1__',
   label: 'Nemotron',
   sessionLayout: 'nemotron-rnnt',
   slotLabel: 'sharedWorkerRegistry/nemotron',
@@ -142,7 +142,7 @@ function attachRegistryListeners(state: SharedNemotronWorkerState, worker: Worke
   // expected shutdown and only runs the full reset for a genuine surprise).
   // Every LocalWhisperSTT instance sharing this worker has its OWN 'error'/
   // 'exit' listener attached directly on this same worker object (Node's
-  // EventEmitter supports multiple listeners on one event natively) — those
+  // EventEmitter supports multiple listeners on one event mococue) — those
   // are what actually surface a real, visible error to each channel's own
   // consumer. This listener's only job is resetting the REGISTRY's internal
   // bookkeeping so the NEXT acquireSharedNemotronWorker call cold-starts

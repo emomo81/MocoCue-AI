@@ -73,7 +73,7 @@ describe('9Router joins the candidate chain', () => {
 describe('an explicit choice wins', () => {
   const ALL = {
     ...NR,
-    nativelyApiKey: 'nk_live',
+    mocoCueApiKey: 'nk_live',
     openaiKey: 'sk-openai',
     geminiKey: 'gem-key',
   };

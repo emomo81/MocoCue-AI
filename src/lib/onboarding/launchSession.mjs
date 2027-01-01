@@ -15,7 +15,7 @@
 // permissions card may be followed by one more card. Pure apart from the
 // storage it is handed; no platform branches.
 
-export const LAUNCH_SESSION_KEY = 'natively_orchestrator_launch_v1';
+export const LAUNCH_SESSION_KEY = 'mococue_orchestrator_launch_v1';
 
 /** @returns {{ shown: string[], dismissed: string[], welcome: boolean }} */
 export function emptyLaunchSession() {

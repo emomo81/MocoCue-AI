@@ -6,7 +6,7 @@
  *  - Windows has neither command, so the restart never stopped anything there
  *    and the new `ollama serve` failed to bind the port.
  *  - `lsof -i` lists every process with ANY socket on the port, including the
- *    clients connected to it: Natively itself (its fetches to Ollama) and any
+ *    clients connected to it: MocoCue AI itself (its fetches to Ollama) and any
  *    other app using Ollama, which were killed too.
  *
  * Now only the process LISTENING on the port is considered, only when it is

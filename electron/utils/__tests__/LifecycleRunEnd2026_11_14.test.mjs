@@ -54,7 +54,7 @@ const webContents = { id: 3, getURL: () => 'http://127.0.0.1:5173/?window=overla
 
 /** A new launch in `dir` (a fresh one unless given), as at app start. */
 async function launch(platform, dir) {
-  userData = dir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'natively-run-end-'));
+  userData = dir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-run-end-'));
   handlers = {};
   powerHandlers = {};
   LifecycleTracker.instance = null;
@@ -89,7 +89,7 @@ function nextLaunchReads() {
 
 for (const platform of ['darwin', 'win32']) {
   test(`${platform}: a session writes its marker at start, so dying silently reads as vanished, not as the session before`, async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-run-end-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-run-end-'));
     userData = dir;
     leavePrevious({ startedAt: '2026-11-13T09:00:00.000Z', lastEvent: 'clean-exit', lastEventAt: '2026-11-13T10:00:00.000Z', quitReason: null });
     const tracker = await launch(platform, dir);
@@ -200,7 +200,7 @@ test('a stub without whenReady or powerMonitor (older tests) still installs', ()
   const saved = { whenReady: electronStub.app.whenReady, pm: electronStub.powerMonitor };
   delete electronStub.app.whenReady;
   try {
-    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-run-end-'));
+    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-run-end-'));
     LifecycleTracker.instance = null;
     assert.doesNotThrow(() => LifecycleTracker.getInstance().install(() => {}, 'darwin'));
   } finally {
@@ -374,7 +374,7 @@ for (const platform of ['darwin', 'win32']) {
 
   test(`${platform}: one unhandled rejection the app survives does not turn the later quit into a crash`, async () => {
     LifecycleTracker.instance = null;
-    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-run-end-'));
+    userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-run-end-'));
     handlers = {};
     const tracker = LifecycleTracker.getInstance();
     const EVENTS = ['unhandledRejection', 'uncaughtException', 'SIGTERM', 'SIGINT', 'SIGHUP'];
@@ -466,7 +466,7 @@ test('the give-ups report their own source', async () => {
 
 for (const platform of ['darwin', 'win32']) {
   test(`${platform}: startup phases reach the marker only after the previous one was read; the machine is recorded`, async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-run-end-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-run-end-'));
     userData = dir;
     leavePrevious({ startedAt: new Date(Date.now() - 60_000).toISOString(), lastEvent: 'clean-exit', lastEventAt: new Date().toISOString(), quitReason: null, version: '3.2.0' });
     LifecycleTracker.instance = null;
@@ -491,7 +491,7 @@ for (const platform of ['darwin', 'win32']) {
 test('a real thrown error: the crash report points at its line in the built file', async () => {
   const tracker = await launch('darwin');
   const err = new TypeError('x');
-  err.stack = `TypeError: x\n    at f (${path.join('/Applications/Natively.app/Contents/Resources/app.asar', 'dist-electron', 'electron', 'main.js')}:4242:7)`;
+  err.stack = `TypeError: x\n    at f (${path.join('/Applications/MocoCue AI.app/Contents/Resources/app.asar', 'dist-electron', 'electron', 'main.js')}:4242:7)`;
   tracker.markFatal('uncaughtException', err);
   const p = nextLaunchReads();
   assert.deepEqual([p.crash_where, p.crash_file, p.crash_line, p.crash_col], ['app', 'main', 4242, 7]);

@@ -147,7 +147,7 @@ export class QwenRealtimeSTT extends EventEmitter {
     finalize(): void { this.notifySpeechEnded(); }
 
     private eventId(): string {
-        return `natively_qwen_${Date.now()}_${++this.sequence}`;
+        return `mococue_qwen_${Date.now()}_${++this.sequence}`;
     }
 
     private connect(): void {

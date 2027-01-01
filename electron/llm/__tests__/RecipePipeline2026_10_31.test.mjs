@@ -5,7 +5,7 @@
 // real compiled module with a fake chat function.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test <this file>
 //
 // Pure logic; no platform branch (the module has no OS or Electron code).
@@ -315,7 +315,7 @@ test('the voices transcript keeps only what was said: MocoCue AI\'s answers and 
     { speaker: 'interviewer', text: 'Sure, by Friday.', speakerId: 'speaker_2', origin: 'stt' },
     { speaker: 'assistant', text: "You could say: I'll send the deck Friday.", origin: 'assistant' },
     { speaker: 'user', text: 'what did they ask', origin: 'manual_chat' },
-    { speaker: 'natively', text: 'An old answer with no origin.' },
+    { speaker: 'mococue', text: 'An old answer with no origin.' },
   ];
   const out = P.withVoiceTranscript(PLAIN, rows, { speaker_2: 'Samuel' });
   assert.match(out, /^ME: Can you send the deck\?$/m);

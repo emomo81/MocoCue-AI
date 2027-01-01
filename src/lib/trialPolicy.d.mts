@@ -5,7 +5,7 @@ export function resolveExpiredTrial(
     hasToken: boolean;
     expired: boolean;
     licensed: boolean;
-    hasRealNativelyKey: boolean;
+    hasRealMocoCueKey: boolean;
     hasOwnAiKey: boolean;
     wipedForThisTrial: boolean;
   } | null | undefined,

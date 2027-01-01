@@ -3,10 +3,10 @@ const app = await electron.launch({
   args: ['dist-electron/electron/main.js'],
   env: {
     ...process.env,
-    NATIVELY_E2E: '1',
-    NATIVELY_API_URL: 'http://localhost:3000',
+    MOCOCUE_E2E: '1',
+    MOCOCUE_API_URL: 'http://localhost:3000',
     NODE_ENV: 'development',
-    NATIVELY_DEV_BYPASS_SCREEN_TCC: '1',
+    MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1',
   },
   timeout: 60000,
 });

@@ -2,7 +2,7 @@
 // live the same day: Deepgram Nova-3 accepts `ne`, Nova-2 refuses it with
 // HTTP 400; Soniox lists 60 languages on GET /v1/models and Nepali is not one
 // (a pinned `ne` is 400 "Invalid language hint", which ends the session). The
-// Natively API relay starts on Soniox and turns that refusal into auto-detect,
+// MocoCue API relay starts on Soniox and turns that refusal into auto-detect,
 // so Nepali is held back there too. Nothing here branches on the operating
 // system, so these run the same on macOS and Windows.
 import { test, describe } from 'node:test';
@@ -30,7 +30,7 @@ describe('the Nepali entry', () => {
 describe('which providers offer Nepali', () => {
   test('Soniox and the MocoCue AI API refuse it; other cloud providers are not narrowed', () => {
     assert.equal(L.sttProviderRejectsLanguage('soniox', 'nepali'), true);
-    assert.equal(L.sttProviderRejectsLanguage('natively', 'nepali'), true);
+    assert.equal(L.sttProviderRejectsLanguage('mococue', 'nepali'), true);
     for (const p of ['elevenlabs', 'google', 'deepgram', 'openai', 'groq', 'azure', null, undefined]) {
       assert.equal(L.sttProviderRejectsLanguage(p, 'nepali'), false, String(p));
     }
@@ -40,13 +40,13 @@ describe('which providers offer Nepali', () => {
     for (const key of Object.keys(L.RECOGNITION_LANGUAGES)) {
       if (key === 'nepali' || key === 'maltese') continue;
       assert.equal(L.sttProviderRejectsLanguage('soniox', key), false, key);
-      assert.equal(L.sttProviderRejectsLanguage('natively', key), false, key);
+      assert.equal(L.sttProviderRejectsLanguage('mococue', key), false, key);
     }
   });
 
   test('the picker hides Nepali under Soniox and the MocoCue AI API only', () => {
     assert.equal(L.isRecognitionLanguageOffered('nepali', null, null, 'soniox'), false);
-    assert.equal(L.isRecognitionLanguageOffered('nepali', null, null, 'natively'), false);
+    assert.equal(L.isRecognitionLanguageOffered('nepali', null, null, 'mococue'), false);
     assert.equal(L.isRecognitionLanguageOffered('nepali', null, null, 'elevenlabs'), true);
     assert.equal(L.isRecognitionLanguageOffered('nepali', null, null), true);
     assert.equal(L.isRecognitionLanguageOffered('hindi', null, null, 'soniox'), true);

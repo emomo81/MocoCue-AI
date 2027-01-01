@@ -141,7 +141,7 @@ describe('createVisibilityRelay', () => {
 // The model follows the real code: AppState.toggleMainWindow(true) in launcher
 // mode hides/shows the window; in overlay mode it shows a hidden-but-expanded
 // overlay directly, otherwise sends toggle-expand, and the renderer
-// (NativelyInterface's isExpanded effect) reports expanded at once, hides the
+// (MocoCueInterface's isExpanded effect) reports expanded at once, hides the
 // window 400 ms after a collapse (timer cancelled by a re-expand) and shows it
 // on an expand. Cmd/Ctrl+B on the computer is the same toggle.
 function desktopModel(mode = 'overlay') {
@@ -263,7 +263,7 @@ describe('phone visibility controller (modelled desktop)', () => {
 
   // Found running the real app (2026-11-26): a screenshot hides the windows
   // for its whole capture, 3.1 s when the capture failed. The phone flipped
-  // to Show, and a Show tapped then would have put Natively into the shot.
+  // to Show, and a Show tapped then would have put MocoCue AI into the shot.
   test('SCREENSHOT: a 3 s capture hide never reaches the phone', () => {
     const { d, ctl, clock, published } = desktopModel('overlay');
     ctl.start();
@@ -296,7 +296,7 @@ describe('phone visibility controller (modelled desktop)', () => {
     const { d, ctl, clock, published } = desktopModel('launcher');
     d.visible = false;
     ctl.start();
-    ctl.holdStart();                  // capture while Natively is hidden: nothing to hide
+    ctl.holdStart();                  // capture while MocoCue AI is hidden: nothing to hide
     assert.equal(ctl.request(true, 'A'), 'deferred');
     clock.advance(1000);
     assert.equal(d.visible, false, 'not shown into the screenshot');
@@ -371,7 +371,7 @@ describe('phone visibility controller (modelled desktop)', () => {
   });
 
   // Review 2026-11-26: the repeat guard held for 1.5 s even after its toggle
-  // had landed, so a Hide after Cmd/Ctrl+B had brought Natively back did nothing.
+  // had landed, so a Hide after Cmd/Ctrl+B had brought MocoCue AI back did nothing.
   for (const mode of ['launcher', 'overlay']) {
     test(`${mode}: phone Hide lands, Cmd/Ctrl+B brings it back, a second Hide within 1.5 s hides it again`, () => {
       const { d, ctl, clock, published } = desktopModel(mode);
@@ -583,7 +583,7 @@ for (const platform of ['darwin', 'win32']) {
       assert.deepEqual(heard, [true, true]);
     });
 
-    // Review 2026-11-26 (pre-existing): these hid Natively but left the flag
+    // Review 2026-11-26 (pre-existing): these hid MocoCue AI but left the flag
     // at "shown", so Cmd/Ctrl+B needed two presses and the phone offered Hide.
     test('closing the overlay mid-meeting (Cmd+W / Alt+F4: hideOverlay) reports hidden in overlay mode only', () => {
       const { helper, ops } = windowHelperFixture(platform);
@@ -652,7 +652,7 @@ const clientBundle = process.env.PHONE_MIRROR_CLIENT_BUNDLE
   ? path.resolve(process.env.PHONE_MIRROR_CLIENT_BUNDLE)
   : path.join(distServices, 'phoneMirrorClient.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-showhide-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-showhide-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {

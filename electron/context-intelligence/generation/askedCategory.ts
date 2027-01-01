@@ -18,7 +18,7 @@
  * posting (a JOB_DESCRIPTION, or a file whose name says job, posting, vacancy, advert, role or position).
  *
  * Only in the modes where a loaded résumé is the full record, only for a heard question, only when the whole résumé
- * is in the prompt, and only for a kind named in two words or more. NATIVELY_ASKED_CATEGORY_NOTE=0 turns it off.
+ * is in the prompt, and only for a kind named in two words or more. MOCOCUE_ASKED_CATEGORY_NOTE=0 turns it off.
  */
 const RECORD_MODES: ReadonlySet<string> = new Set(['looking-for-work', 'technical-interview']);
 const RESOLVER_TAIL_RE = /\s*\((?:referring to|about|meaning|i\.e\.|context):[^)]*\)\s*$/i;
@@ -67,7 +67,7 @@ export function jobPostingText(evidenceBlock: string): string {
 }
 
 export function askedCategoryNote(input: { question: string; heard: boolean; modeId: string | undefined; record: string; posting: string; wholeRecord: boolean; env?: Record<string, string | undefined> }): string {
-  if ((input.env ?? process.env).NATIVELY_ASKED_CATEGORY_NOTE === '0') return '';
+  if ((input.env ?? process.env).MOCOCUE_ASKED_CATEGORY_NOTE === '0') return '';
   if (!input.heard || !input.modeId || !RECORD_MODES.has(input.modeId) || !input.wholeRecord) return '';
   const phrase = askedCategory(input.question);
   if (!phrase) return '';

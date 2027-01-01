@@ -38,7 +38,7 @@ function downloadVerified(url, dest, expectedSha256, expectedBytes) {
     return new Promise((resolve, reject) => {
         const tmp = dest + '.part';
         const get = (u, redirects) => {
-            https.get(u, { headers: { 'User-Agent': 'natively-download-models' } }, (res) => {
+            https.get(u, { headers: { 'User-Agent': 'mococue-download-models' } }, (res) => {
                 if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects < 5) {
                     res.resume();
                     return get(new URL(res.headers.location, u).toString(), redirects + 1);
@@ -175,7 +175,7 @@ async function downloadModels() {
 
         // 2. (removed 2026-09-05) Xenova/mobilebert-uncased-mnli, the zero-shot
         //    intent classifier. Its output never reached the dispatched prompt
-        //    on the default V3 path; see docs/natively-router-final-answer-2026-09-05.md.
+        //    on the default V3 path; see docs/mococue-router-final-answer-2026-09-05.md.
 
         // 3. Cross-encoder reranker — ms-marco-MiniLM-L-6-v2 (q8, ~24MB).
         //

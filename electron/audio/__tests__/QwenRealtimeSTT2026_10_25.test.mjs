@@ -13,7 +13,7 @@ const distRoot = path.resolve(__dirname, '../../../dist-electron/electron/audio'
 const origLoad = Module._load;
 Module._load = function patchedLoad(request) {
   if (request === 'electron') {
-    return { app: { getAppPath: () => '/tmp/fake-natively-app', isPackaged: false, isReady: () => false } };
+    return { app: { getAppPath: () => '/tmp/fake-mococue-app', isPackaged: false, isReady: () => false } };
   }
   return origLoad.apply(this, arguments);
 };

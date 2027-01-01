@@ -72,7 +72,7 @@ describe('MeetingPersistence.profileForNotes, end to end', async () => {
   };
   let sm, MeetingPersistence, ctx;
   try {
-    delete globalThis.__nativelySettingsManagerV1__;
+    delete globalThis.__mocoCueSettingsManagerV1__;
     sm = req(smPath).SettingsManager.getInstance();
     ({ MeetingPersistence } = req(path.resolve(root, 'dist-electron/electron/MeetingPersistence.js')));
     ctx = req(path.resolve(root, 'dist-electron/electron/services/meeting/meetingNotesContext.js'));

@@ -41,9 +41,9 @@ Resolution follows the requested precedence for each label:
 
 Environment names:
 
-- `NATIVELY_BENCHMARK_GEMINI_37_FLASH_MODEL`
-- `NATIVELY_BENCHMARK_GEMINI_31_FLASH_LITE_MODEL`
-- `NATIVELY_BENCHMARK_GEMINI_35_FLASH_LITE_MODEL`
+- `MOCOCUE_BENCHMARK_GEMINI_37_FLASH_MODEL`
+- `MOCOCUE_BENCHMARK_GEMINI_31_FLASH_LITE_MODEL`
+- `MOCOCUE_BENCHMARK_GEMINI_35_FLASH_LITE_MODEL`
 
 Because repository IDs have first precedence, an environment value applies only when that label is absent from the repository registry. An unavailable ID is never replaced: its run fails as `invalid_model`, the rejected ID stays visible, and the remaining models continue.
 
@@ -79,7 +79,7 @@ When `--image` is omitted, a native picker is available only when the runner is 
 Live calls are explicitly opt-in:
 
 ```bash
-NATIVELY_RUN_LIVE_BENCHMARKS=true npm run benchmark:vision:live -- --image "/absolute/path/to/screenshot.png" --runs 1 --warmups 0
+MOCOCUE_RUN_LIVE_BENCHMARKS=true npm run benchmark:vision:live -- --image "/absolute/path/to/screenshot.png" --runs 1 --warmups 0
 ```
 
 ## Timing definitions

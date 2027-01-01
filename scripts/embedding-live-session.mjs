@@ -2,7 +2,7 @@
 // scripts/embedding-live-session.mjs
 //
 // R&D ONLY. §9/§27 of the bake-off: prove a candidate works inside a REAL
-// running Natively application, not just in a harness.
+// running MocoCue AI application, not just in a harness.
 //
 // This launches the actual Electron app against an ISOLATED userData directory,
 // attaches over CDP, and drives the real E2E IPC surface:
@@ -27,7 +27,7 @@
 // throwaway directory avoids both.
 //
 // Usage:
-//   NATIVELY_EMBEDDING_EXPERIMENT=e5-small-v2 node scripts/embedding-live-session.mjs
+//   MOCOCUE_EMBEDDING_EXPERIMENT=e5-small-v2 node scripts/embedding-live-session.mjs
 
 import { spawn } from 'child_process';
 import fs from 'fs';
@@ -36,9 +36,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KEY = process.env.NATIVELY_EMBEDDING_EXPERIMENT || 'minilm-baseline';
-const CACHE = process.env.NATIVELY_EMBEDDING_EXPERIMENT_CACHE
-  || path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const KEY = process.env.MOCOCUE_EMBEDDING_EXPERIMENT || 'minilm-baseline';
+const CACHE = process.env.MOCOCUE_EMBEDDING_EXPERIMENT_CACHE
+  || path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 const PORT = Number(process.env.CDP_PORT || 9411);
 const FIXTURES = path.join(REPO, 'results', 'live-fixtures');
 // UPGRADE-TEST FLAGS (2026-09-22). Two launches against ONE profile reproduce a
@@ -50,7 +50,7 @@ const FIXTURES = path.join(REPO, 'results', 'live-fixtures');
 //   SET_LOCAL_MODEL  model id to save with the `local` selection (e.g. the old
 //                    'Xenova/all-MiniLM-L6-v2', to exercise the saved-id hazard)
 const LIVE_USERDATA = process.env.LIVE_USERDATA || null;
-const USERDATA = LIVE_USERDATA || path.join(os.tmpdir(), `natively-emb-live-${KEY}-${Date.now()}`);
+const USERDATA = LIVE_USERDATA || path.join(os.tmpdir(), `mococue-emb-live-${KEY}-${Date.now()}`);
 const MODE_NAME = process.env.MODE_NAME || `EmbBench ${KEY}`;
 const REUSE_MODE = process.env.REUSE_MODE === '1';
 
@@ -88,11 +88,11 @@ function parseSnippets(block) {
   return out;
 }
 
-// The debug log at ~/Documents/natively_debug.log is truncated by every launch,
+// The debug log at ~/Documents/mococue_debug.log is truncated by every launch,
 // and AdversarialNewInstall asserts packaged-launch markers in it. Earlier runs
 // of this harness clobbered it. Back it up here and restore it on exit so a
 // benchmark run leaves the user's log exactly as it found it.
-const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'natively_debug.log');
+const DEBUG_LOG = path.join(os.homedir(), 'Documents', 'mococue_debug.log');
 const DEBUG_LOG_BACKUP = DEBUG_LOG + `.embbench-${process.pid}.bak`;
 const hadDebugLog = fs.existsSync(DEBUG_LOG);
 if (hadDebugLog) fs.copyFileSync(DEBUG_LOG, DEBUG_LOG_BACKUP);
@@ -150,11 +150,11 @@ const env = {
   // returned zero snippets — a harness artifact that looked like a model defect
   // and hit the slower-starting 768/1024-dim models hardest. Production mode
   // loads dist/index.html over file://, with nothing to retry, and is also what
-  // a real user runs. e2eInvoke is gated on NATIVELY_E2E alone, so it still works.
+  // a real user runs. e2eInvoke is gated on MOCOCUE_E2E alone, so it still works.
   NODE_ENV: 'production',
-  NATIVELY_E2E: '1',
-  NATIVELY_E2E_REFERENCE_ROOT: FIXTURES,
-  NATIVELY_TEST_USERDATA: USERDATA,
+  MOCOCUE_E2E: '1',
+  MOCOCUE_E2E_REFERENCE_ROOT: FIXTURES,
+  MOCOCUE_TEST_USERDATA: USERDATA,
   // Exercise the DENSE path, which is what a real no-meeting turn takes.
   //
   // ModeHybridRetriever.shouldUseLexicalForLocalManualQuery() deliberately
@@ -170,20 +170,20 @@ const env = {
   // This is a HARNESS limitation, not a product defect — and turning the guard
   // off here is what makes the live numbers reflect the dense path a real
   // key-less user gets outside a meeting.
-  NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0',
-  NATIVELY_EMBEDDING_EXPERIMENT: KEY,
-  NATIVELY_LOCAL_MODELS_PATH: path.join(CACHE, KEY),
+  MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL: '0',
+  MOCOCUE_EMBEDDING_EXPERIMENT: KEY,
+  MOCOCUE_LOCAL_MODELS_PATH: path.join(CACHE, KEY),
 };
 // KEY=default is the SHIPPED configuration: no experiment, bundled model resolved
 // from resources/models exactly as a real install resolves it.
 if (KEY === 'default') {
-  delete env.NATIVELY_EMBEDDING_EXPERIMENT;
-  delete env.NATIVELY_LOCAL_MODELS_PATH;
+  delete env.MOCOCUE_EMBEDDING_EXPERIMENT;
+  delete env.MOCOCUE_LOCAL_MODELS_PATH;
 }
 delete env.ELECTRON_RUN_AS_NODE;
 
 console.log(`[live:${KEY}] userData=${USERDATA}`);
-console.log(`[live:${KEY}] models=${env.NATIVELY_LOCAL_MODELS_PATH}`);
+console.log(`[live:${KEY}] models=${env.MOCOCUE_LOCAL_MODELS_PATH}`);
 const child = spawn(path.join(REPO, 'node_modules/.bin/electron'),
   ['.', `--remote-debugging-port=${PORT}`, `--user-data-dir=${USERDATA}`],
   { cwd: REPO, env, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -267,7 +267,7 @@ const report = { model_id: KEY, userData: USERDATA, uploads: [], queries: [], er
 try {
   // Modes are a Pro feature; `modes:create` answers `pro_required` otherwise.
   // This is the E2E harness's own entitlement switch, registered only under
-  // NATIVELY_E2E=1 and writing to the throwaway userData, so it grants nothing
+  // MOCOCUE_E2E=1 and writing to the throwaway userData, so it grants nothing
   // in a shipped app and nothing in the user's real profile.
   const pro = await invoke('__e2e__:enable-pro');
   report.proEnabled = pro?.success !== false;

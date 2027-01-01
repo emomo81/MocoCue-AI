@@ -1,4 +1,4 @@
-// GitHub #630: in Undetectable mode, hide Natively while the screen is
+// GitHub #630: in Undetectable mode, hide MocoCue AI while the screen is
 // mirrored to a projector or another display (a mirror is not a capture, so
 // content protection does not reach it). See
 // electron/services/presentationMirrorGuard.ts and

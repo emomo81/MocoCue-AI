@@ -75,11 +75,11 @@ test('people by company: own company first, the user marked and first in it; per
     assert.equal(companyOfEmail('nobody'), 'Other');
     const groups = groupAttendees([
         { email: 'priya@acme.io', name: 'Priya Shah' },
-        { email: 'kim@natively.ai', name: 'Kim' },
-        { email: 'evin@natively.ai', name: 'Evin' },
-    ], 'Evin@natively.ai');
-    assert.deepEqual(groups.map((g) => g.company), ['Natively', 'Acme']);
-    assert.deepEqual(groups[0].people.map((p) => [p.email, p.self]), [['evin@natively.ai', true], ['kim@natively.ai', false]]);
+        { email: 'kim@mococue.ai', name: 'Kim' },
+        { email: 'evin@mococue.ai', name: 'Evin' },
+    ], 'Evin@mococue.ai');
+    assert.deepEqual(groups.map((g) => g.company), ['Mococue', 'Acme']);
+    assert.deepEqual(groups[0].people.map((p) => [p.email, p.self]), [['evin@mococue.ai', true], ['kim@mococue.ai', false]]);
 });
 
 test('notes after Stop: Summary, then the sections with the user\'s lines marked; older notes fall back', () => {
@@ -122,14 +122,14 @@ const langs = {
 
 test('transcript language: cloud providers list every offered language, Auto then English first; model-bound ones go to Settings', () => {
     const offered = (k) => k !== 'croatian';
-    assert.deepEqual(notepadLanguageChoices('natively', langs, offered).map((c) => c.key), ['auto', 'english-uk', 'english-us', 'french']);
+    assert.deepEqual(notepadLanguageChoices('mococue', langs, offered).map((c) => c.key), ['auto', 'english-uk', 'english-us', 'french']);
     for (const p of ['local-whisper', 'apple-speech', 'nvidia_nim', 'deepgram']) {
         assert.ok(LANGUAGE_RESTRICTED_PROVIDERS.has(p));
         assert.equal(notepadLanguageChoices(p, langs, offered), null, p);
     }
     assert.equal(languageButtonLabel('english-us', langs), 'English');
     assert.equal(languageButtonLabel('auto', langs), 'Auto');
-    assert.equal(notepadLanguageChoices('natively', langs, offered)[0].label, 'Auto');
+    assert.equal(notepadLanguageChoices('mococue', langs, offered)[0].label, 'Auto');
     assert.equal(languageButtonLabel('klingon', langs), 'Language');
 });
 

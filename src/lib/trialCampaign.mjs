@@ -1,13 +1,13 @@
 // src/lib/trialCampaign.mjs
 //
-// The one-time "everyone may try Natively again" reset (release 2026-09-29).
+// The one-time "everyone may try MocoCue AI again" reset (release 2026-09-29).
 //
 // WHY A CLIENT STEP EXISTS. The server keys a trial on the device (`free_trials.hwid`)
 // and re-issues the SAME expired trial for a device that already used one. Archiving
 // those rows (done 2026-09-29) gives every device a fresh trial, but the app itself
 // remembers "already claimed" in four places and hides the offer for good:
 //   1. credentials `trialClaimed` (never cleared by design) + an expired trial token
-//   2. renderer localStorage `natively_trial_claimed`
+//   2. renderer localStorage `mococue_trial_claimed`
 //   3. the card ledger's `trial_promo` entry (retired) - main process
 //   4. the onboarding orchestrator's persisted `completed.trial_promo` - renderer
 // Until all four are cleared a past user never sees Start Trial again.
@@ -16,7 +16,7 @@
 // settings store are injected, so the platform difference (Keychain on macOS,
 // DPAPI on Windows) sits behind `resetClaim()` and none of this reads process.platform.
 //
-// WHO. Only a user with no licence, no real Natively key and no AI key of their own
+// WHO. Only a user with no licence, no real MocoCue AI key and no AI key of their own
 // (BYOK). Everyone else keeps their state untouched.
 //
 // ONE-TIME. Each half is guarded by a marker keyed on TRIAL_CAMPAIGN and written
@@ -42,10 +42,10 @@ export const TRIAL_CAMPAIGN = '2026-09-29';
 export const TRIAL_CAMPAIGN_SERVER_RESET_AT = Date.parse('2026-09-29T10:25:31Z');
 
 export const RENDERER_TRIAL_KEYS = Object.freeze({
-  marker: 'natively_trial_campaign',
-  claimed: 'natively_trial_claimed',
-  legacyPromoTs: 'natively_trial_promo_ts',
-  onboardingState: 'natively_onboarding_state_v1',
+  marker: 'mococue_trial_campaign',
+  claimed: 'mococue_trial_claimed',
+  legacyPromoTs: 'mococue_trial_promo_ts',
+  onboardingState: 'mococue_onboarding_state_v1',
 });
 
 /** The onboarding stage id of the free-trial promo card. */
@@ -120,9 +120,9 @@ export function markTrialClaimedLocally(storage) {
  * @property {() => string | undefined} getMarker
  * @property {(v: string) => void} setMarker
  * @property {{ hasToken: boolean, expiresAtMs: number, startedAtMs: number }} trial  NaN = unknown
- * @property {boolean} eligible  no licence, no real Natively key and no AI key of their own
+ * @property {boolean} eligible  no licence, no real MocoCue AI key and no AI key of their own
  *   (the same three tests resolveExpiredTrial uses). Anyone else is left exactly as they are.
- * @property {boolean} sentinelActive  the stored Natively key is the trial sentinel
+ * @property {boolean} sentinelActive  the stored MocoCue AI key is the trial sentinel
  * @property {() => Promise<unknown>} endExpiredRuntime  stand the trial's routing down
  * @property {() => { persisted: boolean }} resetClaim  clear token, expiry, start and claimed
  * @property {() => boolean} reopenPromo  un-retire the trial promo in the card ledger
@@ -152,7 +152,7 @@ export async function runTrialCampaignReset(d) {
       return { status: 'newer-trial' };
     }
 
-    // Clearing the token while the sentinel key and the `natively` model default
+    // Clearing the token while the sentinel key and the `mococue` model default
     // survive would leave every request routed to a trial the server refuses.
     if (d.sentinelActive) await d.endExpiredRuntime();
   }

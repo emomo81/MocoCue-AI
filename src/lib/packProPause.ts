@@ -3,7 +3,7 @@
  * Pro is paused (2026-12-08).
  *
  * A pack includes Pro only while the AI model, Fast Response and speech-to-text
- * all run on Natively API (electron/services/packs/packProRule.ts). A customer
+ * all run on MocoCue API (electron/services/packs/packProRule.ts). A customer
  * who bought a pack from the Profile Intelligence paywall, with their own AI
  * key saved, kept meeting "Unlock Pro" and the same $10 pack, ~15 times over two
  * days, and left a 1-star review. The paywall now says what holds Pro off.
@@ -48,8 +48,8 @@ export const PACK_PAUSE_NOTE = 'Your own settings come back when the pack ends.'
 /**
  * When the switch could not run here (a locked credential store, the AI still
  * starting): where to change it by hand, for the causes that hold Pro off.
- * Natively API is not an option in the Background Model picker, so Fast
- * Response is turned off rather than pointed at Natively API.
+ * MocoCue API is not an option in the Background Model picker, so Fast
+ * Response is turned off rather than pointed at MocoCue API.
  */
 export function packPauseFailed(by: PackProPausedBy | null | undefined): string {
   const steps: string[] = [];

@@ -65,7 +65,7 @@ describe('when it starts', () => {
         ['when not entitled (trial, no key)', { state: { state: 'not_entitled' } }, 'state_not_entitled'],
         ['on a machine with no graph', { state: { state: 'unsupported' } }, 'state_unsupported'],
         ['after a final error', { state: { state: 'error', retryable: false } }, 'state_error'],
-        ['when switched off', { env: { NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'off' } }, 'switched_off'],
+        ['when switched off', { env: { MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'off' } }, 'switched_off'],
     ]) {
         test(`never ${name}`, () => {
             const r = rig(over);
@@ -94,17 +94,17 @@ describe('when it starts', () => {
     });
 
     test('a development run starts it only when switched on', () => {
-        const r = rig({ dev: true, env: { NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'on' } });
+        const r = rig({ dev: true, env: { MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'on' } });
         assert.equal(r.ai.blockedBy(), null);
-        assert.equal(autoInstallForcedOn({ NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL: ' ON ' }), true);
+        assert.equal(autoInstallForcedOn({ MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL: ' ON ' }), true);
         assert.equal(autoInstallForcedOn({}), false);
-        assert.equal(rig({ dev: true, env: { NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'off' } }).ai.blockedBy(), 'switched_off');
+        assert.equal(rig({ dev: true, env: { MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'off' } }).ai.blockedBy(), 'switched_off');
     });
 
     test('the switch: only "off" turns it off', () => {
         assert.equal(autoInstallSwitchedOff({}), false);
-        assert.equal(autoInstallSwitchedOff({ NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'on' }), false);
-        assert.equal(autoInstallSwitchedOff({ NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL: ' OFF ' }), true);
+        assert.equal(autoInstallSwitchedOff({ MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL: 'on' }), false);
+        assert.equal(autoInstallSwitchedOff({ MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL: ' OFF ' }), true);
     });
 });
 
@@ -248,7 +248,7 @@ describe('trial users get the model too (Evin 2026-12-13)', () => {
     const pro = block.indexOf("return { kind: 'pro'");
     const trial = block.indexOf("return { kind: 'trial', key: token.trim() }");
     assert.ok(key > 0 && pro > key && trial > pro, 'order: API key, then Pro licence, then trial');
-    assert.match(block, /getNativelyApiKey\(\) === TRIAL_SENTINEL_KEY[\s\S]{0,80}getTrialToken\(\)/);
+    assert.match(block, /getMocoCueApiKey\(\) === TRIAL_SENTINEL_KEY[\s\S]{0,80}getTrialToken\(\)/);
   });
 
   test('any install comes last: install id now, signed install token at download time (Evin 2026-12-13)', () => {
@@ -292,7 +292,7 @@ describe('who gets the background download (Evin 2026-12-13, second rule)', () =
         const at = main.indexOf('private autoAnswerModelEligibility()');
         const body = main.slice(at, main.indexOf('\n  }\n', at));
         assert.match(body, /paid = isLicencePremium\(\);\s*trialActive = !trialTimeIsUp\(\);/);
-        assert.match(body, /if \(!paid\) paid = this\.acceptedNativelyKeyPresent\(\);/);
+        assert.match(body, /if \(!paid\) paid = this\.acceptedMocoCueKeyPresent\(\);/);
         assert.match(body, /sharing = this\.getAutoAnswerAccess\(\)\.uploads === true;/);
         assert.match(main, /if \(granted\) this\.scheduleAutoAnswerModelInstall\('sharing_on', 5_000\);/);
         assert.match(main, /this\.scheduleAutoAnswerModelInstall\('key_accepted', 5_000\);/);
@@ -301,14 +301,14 @@ describe('who gets the background download (Evin 2026-12-13, second rule)', () =
 
     test('the trial credential only while the trial runs, so an ended trial falls through to the install token', () => {
         const main = fs.readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
-        assert.match(main, /if \(cm\.getNativelyApiKey\(\) === TRIAL_SENTINEL_KEY && !trialTimeIsUp\(\)\) \{/);
+        assert.match(main, /if \(cm\.getMocoCueApiKey\(\) === TRIAL_SENTINEL_KEY && !trialTimeIsUp\(\)\) \{/);
     });
 });
 
 
 test('the installer sends a key or licence only while it counts as paid, else the install token (review 2026-12-14)', () => {
     const main = fs.readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
-    assert.match(main, /key !== TRIAL_SENTINEL_KEY && this\.acceptedNativelyKeyPresent\(\)\) return \{ kind: 'api_key'/, 'a refused key falls through');
+    assert.match(main, /key !== TRIAL_SENTINEL_KEY && this\.acceptedMocoCueKeyPresent\(\)\) return \{ kind: 'api_key'/, 'a refused key falls through');
     assert.match(main, /const lic = isLicencePremium\(\) \? LicenseManager\.getInstance\(\)\.getProLicenceForDownload\?\.\(\) : null;/, 'a lapsed licence falls through');
 });
 

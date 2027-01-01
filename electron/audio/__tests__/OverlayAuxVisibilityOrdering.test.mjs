@@ -103,7 +103,7 @@ test('switchToLauncher hides the aux chrome BEFORE showing the launcher', () => 
 
 test('switchToLauncher still hides the overlay body AFTER showing the launcher', () => {
   // The aux fix must not have inverted the show-before-hide invariant that
-  // keeps at least one Natively window on screen through the swap.
+  // keeps at least one MocoCue AI window on screen through the swap.
   const launcherShow = Math.min(
     ...['this.launcherWindow.show()', 'this.launcherWindow.showInactive()']
       .map((s) => switchToLauncher.indexOf(s))
@@ -208,13 +208,13 @@ test('drag management is enabled on BOTH platforms, welding on macOS only', () =
   // which starves the follower window, so managing the drag still wins.
   assert.match(
     source,
-    /this\.overlayGroupDragManaged =\s*\n?\s*this\.overlayGroupWelded \|\|\s*\n?\s*\(process\.platform === 'win32' && process\.env\.NATIVELY_OVERLAY_GROUP_DRAG !== '0'\)/,
+    /this\.overlayGroupDragManaged =\s*\n?\s*this\.overlayGroupWelded \|\|\s*\n?\s*\(process\.platform === 'win32' && process\.env\.MOCOCUE_OVERLAY_GROUP_DRAG !== '0'\)/,
     'Windows must opt into managed drag independently of welding',
   );
   assert.match(
     source,
     /this\.overlayGroupDragManaged =\s*\n?\s*this\.overlayGroupWelded \|\|/,
-    'a welded pill MUST be drag-managed — a welded child dragged natively ' +
+    'a welded pill MUST be drag-managed — a welded child dragged mococue ' +
       'moves alone and tears the group apart, so macOS cannot disable it ' +
       'independently',
   );
@@ -277,7 +277,7 @@ test('a move arriving without a start still anchors safely', () => {
 test('welding is macOS-only and has a kill switch', () => {
   assert.match(
     source,
-    /this\.overlayGroupWelded\s*=\s*isMac && process\.env\.NATIVELY_OVERLAY_WINDOW_GROUP !== '0'/,
+    /this\.overlayGroupWelded\s*=\s*isMac && process\.env\.MOCOCUE_OVERLAY_WINDOW_GROUP !== '0'/,
     'welding must be gated on darwin (win32 setParentWindow is OWNER semantics ' +
       '— owned windows do not move with the owner, so Windows must keep the ' +
       'event-mirroring path) and must stay disableable at runtime',
@@ -431,7 +431,7 @@ test('the pill window turns OFF its OS drag region when welded', () => {
     css,
     /\[data-overlay-group-drag-managed='true'\][\s\S]{0,140}?-webkit-app-region: no-drag/,
     'the OS drag region must be disabled in the pill window on BOTH platforms ' +
-      '— on macOS a natively-dragged child moves alone, on Windows it enters ' +
+      '— on macOS a mococue-dragged child moves alone, on Windows it enters ' +
       'the modal move loop',
   );
   const aux = readFileSync(

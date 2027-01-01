@@ -37,7 +37,7 @@ const distDir = (() => {
 // `customModeSourceEnforcement` flag (default OFF). Enable it for THIS suite so
 // the v2 (blacklist-free) behavior is exercised. Set before requiring the
 // compiled module so the flag read picks it up.
-process.env.NATIVELY_CUSTOM_MODE_SOURCE_ENFORCEMENT = '1';
+process.env.MOCOCUE_CUSTOM_MODE_SOURCE_ENFORCEMENT = '1';
 
 const cjsRequire = createRequire(import.meta.url);
 const dgMod = cjsRequire(path.resolve(distDir, 'electron/llm/documentGroundedPrompt.js'));
@@ -265,7 +265,7 @@ test('SourceArbiter: general no-mode → ask_if_ambiguous', () => {
   assert.equal(c.evidenceRequired, false);
 });
 
-// ── Test 7: REGRESSION A — "four main phases" Natively leak ────────────────
+// ── Test 7: REGRESSION A — "four main phases" MocoCue AI leak ────────────────
 
 test('REGRESSION A: list_answer with "MocoCue AI" leak is rejected by contract validator', () => {
   const contract = contractFor(DOC_GROUNDED_INPUT);
@@ -369,7 +369,7 @@ test('REGRESSION C: fabricated cost answer is rejected', () => {
   assert.equal(result.ok, false, `expected rejection of fabricated cost, got ok=true`);
 });
 
-// ── Test 10: REGRESSION D — explicit "what is my project Natively?" ────────
+// ── Test 10: REGRESSION D — explicit "what is my project MocoCue AI?" ────────
 
 test('REGRESSION D: profile-question slipped into doc-grounded mode is rejected', () => {
   const contract = contractFor(DOC_GROUNDED_INPUT);
@@ -485,7 +485,7 @@ test('OWNERSHIP: doc-grounded EXPLICIT "what is my project X?" → clarify, no p
   // The clarify line is source-honest and names no specific document/project.
   const line = buildSourceSwitchClarification(d.owner);
   assert.match(line, /uploaded material/i);
-  assert.doesNotMatch(line, /(?:MocoCue AI|Natively)/i);
+  assert.doesNotMatch(line, /(?:MocoCue AI|MocoCue AI)/i);
 });
 
 test('OWNERSHIP: explicit-profile shape detector is generic (not an entity list)', () => {
@@ -542,7 +542,7 @@ test('ENTITY: extractCandidateEntities finds proper nouns + product tokens gener
 });
 
 test('ENTITY: unsupportedEntities flags any answer entity absent from evidence — no hardcoded names', () => {
-  // "Natively" is absent from the thesis block → flagged.
+  // "MocoCue AI" is absent from the thesis block → flagged.
   const leaks = unsupportedEntities('My project MocoCue AI uses Electron and Rust.', THESIS_BLOCK);
   assert.ok(leaks.includes('MocoCue AI'), `expected MocoCue AI flagged, got ${JSON.stringify(leaks)}`);
   // A brand-new invented entity is ALSO flagged with zero code changes.

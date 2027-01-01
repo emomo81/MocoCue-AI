@@ -1,7 +1,7 @@
 // src/lib/__tests__/PhoneMirrorPairStamp2026_09_25.test.mjs
 //
 // Settings → Companion → the extension is connected → Re-pair → click "Connect to
-// Natively" in the extension popup → the card keeps saying "Waiting for
+// MocoCue AI" in the extension popup → the card keeps saying "Waiting for
 // extension" and counts down the whole 60 s window.
 //
 // Why: the countdown ended only on the extensionConnected false → true edge. A

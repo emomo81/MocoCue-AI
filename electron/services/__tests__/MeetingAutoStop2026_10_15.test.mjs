@@ -382,8 +382,8 @@ test('runEndOfCallCheck: ENDED, NOT_ENDED, garbage, error, no provider, timeout'
 
 // ── wiring: the microphone on each OS, the setting, Ambient chat ─────────────
 
-const MAC_SELF = { pid: 500, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' };
-const WIN_SELF = { pid: 500, execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\Natively\\Natively.exe' };
+const MAC_SELF = { pid: 500, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' };
+const WIN_SELF = { pid: 500, execPath: 'C:\\Users\\a\\AppData\\Local\\Programs\\MocoCue AI\\MocoCue AI.exe' };
 
 test('micAppsOf, macOS: meeting apps first, browsers after, MocoCue AI and unknown apps left out', () => {
     const users = [

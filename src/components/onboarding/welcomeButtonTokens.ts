@@ -1,7 +1,7 @@
 // src/components/onboarding/welcomeButtonTokens.ts
 //
 // The onboarding CTA's Liquid Glass colours ("Get started" / "Start using
-// Natively", variant="lavender"), per theme. Its own module so a surface that
+// MocoCue AI", variant="lavender"), per theme. Its own module so a surface that
 // wants the same button (Settings › Process Disguise's selected tile) reads
 // them without importing welcomeShared's video and card assets.
 

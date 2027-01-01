@@ -22,7 +22,7 @@ const path = require('path');
 const EXIT_COSMETIC = 2;
 const EXIT_FINDER_LAYOUT = 64;
 
-/** create-dmg's leftover working images for this output DMG, e.g. rw.33719.Natively-3.2.0-arm64.dmg */
+/** create-dmg's leftover working images for this output DMG, e.g. rw.33719.MocoCue AI-3.2.0-arm64.dmg */
 function leftoverWorkImages(outDmg, fsImpl = fs) {
   const dir = path.dirname(outDmg);
   const name = path.basename(outDmg);

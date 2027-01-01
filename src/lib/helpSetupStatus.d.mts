@@ -18,7 +18,7 @@ export function modelStep(
   llm: { provider?: string; modelId?: string } | null | undefined,
 ): SetupStep;
 
-export function nativelyStep(credentials: Record<string, unknown> | null | undefined): SetupStep;
+export function mocoCueStep(credentials: Record<string, unknown> | null | undefined): SetupStep;
 
 export function speechProviderLabel(id: string): string | null;
 

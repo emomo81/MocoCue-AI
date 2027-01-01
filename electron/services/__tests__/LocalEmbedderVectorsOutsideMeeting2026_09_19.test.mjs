@@ -50,14 +50,14 @@ describe('local provider', () => {
     assert.equal(r.usedHybrid, true); assert.ok(embeds.query > 0);
   });
   test('the July hotfix can still be forced back, for heard and typed turns', async () => {
-    process.env.NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL = '1';
+    process.env.MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL = '1';
     try {
       for (const surface of ['manual', 'live']) {
         const { hr, embeds } = retriever('local');
         const r = await ask(hr, true, surface);
         assert.equal(r.usedHybrid, false); assert.equal(embeds.query, 0);
       }
-    } finally { delete process.env.NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL; }
+    } finally { delete process.env.MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL; }
   });
   test('explicitly NO meeting → the vectors are queried', async () => {
     const { hr, embeds } = retriever('local');
@@ -68,7 +68,7 @@ describe('local provider', () => {
 
 test('a hosted provider is unaffected by the flag either way', async () => {
   for (const state of [true, false, undefined]) {
-    const { hr } = retriever('natively');
+    const { hr } = retriever('mococue');
     assert.equal((await ask(hr, state)).usedHybrid, true, `meetingActive=${state}`);
   }
 });

@@ -1,7 +1,7 @@
 /**
  * LocalWhisperSTT — local Whisper / Distil-Whisper / Moonshine STT provider.
  *
- * Dual-channel architecture: Natively captures Mic and System Audio as two
+ * Dual-channel architecture: MocoCue AI captures Mic and System Audio as two
  * completely separate native streams. createSTTProvider() instantiates this
  * class TWICE — once per channel. No diarization model is needed; speaker
  * attribution is free from the hardware.
@@ -67,7 +67,7 @@ import { listMissingVcRuntimeDlls, resolveOnnxBindingDir } from './whisper/windo
  * symptom was "No speech detected". Env-overridable so tests can shorten it.
  */
 const WORKER_READY_TIMEOUT_MS = (() => {
-    const n = Number(process.env.NATIVELY_LOCAL_STT_READY_TIMEOUT_MS);
+    const n = Number(process.env.MOCOCUE_LOCAL_STT_READY_TIMEOUT_MS);
     return Number.isFinite(n) && n > 0 ? n : 120_000;
 })();
 /** Log once at this point so a slow (but progressing) load is visible in the log. */

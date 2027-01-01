@@ -1,5 +1,5 @@
 /**
- * Copy text to the OS clipboard from any Natively renderer.
+ * Copy text to the OS clipboard from any MocoCue AI renderer.
  *
  * `navigator.clipboard.writeText` requires the calling document to be FOCUSED;
  * Chromium rejects with NotAllowedError otherwise. On Windows the overlay is

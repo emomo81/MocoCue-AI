@@ -36,7 +36,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -66,7 +66,7 @@ before(() => {
   globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: 'not_stubbed' }) });
   const mod = require(path.join(ROOT, 'dist-electron/electron/ipcHandlers.js'));
   const appState = {
-    processingHelper: { getLLMHelper: () => ({ setModel: noop, setNativelyKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
+    processingHelper: { getLLMHelper: () => ({ setModel: noop, setMocoCueKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
     sendModelChanged: noop,
     reconfigureSttProvider: async () => {},
     getKnowledgeOrchestrator: () => ({ setKnowledgeMode: () => { wipes += 1; }, deleteDocumentsByType: noop }),
@@ -77,7 +77,7 @@ before(() => {
 
 test('an unreadable licence still protects the user: no card, no wipe', async () => {
   cm.setTrialToken('trial_tok_test', new Date(Date.now() - 60_000).toISOString(), new Date().toISOString());
-  cm.setNativelyApiKey('__trial__');
+  cm.setMocoCueApiKey('__trial__');
   sends = []; wipes = 0;
 
   const local = await handlers.get('trial:get-local')({});

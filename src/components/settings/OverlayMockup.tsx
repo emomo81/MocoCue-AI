@@ -1,6 +1,6 @@
 // The meeting overlay drawn for Settings: the top pill and the card, with a
 // line of transcript, a suggestion, the five buttons and the input. It uses
-// NativelyInterface's own theme resolution (data-interface-theme, the
+// MocoCueInterface's own theme resolution (data-interface-theme, the
 // appearance styles, GlassEffectLayer) and surface classes, so it shows the
 // Meeting Interface Style and opacity the user picked. General's opacity
 // preview floats it over the app; Settings › Overlay shows it on the page,
@@ -47,7 +47,7 @@ export const OverlayChipContent: React.FC<{ id: OverlayButtonId; theme?: Meeting
     );
 };
 
-/** The overlay's inline surface styles for a style and opacity, as NativelyInterface resolves them. */
+/** The overlay's inline surface styles for a style and opacity, as MocoCueInterface resolves them. */
 export function useOverlayAppearance(opacity: number, theme: MeetingInterfaceTheme): OverlayAppearance {
     const resolvedTheme = useResolvedTheme();
     const cssOwned = isCssOwnedInterfaceTheme(theme);

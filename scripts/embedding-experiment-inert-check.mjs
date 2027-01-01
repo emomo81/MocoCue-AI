@@ -4,7 +4,7 @@
 // R&D ONLY. Proves the bake-off seam is INERT on a production launch.
 //
 // The whole experiment rests on one safety claim: with
-// NATIVELY_EMBEDDING_EXPERIMENT unset, LocalEmbeddingProvider behaves exactly
+// MOCOCUE_EMBEDDING_EXPERIMENT unset, LocalEmbeddingProvider behaves exactly
 // as it did before the seam existed. That claim is worth executing rather than
 // asserting, because everything else in docs/local-embedding-benchmark.md is
 // predicated on production being untouched.
@@ -15,11 +15,11 @@
 //
 //   ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-experiment-inert-check.mjs
 import path from 'path'; import os from 'os'; import Module from 'module';
-const REPO='/Users/evin/natively-cluely-ai-assistant';
+const REPO='/Users/evin/mococue-cluely-ai-assistant';
 const realLoad=Module._load;
 Module._load=function(r){ if(r==='electron') return {app:{isPackaged:false,getAppPath:()=>REPO,getPath:()=>os.tmpdir()}}; return realLoad.apply(this,arguments); };
-delete process.env.NATIVELY_EMBEDDING_EXPERIMENT;
-delete process.env.NATIVELY_LOCAL_MODELS_PATH;
+delete process.env.MOCOCUE_EMBEDDING_EXPERIMENT;
+delete process.env.MOCOCUE_LOCAL_MODELS_PATH;
 const {LocalEmbeddingProvider}=await import(path.join(REPO,'dist-electron/electron/rag/providers/LocalEmbeddingProvider.js'));
 const {resolveEmbeddingExperiment}=await import(path.join(REPO,'dist-electron/electron/rag/embeddingExperiments.js'));
 
@@ -46,7 +46,7 @@ checks.push(['vector width is 384', v1.length === 384 && v2.length === 384]);
 let bad=0;
 for(const [n,ok] of checks){ if(!ok) bad++; console.log((ok?'OK   ':'FAIL ')+n); }
 // And an unknown key must THROW rather than silently produce baseline numbers
-process.env.NATIVELY_EMBEDDING_EXPERIMENT='typo-model';
+process.env.MOCOCUE_EMBEDDING_EXPERIMENT='typo-model';
 let threw=false; try{ resolveEmbeddingExperiment(); }catch{ threw=true; }
 console.log((threw?'OK   ':'FAIL ')+'unknown key throws instead of falling back to MiniLM');
 if(!threw) bad++;

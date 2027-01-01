@@ -22,7 +22,7 @@ const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 
 const SAMPLE_A = 'Hi Sam,\n\nQuick note on the plan. I will send the sheet on Friday.\n\nThanks,\nEvin';
 const SAMPLE_B = 'Hey team,\n\nShipping today! More soon, promise.\n\nCheers,\nEvin';
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'natively-style-mode-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-style-mode-'));
 
 describe('per-mode style files', () => {
     test('two modes keep separate samples, across a restart', () => {

@@ -106,7 +106,7 @@ describe('ProfileOutputValidator: repair instructions', () => {
     const r = validate('I am MocoCue AI, an AI assistant.', 'What is your name?');
     const instr = buildProfileRepairInstruction(r);
     assert.match(instr, /first person/i);
-    assert.match(instr, /Never say you are (?:MocoCue AI|Natively)/i);
+    assert.match(instr, /Never say you are (?:MocoCue AI|MocoCue AI)/i);
   });
   test('coding leak yields a remove-profile correction', () => {
     const r = validate("Based on the candidate's resume, here is the code.", 'Write two sum', { candidateDirected: false });

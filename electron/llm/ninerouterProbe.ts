@@ -37,7 +37,7 @@
  * (`openai/gpt-5`, `cc/claude-opus-5`); this has no slash, so it cannot
  * resolve to an upstream even if the validation order ever changed.
  */
-export const NINEROUTER_PROBE_MODEL = '__natively_connection_probe__';
+export const NINEROUTER_PROBE_MODEL = '__mococue_connection_probe__';
 
 export type NinerouterProbeReason = 'auth' | 'unreachable' | 'unconfigured';
 

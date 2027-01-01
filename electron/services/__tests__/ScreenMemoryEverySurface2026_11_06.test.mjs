@@ -53,7 +53,7 @@ const geminiKey = (present = true) => {
   const none = () => undefined;
   globalThis[CRED_SLOT] = {
     getDisabledProviders: () => [], anyVisionProviderConfigured: () => present, anyLocalVisionProviderConfigured: () => false,
-    getNativelyApiKey: none, getOpenaiApiKey: none, getGeminiApiKey: () => (present ? 'key-gemini' : undefined), getClaudeApiKey: none,
+    getMocoCueApiKey: none, getOpenaiApiKey: none, getGeminiApiKey: () => (present ? 'key-gemini' : undefined), getClaudeApiKey: none,
     getGroqApiKey: none, getDeepseekApiKey: none, getOpenrouterApiKey: none, getNvidiaNimApiKey: none,
     getFluxionApiKey: none, getAgentRouterApiKey: none, getLitellmBaseURL: none, getNinerouterBaseURL: none,
     getNinerouterVisionModels: () => [], getAllCredentials: () => ({}),
@@ -90,7 +90,7 @@ h.runVisionRequest = async (_id, _userPrompt, systemPrompt, imagePath) => {
   if (reply instanceof Error) throw reply;
   return reply;
 };
-const useHelper = () => { globalThis.__nativelyGetLLMHelper = () => h; };
+const useHelper = () => { globalThis.__mocoCueGetLLMHelper = () => h; };
 
 /** The backup's own log line: the only trace of "the backup was not even tried". */
 let logged = [];
@@ -100,7 +100,7 @@ beforeEach(() => {
   logged = []; realLog = console.log;
   console.log = (...args) => { if (String(args[0]).startsWith('[screen-memory]')) logged.push(args); realLog(...args); };
 });
-afterEach(() => { console.log = realLog; delete globalThis.__nativelyGetLLMHelper; });
+afterEach(() => { console.log = realLog; delete globalThis.__mocoCueGetLLMHelper; });
 const backupTried = () => logged.some((a) => /backup read/.test(String(a[0])));
 
 /**

@@ -20,11 +20,11 @@ import { attendeeOf, boundedString, longEnough, MAX_ATTENDEES, meetingLinkAndKey
 import { resolveTimeZoneName, wallTimeToEpoch } from './zonedTime';
 
 // Replaced at build time (scripts/build-electron.js `define`); empty when the build had none.
-const BAKED_CLIENT_ID = process.env.NATIVELY_BAKED_MICROSOFT_CALENDAR_CLIENT_ID || '';
-const BAKED_TENANT = process.env.NATIVELY_BAKED_MICROSOFT_CALENDAR_TENANT || '';
+const BAKED_CLIENT_ID = process.env.MOCOCUE_BAKED_MICROSOFT_CALENDAR_CLIENT_ID || '';
+const BAKED_TENANT = process.env.MOCOCUE_BAKED_MICROSOFT_CALENDAR_TENANT || '';
 
 export const GRAPH_API = 'https://graph.microsoft.com/v1.0';
-/** What Natively asks for: read the calendar, stay signed in, and name the account. */
+/** What MocoCue AI asks for: read the calendar, stay signed in, and name the account. */
 export const MICROSOFT_SCOPES = ['Calendars.Read', 'offline_access', 'User.Read'];
 
 /** Token-endpoint errors after which only signing in again helps. */
@@ -164,7 +164,7 @@ const RESPONSES: Record<string, CalendarAttendee['response']> = {
 };
 
 /**
- * A Graph event as a CalendarEvent, or null for one Natively never shows (all
+ * A Graph event as a CalendarEvent, or null for one MocoCue AI never shows (all
  * day, cancelled, shorter than five minutes: Google's rules). `selfEmail` is
  * the signed-in account, whose attendee entry becomes `selfResponse`.
  */

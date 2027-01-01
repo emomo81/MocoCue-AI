@@ -26,13 +26,13 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'known-user-name-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'known-user-name-'));
 const require = createRequire(import.meta.url);
 const dist = (p) => path.join(process.cwd(), 'dist-electron/electron', p);
 const electronPath = require.resolve('electron');
 require.cache[electronPath] = {
   id: electronPath, filename: electronPath, loaded: true,
-  exports: { app: { isReady: () => true, getPath: () => process.env.NATIVELY_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
+  exports: { app: { isReady: () => true, getPath: () => process.env.MOCOCUE_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
     BrowserWindow: { getAllWindows: () => [] } },
 };
 const load = (p) => import(pathToFileURL(dist(p)).href);
@@ -45,7 +45,7 @@ const { DENY_PROVIDER_SCOPES_ENV } = await load('context-intelligence/policies/p
 const { setUserNameSource, currentUserName } = await load('services/userNameSource.js');
 process.env[CONTEXT_INTELLIGENCE_V3_ENV_KEY] = '1';
 
-const SWITCH = 'NATIVELY_KNOWN_USER_NAME';
+const SWITCH = 'MOCOCUE_KNOWN_USER_NAME';
 afterEach(() => { delete process.env[SWITCH]; delete process.env[DENY_PROVIDER_SCOPES_ENV]; setUserNameSource(null); });
 
 const talk = (...lines) => lines.join('\n');
@@ -231,8 +231,8 @@ describe('only in a meeting of several people', () => {
       '[INTERVIEWER]: Support, are you open on Saturdays?', '[ME]: Forty five for the first shop, and yes, Monday to Saturday.');
     // Pinned so a change here is seen: the reply of a colleague and the asker's own remark cannot be told apart.
     assert.equal(kind(call, 'Training, did you say that was included?', chidi), 'known');
-    process.env.NATIVELY_NAME_GATE_ROUND_TABLE = '0';
-    try { assert.equal(kind(call, 'Training, did you say that was included?', chidi), 'none'); } finally { delete process.env.NATIVELY_NAME_GATE_ROUND_TABLE; }
+    process.env.MOCOCUE_NAME_GATE_ROUND_TABLE = '0';
+    try { assert.equal(kind(call, 'Training, did you say that was included?', chidi), 'none'); } finally { delete process.env.MOCOCUE_NAME_GATE_ROUND_TABLE; }
   });
   test('no greeting: a colleague answered before the next name was called', () => {
     const meeting = talk('[INTERVIEWER]: Morning. Dario how did the release go?', '[ME]: It went out on Tuesday.',
@@ -247,11 +247,11 @@ describe('only in a meeting of several people', () => {
     assert.equal(kind(call, 'Android, do you have a tablet app?', chidi), 'none');
     assert.equal(kind(`[INTERVIEWER]: Hello both.\n${call}`, 'Joel, could you check the stock room?', chidi), 'known', 'in a group the user is named correctly');
   });
-  test('NATIVELY_NAME_GATE=0 takes the condition away', () => {
+  test('MOCOCUE_NAME_GATE=0 takes the condition away', () => {
     const call = talk('[INTERVIEWER]: Hello Chidi, thanks for making the time.', '[ME]: Glad to.');
     assert.equal(kind(call, 'Joel, could you check the stock room?', chidi), 'none');
-    process.env.NATIVELY_NAME_GATE = '0';
-    try { assert.equal(kind(call, 'Joel, could you check the stock room?', chidi), 'known'); } finally { delete process.env.NATIVELY_NAME_GATE; }
+    process.env.MOCOCUE_NAME_GATE = '0';
+    try { assert.equal(kind(call, 'Joel, could you check the stock room?', chidi), 'known'); } finally { delete process.env.MOCOCUE_NAME_GATE; }
   });
 });
 

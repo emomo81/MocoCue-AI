@@ -71,7 +71,7 @@ function useBrowserConnect(service: OAuthConnectorService, onConnected: () => vo
  * CRMs whose page always offers the pasted token beside browser sign-in, not
  * only after a sign-in fails: Salesforce's sign-in reaches only the org its
  * app lives in until it is packaged, and HubSpot and Pipedrive have no app yet
- * (they open the token form directly until natively-api has their clients).
+ * (they open the token form directly until mococue-api has their clients).
  */
 const TOKEN_ALWAYS_OFFERED: ReadonlySet<string> = new Set(['salesforce', 'hubspot', 'pipedrive']);
 
@@ -522,7 +522,7 @@ export const ConnectionsSettings: React.FC = () => {
     const [status, setStatus] = useState<ConnectionsStatus | null>(null);
     const [data, setData] = useState<ConnectorsData>(EMPTY);
     const [page, setPage] = useState<ConnectorKey | null>(null);
-    // Which services sign in with the browser; until natively-api answers, the token forms.
+    // Which services sign in with the browser; until mococue-api answers, the token forms.
     const [browser, setBrowser] = useState<Partial<Record<OAuthConnectorService, boolean>>>({});
     const load = useCallback(async () => {
         const [s, d] = await Promise.all([api()?.getConnections().catch(() => null), loadConnectorsData()]);

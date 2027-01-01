@@ -27,15 +27,15 @@ import fs from 'node:fs';
 import { EventEmitter } from 'node:events';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const DUMMY_KEY = path.join(os.tmpdir(), `natively-stt-auth-test-sa-${process.pid}.json`);
+const DUMMY_KEY = path.join(os.tmpdir(), `mococue-stt-auth-test-sa-${process.pid}.json`);
 fs.writeFileSync(
   DUMMY_KEY,
   JSON.stringify({
     type: 'service_account',
-    project_id: 'natively-stt-test',
+    project_id: 'mococue-stt-test',
     private_key_id: 'test',
     private_key: '-----BEGIN PRIVATE KEY-----\nMIIBVAIBADAN\n-----END PRIVATE KEY-----\n',
-    client_email: 'test@natively-stt-test.iam.gserviceaccount.com',
+    client_email: 'test@mococue-stt-test.iam.gserviceaccount.com',
     client_id: '0',
     token_uri: 'https://oauth2.googleapis.com/token',
   }),

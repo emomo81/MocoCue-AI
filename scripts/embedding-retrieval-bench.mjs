@@ -2,17 +2,17 @@
 // scripts/embedding-retrieval-bench.mjs
 //
 // R&D ONLY. Phase B of the bake-off: score one candidate's retrieval through
-// Natively's real local embedding provider and a real sqlite-vec index.
+// MocoCue AI's real local embedding provider and a real sqlite-vec index.
 //
-// Run per model, in its own process, because NATIVELY_EMBEDDING_EXPERIMENT is
+// Run per model, in its own process, because MOCOCUE_EMBEDDING_EXPERIMENT is
 // read when LocalEmbeddingProvider is CONSTRUCTED:
 //
-//   NATIVELY_EMBEDDING_EXPERIMENT=arctic-s \
+//   MOCOCUE_EMBEDDING_EXPERIMENT=arctic-s \
 //   ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-retrieval-bench.mjs
 //
 // ── WHAT IS REAL HERE, PRECISELY ────────────────────────────────────────────
 //
-// REAL: Natively's `LocalEmbeddingProvider` (the shipped class, not a copy),
+// REAL: MocoCue AI's `LocalEmbeddingProvider` (the shipped class, not a copy),
 // its worker-isolated ONNX inference, its embedBatch/embedQuery split, the
 // model recipes from `embeddingExperiments.ts`, the chunk set produced by the
 // real `semanticChunks()` at CHUNKER_VERSION 4, a real sqlite-vec `vec0` index
@@ -43,9 +43,9 @@ import Module from 'module';
 import { fileURLToPath } from 'url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const KEY = process.env.NATIVELY_EMBEDDING_EXPERIMENT || 'minilm-baseline';
-const CACHE = process.env.NATIVELY_EMBEDDING_EXPERIMENT_CACHE
-  || path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const KEY = process.env.MOCOCUE_EMBEDDING_EXPERIMENT || 'minilm-baseline';
+const CACHE = process.env.MOCOCUE_EMBEDDING_EXPERIMENT_CACHE
+  || path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 const TOPK = 10;
 const CANDIDATE_POOL = 50; // what the reranker is allowed to rescue from (§14)
 
@@ -62,7 +62,7 @@ Module._load = function (request, parent, isMain) {
 // Every model, the MiniLM baseline included, loads from the experiment cache
 // (MiniLM stopped shipping 2026-09-22; download-embedding-experiments.mjs
 // fetches a byte-identical pinned copy).
-process.env.NATIVELY_LOCAL_MODELS_PATH = path.join(CACHE, KEY);
+process.env.MOCOCUE_LOCAL_MODELS_PATH = path.join(CACHE, KEY);
 
 const { LocalEmbeddingProvider } = await import(path.join(REPO, 'dist-electron/electron/rag/providers/LocalEmbeddingProvider.js'));
 const { EMBEDDING_EXPERIMENTS } = await import(path.join(REPO, 'dist-electron/electron/rag/embeddingExperiments.js'));
@@ -106,7 +106,7 @@ if (exp && provider.dimensions !== exp.dimensions) throw new Error('provider/reg
 // by accident, rather than relying on a space filter behaving correctly.
 const dbDir = path.join(REPO, 'results', 'indexes');
 fs.mkdirSync(dbDir, { recursive: true });
-const dbFile = path.join(dbDir, `natively_refs__${KEY}__${provider.dimensions}d__v1${OUT_TAG ? `__${OUT_TAG}` : ''}.sqlite`);
+const dbFile = path.join(dbDir, `mococue_refs__${KEY}__${provider.dimensions}d__v1${OUT_TAG ? `__${OUT_TAG}` : ''}.sqlite`);
 fs.rmSync(dbFile, { force: true });
 const db = new Database(dbFile);
 let extPath = sqliteVec.getLoadablePath().replace('app.asar', 'app.asar.unpacked').replace(/\.(dylib|so|dll)$/, '');

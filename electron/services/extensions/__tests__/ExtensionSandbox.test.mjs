@@ -105,7 +105,7 @@ test('spawn refuses a binary outside the pre-authorised set', () => {
 // Measured both ways: with llama-server off PATH the file exits on its own;
 // with it installed it hangs. So the fixture must be a name that cannot resolve
 // anywhere, and it must never be swapped for something plausible.
-const UNSPAWNABLE = 'natively-test-nonexistent-binary';
+const UNSPAWNABLE = 'mococue-test-nonexistent-binary';
 
 test('an authorised binary spawns, and the Windows .exe suffix is tolerated', () => {
   const shim = createChildProcessShim(new Set(['process.spawn']), [UNSPAWNABLE]);

@@ -1,8 +1,8 @@
-// Issue #558 — a successful `codex login` counted for nothing: Natively only
+// Issue #558 — a successful `codex login` counted for nothing: MocoCue AI only
 // accepted its own ChatGPT sign-in. The Codex CLI's session in
-// `$CODEX_HOME/auth.json` is now used READ-ONLY when Natively is not signed in
+// `$CODEX_HOME/auth.json` is now used READ-ONLY when MocoCue AI is not signed in
 // itself. Never refreshed: ChatGPT OAuth rotates the refresh token, so a
-// Natively refresh would sign the CLI out.
+// MocoCue AI refresh would sign the CLI out.
 //
 // Tokens here are synthetic JWTs. Every OS-facing input (env, home dir, path
 // flavour, file reads, clock) is injected, so the macOS and Windows branches
@@ -23,7 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../../..');
 
 // Hermetic: never read the developer's real `codex login`.
-process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-codex-home-'));
+process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-codex-home-'));
 
 const dist = (p) => pathToFileURL(path.join(root, 'dist-electron/electron/services', p)).href;
 const { parseCodexAuthJson, readCodexCliAuth, resetCodexCliAuthCache, CODEX_CLI_TOKEN_SKEW_MS } = await import(dist('CodexCliAuth.js'));
@@ -149,7 +149,7 @@ describe('readCodexCliAuth', () => {
 });
 
 describe('getCodexAuthStatus (what routing and the renderer see)', () => {
-  // Tests run signed out of Natively's own ChatGPT sign-in.
+  // Tests run signed out of MocoCue AI's own ChatGPT sign-in.
   CodexOAuthService.getInstance().__resetForTest?.();
   CodexOAuthService.getInstance().signOut();
   const cli = (state) => () => state;

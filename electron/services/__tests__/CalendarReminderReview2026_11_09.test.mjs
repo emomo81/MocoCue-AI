@@ -37,7 +37,7 @@ test('a failed calendar\'s last good items stand in, up to a day old, less what 
 
 /** A CalendarManager signed in to Google with two synced calendars, each with one event. */
 function loadGoogle({ startA, startB }) {
-    const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-test-calreview-'));
+    const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-test-calreview-'));
     tempDirs.push(userData);
     const originalLoad = Module._load;
     const originalFetch = globalThis.fetch;
@@ -54,8 +54,8 @@ function loadGoogle({ startA, startB }) {
         };
         return originalLoad.call(this, request, ...args);
     };
-    const savedSettings = globalThis.__nativelySettingsManagerV1__;
-    globalThis.__nativelySettingsManagerV1__ = { get: () => undefined };
+    const savedSettings = globalThis.__mocoCueSettingsManagerV1__;
+    globalThis.__mocoCueSettingsManagerV1__ = { get: () => undefined };
     fs.writeFileSync(path.join(userData, 'calendar_tokens.enc'), Buffer.from(`enc:${JSON.stringify({ accessToken: 'at', refreshToken: 'rt', expiryDate: Date.now() + 3600_000, email: 'me@example.com' })}`));
     const net = { failB: false };
     const event = (id, start) => ({ id, iCalUID: `${id}@x`, summary: id, start: { dateTime: new Date(start).toISOString() }, end: { dateTime: new Date(start + 30 * MIN).toISOString() } });
@@ -79,7 +79,7 @@ function loadGoogle({ startA, startB }) {
         cm.clearReminderTimers();
         Module._load = originalLoad;
         globalThis.fetch = originalFetch;
-        globalThis.__nativelySettingsManagerV1__ = savedSettings;
+        globalThis.__mocoCueSettingsManagerV1__ = savedSettings;
         for (const [k, v] of [['GOOGLE_CALENDAR_CLIENT_ID', savedEnv.id], ['GOOGLE_CALENDAR_CLIENT_SECRET', savedEnv.secret]]) {
             if (v === undefined) delete process.env[k]; else process.env[k] = v;
         }

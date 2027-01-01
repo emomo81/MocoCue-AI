@@ -175,7 +175,7 @@ describe('nothing else words a null Clarify', () => {
   });
 
   test('the overlay takes its empty bubble away when nothing came back', () => {
-    const src = read('src/components/NativelyInterface.tsx');
+    const src = read('src/components/MocoCueInterface.tsx');
     const at = src.indexOf('const handleClarify = async () => {');
     const body = src.slice(at, src.indexOf('const handleCodeHint', at));
     assert.match(body, /const result = await window\.electronAPI\.generateClarify\(\);\s*(\/\/[^\n]*\n\s*)*if \(!result\?\.clarification\) discardEmptyPlaceholder\('clarify'\);/);

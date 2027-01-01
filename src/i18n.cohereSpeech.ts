@@ -33,12 +33,12 @@ const ROWS: Record<string, Row> = {
     'El micrófono y el audio del sistema comparten una sola copia cargada de este modelo, lo que ahorra unos 0,5 GB de memoria con Nano y 1 GB con el modelo más grande. Cuando ambas partes hablan a la vez, la segunda transcripción llega más tarde.',
     'O microfone e o áudio do sistema compartilham uma única cópia carregada deste modelo, o que economiza cerca de 0,5 GB de memória com o Nano e 1 GB com o modelo maior. Quando os dois lados falam ao mesmo tempo, a segunda transcrição chega depois.',
   ],
-  'Set by the NATIVELY_COHERE_SHARED_WORKER environment variable': [
-    'Задано переменной окружения NATIVELY_COHERE_SHARED_WORKER',
-    '由环境变量 NATIVELY_COHERE_SHARED_WORKER 设定',
-    '環境変数 NATIVELY_COHERE_SHARED_WORKER で設定されています',
-    'Definido por la variable de entorno NATIVELY_COHERE_SHARED_WORKER',
-    'Definido pela variável de ambiente NATIVELY_COHERE_SHARED_WORKER',
+  'Set by the MOCOCUE_COHERE_SHARED_WORKER environment variable': [
+    'Задано переменной окружения MOCOCUE_COHERE_SHARED_WORKER',
+    '由环境变量 MOCOCUE_COHERE_SHARED_WORKER 设定',
+    '環境変数 MOCOCUE_COHERE_SHARED_WORKER で設定されています',
+    'Definido por la variable de entorno MOCOCUE_COHERE_SHARED_WORKER',
+    'Definido pela variável de ambiente MOCOCUE_COHERE_SHARED_WORKER',
   ],
   '14 languages with auto detect. Nano is the faster of the two': [
     '14 языков с автоопределением. Nano быстрее из двух',

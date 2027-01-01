@@ -20,7 +20,7 @@ const load = (p) => import(pathToFileURL(path.join(dist, p)).href);
 const { isRefinementFollowUp, comparativeNamesAThing } = await load('llm/FollowUpResolver.js');
 const { advance, resolveReference } = await load('context-intelligence/question/conversation-state.js');
 
-const SWITCH = 'NATIVELY_COMPARATIVE_THING';
+const SWITCH = 'MOCOCUE_COMPARATIVE_THING';
 const withSwitch = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;

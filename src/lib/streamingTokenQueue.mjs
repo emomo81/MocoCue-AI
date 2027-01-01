@@ -1,6 +1,6 @@
 /**
  * Pure helpers for imperative streaming token coalescing.
- * Used by NativelyInterface queueToken — extracted for unit tests.
+ * Used by MocoCueInterface queueToken — extracted for unit tests.
  */
 
 import {
@@ -177,7 +177,7 @@ export function simulateSameIntentTokenStream(messages, tokens, intent, idFactor
 }
 
 /**
- * flushToken when streamingMsgIdRef is null (NativelyInterface ~1488-1492).
+ * flushToken when streamingMsgIdRef is null (MocoCueInterface ~1488-1492).
  * Buffered text is discarded; no commitStreamingFlush runs.
  */
 export function discardStreamingBufferWhenNoMsgId(streamingText) {
@@ -241,7 +241,7 @@ export function simulatePrewiredPlaceholderWithSyncFinalize(
     intent,
     placeholderId,
   );
-  // Production mirrors this: NativelyInterface.finalizeStreamingByIntent captures
+  // Production mirrors this: MocoCueInterface.finalizeStreamingByIntent captures
   // streamingMsgIdRef.current BEFORE calling flushToken (which clears the ref +
   // sets isStreaming=false on the row), then passes the captured id to
   // finalizeStreamingByIntentMessages so the byId path always wins.
@@ -272,7 +272,7 @@ export function simulateLateWtaAfterChatPlaceholder(
 
 // ── Two answers streaming at once (2026-12-11) ──────────────────────────────
 // The overlay paints ONE stream at a time (streamingMsgIdRef/TextRef/IntentRef
-// in NativelyInterface). Two answers can still be in flight together: a spoken
+// in MocoCueInterface). Two answers can still be in flight together: a spoken
 // question sent with Stop, then What to Answer pressed two seconds later (a
 // customer's dry run, 10 Dec 04:46:21 → 04:46:23 UTC). Each token of the one
 // that was not painting took the slot back: shouldFlushPreviousStream sealed
@@ -386,7 +386,7 @@ export function reopenParkedStreamRow(messages, msgId, text, intent) {
 
 /**
  * The renderer's token routing with parking, as a pure model (used by tests;
- * NativelyInterface.queueToken does the same with refs). `events` is a list of
+ * MocoCueInterface.queueToken does the same with refs). `events` is a list of
  * { intent, token } in arrival order, or { intent, done: true, finalText? }.
  * Returns the rows. Each stream starts in its own placeholder row when
  * `placeholders` lists its intent (an answer the user started), like

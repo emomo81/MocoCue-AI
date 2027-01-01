@@ -21,13 +21,13 @@ test('the answer window is the overlay, whatever the mode; the mode-dependent wi
 
 // The overlay's interface, and hooks only it renders: the first-run guide
 // (useOverlayGuide, 2026-11-15) moves on when an answer arrives.
-const OVERLAY_FILES = new Set(['src/components/NativelyInterface.tsx', 'src/components/guide/OverlayGuide.tsx']);
+const OVERLAY_FILES = new Set(['src/components/MocoCueInterface.tsx', 'src/components/guide/OverlayGuide.tsx']);
 test('the first-run guide is a hook of the overlay interface only', () => {
   const users = fs.readdirSync(path.join(root, 'src'), { recursive: true })
     .filter((f) => /\.tsx?$/.test(f) && !f.includes('__tests__'))
     .map((f) => path.join('src', f).split(path.sep).join('/'))
     .filter((f) => f !== 'src/components/guide/OverlayGuide.tsx' && /\buseOverlayGuide\b/.test(read(f)));
-  assert.deepEqual(users, ['src/components/NativelyInterface.tsx']);
+  assert.deepEqual(users, ['src/components/MocoCueInterface.tsx']);
 });
 test('every answer channel sent there is one only the overlay\'s interface listens on', () => {
   const channels = [...new Set([...block.matchAll(/sendToWindow\((?:win|answerWindow\(\)), '([a-z-]+)'/g)].map((m) => m[1]))];

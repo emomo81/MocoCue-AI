@@ -1,11 +1,11 @@
 // Gmail: sign in with Google so meeting briefs can mention recent email threads
 // with the people you are meeting, and follow-ups can be sent from your own
-// Gmail. Tokens stay on this computer; Natively calls Google directly.
+// Gmail. Tokens stay on this computer; MocoCue AI calls Google directly.
 //
 // Laid out as Granola's Gmail page in Settings' own parts: the account row
 // under the header, what connecting includes, then how Gmail is used.
 // Granola's copy promises a server that drafts and sends; these lines say what
-// Natively does instead.
+// MocoCue AI does instead.
 
 import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';

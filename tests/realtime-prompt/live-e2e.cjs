@@ -10,8 +10,8 @@ const root = path.resolve(__dirname, '..', '..');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3);
 const N = Number(arg('n', 3)); const only = arg('only', '');
 if (process.env.RUN_REALTIME_PROMPT_LIVE !== '1') { console.log('skipped: set RUN_REALTIME_PROMPT_LIVE=1 (calls real models; needs DEEPSEEK_API_KEY and/or GEMINI_API_KEY in .env)'); process.exit(0); }
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-live-e2e-'));
-process.env.NATIVELY_TEST_USERDATA = userData; process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = '1';
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-live-e2e-'));
+process.env.MOCOCUE_TEST_USERDATA = userData; process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = '1';
 const d = (p) => path.join(root, 'dist-electron/electron', p);
 const realLog = console.log.bind(console); console.log = () => {}; console.warn = () => {}; console.info = () => {}; console.debug = () => {};
 const out = (...a) => realLog(...a);

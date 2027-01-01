@@ -8,7 +8,7 @@
 // Windows runners.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ const ipcMod = require(path.join(OUT, 'localApiIpc.js'));
 const DAY = 24 * 3600 * 1000;
 const dirs = [];
 function tmpDir() {
-    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-apikeys-'));
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-apikeys-'));
     dirs.push(d);
     return d;
 }

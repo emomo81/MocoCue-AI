@@ -35,7 +35,7 @@ export const OVERLAY_CUSTOM_INSTRUCTION_MAX = 1200;
 /** How many buttons a user may make. */
 export const OVERLAY_CUSTOM_MAX = 4;
 
-export const OVERLAY_CUSTOM_BUTTONS_KEY = 'natively_overlay_custom_buttons';
+export const OVERLAY_CUSTOM_BUTTONS_KEY = 'mococue_overlay_custom_buttons';
 
 const ID_PATTERN = /^custom:[a-z0-9-]{1,40}$/;
 
@@ -51,7 +51,7 @@ export function cleanOverlayCustomName(name: string): string {
 }
 
 /**
- * The parts every description starts from: the parts Natively's own buttons
+ * The parts every description starts from: the parts MocoCue AI's own buttons
  * are written in (electron/llm/promptSystem.ts ACTIONS): what it does, what
  * to read, how the answer looks (order, length, voice), what never to do, and
  * what to say when there is nothing to work from. The user writes each as a

@@ -1,4 +1,4 @@
-// Client for the Natively API's repo brief endpoints (#781).
+// Client for the MocoCue API's repo brief endpoints (#781).
 //
 //   POST /v1/repo-brief  {url, github_login?}  → job
 //   GET  /v1/repo-brief?id=<job id | cache key> → job
@@ -7,7 +7,7 @@
 // The server reads the repository from GitHub and writes the brief; the app
 // never clones anything. Injectable fetch so tests run without a network.
 
-import { nativelyIdentityHeaders } from '../nativelyIdentity';
+import { mocoCueIdentityHeaders } from '../mocoCueIdentity';
 import { withNoticesVersion } from '../notices/noticeHooks';
 
 export interface RepoBriefIndexSymbol {
@@ -90,8 +90,8 @@ export interface RepoBriefClientOptions {
   baseUrl: string;
   getKey: () => string | undefined | null;
   /**
-   * Project Intel is Pro (2026-12-07): with no paid Natively API key, the Pro
-   * licence alone builds briefs (natively-api repoBriefEntitlement.js), the
+   * Project Intel is Pro (2026-12-07): with no paid MocoCue API key, the Pro
+   * licence alone builds briefs (mococue-api repoBriefEntitlement.js), the
    * way the Auto Answer model download proves Pro.
    */
   getLicence?: () => RepoBriefProLicence | null | undefined;
@@ -120,9 +120,9 @@ export function createRepoBriefClient({ baseUrl, getKey, getLicence, getTrialTok
     // Both when both exist: the server takes the API key first and falls back
     // to the licence (an API plan that lapsed still has Pro).
     const auth: Record<string, string> = {
-      ...nativelyIdentityHeaders(base),
-      ...(key ? { 'x-natively-key': key } : {}),
-      ...(licence ? { 'x-natively-pro-license': licence.key, 'x-natively-pro-provider': licence.provider } : {}),
+      ...mocoCueIdentityHeaders(base),
+      ...(key ? { 'x-mococue-key': key } : {}),
+      ...(licence ? { 'x-mococue-pro-license': licence.key, 'x-mococue-pro-provider': licence.provider } : {}),
       ...(trialToken ? { 'x-trial-token': trialToken } : {}),
     };
     let res: Response;

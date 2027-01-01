@@ -21,7 +21,7 @@
 
 export const CHECK_AT = ['entry', 'startup', 'periodic']
 export const KEY_CHECK_RESULTS = ['ok', 'no_pro', 'invalid', 'rate_limited', 'error', 'network']
-/** The codes our server answers a refused key with (natively-api validateKey, sendAuthFailure). Anything else is 'other'. */
+/** The codes our server answers a refused key with (mococue-api validateKey, sendAuthFailure). Anything else is 'other'. */
 export const KEY_SERVER_CODES = [
   'invalid_key_format', 'key_not_found', 'subscription_inactive', 'account_suspended', 'identity_blocked',
   'unauthorized', 'auth_required', 'rate_limited', 'ip_blocked', 'other',
@@ -128,7 +128,7 @@ export function keyEnteredFallback(result) {
   if (result.success === true) return 'ok'
   if (result.keyRejected === true) return 'invalid'
   if (typeof result.status === 'number') return 'error' // a 5xx, or a 2xx the app could not read
-  if (/does not include (?:MocoCue AI|Natively) Pro/i.test(String(result.error ?? ''))) return 'ok'
+  if (/does not include (?:MocoCue AI|MocoCue AI) Pro/i.test(String(result.error ?? ''))) return 'ok'
   return 'network'
 }
 

@@ -11,7 +11,7 @@
 
 const STAGE_CARDS = ['browser_extension', 'trial_promo', 'support', 'review_prompt'];
 const AD_CARDS = {
-  natively_api: ['natively_api_new', 'natively_api_existing'],
+  mococue_api: ['mococue_api_new', 'mococue_api_existing'],
   profile: ['profile_ad'],
   jd: ['jd_ad'],
   max_ultra_upgrade: ['max_ultra'],
@@ -45,7 +45,7 @@ export function collectRendererLegacy(storage) {
   const stageShows = {};
   const times = [];
 
-  const orch = readJson(storage, 'natively_onboarding_state_v1');
+  const orch = readJson(storage, 'mococue_onboarding_state_v1');
   if (orch && typeof orch === 'object') {
     if (Number.isInteger(orch.startupCount) && orch.startupCount > 0) legacy.startupCount = orch.startupCount;
     const completed = orch.completed && typeof orch.completed === 'object' ? orch.completed : {};
@@ -63,13 +63,13 @@ export function collectRendererLegacy(storage) {
     for (const id of cards) stageShows[id] = { count: 1, lastShownAt: at };
   }
 
-  const dismissed = readJson(storage, 'natively_dismissed_campaigns');
+  const dismissed = readJson(storage, 'mococue_dismissed_campaigns');
   if (Array.isArray(dismissed)) {
     const ids = dismissed.filter((d) => typeof d === 'string');
     if (ids.length) legacy.dismissedAds = ids;
   }
 
-  if (readString(storage, 'natively_trial_claimed') === 'true') legacy.trialClaimed = true;
+  if (readString(storage, 'mococue_trial_claimed') === 'true') legacy.trialClaimed = true;
   if (times.length) legacy.firstSeenAt = Math.min(...times);
   if (Object.keys(stageShows).length) legacy.stageShows = stageShows;
   return legacy;

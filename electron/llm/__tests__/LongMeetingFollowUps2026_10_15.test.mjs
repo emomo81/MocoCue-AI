@@ -29,7 +29,7 @@ const dist = (p) => pathToFileURL(path.join(root, 'dist-electron/electron', p)).
 const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'long-meeting-followups-'));
 const electronStub = new Module('electron');
 electronStub.exports = {
-  app: { isReady: () => true, getPath: (n) => (n === 'userData' ? tmpUserData : os.tmpdir()), getAppPath: () => root, getName: () => 'natively-test', getVersion: () => '0.0.0-test', isPackaged: false, on: () => {} },
+  app: { isReady: () => true, getPath: (n) => (n === 'userData' ? tmpUserData : os.tmpdir()), getAppPath: () => root, getName: () => 'mococue-test', getVersion: () => '0.0.0-test', isPackaged: false, on: () => {} },
   shell: { openPath: async () => '' },
   safeStorage: { isEncryptionAvailable: () => false },
   ipcMain: { on: () => {}, handle: () => {}, removeAllListeners: () => {} },

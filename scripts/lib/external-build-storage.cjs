@@ -6,11 +6,11 @@
  * disk image builds.
  *
  * OPT-IN. Nothing moves unless either:
- *   - NATIVELY_EXTERNAL_BUILD_DIR names the build root, or
+ *   - MOCOCUE_EXTERNAL_BUILD_DIR names the build root, or
  *   - a mounted candidate volume (/Volumes/ExternalSSD, /ExternalSSD) already
- *     holds a `natively-build` folder (create it once to opt in).
+ *     holds a `mococue-build` folder (create it once to opt in).
  * A drive that merely has the same name is never written to.
- * NATIVELY_DISABLE_EXTERNAL_BUILD=1 turns it off and unlinks ./release (the
+ * MOCOCUE_DISABLE_EXTERNAL_BUILD=1 turns it off and unlinks ./release (the
  * files on the drive are left alone).
  *
  * Layout under the build root:
@@ -31,7 +31,7 @@ const DEFAULT_MAC_VOLUMES = Object.freeze([
   '/ExternalSSD',
 ]);
 
-const BUILD_DIR_NAME = 'natively-build';
+const BUILD_DIR_NAME = 'mococue-build';
 
 function isTruthyCi(env) {
   return env.CI === 'true' || env.CI === '1';
@@ -71,10 +71,10 @@ function resolveExternalBuildRoot({
   candidates = DEFAULT_MAC_VOLUMES,
 } = {}) {
   if (platform !== 'darwin') return null;
-  if (env.NATIVELY_DISABLE_EXTERNAL_BUILD === '1') return null;
+  if (env.MOCOCUE_DISABLE_EXTERNAL_BUILD === '1') return null;
   const scope = checkoutScope(repoRoot, fsImpl);
-  if (env.NATIVELY_EXTERNAL_BUILD_DIR) {
-    return path.join(path.resolve(env.NATIVELY_EXTERNAL_BUILD_DIR), scope);
+  if (env.MOCOCUE_EXTERNAL_BUILD_DIR) {
+    return path.join(path.resolve(env.MOCOCUE_EXTERNAL_BUILD_DIR), scope);
   }
   if (isTruthyCi(env)) return null;
 
@@ -114,8 +114,8 @@ function pointsIntoBuildRoot(target) {
 /**
  * Make `<repoRoot>/release` usable as a plain local folder when external
  * storage is not in use: remove the symlink when it dangles (the drive is
- * unplugged), or, with NATIVELY_DISABLE_EXTERNAL_BUILD=1, when it points into
- * a natively-build folder. electron-builder then creates a normal ./release.
+ * unplugged), or, with MOCOCUE_DISABLE_EXTERNAL_BUILD=1, when it points into
+ * a mococue-build folder. electron-builder then creates a normal ./release.
  * Never deletes anything but the link itself.
  */
 function cleanupReleaseSymlink(repoRoot, { env = process.env, fsImpl = fs, log = console } = {}) {
@@ -127,14 +127,14 @@ function cleanupReleaseSymlink(repoRoot, { env = process.env, fsImpl = fs, log =
   let reason = null;
   if (!fsImpl.existsSync(localRelease)) {
     reason = 'external drive not mounted';
-  } else if (env.NATIVELY_DISABLE_EXTERNAL_BUILD === '1') {
+  } else if (env.MOCOCUE_DISABLE_EXTERNAL_BUILD === '1') {
     let target = null;
     try {
       target = path.resolve(path.dirname(localRelease), fsImpl.readlinkSync(localRelease));
     } catch {
       target = null;
     }
-    if (target && pointsIntoBuildRoot(target)) reason = 'NATIVELY_DISABLE_EXTERNAL_BUILD=1';
+    if (target && pointsIntoBuildRoot(target)) reason = 'MOCOCUE_DISABLE_EXTERNAL_BUILD=1';
   }
   if (!reason) return false;
 
@@ -150,7 +150,7 @@ function cleanupReleaseSymlink(repoRoot, { env = process.env, fsImpl = fs, log =
 
 /**
  * Copy each top-level entry of `src` over the same entry in `dst`, replacing
- * it rather than merging into it: a merged Natively.app would keep files that
+ * it rather than merging into it: a merged MocoCue AI.app would keep files that
  * only the older copy had and fail codesign --verify. Entries only in `dst`
  * (older versions' DMGs) stay. ditto preserves framework symlinks and code
  * signatures inside packaged .app bundles.

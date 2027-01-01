@@ -3,8 +3,8 @@
 // sign-in, the backend rejected three of the four presets and both defaults:
 // "The '<id>' model is not supported when using Codex with a ChatGPT account." The picker now reads the installation's own
 // catalogue — `$CODEX_HOME/models_cache.json`, which the CLI refreshes from the
-// same backend Natively calls — and falls back to the built-in presets only
-// when no catalogue exists (most users never install the CLI: Natively signs in
+// same backend MocoCue AI calls — and falls back to the built-in presets only
+// when no catalogue exists (most users never install the CLI: MocoCue AI signs in
 // to ChatGPT itself).
 //
 // Every OS-facing input (env, home dir, path flavour, file reader) is injected,
@@ -264,8 +264,8 @@ describe('live Codex backend model discovery', () => {
 
   test('resolveCodexClientVersion and buildCodexModelsUrl support env overrides', () => {
     assert.equal(resolveCodexClientVersion({}), DEFAULT_CODEX_CLIENT_VERSION);
-    assert.equal(resolveCodexClientVersion({ NATIVELY_CODEX_CLIENT_VERSION: '0.199.1' }), '0.199.1');
-    assert.equal(resolveCodexClientVersion({ NATIVELY_CODEX_CLIENT_VERSION: 'bad-version' }), DEFAULT_CODEX_CLIENT_VERSION);
+    assert.equal(resolveCodexClientVersion({ MOCOCUE_CODEX_CLIENT_VERSION: '0.199.1' }), '0.199.1');
+    assert.equal(resolveCodexClientVersion({ MOCOCUE_CODEX_CLIENT_VERSION: 'bad-version' }), DEFAULT_CODEX_CLIENT_VERSION);
     assert.equal(
       buildCodexModelsUrl('0.199.1'),
       'https://chatgpt.com/backend-api/codex/models?client_version=0.199.1',
@@ -277,7 +277,7 @@ describe('live Codex backend model discovery', () => {
     let seenHeaders = {};
     const catalog = await fetchCodexModelCatalog({
       env: {},
-      getCredential: async () => ({ source: 'natively', accessToken: 'tok-1', accountId: 'acct-9' }),
+      getCredential: async () => ({ source: 'mococue', accessToken: 'tok-1', accountId: 'acct-9' }),
       fetchImpl: async (url, init) => {
         seenUrl = String(url);
         seenHeaders = init?.headers || {};
@@ -295,14 +295,14 @@ describe('live Codex backend model discovery', () => {
     ]);
   });
 
-  test('fetchCodexModelCatalog refreshes once on 401 for natively OAuth, never for codex-cli', async () => {
+  test('fetchCodexModelCatalog refreshes once on 401 for mococue OAuth, never for codex-cli', async () => {
     let refreshCount = 0;
     let calls = 0;
     const retried = await fetchCodexModelCatalog({
-      getCredential: async () => ({ source: 'natively', accessToken: 'stale-tok', accountId: 'acct-1' }),
+      getCredential: async () => ({ source: 'mococue', accessToken: 'stale-tok', accountId: 'acct-1' }),
       refreshCredential: async () => {
         refreshCount += 1;
-        return { source: 'natively', accessToken: 'fresh-tok', accountId: 'acct-1' };
+        return { source: 'mococue', accessToken: 'fresh-tok', accountId: 'acct-1' };
       },
       fetchImpl: async (_url, init) => {
         calls += 1;
@@ -320,7 +320,7 @@ describe('live Codex backend model discovery', () => {
       getCredential: async () => ({ source: 'codex-cli', accessToken: 'cli-tok' }),
       refreshCredential: async () => {
         cliRefreshCount += 1;
-        return { source: 'natively', accessToken: 'nope' };
+        return { source: 'mococue', accessToken: 'nope' };
       },
       fetchImpl: async () => new Response('{}', { status: 401 }),
     });
@@ -334,7 +334,7 @@ describe('live Codex backend model discovery', () => {
       homeDir: '/Users/ana',
       pathImpl: path.posix,
       readFile: async () => CACHE,
-      getCredential: async () => ({ source: 'natively', accessToken: 'tok-1' }),
+      getCredential: async () => ({ source: 'mococue', accessToken: 'tok-1' }),
       fetchImpl: async () => new Response(LIVE_CATALOG, { status: 200 }),
     });
     assert.equal(liveWins.source, 'codex-cli');
@@ -346,7 +346,7 @@ describe('live Codex backend model discovery', () => {
       homeDir: '/Users/ana',
       pathImpl: path.posix,
       readFile: async () => CACHE,
-      getCredential: async () => ({ source: 'natively', accessToken: 'tok-1' }),
+      getCredential: async () => ({ source: 'mococue', accessToken: 'tok-1' }),
       fetchImpl: async () => new Response('error', { status: 500 }),
     });
     assert.equal(fallbackOnError.source, 'codex-cli');
@@ -358,7 +358,7 @@ describe('live Codex backend model discovery', () => {
       homeDir: '/Users/ana',
       pathImpl: path.posix,
       readFile: async () => CACHE,
-      getCredential: async () => ({ source: 'natively', accessToken: 'tok-1' }),
+      getCredential: async () => ({ source: 'mococue', accessToken: 'tok-1' }),
       fetchImpl: async () => { throw new Error('offline'); },
     });
     assert.equal(fallbackOnThrow.source, 'codex-cli');
@@ -382,7 +382,7 @@ describe('live Codex backend model discovery', () => {
     assert.equal(resolveCodexClientVersion({}, '9.0.0'), '9.0.0');
     assert.equal(resolveCodexClientVersion({}, '0.1.0'), DEFAULT_CODEX_CLIENT_VERSION);
     assert.equal(resolveCodexClientVersion({}, 'junk'), DEFAULT_CODEX_CLIENT_VERSION);
-    assert.equal(resolveCodexClientVersion({ NATIVELY_CODEX_CLIENT_VERSION: '0.150.0' }, '9.0.0'), '0.150.0');
+    assert.equal(resolveCodexClientVersion({ MOCOCUE_CODEX_CLIENT_VERSION: '0.150.0' }, '9.0.0'), '0.150.0');
 
     let seenUrl = '';
     await discoverCodexModelCatalog({
@@ -390,7 +390,7 @@ describe('live Codex backend model discovery', () => {
       homeDir: '/Users/ana',
       pathImpl: path.posix,
       readFile: async () => CACHE.replace('"0.148.0"', '"9.1.2"'),
-      getCredential: async () => ({ source: 'natively', accessToken: 'tok-1' }),
+      getCredential: async () => ({ source: 'mococue', accessToken: 'tok-1' }),
       fetchImpl: async (url) => { seenUrl = String(url); return new Response(LIVE_CATALOG, { status: 200 }); },
     });
     assert.equal(seenUrl, buildCodexModelsUrl('9.1.2'));
@@ -403,7 +403,7 @@ describe('live Codex backend model discovery', () => {
     const opts = {
       env: {},
       now: () => t,
-      getCredential: async () => ({ source: 'natively', accessToken: 'tok-1', accountId: 'acct-1' }),
+      getCredential: async () => ({ source: 'mococue', accessToken: 'tok-1', accountId: 'acct-1' }),
       fetchImpl: async () => {
         calls += 1;
         if (fail) throw new Error('offline');
@@ -426,14 +426,14 @@ describe('live Codex backend model discovery', () => {
     assert.equal(calls, 3, 'one shared request');
     assert.equal(s2?.models[0].id, 'gpt-6.2-astra', 'a caller sharing a failed request also gets the last good list');
     assert.deepEqual(s1, s2);
-    const otherAccount = await fetchCodexModelCatalog({ ...opts, getCredential: async () => ({ source: 'natively', accessToken: 'tok-2', accountId: 'acct-2' }) });
+    const otherAccount = await fetchCodexModelCatalog({ ...opts, getCredential: async () => ({ source: 'mococue', accessToken: 'tok-2', accountId: 'acct-2' }) });
     assert.equal(otherAccount, null, 'never another account\'s list');
   });
 
   test('the codex login session is sent only when Codex is enabled in MocoCue AI', async () => {
     let reads = 0;
     const readCliAuth = () => { reads += 1; return { status: 'ok', accessToken: 'cli-tok', accountId: 'acct-2' }; };
-    // The test profile has no Natively sign-in, so only the CLI branch can answer.
+    // The test profile has no MocoCue AI sign-in, so only the CLI branch can answer.
     assert.equal(await resolveCodexCatalogCredential({ readCliAuth }), null);
     assert.equal(await resolveCodexCatalogCredential({ allowCodexCliCredential: false, readCliAuth }), null);
     assert.equal(reads, 0);

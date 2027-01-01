@@ -6,7 +6,7 @@
 // miss a row the others have. Same shape as src/i18n.keyResend.ts.
 //
 // {{provider}} is filled in AFTER translation, so the name sits where the
-// language puts it. Provider names and "Natively" are never translated.
+// language puts it. Provider names and "MocoCue AI" are never translated.
 // "AI Providers" is the Settings tab, named as each language's dictionary
 // already names it (es keeps the English name); the button's own label is
 // already in every dictionary.

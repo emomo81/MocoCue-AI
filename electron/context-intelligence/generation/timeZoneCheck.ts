@@ -13,7 +13,7 @@
  *  - the day is the one the question names (a date or a weekday), else today.
  * The note gives the time each way ("16:00 in Vilnius is 09:00 in Chicago, and 16:00 in Chicago is 23:00 in Vilnius")
  * so the model only has to pick whose time was meant, and says when that day's gap differs from today's.
- * NATIVELY_TIME_ZONE_CHECK=0 turns it off. The zone rules come from the ICU data that Electron ships on macOS and
+ * MOCOCUE_TIME_ZONE_CHECK=0 turns it off. The zone rules come from the ICU data that Electron ships on macOS and
  * Windows alike; nothing here reads the computer's own zone setting except "today".
  */
 
@@ -144,7 +144,7 @@ export function placesIn(text: string): Array<{ name: string; zone: string }> {
 }
 
 export function timeZoneNote(input: { question: string | undefined; heard: boolean; material: string; conversation?: string; now?: Date }): string {
-  if (process.env.NATIVELY_TIME_ZONE_CHECK === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_TIME_ZONE_CHECK === '0' || !input.heard) return '';
   const question = String(input.question ?? '');
   const clock = clockTimeIn(question) ?? spokenClock(question) ?? bareHour(question);
   if (!clock) return '';

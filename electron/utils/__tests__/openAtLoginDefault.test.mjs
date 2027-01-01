@@ -1,4 +1,4 @@
-// "Open Natively when you log in" defaults on for fresh installs, written to the
+// "Open MocoCue AI when you log in" defaults on for fresh installs, written to the
 // OS once. Platform is injected, so the macOS and Windows branches run on either OS.
 
 import { test } from 'node:test';

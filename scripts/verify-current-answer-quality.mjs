@@ -51,7 +51,7 @@ const TRANSCRIPT_LECTURE = [
 
 const PROBES = {
   H1_H2_tech: { surface: 'manual', questions: ['What is Redis?', 'What is JWT?', 'What is CORS?', 'Explain REST API in simple terms.', 'Explain database indexing.', 'Explain caching strategies.', 'Explain the JavaScript event loop.', 'Explain rate limiting.', 'What is CAP theorem?', 'What is Kafka?'] },
-  H3_sales: { surface: 'manual', questions: ['What is Natively?', 'What does your product do?', 'Who is this for?', 'What problem do you solve?', 'Give me the elevator pitch.', 'What is Natively built with?', 'What platforms does it support?', 'Why should I pay when ChatGPT exists?', 'How is Natively different from Cluely?', 'Your product is expensive.'] },
+  H3_sales: { surface: 'manual', questions: ['What is MocoCue AI?', 'What does your product do?', 'Who is this for?', 'What problem do you solve?', 'Give me the elevator pitch.', 'What is MocoCue AI built with?', 'What platforms does it support?', 'Why should I pay when ChatGPT exists?', 'How is MocoCue AI different from Cluely?', 'Your product is expensive.'] },
   H4_teammeet: { surface: 'what_to_answer', transcript: TRANSCRIPT_TEAM, questions: ['What are the action items?', 'What was decided?', 'Who is the owner?', 'What is the deadline?', 'Summarize the meeting.', 'What are the next steps?', 'Recap this meeting.'] },
   H5_lecture: { surface: 'what_to_answer', transcript: TRANSCRIPT_LECTURE, questions: ['Summarize this lecture.', 'What are the key concepts?', 'Explain this slide.', 'What is the main idea?', 'Define the key terms.', 'What should I remember from this?'] },
   H6_profile: { surface: 'manual', questions: ['Introduce yourself.', 'Tell me about yourself.', 'What is your current role?', 'How many years of experience do you have?', 'What companies have you worked at?', 'What is your strongest match for this role?', 'What gap do I have?', 'Why should we hire you?'] },
@@ -61,7 +61,7 @@ const PROBES = {
 
 // ── speakability / quality analyzers (deterministic, content-free) ──
 const PROFILE_TERMS = /\b(B\.?Tech|CUSAT|EstroTech|Aetherbot|TalentScope|PriceX|RedisMart)\b/i;
-const SELF_ID = /\bI(?:'m| am)\s+Natively\b|\bI(?:'m| am)\s+an?\s+AI\s+assistant\b|developed by\s+Evin/i;
+const SELF_ID = /\bI(?:'m| am)\s+MocoCue AI\b|\bI(?:'m| am)\s+an?\s+AI\s+assistant\b|developed by\s+Evin/i;
 const LAZY = /\b(could you (please )?(repeat|rephrase|clarify)|can you repeat|i didn'?t (catch|hear|get)|want to make sure i (address|understand)|repeat that)\b/i;
 const MISSING_CTX_OK = /\bdon'?t have (enough|any)\b.*\b(context|meeting|lecture|transcript|captured)\b/i;
 const RESUME_DUMP = /(—\s*(Developed|Built|Led|Implemented|Designed|Engineered))|(;\s*[A-Z][a-z]+.*(Engineer|Developer|Intern).*;)|^\s*[-*•].*(Developed|Built|Led|Implemented)/m;

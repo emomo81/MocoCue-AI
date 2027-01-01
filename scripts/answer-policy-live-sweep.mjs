@@ -10,10 +10,10 @@
 //
 // ROUTE — direct to the provider API (--provider deepseek|minimax) with the key
 // from .env. It
-// deliberately does NOT go through natively-api/server.js: that path runs
+// deliberately does NOT go through mococue-api/server.js: that path runs
 // authenticate() → validateKey() against the PRODUCTION Supabase in .env and
 // writes a usage row per call, so a 6000-call sweep would mutate live billing
-// state. Nothing here touches Natively infrastructure.
+// state. Nothing here touches MocoCue AI infrastructure.
 //
 // Usage:
 //   node scripts/answer-policy-live-sweep.mjs --per-mode 10          # pilot
@@ -61,7 +61,7 @@ const DRY_RUN = has('dry-run');
 // per-provider differences are the URL, the model id and the key pool.
 //
 // deepseek (default) — deepseek-v4-flash. Measured 2026-08-07: ~1.6s per call
-// and no leading reasoning block. Config mirrors natively-api's
+// and no leading reasoning block. Config mirrors mococue-api's
 // buildDeepSeekBody (thinking disabled).
 // minimax — MiniMax-M3. Kept because it is production's primary generator, but
 // on this account it sustains only ~4.8K tokens/min: a 6000-call sweep took
@@ -367,7 +367,7 @@ function grade(row, answer) {
 
 // ── MiniMax ─────────────────────────────────────────────────────────────────
 // M2.7/M3 emit a LEADING reasoning block even with thinking:{type:'disabled'}
-// (server-side note in natively-api/lib/minimaxProvider.js). The CLOSE tag is
+// (server-side note in mococue-api/lib/minimaxProvider.js). The CLOSE tag is
 // what proves it was reasoning — the open tag is sometimes namespaced or
 // missing entirely — so strip everything up to the first think-shaped close.
 function stripThink(s) {
@@ -425,7 +425,7 @@ async function callModel(system, user, attempt = 0) {
 
 // ── the real prompt path ────────────────────────────────────────────────────
 const USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'ap-sweep-'));
-process.env.NATIVELY_TEST_USERDATA = USERDATA;
+process.env.MOCOCUE_TEST_USERDATA = USERDATA;
 
 const ciBase = path.join(repoRoot, 'dist-electron/electron/context-intelligence');
 const { buildV3Prompt } = await import(pathToFileURL(path.join(ciBase, 'orchestration/engine-bridge.js')).href);

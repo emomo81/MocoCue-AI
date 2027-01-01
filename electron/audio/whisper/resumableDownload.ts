@@ -8,7 +8,7 @@
  * one starts from zero; on a network that drops long transfers it never
  * finishes. (Seen here 2026-10-14: ETIMEDOUT and resets on every large file.)
  *
- * Each file streams into `<file>.natively-part`. A failed or cut connection
+ * Each file streams into `<file>.mococue-part`. A failed or cut connection
  * keeps what arrived; the next attempt (this run or a later one, after a quit
  * or a cancel) asks for the rest with an HTTP Range request. Only a part whose
  * size matches the server's is renamed to the real name, so a file under its
@@ -27,7 +27,7 @@
 import fs from 'fs';
 import path from 'path';
 
-export const PART_FILE_SUFFIX = '.natively-part';
+export const PART_FILE_SUFFIX = '.mococue-part';
 
 const HF_HOST = 'https://huggingface.co';
 

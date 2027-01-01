@@ -4,8 +4,8 @@ export type AutoTrialOutcome = 'started' | 'unavailable' | 'unsupported' | 'netw
 export type AutoTrialFailure = 'unreachable' | 'rate_limited';
 
 export function shouldAutoStartTrial(s: {
-  meetingAi?: 'natively' | 'own' | 'none';
-  hasRealNativelyKey?: boolean;
+  meetingAi?: 'mococue' | 'own' | 'none';
+  hasRealMocoCueKey?: boolean;
   licensed?: boolean;
   trialClaimed?: boolean;
   hasTrialToken?: boolean;

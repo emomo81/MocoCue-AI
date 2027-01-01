@@ -46,7 +46,7 @@ test('the button, its Settings preview and the dropdown all use MODEL_SELECTOR_W
     const { MODEL_SELECTOR_WIDTH } = await import('../modelSelectorLabelText.ts');
     assert.equal(MODEL_SELECTOR_WIDTH, 141);
 
-    const overlay = read('src/components/NativelyInterface.tsx');
+    const overlay = read('src/components/MocoCueInterface.tsx');
     // The attribute on the <button> itself (an earlier copy is a closest() selector).
     const start = overlay.search(/data-model-selector-toggle="true"\s*\n/);
     assert.ok(start > 0);

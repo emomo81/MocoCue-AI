@@ -4,7 +4,7 @@
 // Hungarian was not in it: the answer came back in Hungarian in 3 of 3 recordings, and two of the three meetings then
 // stayed in Hungarian to the end. The list is longer now, and an opening it does not know is read by its letters: a
 // first word with a letter English does not use, followed by another word. The rest must still be English.
-// NATIVELY_GREETING_LANGUAGE_BY_LETTERS=0 turns the letters rule off (the list stays).
+// MOCOCUE_GREETING_LANGUAGE_BY_LETTERS=0 turns the letters rule off (the list stays).
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { greetingLanguageNote, GREETING_LANGUAGE_NOTE, FOREIGN_GREETING_RE, UNLISTED_GREETING_RE } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
-const off = (fn) => { process.env.NATIVELY_GREETING_LANGUAGE_BY_LETTERS = '0'; try { return fn(); } finally { delete process.env.NATIVELY_GREETING_LANGUAGE_BY_LETTERS; } };
+const off = (fn) => { process.env.MOCOCUE_GREETING_LANGUAGE_BY_LETTERS = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_GREETING_LANGUAGE_BY_LETTERS; } };
 const REST = ' Could you tell me where the order stands and when you would ship it from your side?';
 
 describe('greetings now in the list', () => {

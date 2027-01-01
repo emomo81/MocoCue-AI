@@ -48,7 +48,7 @@
  *
  * Only for a heard question outside the two job modes, which keep their own, older line for a candidate's notes
  * (OWN_NOTES_SAID_NOTE in prompt-composer). Everything else in the request reads the notes as the user wrote them.
- * Notes without such a label are passed on byte for byte. NATIVELY_MARKED_NOTE_LABEL=0 turns it off.
+ * Notes without such a label are passed on byte for byte. MOCOCUE_MARKED_NOTE_LABEL=0 turns it off.
  *
  * Pure string work: no platform branches, the same on macOS and Windows (CRLF line ends are kept).
  */
@@ -266,7 +266,7 @@ export function rewriteMarkedEvidence(evidenceBlock: string, replacement: string
 const OWN_LINE_MODES = new Set(['looking-for-work', 'technical-interview']);
 
 export function markedLabelRewriteOn(): boolean {
-  return process.env.NATIVELY_MARKED_NOTE_LABEL !== '0';
+  return process.env.MOCOCUE_MARKED_NOTE_LABEL !== '0';
 }
 
 /** Is this a turn whose notes get the rewrite: a heard question, outside the job modes, the switch on. */

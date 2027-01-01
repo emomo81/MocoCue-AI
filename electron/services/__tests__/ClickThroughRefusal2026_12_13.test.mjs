@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
 const main = read('electron/main.ts');
-const overlay = read('src/components/NativelyInterface.tsx');
+const overlay = read('src/components/MocoCueInterface.tsx');
 
 function body(src, signature) {
   const start = src.indexOf(signature);

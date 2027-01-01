@@ -1,4 +1,4 @@
-//! Apple Calendar events through EventKit, for Natively's calendar sources
+//! Apple Calendar events through EventKit, for MocoCue AI's calendar sources
 //! (electron/services/calendar/providers/AppleCalendarProvider.ts). Read-only:
 //! nothing here creates, changes or deletes an event.
 //!

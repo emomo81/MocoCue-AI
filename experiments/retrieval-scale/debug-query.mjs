@@ -19,8 +19,8 @@ async function embed(texts) {
   if (!ex) { const tf = await import('@huggingface/transformers'); tf.env.allowRemoteModels = false; tf.env.localModelPath = path.join(ROOT, 'resources/models'); ex = await tf.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' }); }
   const out = []; for (let i = 0; i < texts.length; i += 16) out.push(...(await ex(texts.slice(i, i + 16), { pooling: 'mean', normalize: true })).tolist()); return out;
 }
-const space = 'natively:all-minilm-l6-v2:384';
-const pipeline = { isReady: () => STACK !== 'lexical', getActiveProviderName: () => 'natively', getActiveSpaceKey: () => space, getActiveProviderMaxBatch: () => 32, getEmbeddingForQuery: async (q) => (await embed([q]))[0], getEmbedding: async (q) => (await embed([q]))[0], getEmbeddingsWithFallback: async (t) => ({ embeddings: await embed(t), space }) };
+const space = 'mococue:all-minilm-l6-v2:384';
+const pipeline = { isReady: () => STACK !== 'lexical', getActiveProviderName: () => 'mococue', getActiveSpaceKey: () => space, getActiveProviderMaxBatch: () => 32, getEmbeddingForQuery: async (q) => (await embed([q]))[0], getEmbedding: async (q) => (await embed([q]))[0], getEmbeddingsWithFallback: async (t) => ({ embeddings: await embed(t), space }) };
 const Database = require('better-sqlite3');
 const hr = new ModeHybridRetriever(new Database(':memory:'), { searchSimilar: async () => [], hasEmbeddings: () => false }, pipeline);
 const files = arg('files').split(',').map((f, i) => ({ id: `f${i}`, modeId: 'm', fileName: f, content: fs.readFileSync(path.join(HERE, 'out', f), 'utf8'), createdAt: '' }));

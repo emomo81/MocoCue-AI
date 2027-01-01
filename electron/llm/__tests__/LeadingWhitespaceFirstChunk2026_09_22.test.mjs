@@ -117,7 +117,7 @@ describe('hedged race: a leading newline is not an empty branch', () => {
 
 describe('text chain (same engine): a leading newline is not an empty stream', () => {
   test('commits to the primary instead of falling through', async () => {
-    const primary = provider('natively', ['\n', 'Hi', ' there'], { priority: 0 });
+    const primary = provider('mococue', ['\n', 'Hi', ' there'], { priority: 0 });
     const fallback = provider('gemini', ['fallback'], { priority: 1 });
     const out = await collect(runStreamingTextFallback([primary, fallback], new Map(), DEFAULT_TEXT_FALLBACK_CONFIG, fastHooks()));
     assert.equal(out.join(''), '\nHi there');

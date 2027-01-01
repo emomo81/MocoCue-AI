@@ -1,4 +1,4 @@
-// The full setup & demo film on the Natively YouTube channel (8:57).
+// The full setup & demo film on the MocoCue AI YouTube channel (8:57).
 //
 // Linked from the Welcome screen, from Settings › Setup & Help and from its own
 // launcher card (src/components/onboarding/DemoVideoToaster.tsx). It opens in

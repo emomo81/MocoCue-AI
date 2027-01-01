@@ -2,7 +2,7 @@
 //
 // Short notes to the people on an upcoming meeting, written for the user to
 // send themselves: "running late", "are you joining?" (nobody has turned up)
-// and "can we move it?". Natively never sends them. The user copies one, or
+// and "can we move it?". MocoCue AI never sends them. The user copies one, or
 // opens it in their mail app (a mailto: link) or in Gmail's compose window
 // (gmailComposeUrl, for a Google calendar).
 //

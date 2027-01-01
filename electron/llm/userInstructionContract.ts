@@ -1976,8 +1976,8 @@ export type UserInstructionProvider = (pinnedModeId?: string) => string | null |
 // module-level `let` would be one private copy per bundle, and the provider
 // ModesManager registered would be invisible to the resolver (caught by
 // ModeCodingFormatHonoured's provider tests, which load two bundles). Same
-// pattern as __nativelyGeminiChatStream / __contextOsProviderPayloadCapture.
-const PROVIDER_SLOT = '__nativelyUserInstructionProvider';
+// pattern as __mocoCueGeminiChatStream / __contextOsProviderPayloadCapture.
+const PROVIDER_SLOT = '__mocoCueUserInstructionProvider';
 
 /** Register (or, with null, clear) the source of the active mode's instruction text. */
 export const registerUserInstructionProvider = (provider: UserInstructionProvider | null): void => {

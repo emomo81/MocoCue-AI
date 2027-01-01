@@ -38,7 +38,7 @@ const KNOWN_OLLAMA_NATIVE_CTX: Array<[RegExp, number]> = [
   [/^deepseek-coder/i, 16_000],
 ];
 
-// The context window Natively asks Ollama for, per request (options.num_ctx),
+// The context window MocoCue AI asks Ollama for, per request (options.num_ctx),
 // and trims prompts to. Without num_ctx Ollama runs every model at its own
 // default, 4096 tokens on any machine with under 24 GiB of VRAM (docs.ollama.com
 // /context-length), while the app trimmed to 32k-128k: the ~6k-token system
@@ -66,7 +66,7 @@ export function ollamaRequestContext(modelId: string, env: NodeJS.ProcessEnv = p
 }
 
 /**
- * Strip Natively's own routing prefix, and then the upstream segment a gateway
+ * Strip MocoCue AI's own routing prefix, and then the upstream segment a gateway
  * puts in front of the real model name.
  *
  * WHY (2026-09-03): every predicate below matches a BARE id with `startsWith`,
@@ -119,7 +119,7 @@ export function stripProviderRoutingPrefix(id: string): string {
 // Models ids we treat as cloud regardless of provider hint.
 function isCloudIdentifier(id: string): boolean {
   const s = id.toLowerCase();
-  if (s === 'natively' || s.startsWith('natively-')) return true;
+  if (s === 'mococue' || s.startsWith('mococue-')) return true;
   if (s.startsWith('gemini-') || s.startsWith('models/gemini')) return true;
   if (isOpenAiModelId(s)) return true;
   if (s.startsWith('claude-')) return true;
@@ -283,7 +283,7 @@ export function getModelCapabilities(modelId: string, isOllama: boolean): ModelC
       // model resolved text-only, so a screenshot was never sent to it.
       || lower.startsWith('gpt-6')
       || OPENAI_VISION_EXTRA_RE.test(lower)
-      || lower === 'natively' || lower.startsWith('natively-')
+      || lower === 'mococue' || lower.startsWith('mococue-')
       || deepseekFlashReadsImages(modelId, lower)
       || gatewayVisionHint;
     return {
@@ -416,7 +416,7 @@ export function claudeAcceptsSamplingParams(modelId: string): boolean {
  * build-with-claude/thinking, read 2026-10-01):
  *
  *   - `disabled` is accepted by Claude 3, Opus/Sonnet/Haiku 4.0–4.8, Sonnet 5,
- *     and Opus 5 at `high` effort or below (Natively sets no effort; the
+ *     and Opus 5 at `high` effort or below (MocoCue AI sets no effort; the
  *     default is `high`).
  *   - Sonnet 5.5 REJECTS `disabled` (400). Its lowest setting is
  *     `between_tools` (up-front thinking off), accepted at its default effort.

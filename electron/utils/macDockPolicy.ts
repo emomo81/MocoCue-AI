@@ -1,9 +1,9 @@
-// macOS Dock-tile policy: exactly ONE Natively tile in normal mode, NONE in
+// macOS Dock-tile policy: exactly ONE MocoCue AI tile in normal mode, NONE in
 // undetectable mode.
 //
 // Every rule here was measured on the real build (2026-09-23, Electron 43.1.0,
 // packaged-like bundle without LSUIElement, Dock tiles counted through the
-// Accessibility API). Users reported 2-3 Natively icons in the Dock, and an
+// Accessibility API). Users reported 2-3 MocoCue AI icons in the Dock, and an
 // icon that stayed visible with undetectable mode on. Three causes:
 //
 //   1. BrowserWindow.setVisibleOnAllWorkspaces() transforms the process type

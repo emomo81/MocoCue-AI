@@ -12,7 +12,7 @@
  * offer ("I'd be glad to learn it if the role needs it") is the user's to make and stays.
  *
  * Only in the modes where a loaded résumé is the full record, only for a heard question, only when the whole résumé is
- * in the prompt and it lists at least one language. NATIVELY_SPOKEN_LANGUAGE_NOTE=0 turns it off.
+ * in the prompt and it lists at least one language. MOCOCUE_SPOKEN_LANGUAGE_NOTE=0 turns it off.
  */
 const RECORD_MODES: ReadonlySet<string> = new Set(['looking-for-work', 'technical-interview']);
 const RESOLVER_TAIL_RE = /\s*\((?:referring to|follow-up to|rephrasing request|about|meaning|i\.e\.|context):[^)]*\)\s*$/i;
@@ -78,7 +78,7 @@ function userSpokeOfLearning(conversation: string | undefined, language: string)
 
 export function spokenLanguageNote(input: { question: string; heard: boolean; modeId: string | undefined; record: string; wholeRecord: boolean;
   conversation?: string; env?: Record<string, string | undefined> }): string {
-  if ((input.env ?? process.env).NATIVELY_SPOKEN_LANGUAGE_NOTE === '0') return '';
+  if ((input.env ?? process.env).MOCOCUE_SPOKEN_LANGUAGE_NOTE === '0') return '';
   if (!input.heard || !input.modeId || !RECORD_MODES.has(input.modeId) || !input.wholeRecord) return '';
   const asked = spokenLanguagesAsked(input.question);
   if (asked.length === 0 || asked.length > 2) return '';

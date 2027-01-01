@@ -1,6 +1,6 @@
 // electron/llm/deepseekModels.ts
 //
-// The single place that names which DeepSeek model Natively talks to, and which
+// The single place that names which DeepSeek model MocoCue AI talks to, and which
 // model ids belong to DeepSeek's own API (api.deepseek.com).
 //
 // DeepSeek renamed its Flash model on 2026-09-10 (api-docs.deepseek.com/updates):
@@ -14,7 +14,7 @@
 // Both current models: 1M context, 384K max output, thinking ON by default
 // (`thinking: {type: 'disabled'}` turns it off), effort low/high/max
 // (api-docs.deepseek.com/quick_start/pricing, /guides/thinking_mode).
-// deepseek-flash also accepts images, and since 2026-10-01 Natively sends it
+// deepseek-flash also accepts images, and since 2026-10-01 MocoCue AI sends it
 // screenshots when it is the selected model (streamWithDeepseek attaches them;
 // the vision resolver decides which DeepSeek model may get one). V4 Pro does
 // not read images: it answers HTTP 200 with a made-up reply.

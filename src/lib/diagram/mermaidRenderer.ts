@@ -438,7 +438,7 @@ async function renderNow(source: string, colors: DiagramThemeColors): Promise<Di
   const parseMs = now() - parseStart;
 
   renderSeq += 1;
-  const id = `natively-diagram-${renderSeq}`;
+  const id = `mococue-diagram-${renderSeq}`;
   const renderStart = now();
   let rawSvg: string;
   try {

@@ -6,7 +6,7 @@
 // other network is used.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -129,12 +129,12 @@ describe('auth and origin checks', () => {
     test('client snippets carry the loopback URL and the token; Claude Desktop keeps spaces out of args', () => {
         const s = mcp.mcpClientSnippets(51234, 'tok');
         assert.equal(s.url, 'http://127.0.0.1:51234/mcp');
-        assert.match(s.claudeCode, /--transport http natively http:\/\/127\.0\.0\.1:51234\/mcp --header "Authorization: Bearer tok"/);
-        assert.deepEqual(JSON.parse(s.cursor).mcpServers.natively.headers, { Authorization: 'Bearer tok' });
-        const desk = JSON.parse(s.claudeDesktop).mcpServers.natively;
+        assert.match(s.claudeCode, /--transport http mococue http:\/\/127\.0\.0\.1:51234\/mcp --header "Authorization: Bearer tok"/);
+        assert.deepEqual(JSON.parse(s.cursor).mcpServers.mococue.headers, { Authorization: 'Bearer tok' });
+        const desk = JSON.parse(s.claudeDesktop).mcpServers.mococue;
         assert.ok(desk.args.every((a) => !a.includes(' ')));
-        assert.equal(desk.env.NATIVELY_AUTH, 'Bearer tok');
-        assert.equal(s.codex, '[mcp_servers.natively]\nurl = "http://127.0.0.1:51234/mcp"\nhttp_headers = { Authorization = "Bearer tok" }');
+        assert.equal(desk.env.MOCOCUE_AUTH, 'Bearer tok');
+        assert.equal(s.codex, '[mcp_servers.mococue]\nurl = "http://127.0.0.1:51234/mcp"\nhttp_headers = { Authorization = "Bearer tok" }');
     });
     test('the address is the same with or without the token, and Settings gets it while the server is off', () => {
         assert.equal(mcp.mcpUrl(51234), mcp.mcpClientSnippets(51234, 'tok').url);

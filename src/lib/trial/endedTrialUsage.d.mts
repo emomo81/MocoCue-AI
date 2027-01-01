@@ -1,4 +1,4 @@
-import type { TrialUsage } from '../../types/nativelyUsage';
+import type { TrialUsage } from '../../types/mocoCueUsage';
 export function usageForEndedCard(
   seen: { usage?: TrialUsage | null; limits?: { ai_tokens?: number } | null } | null | undefined,
   reason: 'clock' | 'allowance' | string,

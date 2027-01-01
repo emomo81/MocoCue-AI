@@ -8,7 +8,7 @@
 // of…"). Live auto-answers never search: they are latency-bound and spoken.
 //
 // The provider is the company-research cascade (resolveCompanySearchProvider):
-// the user's Tavily key, else Natively's /v1/search with the Natively key or
+// the user's Tavily key, else MocoCue AI's /v1/search with the MocoCue AI key or
 // trial token, billed by the server exactly as company research is.
 //
 // Pure apart from the provider passed in, so intent detection and the prompt

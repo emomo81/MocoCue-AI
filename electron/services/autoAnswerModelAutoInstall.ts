@@ -5,7 +5,7 @@
 // Auto Answer is on, for the users who may use it (Evin 2026-12-13, second
 // rule; the first, every install from the first launch, was dropped the same
 // day):
-//   - a paid user: a Pro licence, or a Natively API key the server accepted;
+//   - a paid user: a Pro licence, or a MocoCue API key the server accepted;
 //   - a free user who shares transcripts (free Auto Answer needs sharing);
 //   - never during a free trial: a trial user gets it once the trial is over
 //     (and they pay or share), or by clicking Download in Settings.
@@ -23,7 +23,7 @@
 //    the installer says the model is available (unsupported machines never
 //    get here). Auto Answer need not be on.
 //  - Not in a development run (an unpackaged app), so a test profile does not
-//    pull 151 MB from production; NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL=on
+//    pull 151 MB from production; MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL=on
 //    allows it there.
 //  - Never during a meeting. A meeting that starts mid-download cancels it, so
 //    the meeting keeps the bandwidth. The installer keeps no partial file, so
@@ -46,7 +46,7 @@
 //  - An app update ships a new model version: the older download keeps deciding
 //    until the new one is in place (deciderModelInstaller.usableDir); the new
 //    one is fetched for the users above and for a trial user who had the older one.
-//  - NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL=off turns it off.
+//  - MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL=off turns it off.
 //
 // Pure apart from its injected dependencies. The same on macOS and Windows:
 // the installer picks the platform's graph (deciderRuntime.ts) and reports
@@ -95,12 +95,12 @@ export const AUTO_INSTALL_RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 30
 export const AUTO_INSTALL_MAX_CANCELS = 2;
 
 export function autoInstallSwitchedOff(env: Record<string, string | undefined>): boolean {
-    return (env.NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL || '').trim().toLowerCase() === 'off';
+    return (env.MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL || '').trim().toLowerCase() === 'off';
 }
 
-/** NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL=on: also in a development run. */
+/** MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL=on: also in a development run. */
 export function autoInstallForcedOn(env: Record<string, string | undefined>): boolean {
-    return (env.NATIVELY_AUTO_ANSWER_MODEL_AUTO_INSTALL || '').trim().toLowerCase() === 'on';
+    return (env.MOCOCUE_AUTO_ANSWER_MODEL_AUTO_INSTALL || '').trim().toLowerCase() === 'on';
 }
 
 export class AutoAnswerModelAutoInstall {

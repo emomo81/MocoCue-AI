@@ -7,10 +7,10 @@
 import { _electron as electron } from '@playwright/test';
 
 const env = {
-  ...process.env, NATIVELY_E2E: '1', NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1', NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
-  NATIVELY_CONTEXT_OS: '1', NATIVELY_CONTEXT_OS_WTA: '1', NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION: '1',
-  NATIVELY_INTELLIGENCE_TRACE: '1', OLLAMA_URL: 'http://127.0.0.1:1',
+  ...process.env, MOCOCUE_E2E: '1', NODE_ENV: 'development',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1', MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
+  MOCOCUE_CONTEXT_OS: '1', MOCOCUE_CONTEXT_OS_WTA: '1', MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION: '1',
+  MOCOCUE_INTELLIGENCE_TRACE: '1', OLLAMA_URL: 'http://127.0.0.1:1',
 };
 
 const MEETING = [
@@ -49,9 +49,9 @@ const cloud = await ask('Which cloud provider did we select?');
 const blocker = await ask('What is the current blocker?');
 
 const verdict = {
-  deadline: { preview: deadline.slice(0, 140), says_sept30: /september 30|sept.*30|9\/30/i.test(deadline), leaks_profile: /natively|typescript|electron/i.test(deadline) },
+  deadline: { preview: deadline.slice(0, 140), says_sept30: /september 30|sept.*30|9\/30/i.test(deadline), leaks_profile: /mococue|typescript|electron/i.test(deadline) },
   cloud: { preview: cloud.slice(0, 140), says_aws: /\baws\b|amazon web/i.test(cloud), leaks_azure: /azure/i.test(cloud), leaks_orion: /orion/i.test(cloud) },
-  blocker: { preview: blocker.slice(0, 140), says_auth: /authentication|auth migration/i.test(blocker), leaks_profile: /natively|kubernetes/i.test(blocker) },
+  blocker: { preview: blocker.slice(0, 140), says_auth: /authentication|auth migration/i.test(blocker), leaks_profile: /mococue|kubernetes/i.test(blocker) },
 };
 console.log('CTXOS_MEETING_BEGIN');
 console.log(JSON.stringify(verdict, null, 2));

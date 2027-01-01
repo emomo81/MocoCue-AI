@@ -25,16 +25,16 @@ import fs from 'node:fs';
 
 // The two sentences added to the end of this note on 2026-12-20 have their own file (SaidAloudCheckAndSpeaker2026_12_20);
 // this file checks the note as it was before them.
-process.env.NATIVELY_SAID_ALOUD_ONLY_CHECK = '0';
-process.env.NATIVELY_SAID_ALOUD_NO_SPEAKER = '0';
+process.env.MOCOCUE_SAID_ALOUD_ONLY_CHECK = '0';
+process.env.MOCOCUE_SAID_ALOUD_NO_SPEAKER = '0';
 const composer = require(path.join(DIST, 'context-intelligence/generation/prompt-composer.js'));
 const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 const { saidAloudNote, asksOwnPastSpeech, OWN_SPEECH_MAX_CHARS } = composer;
-const off = (fn) => env('NATIVELY_SAID_ALOUD_NOTE', '0', fn);
+const off = (fn) => env('MOCOCUE_SAID_ALOUD_NOTE', '0', fn);
 // The sentence added on 2026-12-19 (the answer goes to the user as "you") has its own file, SaidAloudAsYou2026_12_19.test.mjs.
 // This file keeps checking the list and its wording as they were.
-process.env.NATIVELY_SAID_ALOUD_AS_YOU = '0';
+process.env.MOCOCUE_SAID_ALOUD_AS_YOU = '0';
 
 const OWN_SPEECH = ['[ME]: Yes, you are speaking to Tomas.', '[ME]: Yes, within fourteen days of the bill date.'].join('\n');
 const CONVERSATION = [
@@ -107,7 +107,7 @@ describe('the note', () => {
     assert.doesNotMatch(n, /point number 0\./);
     assert.ok(n.length < OWN_SPEECH_MAX_CHARS + 600);
     // The size can be set.
-    const small = env('NATIVELY_SAID_ALOUD_MAX_CHARS', '1000', () => note('list what i have told him so far', { ownSpeech: many }));
+    const small = env('MOCOCUE_SAID_ALOUD_MAX_CHARS', '1000', () => note('list what i have told him so far', { ownSpeech: many }));
     assert.ok(small.length < 1700 && /Only the later part of what the user said aloud/.test(small) && /point number 1199\./.test(small));
   });
   test('a line that follows a question carries the question; the other person\'s lines are never listed', () => {
@@ -116,13 +116,13 @@ describe('the note', () => {
     const n = note('did i tell him the delivery time', { ownSpeech: speech });
     assert.equal(n, '\n(What the user has said aloud so far, in order, and nothing else (in brackets, the question a line answered):\n- Good to hear from you, Owen.\n- Let me check that and come back to you. [answering: "How fast do you deliver?"]\n- I will have it today.\n'
       + '- Six months, and two hundred and forty a month. [answering: "Is there a minimum contract? And what does the \'Standard\' plan cost?"]\n- Understood.\nAn Assistant line is a suggestion, which may not have been said.)');
-    const plain = env('NATIVELY_SAID_ALOUD_ANSWERING', '0', () => note('did i tell him the delivery time', { ownSpeech: speech }));
+    const plain = env('MOCOCUE_SAID_ALOUD_ANSWERING', '0', () => note('did i tell him the delivery time', { ownSpeech: speech }));
     assert.doesNotMatch(plain, /answering|in brackets/);
     assert.match(plain, /nothing else:\n- Good to hear from you, Owen\.\n- Let me check that and come back to you\.\n- I will have it today\./);
     // A reply to a question is never a pleasantry, whichever way the switch is set.
     const agreed = ['[INTERVIEWER]: Thanks for the call.', '[ME]: No problem.', '[INTERVIEWER]: Can you waive the setup fee?', '[ME]: Of course.', '[INTERVIEWER]: Great.', '[ME]: Happy to.'].join('\n');
     assert.deepEqual(note('did i agree to waive the setup fee', { ownSpeech: agreed }).match(/^- .*$/gm), ['- Of course. [answering: "Can you waive the setup fee?"]']);
-    assert.deepEqual(env('NATIVELY_SAID_ALOUD_ANSWERING', '0', () => note('did i agree to waive the setup fee', { ownSpeech: agreed })).match(/^- .*$/gm), ['- Of course.']);
+    assert.deepEqual(env('MOCOCUE_SAID_ALOUD_ANSWERING', '0', () => note('did i agree to waive the setup fee', { ownSpeech: agreed })).match(/^- .*$/gm), ['- Of course.']);
     // Speech-to-text without the question mark.
     const bare = ['[INTERVIEWER]: we print a lot of menus. how fast do you deliver', '[ME]: Let me check that.', '[INTERVIEWER]: and can you waive the setup fee', '[ME]: Sure.', '[INTERVIEWER]: we have four sites', '[ME]: Understood.'].join('\n');
     assert.deepEqual(note('did i tell him the delivery time', { ownSpeech: bare }).match(/^- .*$/gm), ['- Let me check that. [answering: "how fast do you deliver"]', '- Sure. [answering: "and can you waive the setup fee"]', '- Understood.']);

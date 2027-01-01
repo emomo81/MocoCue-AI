@@ -13,12 +13,12 @@
 // A missing flag store (null: no bridge, or the IPC failed) falls back to the
 // localStorage mirrors alone rather than guessing.
 
-export const WELCOME_SEEN_KEY = 'natively_seen_welcome_v1';
-export const LEGACY_PERMS_SHOWN_KEY = 'natively_perms_shown_v1';
+export const WELCOME_SEEN_KEY = 'mococue_seen_welcome_v1';
+export const LEGACY_PERMS_SHOWN_KEY = 'mococue_perms_shown_v1';
 // persistence.mjs's state key. It survives the legacy sweep that removes
-// natively_perms_shown_v1 (persistence.mjs, maybeSweepLegacyKeys), so it is the
+// mococue_perms_shown_v1 (persistence.mjs, maybeSweepLegacyKeys), so it is the
 // one local record that an old install already finished a stage.
-export const ONBOARDING_STATE_KEY = 'natively_onboarding_state_v1';
+export const ONBOARDING_STATE_KEY = 'mococue_onboarding_state_v1';
 
 /**
  * @param {string | null | undefined} raw  localStorage[ONBOARDING_STATE_KEY]

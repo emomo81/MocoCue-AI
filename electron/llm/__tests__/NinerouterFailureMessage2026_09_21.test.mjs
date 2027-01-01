@@ -34,7 +34,7 @@ const say = (e, model = 'cc/claude-opus-5') => describeNinerouterFailure(e, mode
 
 describe('every message names the MODEL and nothing else', () => {
   // The contract: the user picked a row labelled `claude-opus-5`, so that is
-  // what a failure calls it. Natively's `ninerouter/` routing prefix and
+  // what a failure calls it. MocoCue AI's `ninerouter/` routing prefix and
   // 9Router's upstream alias (`cc/`, `cx/`) are plumbing they never chose.
   const CASES = [
     [401, '401 [claude/claude-opus-5] [401]: {"type":"error","error":{"message":"OAuth token expired"}}'],
@@ -70,7 +70,7 @@ describe('each cause still gets its own remedy', () => {
     // The ONE place a destination survives: "reconnect it" with nowhere to go
     // is not a remedy.
     assert.match(m, /9Router dashboard/);
-    assert.doesNotMatch(m, /your ((?:MocoCue AI|Natively) )?API key/i);
+    assert.doesNotMatch(m, /your ((?:MocoCue AI|MocoCue AI) )?API key/i);
   });
 
   test('410 says retired, and does NOT invite a retry', () => {

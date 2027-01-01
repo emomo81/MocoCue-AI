@@ -25,7 +25,7 @@ describe('overlay paste/drop image attach (issue #351)', () => {
   const ipc = read('electron/ipcHandlers.ts');
   const preload = read('electron/preload.ts');
   const main = read('electron/main.ts');
-  const ui = read('src/components/NativelyInterface.tsx');
+  const ui = read('src/components/MocoCueInterface.tsx');
 
   test('main exposes clipboard and local-file attach helpers', () => {
     assert.match(main, /attachClipboardImage\s*\(/);

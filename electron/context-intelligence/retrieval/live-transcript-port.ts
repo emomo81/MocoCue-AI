@@ -261,7 +261,7 @@ export function createLiveTranscriptRetrievalPort(input: LiveTranscriptPortInput
   const chunkVersions = new Map<string, string>(sources.map((id) => [id, 'live']));
   const sourceScopes = new Map<string, EvidenceScope>(sources.map((id) => [id, scope]));
   const recapText = renderMeetingRecap(input.recaps ?? []);
-  const provenance = process.env.NATIVELY_TEST_TRANSCRIPT_INJECTION === '1' ? 'TEST_TRANSCRIPT' as const : 'LIVE_STT' as const;
+  const provenance = process.env.MOCOCUE_TEST_TRANSCRIPT_INJECTION === '1' ? 'TEST_TRANSCRIPT' as const : 'LIVE_STT' as const;
 
   return createLegacyRetrievalPort({
     registry: { sourceTypes, activeVersions, chunkVersions, sourceScopes },

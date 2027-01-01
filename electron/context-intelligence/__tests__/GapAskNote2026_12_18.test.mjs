@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { gapAskNote, GAP_ASK_NOTE, GAP_ASK_RE, calculationNotice } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
 
-const SWITCH = 'NATIVELY_GAP_ASK_NOTE';
+const SWITCH = 'MOCOCUE_GAP_ASK_NOTE';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 const NOTES = 'Load test: last run 620 requests a second, p95 340 ms. Target for Monday: 800 a second.';
 

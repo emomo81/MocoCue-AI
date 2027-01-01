@@ -26,7 +26,7 @@ let latestResult: LocalFallbackPreflightResult | null = null;
 let inFlight: Promise<LocalFallbackPreflightResult> | null = null;
 
 function statusFor(id: string, kind: ProviderKind, health: ProviderHealth, message: string, details?: Record<string, unknown>): ProviderStatus {
-  // No Natively provider is required for the app to start. The packaged local
+  // No MocoCue AI provider is required for the app to start. The packaged local
   // fallback stack is only required for *core* intelligence features when no
   // cloud key is configured. requiredForCoreFallback: true marks providers
   // that degrade the user experience when absent; requiredForStartup stays
@@ -270,7 +270,7 @@ export async function runLocalFallbackPreflight(options: { ollamaSelected?: bool
       const fsCheck = await import('fs');
       const pathCheck = await import('path');
       const rerankerCandidates: string[] = [];
-      if (process.env.NATIVELY_LOCAL_MODELS_PATH) rerankerCandidates.push(process.env.NATIVELY_LOCAL_MODELS_PATH);
+      if (process.env.MOCOCUE_LOCAL_MODELS_PATH) rerankerCandidates.push(process.env.MOCOCUE_LOCAL_MODELS_PATH);
       if (process.resourcesPath) rerankerCandidates.push(pathCheck.default.join(process.resourcesPath, 'models'));
       let appPath = '';
       try {
@@ -322,7 +322,7 @@ export async function runLocalFallbackPreflight(options: { ollamaSelected?: bool
     // platform-scoped. They used to be darwin-only paths run unconditionally,
     // which meant every packaged WINDOWS build failed four checks for binaries
     // that are never installed there — flipping `nativeOk` false and telling the
-    // user "Please reinstall Natively" on a perfectly good install. (Dev mode
+    // user "Please reinstall MocoCue AI" on a perfectly good install. (Dev mode
     // short-circuits checkUnpacked*, which is why it never showed up locally.)
     //
     // The darwin branch is byte-for-byte what shipped before; only the win32

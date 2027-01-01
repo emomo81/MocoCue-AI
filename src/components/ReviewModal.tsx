@@ -90,7 +90,7 @@ export interface ReviewModalProps {
         rating: number
         review_text: string | null
         /** The optional address for a reply, only from a person with neither a
-         *  Natively API key nor a Pro licence; left out otherwise. */
+         *  MocoCue API key nor a Pro licence; left out otherwise. */
         contactEmail?: string
     }) => Promise<{ ok: boolean; id?: string; error?: string }>
     updateTestimonial: (id: string, payload: {
@@ -387,14 +387,14 @@ const ReviewModal: React.FC<ReviewModalProps> = ({
     }
 
     // Shared by both attribution buttons. Save credits the review under
-    // `name`; Keep anonymous credits it as "Anonymous Natively user" — either
+    // `name`; Keep anonymous credits it as "Anonymous MocoCue AI user" — either
     // way the review becomes public, only the byline differs.
     const submitTestimonial = async (credited: boolean) => {
         if (!reviewId) {
             // No id came back from the create call, so there is nothing to
             // attribute. The rating itself WAS recorded, so go to the receipt
             // rather than failing — but flag it, because otherwise the receipt
-            // claims "Published as Anonymous Natively user" when in fact
+            // claims "Published as Anonymous MocoCue AI user" when in fact
             // can_use_publicly is still false and nothing will be published.
             setAttributionSkipped(true)
             setStep("thanks")

@@ -89,7 +89,7 @@ test('foreign pages and destroyed windows are skipped; packaged file:// pages ar
   const gone = fakeWindow();
   guard.attachPreloadBridgeGuard(gone.win, 'launcher', { waitMs: 2, log: silent });
   navigate(gone); gone.emit('did-finish-load'); gone.wc.destroyed = true;
-  const packaged = fakeWindow('file:///Applications/Natively.app/Contents/Resources/app.asar/dist/index.html?window=launcher');
+  const packaged = fakeWindow('file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/index.html?window=launcher');
   guard.attachPreloadBridgeGuard(packaged.win, 'launcher', { waitMs: 2, log: silent });
   navigate(packaged); packaged.emit('did-finish-load');
   await sleep(20);

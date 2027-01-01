@@ -1,8 +1,8 @@
 // The optional contact email on the review card (2026-12-17).
 //
-// A person with neither a Natively API key nor a Pro licence can leave an
+// A person with neither a MocoCue API key nor a Pro licence can leave an
 // address so the owner can reply. The card, the main process and the server all
-// use the same line for "an address": the server's own check (natively-api
+// use the same line for "an address": the server's own check (mococue-api
 // reviews.js normalizeEmail) is the one to match, or a review would be accepted
 // here and its address dropped there.
 //

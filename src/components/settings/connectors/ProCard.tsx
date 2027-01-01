@@ -1,5 +1,5 @@
 // Settings › Connectors without Pro or a trial: the card at the top of the list
-// and of each connector's page. Connectors are a Natively Pro feature; the main
+// and of each connector's page. Connectors are a MocoCue Pro feature; the main
 // process enforces it (electron/services/outputs/connectorAccess.ts), this card
 // only says so and leads to License & Usage. Saved connections are kept and can
 // always be disconnected; nothing is sent until the user activates Pro.

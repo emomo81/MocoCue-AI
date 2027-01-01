@@ -3,4 +3,4 @@
 // (electron/audio/sttDiarization.ts), which the renderer cannot import;
 // RoomSpeakersProviders2026_10_17.test.mjs pins the two equal. Its own file so
 // RoomSpeakersSettings.tsx exports only its component (Fast Refresh).
-export const ROOM_SPEAKERS_PROVIDERS: ReadonlySet<string> = new Set(['natively', 'deepgram', 'soniox']);
+export const ROOM_SPEAKERS_PROVIDERS: ReadonlySet<string> = new Set(['mococue', 'deepgram', 'soniox']);

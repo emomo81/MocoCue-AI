@@ -6,7 +6,7 @@
 // when they are regenerated; ratings are stored locally and exported as JSONL.
 //
 // Run under the electron runner (better-sqlite3's ABI):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test <this file>
 // No platform branch is exercised here: paths go through node:path / os.tmpdir().
 import { test, describe, before, after } from 'node:test';
@@ -78,10 +78,10 @@ describe('the user\'s notes with the meeting (database)', () => {
     const NOTE = 'ZEBRA-NOTE pricing is 40 per seat?';
 
     before(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-user-notes-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
-        process.env.NATIVELY_MEETING_SUMMARY_V3 = 'false';
-        process.env.NATIVELY_MEETING_MODE_AUTODETECT = 'false';
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-user-notes-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
+        process.env.MOCOCUE_MEETING_SUMMARY_V3 = 'false';
+        process.env.MOCOCUE_MEETING_MODE_AUTODETECT = 'false';
         const electronStub = {
             app: { getPath: () => tmpDir, isPackaged: false, isReady: () => true, getVersion: () => '0.0.0', on: () => {}, once: () => {}, whenReady: () => Promise.resolve() },
             BrowserWindow: { getAllWindows: () => [] },
@@ -100,8 +100,8 @@ describe('the user\'s notes with the meeting (database)', () => {
     });
     after(() => {
         Module._load = originalLoad;
-        delete process.env.NATIVELY_MEETING_SUMMARY_V3;
-        delete process.env.NATIVELY_MEETING_MODE_AUTODETECT;
+        delete process.env.MOCOCUE_MEETING_SUMMARY_V3;
+        delete process.env.MOCOCUE_MEETING_MODE_AUTODETECT;
         try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* best effort */ }
     });
 
@@ -145,7 +145,7 @@ describe('the user\'s notes with the meeting (database)', () => {
         };
     };
     const readDb = (fn) => {
-        const db = new Database(path.join(tmpDir, 'natively.db'), { readonly: true });
+        const db = new Database(path.join(tmpDir, 'mococue.db'), { readonly: true });
         try { return fn(db); } finally { db.close(); }
     };
     const waitFor = async (pred, ms = 3000) => {
@@ -282,10 +282,10 @@ describe('the user\'s notes with the meeting (database)', () => {
         const { file, count } = ratings.exportRatedNotesJsonl(db, out, { now: () => Date.parse('2026-10-15T12:00:00Z') });
         assert.equal(count, 2);
         assert.equal(path.dirname(file), path.resolve(out));
-        assert.match(path.basename(file), /^natively-rated-notes-2026-10-15T12-00-00-000Z\.jsonl$/, 'no ":" in the name (Windows)');
+        assert.match(path.basename(file), /^mococue-rated-notes-2026-10-15T12-00-00-000Z\.jsonl$/, 'no ":" in the name (Windows)');
         const lines = fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
         const down = lines.find((l) => l.rating === 'down');
-        assert.equal(down.schema, 'natively.rated_notes.v1');
+        assert.equal(down.schema, 'mococue.rated_notes.v1');
         assert.equal(down.meetingId, 'regen-1');
         assert.equal(down.comment, 'Missed the pricing decision');
         assert.equal(down.ratedVersion, 'current');

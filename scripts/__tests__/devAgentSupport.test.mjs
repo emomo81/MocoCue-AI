@@ -88,8 +88,8 @@ describe('electronArgs', () => {
   });
 
   test('a Windows path with spaces stays ONE argument', () => {
-    const dir = 'C:\\Users\\Some One\\natively\\.agent\\userdata';
-    const args = electronArgs('C:\\Users\\Some One\\natively', 51234, dir);
+    const dir = 'C:\\Users\\Some One\\mococue\\.agent\\userdata';
+    const args = electronArgs('C:\\Users\\Some One\\mococue', 51234, dir);
     assert.equal(args.filter(a => a.startsWith('--user-data-dir=')).length, 1);
     assert.ok(args.includes(`--user-data-dir=${dir}`));
     assert.ok(args.every(a => typeof a === 'string'));
@@ -104,7 +104,7 @@ describe('electronArgs', () => {
 
 describe('a second launch in the same worktree', () => {
   test('reads the previous CDP port from agent-browser.json, string or number', () => {
-    assert.equal(previousCdpPort('{"cdp":"57119","session":"natively-x"}'), 57119);
+    assert.equal(previousCdpPort('{"cdp":"57119","session":"mococue-x"}'), 57119);
     assert.equal(previousCdpPort('{"cdp":60907}'), 60907);
   });
 

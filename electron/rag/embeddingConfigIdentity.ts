@@ -8,7 +8,7 @@
 // set-gemini-api-key + set-openai-api-key) and had ALREADY drifted: `geminiKeys`
 // was passed at only one of them, so Gemini key rotation silently didn't apply
 // when a key was entered through Settings. Any newly added field inherits that
-// drift by default, which is how a Natively key would reach the resolver from
+// drift by default, which is how a MocoCue AI key would reach the resolver from
 // some entry points and not others.
 
 import { isBundledLocalModelId } from './bundledLocalEmbedding';
@@ -25,7 +25,7 @@ import { findEmbeddingCatalogModel } from './embeddingModelCatalog';
 export interface EmbeddingCredentialStore {
   getGeminiApiKey(): string | undefined;
   getOpenaiApiKey(): string | undefined;
-  getNativelyApiKey(): string | undefined;
+  getMocoCueApiKey(): string | undefined;
   getTrialToken?(): string | undefined;
   /** Optional bearer token for a user-hosted endpoint. */
   getCustomEmbeddingApiKey?(): string | undefined;
@@ -36,8 +36,8 @@ export interface EmbeddingCredentialStore {
 }
 
 export interface EmbeddingConfigSources {
-  nativelyApiKey?: string;
-  /** The real credential when nativelyApiKey is the trial sentinel. */
+  mocoCueApiKey?: string;
+  /** The real credential when mocoCueApiKey is the trial sentinel. */
   trialToken?: string;
   openaiKey?: string;
   geminiKey?: string;
@@ -71,7 +71,7 @@ export interface EmbeddingConfigSources {
   openaiEmbeddingDims?: number;
   geminiEmbeddingModel?: string;
   geminiEmbeddingDims?: number;
-  nativelyApiUrl?: string;
+  mocoCueApiUrl?: string;
   providerDataScopes?: AppAPIConfig['providerDataScopes'];
   explicitKeyManagement?: boolean;
   localEmbeddingModelId?: string;
@@ -85,13 +85,13 @@ const clean = (v?: string): string | undefined => {
 
 /** Assemble the resolver config from already-read credential values. Pure. */
 export function embeddingConfigFrom(sources: EmbeddingConfigSources): AppAPIConfig {
-  const nativelyApiKey = clean(sources.nativelyApiKey);
+  const mocoCueApiKey = clean(sources.mocoCueApiKey);
   return {
-    nativelyApiKey,
+    mocoCueApiKey,
     // Only meaningful for the sentinel, but carried whenever present so the
     // change-detector can see a new trial arrive.
-    nativelyTrialToken: clean(sources.trialToken),
-    nativelyApiUrl: clean(sources.nativelyApiUrl),
+    mocoCueTrialToken: clean(sources.trialToken),
+    mocoCueApiUrl: clean(sources.mocoCueApiUrl),
     openaiKey: clean(sources.openaiKey),
     geminiKey: clean(sources.geminiKey),
     geminiKeys: (sources.geminiKeys || []).map(k => clean(k)).filter((k): k is string => !!k),
@@ -151,7 +151,7 @@ export function resolveEmbeddingCredentials(
     store.getGeminiApiKey() || (explicitKeyManagement ? undefined : (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY)));
   const openaiKey = pick('openaiKey', () =>
     store.getOpenaiApiKey() || (explicitKeyManagement ? undefined : process.env.OPENAI_API_KEY));
-  const nativelyApiKey = pick('nativelyApiKey', () => store.getNativelyApiKey());
+  const mocoCueApiKey = pick('mocoCueApiKey', () => store.getMocoCueApiKey());
   const customEmbeddingKey = pick('customEmbeddingKey', () => store.getCustomEmbeddingApiKey?.());
   const openrouterKey = pick('openrouterKey', () => store.getOpenrouterApiKey?.());
   const ninerouterKey = pick('ninerouterKey', () => store.getNinerouterApiKey?.());
@@ -185,10 +185,10 @@ export function resolveEmbeddingCredentials(
   // field list for this config.
   return embeddingConfigFrom({
     ...overrides,
-    nativelyApiKey,
+    mocoCueApiKey,
     // A trial's sentinel key is not a credential — the token is. Read it
     // whenever the sentinel is in play so trials get managed embeddings too.
-    trialToken: (clean(nativelyApiKey) === TRIAL_SENTINEL_KEY)
+    trialToken: (clean(mocoCueApiKey) === TRIAL_SENTINEL_KEY)
       ? (has('trialToken') ? overrides.trialToken : store.getTrialToken?.())
       : undefined,
     openaiKey,
@@ -203,7 +203,7 @@ export function resolveEmbeddingCredentials(
     customEmbeddingKey,
     openrouterKey,
     voyageKey,
-    nativelyApiUrl: overrides.nativelyApiUrl ?? process.env.NATIVELY_API_URL,
+    mocoCueApiUrl: overrides.mocoCueApiUrl ?? process.env.MOCOCUE_API_URL,
     providerDataScopes: overrides.providerDataScopes,
     explicitKeyManagement,
   });
@@ -303,7 +303,7 @@ export function buildEmbeddingConfig(overrides: Partial<EmbeddingConfigSources> 
   })();
 
   // The choice itself, not just its model/dims hints. Every provider is covered
-  // here — including natively and local, which have no hints to carry and were
+  // here — including mococue and local, which have no hints to carry and were
   // therefore dropped entirely before.
   const choice = {
     embeddingMode: chosen?.mode,
@@ -326,11 +326,11 @@ export function embeddingConfigChanged(prev: AppAPIConfig, next: AppAPIConfig): 
   const normList = (values?: string[]) => (values || []).map(norm).filter(Boolean).join('\n');
   const normScopes = (value: AppAPIConfig['providerDataScopes']) => JSON.stringify(value || {});
   return (
-    norm(prev.nativelyApiKey) !== norm(next.nativelyApiKey) ||
+    norm(prev.mocoCueApiKey) !== norm(next.mocoCueApiKey) ||
     // The sentinel key is IDENTICAL across trials, so comparing the key alone
     // would treat a brand-new trial as unchanged and keep using the dead token.
-    norm(prev.nativelyTrialToken) !== norm(next.nativelyTrialToken) ||
-    norm(prev.nativelyApiUrl) !== norm(next.nativelyApiUrl) ||
+    norm(prev.mocoCueTrialToken) !== norm(next.mocoCueTrialToken) ||
+    norm(prev.mocoCueApiUrl) !== norm(next.mocoCueApiUrl) ||
     norm(prev.openaiKey) !== norm(next.openaiKey) ||
     norm(prev.geminiKey) !== norm(next.geminiKey) ||
     norm(prev.ollamaUrl) !== norm(next.ollamaUrl) ||
@@ -361,7 +361,7 @@ export function embeddingConfigChanged(prev: AppAPIConfig, next: AppAPIConfig): 
     norm(prev.geminiEmbeddingModel) !== norm(next.geminiEmbeddingModel) ||
     (prev.geminiEmbeddingDims || 0) !== (next.geminiEmbeddingDims || 0) ||
     // Width is part of the embedding SPACE, so a change here is a re-index.
-    // Without these, switching from (say) Natively to Built-in changes no model
+    // Without these, switching from (say) MocoCue AI to Built-in changes no model
     // or width, so initialize() would find the config "unchanged", skip
     // re-resolution, and the switch would silently do nothing.
     norm(prev.embeddingMode) !== norm(next.embeddingMode) ||

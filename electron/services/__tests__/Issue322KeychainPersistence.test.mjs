@@ -6,9 +6,9 @@
 // app-managed fallback that the June-22 fixes (eaa19fd / f2dc18c) hardened — those target
 // the keyring-UNAVAILABLE branch + the false-"Saved" badge.
 //
-// Electron's macOS safeStorage binds the keychain item ("Natively Safe Storage") to
+// Electron's macOS safeStorage binds the keychain item ("MocoCue AI Safe Storage") to
 // app.getName() AND to an ACL scoped to the app's CODE SIGNATURE (Chromium OSCrypt).
-// Natively IS signed + notarized with a stable Developer ID (electron-builder.signed.cjs,
+// MocoCue AI IS signed + notarized with a stable Developer ID (electron-builder.signed.cjs,
 // since v2.7), but build/entitlements.mac.plist declares no `keychain-access-groups`, so
 // the item's ACL is bound to the concrete signing context rather than a stable team group.
 // safeStorage.decryptString() can therefore THROW when the reading signing context differs
@@ -92,7 +92,7 @@ function freshManager(env) {
   // the first test's userData directory, so `keyringAvailable = false` appeared
   // to have no effect and the fallback file was never written where the test
   // looked for it. Must be cleared in lockstep with the static field.
-  delete globalThis.__nativelyCredentialsManagerV1__;
+  delete globalThis.__mocoCueCredentialsManagerV1__;
   const cm = mod.CredentialsManager.getInstance();
   cm.init();
   return cm;

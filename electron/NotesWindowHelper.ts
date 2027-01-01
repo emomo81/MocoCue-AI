@@ -213,7 +213,7 @@ export class NotesWindowHelper {
 
         win.once('ready-to-show', () => {
             // NSPanel stealth attributes, as the settings popover: clicking into
-            // the notes makes the panel key without activating Natively.
+            // the notes makes the panel key without activating MocoCue AI.
             if (process.platform === 'darwin' && !win.isDestroyed()) {
                 try {
                     // eslint-disable-next-line @typescript-eslint/no-var-requires

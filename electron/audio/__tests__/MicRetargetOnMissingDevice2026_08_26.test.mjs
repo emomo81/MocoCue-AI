@@ -8,7 +8,7 @@
 // NATIVE monitor is constructed. Every recovery attempt therefore retried the
 // identical dead device id — the production symptom was
 //     [MicRecovery] Recovery attempt #1 failed: Failed: Input device
-//     'NativelySystemAudioTap' not found.
+//     'MocoCueSystemAudioTap' not found.
 // repeating with no fallback and no terminal banner.
 //
 // The fix is retargetDevice(): after a failed start the wrapper holds no native
@@ -42,9 +42,9 @@ const fakeNativeModule = {
     // of the native monitor, `null`/default always succeeds.
     MicrophoneCapture: function (deviceId) {
         constructedWith.push(deviceId ?? null);
-        if (deviceId === 'NativelySystemAudioTap') {
+        if (deviceId === 'MocoCueSystemAudioTap') {
             throw new Error(
-                "Failed: Input device 'NativelySystemAudioTap' not found. " +
+                "Failed: Input device 'MocoCueSystemAudioTap' not found. " +
                 'Available devices: iPhone Microphone, MacBook Air Microphone',
             );
         }
@@ -79,7 +79,7 @@ const { MicrophoneCapture } = await import(
 
 test('constructing with a missing device does NOT throw — only start() does', () => {
     constructedWith.length = 0;
-    const cap = new MicrophoneCapture('NativelySystemAudioTap');
+    const cap = new MicrophoneCapture('MocoCueSystemAudioTap');
     cap.on('error', () => {});
 
     assert.equal(
@@ -91,12 +91,12 @@ test('constructing with a missing device does NOT throw — only start() does', 
     );
 
     assert.throws(() => cap.start(), /not found/);
-    assert.deepEqual(constructedWith, ['NativelySystemAudioTap']);
+    assert.deepEqual(constructedWith, ['MocoCueSystemAudioTap']);
 });
 
 test('retargetDevice(null) + start() recovers onto the system default', async () => {
     constructedWith.length = 0;
-    const cap = new MicrophoneCapture('NativelySystemAudioTap');
+    const cap = new MicrophoneCapture('MocoCueSystemAudioTap');
     cap.on('error', () => {});
 
     assert.throws(() => cap.start(), /not found/);
@@ -107,14 +107,14 @@ test('retargetDevice(null) + start() recovers onto the system default', async ()
 
     assert.deepEqual(
         constructedWith,
-        ['NativelySystemAudioTap', null],
+        ['MocoCueSystemAudioTap', null],
         'BUG: after a failed start the wrapper must retry on the default device. ' +
         'Retrying the same id is the loop that left the mic dead for the whole meeting.',
     );
 });
 
 test('listeners survive the retarget (no destroy/recreate)', async () => {
-    const cap = new MicrophoneCapture('NativelySystemAudioTap');
+    const cap = new MicrophoneCapture('MocoCueSystemAudioTap');
     let errors = 0;
     let started = 0;
     cap.on('error', () => { errors += 1; });

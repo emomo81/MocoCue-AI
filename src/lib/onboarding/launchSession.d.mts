@@ -9,7 +9,7 @@ export interface LaunchSession {
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'> | null | undefined;
 
-export declare const LAUNCH_SESSION_KEY: 'natively_orchestrator_launch_v1';
+export declare const LAUNCH_SESSION_KEY: 'mococue_orchestrator_launch_v1';
 export function emptyLaunchSession(): LaunchSession;
 export function loadLaunchSession(storage: StorageLike): LaunchSession;
 export function saveLaunchSession(storage: StorageLike, session: LaunchSession): void;

@@ -93,7 +93,7 @@ export interface ManualQualityRatings {
   factualCorrectness?: number;
   instructionAdherence?: number;
   usefulness?: number;
-  naturalNativelyStyle?: number;
+  naturalMocoCueStyle?: number;
 }
 
 export interface VisionBenchmarkRun {

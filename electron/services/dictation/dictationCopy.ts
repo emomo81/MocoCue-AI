@@ -1,10 +1,10 @@
 /**
  * What the dictation notices say, per OS. The paste keys are the platform's
- * own (⌘V on macOS, Ctrl+V on Windows): Natively never pastes, the user does.
+ * own (⌘V on macOS, Ctrl+V on Windows): MocoCue AI never pastes, the user does.
  */
 
 export const DICTATION_KEYBIND_ID = 'dictation:toggle';
-/** Free on both OSes among Natively's defaults (KeybindManager.DEFAULT_KEYBINDS); D for dictate. */
+/** Free on both OSes among MocoCue AI's defaults (KeybindManager.DEFAULT_KEYBINDS); D for dictate. */
 export const DICTATION_DEFAULT_ACCELERATOR = 'CommandOrControl+Shift+D';
 /** A press starts; the next press, or this limit, stops. */
 export const DICTATION_MAX_MS = 120_000;

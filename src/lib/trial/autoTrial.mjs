@@ -1,7 +1,7 @@
 // src/lib/trial/autoTrial.mjs
 //
 // The free trial starts by itself when a meeting starts with no AI to answer
-// it (2026-10-09). It replaced the "try Natively" card on Home, which reached
+// it (2026-10-09). It replaced the "try MocoCue AI" card on Home, which reached
 // about one new install in twelve while half of them started their first
 // meeting with nothing configured.
 //
@@ -14,7 +14,7 @@ import { classifyTrialStart, startTrialWithRetry } from './trialStart.mjs';
  * Should this meeting start a trial?
  *
  * Only for someone with no way to get an answer and no trial behind them: the
- * same audience the Home card had. A licence or a real Natively key is a
+ * same audience the Home card had. A licence or a real MocoCue AI key is a
  * customer, not a trial; the user's own AI is their choice and stays theirs.
  *
  * `credentialsReadable` must be said, and true. A keychain that could not be
@@ -22,7 +22,7 @@ import { classifyTrialStart, startTrialWithRetry } from './trialStart.mjs';
  * then would spend an existing customer's only trial, and could not even
  * switch them onto it, because writes are refused while the store is unread.
  *
- * @param {{ meetingAi?: 'natively' | 'own' | 'none', hasRealNativelyKey?: boolean, licensed?: boolean,
+ * @param {{ meetingAi?: 'mococue' | 'own' | 'none', hasRealMocoCueKey?: boolean, licensed?: boolean,
  *           trialClaimed?: boolean, hasTrialToken?: boolean, credentialsReadable?: boolean } | null | undefined} s
  * @returns {boolean}
  */
@@ -30,7 +30,7 @@ export function shouldAutoStartTrial(s) {
   if (!s) return false;
   return s.credentialsReadable === true
     && s.meetingAi === 'none'
-    && !s.hasRealNativelyKey && !s.licensed && !s.trialClaimed && !s.hasTrialToken;
+    && !s.hasRealMocoCueKey && !s.licensed && !s.trialClaimed && !s.hasTrialToken;
 }
 
 /**
@@ -77,7 +77,7 @@ export const AUTO_TRIAL_QUIET_MS = 30 * 60_000;
  * What main does after an automatic start.
  *
  * `markClaimed`: the server says this DEVICE has had its trial, so remember it
- * locally; that is what lets the Natively API card take the trial's place.
+ * locally; that is what lets the MocoCue API card take the trial's place.
  * Only 'unavailable' is that answer. A network-wide refusal and a machine with
  * no hardware id write nothing.
  * `notify`: tell the overlay the start failed, so it can offer the manual one.

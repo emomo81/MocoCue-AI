@@ -3,7 +3,7 @@
 // General's rows (a 40px tile, a bold 14px title over a 12px grey line, the
 // control on the right), Audio's bold section heading with its grey line over
 // each card, and General's small-capitals label over each group of the list.
-// Buttons stay Natively's Liquid Glass pills: the one action in the lavender
+// Buttons stay MocoCue AI's Liquid Glass pills: the one action in the lavender
 // glass of the meeting notes' Usage question, every other in the clear glass.
 // The MCP card sits in the same card.
 

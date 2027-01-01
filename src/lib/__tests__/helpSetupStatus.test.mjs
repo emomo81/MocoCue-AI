@@ -9,7 +9,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  permissionsStep, speechStep, modelStep, nativelyStep, speechProviderLabel, contextUnlocked, modeStep, profileStep,
+  permissionsStep, speechStep, modelStep, mocoCueStep, speechProviderLabel, contextUnlocked, modeStep, profileStep,
 } from '../helpSetupStatus.mjs';
 
 describe('unsupported platforms are refused', () => {
@@ -95,8 +95,8 @@ describe('speech', () => {
   });
 
   test('MocoCue AI API needs the MocoCue AI key', () => {
-    assert.equal(speechStep('darwin', { sttProvider: 'natively', hasNativelyKey: false }).state, 'todo');
-    assert.equal(speechStep('darwin', { sttProvider: 'natively', hasNativelyKey: true }).state, 'done');
+    assert.equal(speechStep('darwin', { sttProvider: 'mococue', hasMocoCueKey: false }).state, 'todo');
+    assert.equal(speechStep('darwin', { sttProvider: 'mococue', hasMocoCueKey: true }).state, 'done');
   });
 
   test('Apple Speech is on-device on macOS and not a provider on Windows', () => {
@@ -137,7 +137,7 @@ describe('AI model', () => {
   });
 
   test('MocoCue AI API as the active model', () => {
-    assert.deepEqual(modelStep({ hasNativelyKey: true }, { provider: 'gemini', modelId: 'natively' }), {
+    assert.deepEqual(modelStep({ hasMocoCueKey: true }, { provider: 'gemini', modelId: 'mococue' }), {
       state: 'done', detail: 'Using MocoCue AI API',
     });
   });
@@ -156,8 +156,8 @@ describe('AI model', () => {
 
 describe('MocoCue AI API', () => {
   test('saved or not', () => {
-    assert.equal(nativelyStep({ hasNativelyKey: true }).state, 'done');
-    assert.equal(nativelyStep({ hasNativelyKey: false }).state, 'todo');
+    assert.equal(mocoCueStep({ hasMocoCueKey: true }).state, 'done');
+    assert.equal(mocoCueStep({ hasMocoCueKey: false }).state, 'todo');
   });
 });
 
@@ -212,8 +212,8 @@ describe('row copy fits one Settings line', () => {
   const details = [
     permissionsStep('darwin', { platform: 'darwin', microphone: 'denied', screen: 'denied' }).detail,
     speechStep('darwin', { sttProvider: 'elevenlabs' }).detail,
-    nativelyStep({ hasNativelyKey: false }).detail,
-    nativelyStep({ hasNativelyKey: true }).detail,
+    mocoCueStep({ hasMocoCueKey: false }).detail,
+    mocoCueStep({ hasMocoCueKey: true }).detail,
     modeStep(false, null).detail,
     modeStep(true, null).detail,
     profileStep(true, { hasProfile: false }).detail,

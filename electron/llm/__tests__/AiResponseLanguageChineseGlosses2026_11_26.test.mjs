@@ -5,7 +5,7 @@
 // it back in English, so each key term carries its English word: 部署（deploy）.
 //
 // The generic non-English block forbids every English word, so Chinese has its
-// own block. It must keep the LANGUAGE OVERRIDE sentinel: the natively-api
+// own block. It must keep the LANGUAGE OVERRIDE sentinel: the mococue-api
 // injector skips its own directive when the system prompt already has one.
 
 import { test, describe } from 'node:test';

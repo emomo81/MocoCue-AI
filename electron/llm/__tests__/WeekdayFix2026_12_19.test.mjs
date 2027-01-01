@@ -5,7 +5,7 @@
 // the model to count the weekday changed nothing. Code replaces the weekday word, in the stream, before the first
 // paint. Over 16,433 recorded answers it changes exactly those two and nothing else.
 //
-// NATIVELY_WEEKDAY_FIX=0 turns it off. Run: npm run build:electron, then node --test this file.
+// MOCOCUE_WEEKDAY_FIX=0 turns it off. Run: npm run build:electron, then node --test this file.
 import assert from 'node:assert/strict';
 import { test, describe } from 'node:test';
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ const TODAY = '# Today\nIt is Thursday 11 March 2027 where the user is. Read val
 const prompt = (extra = '') => `# Evidence\n${extra}\n\n${TODAY}\n\n# Question\nWhat date would that be?`;
 const ctx = (extra = '') => weekdayFixContext(prompt(extra));
 const fix = (text, extra = '') => fixWeekdays(text, ctx(extra));
-const off = (fn) => { process.env.NATIVELY_WEEKDAY_FIX = '0'; try { return fn(); } finally { delete process.env.NATIVELY_WEEKDAY_FIX; } };
+const off = (fn) => { process.env.MOCOCUE_WEEKDAY_FIX = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_WEEKDAY_FIX; } };
 
 describe('the weekday is replaced when the calendar says otherwise', () => {
   test('the recorded slip, bold marks and the trailing gist included', () => {
@@ -181,8 +181,8 @@ describe('at the one point every answer stream passes', () => {
     assert.equal((await run([SAID], 'What date would that be?')).join(''), SAID);
   });
   test('the switch off: the stream is what the model wrote', async () => {
-    process.env.NATIVELY_WEEKDAY_FIX = '0';
-    try { assert.equal((await run([SAID], prompt())).join(''), SAID); } finally { delete process.env.NATIVELY_WEEKDAY_FIX; }
+    process.env.MOCOCUE_WEEKDAY_FIX = '0';
+    try { assert.equal((await run([SAID], prompt())).join(''), SAID); } finally { delete process.env.MOCOCUE_WEEKDAY_FIX; }
   });
   test('an answer with no weekday in it is byte-identical', async () => {
     const plain = 'The quote is 4,200 and it is valid until the fourteenth. **Yes**, still in date.\n\n- one\n- two';
@@ -194,7 +194,7 @@ describe('the source', () => {
   const src = fs.readFileSync(path.join(here, '..', 'weekdayFix.ts'), 'utf8');
   const helper = fs.readFileSync(path.join(here, '..', '..', 'LLMHelper.ts'), 'utf8');
   test('one switch, one place in the stream, no platform branch', () => {
-    assert.equal(src.split("process.env.NATIVELY_WEEKDAY_FIX === '0'").length, 2);
+    assert.equal(src.split("process.env.MOCOCUE_WEEKDAY_FIX === '0'").length, 2);
     assert.equal(helper.split('new StreamingWeekdayFixer(').length, 2);
     assert.ok(!/process\.platform|darwin|win32/.test(src));
     assert.ok(!src.includes('\x08'));

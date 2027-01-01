@@ -26,7 +26,7 @@ const unknown = { reads: 'unknown', source: null };
 
 describe('decided by the route', () => {
   test('MocoCue AI, Codex and Antigravity always carry the image to a model that reads it', () => {
-    assert.deepEqual(v('natively', 'natively'), yes('route'));
+    assert.deepEqual(v('mococue', 'mococue'), yes('route'));
     assert.deepEqual(v('codex-cli', 'gpt-5.5'), yes('route'));
     assert.deepEqual(v('antigravity', 'antigravity:gemini-3.1-pro'), yes('route'));
   });
@@ -116,7 +116,7 @@ describe('a one-time test result (phase 3)', () => {
     assert.deepEqual(v('ninerouter', 'ninerouter/a/b', tested({ 'ninerouter:ninerouter/a/b': true })), { reads: 'yes', source: 'test' });
   });
   test('never applies to route-decided providers or Ollama', () => {
-    assert.deepEqual(v('natively', 'natively', tested({ 'natively:natively': false })), { reads: 'yes', source: 'route' });
+    assert.deepEqual(v('mococue', 'mococue', tested({ 'mococue:mococue': false })), { reads: 'yes', source: 'route' });
     assert.deepEqual(v('ollama', 'llama3.1:8b', tested({ 'ollama:llama3.1:8b': true })), unknown);
   });
   test('gateway seats: a tested "no" is skipped; unknown seats as it always did', () => {

@@ -5,8 +5,8 @@
 //
 //  1. The bundled on-device model ran whatever batch it was handed. Indexing
 //     sizes its batches once per file for the provider active at the start
-//     (32 Natively, 100 Gemini/OpenAI); after a fallback those batches reached
-//     the on-device model whole. 100 aborts the process natively (SIGTRAP,
+//     (32 MocoCue AI, 100 Gemini/OpenAI); after a fallback those batches reached
+//     the on-device model whole. 100 aborts the process mococue (SIGTRAP,
 //     ModeHybridRetriever F22), so no try/catch could save the upload.
 //  2. The batch retry re-read this.provider after its backoff. Two files index
 //     at once; when the other promoted the fallback during the wait, the retry
@@ -31,7 +31,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 const dist = (p) => pathToFileURL(path.join(repoRoot, 'dist-electron/electron', p)).href;
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-index-flipflop-'));
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-index-flipflop-'));
 const origLoad = Module._load;
 Module._load = function patched(request) {
   if (request === 'electron') {
@@ -105,7 +105,7 @@ describe('2. a batch retry embeds with the provider it labels', () => {
   test('a promotion during the retry wait does not mislabel on-device vectors as the primary\'s', async () => {
     let primaryCalls = 0;
     const primary = {
-      name: 'natively', space: 'natively:voyage-4:2048', dimensions: 2048,
+      name: 'mococue', space: 'mococue:voyage-4:2048', dimensions: 2048,
       async embedBatch(texts) {
         primaryCalls++;
         if (primaryCalls === 1) throw Object.assign(new Error('429 Too Many Requests'), { status: 429, retryAfter: 0 });
@@ -133,7 +133,7 @@ describe('2. a batch retry embeds with the provider it labels', () => {
 describe('3. one failed single embed does not switch the app\'s embedding space', () => {
   function singleProviders(failPrimary) {
     const primary = {
-      name: 'natively', space: 'natively:voyage-4:2048', dimensions: 2048,
+      name: 'mococue', space: 'mococue:voyage-4:2048', dimensions: 2048,
       async embed() { if (failPrimary()) throw new Error('ECONNRESET'); return new Array(2048).fill(0.1); },
       async embedBatch(texts) { return vectors(texts, 2048); },
     };

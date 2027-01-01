@@ -2,7 +2,7 @@
 // looked up by email in an outside directory (Clearbit's person API, the shape
 // Granola uses), offered on the People page as SUGGESTIONS the user accepts.
 //
-// This is the one place Natively asks an outside service about a person, so it
+// This is the one place MocoCue AI asks an outside service about a person, so it
 // is strictly opt-in: it runs only when the user has pasted a Clearbit key AND
 // presses "Look up attendees" on a meeting. Nothing is looked up in the
 // background, and a result is never applied on its own; it becomes a suggested

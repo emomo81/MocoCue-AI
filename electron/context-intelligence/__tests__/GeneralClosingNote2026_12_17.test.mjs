@@ -21,7 +21,7 @@ const { MODE_POLICIES } = await load('context-intelligence/policies/mode-policy-
 const { decide } = await load('context-intelligence/orchestration/orchestrator.js');
 const { composePrompt, GENERAL_CLOSING_NOTE, GENERAL_CLOSING_NOTE_OLD_ENDING, generalClosingNote, NOT_KNOWN_LINE, notKnownLine } = await load('context-intelligence/generation/prompt-composer.js');
 
-const SWITCH = 'NATIVELY_GENERAL_CLOSING_NOTE';
+const SWITCH = 'MOCOCUE_GENERAL_CLOSING_NOTE';
 const withEnv = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;
@@ -34,7 +34,7 @@ const compose = (modeId, question, over = {}) => composePrompt({
 const NOTES = '# Notes for the call\n- Cash in the bank on 30 September: $64,300.\n- We have not done a stock count since June.';
 const NOTE_MODES = ['general', 'team-meet', 'sales', 'seminar'];
 const OTHER_MODES = Object.keys(MODE_POLICIES).filter((m) => !NOTE_MODES.includes(m));
-const MODES_SWITCH = 'NATIVELY_CLOSING_NOTE_MODES';
+const MODES_SWITCH = 'MOCOCUE_CLOSING_NOTE_MODES';
 const withModes = (value, fn) => {
   const before = process.env[MODES_SWITCH];
   if (value === undefined) delete process.env[MODES_SWITCH]; else process.env[MODES_SWITCH] = value;
@@ -140,17 +140,17 @@ describe('the closing-sentence note', () => {
   }));
   test('the Recruiting sentence has two switches, and without it the request is what it was', () => withEnv(undefined, () => {
     const on = compose('recruiting', 'Do you sponsor visas?', { modeNotes: NOTES });
-    const keep = { a: process.env.NATIVELY_NOT_KNOWN_LINE_MODES, b: process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE };
+    const keep = { a: process.env.MOCOCUE_NOT_KNOWN_LINE_MODES, b: process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE };
     try {
-      process.env.NATIVELY_NOT_KNOWN_LINE_MODES = '';
+      process.env.MOCOCUE_NOT_KNOWN_LINE_MODES = '';
       const off = compose('recruiting', 'Do you sponsor visas?', { modeNotes: NOTES });
       assert.equal(on.user.split(NOT_KNOWN_LINE).join(''), off.user);
       assert.equal(on.system, off.system);
-      delete process.env.NATIVELY_NOT_KNOWN_LINE_MODES; process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE = '0';
+      delete process.env.MOCOCUE_NOT_KNOWN_LINE_MODES; process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE = '0';
       assert.equal(compose('recruiting', 'Do you sponsor visas?', { modeNotes: NOTES }).user, off.user);
     } finally {
-      if (keep.a === undefined) delete process.env.NATIVELY_NOT_KNOWN_LINE_MODES; else process.env.NATIVELY_NOT_KNOWN_LINE_MODES = keep.a;
-      if (keep.b === undefined) delete process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE; else process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE = keep.b;
+      if (keep.a === undefined) delete process.env.MOCOCUE_NOT_KNOWN_LINE_MODES; else process.env.MOCOCUE_NOT_KNOWN_LINE_MODES = keep.a;
+      if (keep.b === undefined) delete process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE; else process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE = keep.b;
     }
   }));
 
@@ -183,15 +183,15 @@ describe('the closing-sentence note', () => {
     assert.match(GENERAL_CLOSING_NOTE, /as the user not knowing it, never as a remark about what notes or a document hold\.\)$/);
     assert.match(GENERAL_CLOSING_NOTE_OLD_ENDING, /Saying that something is not known is fine\.\)$/);
     assert.equal(GENERAL_CLOSING_NOTE.slice(0, 300), GENERAL_CLOSING_NOTE_OLD_ENDING.slice(0, 300));
-    const before = process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE;
+    const before = process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE;
     try {
-      process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE = '0';
+      process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE = '0';
       const old = withEnv(undefined, () => compose('general', 'When did you last do a stock count?', { modeNotes: NOTES }));
       assert.ok(old.user.includes(GENERAL_CLOSING_NOTE_OLD_ENDING) && !old.user.includes(GENERAL_CLOSING_NOTE));
-      delete process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE;
+      delete process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE;
       const now = withEnv(undefined, () => compose('general', 'When did you last do a stock count?', { modeNotes: NOTES }));
       assert.equal(now.user.split(GENERAL_CLOSING_NOTE).join(''), old.user.split(GENERAL_CLOSING_NOTE_OLD_ENDING).join(''));
       assert.equal(now.system, old.system);
-    } finally { if (before === undefined) delete process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE; else process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE = before; }
+    } finally { if (before === undefined) delete process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE; else process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE = before; }
   });
 });

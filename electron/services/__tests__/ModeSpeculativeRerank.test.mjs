@@ -49,8 +49,8 @@ function mockDeps() {
   return { mockDb, mockVectorStore, mockEmbeddingPipeline };
 }
 
-const RERANK = 'NATIVELY_RAG_LOCAL_RERANK';
-const SPEC = 'NATIVELY_RAG_SPECULATIVE_RERANK';
+const RERANK = 'MOCOCUE_RAG_LOCAL_RERANK';
+const SPEC = 'MOCOCUE_RAG_SPECULATIVE_RERANK';
 
 function multiChunkFile() {
   // Exceed the production chunk window so the reranker has multiple candidates.

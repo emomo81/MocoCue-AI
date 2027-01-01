@@ -1,7 +1,7 @@
 // dailyBrief.ts
 //
 // Today, in the launcher: the day's remaining meetings in order, each with one
-// line of context from what Natively already holds.
+// line of context from what MocoCue AI already holds.
 //
 // The context line, first that applies:
 //   - a recurring meeting with notes from last time: "Last time: <first point>"

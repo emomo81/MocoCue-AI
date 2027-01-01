@@ -218,7 +218,7 @@ test('actual trace records the RSS threshold crossing once across repeated sampl
   const actual = new NativeOomTrace({
     enabled: true,
     contentTraceEnabled: true,
-    electronApp: { getPath: () => '/tmp/natively-test' },
+    electronApp: { getPath: () => '/tmp/mococue-test' },
     tracing: {
       startRecording: async (options) => { starts.push(options); },
       stopRecording: async () => {},
@@ -248,8 +248,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.resolve(here, '..', 'NativeOomTrace.ts'), 'utf8');
 
 test('native OOM trace is explicitly opt-in and bounded', () => {
-  assert.match(source, /NATIVELY_NATIVE_OOM_TRACE/);
-  assert.match(source, /NATIVELY_NATIVE_OOM_CONTENT_TRACE/);
+  assert.match(source, /MOCOCUE_NATIVE_OOM_TRACE/);
+  assert.match(source, /MOCOCUE_NATIVE_OOM_CONTENT_TRACE/);
   assert.match(source, /MAX_TRACE_BYTES = 5 \* 1024 \* 1024/);
   assert.match(source, /CONTENT_TRACE_DURATION_MS = 25_000/);
   assert.match(source, /trace_buffer_size_in_kb: 16 \* 1024/);

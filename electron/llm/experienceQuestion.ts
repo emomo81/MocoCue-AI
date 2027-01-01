@@ -5,7 +5,7 @@
  * One pattern for both places that act on it, so they cannot drift apart: the answer prompt's experience notice
  * (prompt-composer personalCommitmentNotice) and the claim verifier's gate in the interview modes (claimVerifierKind).
  * The notice alone was not enough: live 2026-11-26 in Looking for work and Technical Interview with a résumé loaded
- * (deepseek-flash, Natively API), it reached 73 prompts and the answers still said "I haven't used X" for nearly every
+ * (deepseek-flash, MocoCue API), it reached 73 prompts and the answers still said "I haven't used X" for nearly every
  * tool the résumé does not name, and once "Yes, I've worked with Jest" with Jest nowhere in the material.
  * String work only: no platform branches, same on macOS and Windows.
  *
@@ -44,7 +44,7 @@ android ios swiftui jetpack compose`.split(/\s+/).filter(Boolean));
  * an early stage, I'm building it up now": a level and a study plan the résumé does not hold.
  * Read only when the word after "your" is a known tool or language and ends the question (or is followed by "skills",
  * "these days" and the like): "How is your week looking?" and "How is your team set up?" are other questions.
- * NATIVELY_HOW_IS_YOUR_TOOL=0 turns this off.
+ * MOCOCUE_HOW_IS_YOUR_TOOL=0 turns this off.
  */
 const HOW_IS_YOUR_EXTRA_TOOLS = ['sql', 'html', 'css', 'javascript', 'typescript', 'nosql', 'aws', 'gcp', 'vba', 'sas', 'spss', 'stata', 'latex', 'c\\+\\+', 'c#', 'node\\.js', 'power bi', 'r'];
 const HOW_IS_YOUR_TOOL_RE = new RegExp(
@@ -66,7 +66,7 @@ rancher nats tomcat babel rollup bootstrap tailwind sass storybook travis mocha 
  * full-record note, and both recorded answers added a claim the résumé does not hold ("I'm comfortable with
  * protobuf-style contracts", "haven't used gRPC in production").
  * As with "how is your X": only a known tool or language, ending the question, and an ordinary-word name only when
- * written with a capital. NATIVELY_SHORT_TOOL_ASK=0 turns this off.
+ * written with a capital. MOCOCUE_SHORT_TOOL_ASK=0 turns this off.
  */
 const TOOL_ALT = `(?:${[...KNOWN_TOOL_WORDS].join('|')}|${HOW_IS_YOUR_EXTRA_TOOLS.join('|')})(?![\\w+#.-]*\\w)`;
 const TOOL_ENDS = '[\\s?.!,]*(?:\\((?:follow-up to|referring to|rephrasing request):[^]*\\)\\s*)?$';
@@ -77,7 +77,7 @@ const SHORT_TOOL_ASK_RE = new RegExp(
   + `|\\bhave you (?:ever\\s+)?(?:touched|tried|played with|picked up)\\s+(?=${TOOL_ALT}\\s*(?:before|at all|much|professionally|in production)?${TOOL_ENDS})`
   + `|(?:^|[.?!,]\\s+)(?:(?:and|so|ok(?:ay)?)[\\s,]+)?(?:you\\s+)?familiar with\\s+(?=${TOOL_ALT}${TOOL_ENDS})`, 'i');
 function howIsYourTool(q: string): RegExpExecArray | null {
-  const m = HOW_IS_YOUR_TOOL_RE.exec(q) ?? (process.env.NATIVELY_SHORT_TOOL_ASK === '0' ? null : SHORT_TOOL_ASK_RE.exec(q));
+  const m = HOW_IS_YOUR_TOOL_RE.exec(q) ?? (process.env.MOCOCUE_SHORT_TOOL_ASK === '0' ? null : SHORT_TOOL_ASK_RE.exec(q));
   if (!m) return null;
   const word = /^[\w+#.-]+/.exec(q.slice(m.index + m[0].length))?.[0] ?? '';
   return ORDINARY_WORD_TOOLS.has(word.toLowerCase()) && !/^[A-Z]/.test(word) ? null : m;
@@ -86,19 +86,19 @@ function howIsYourTool(q: string): RegExpExecArray | null {
 export const RESOLVER_BRACKET_TAIL_RE = /\s*\((?:follow-up to|referring to|rephrasing request):[\s\S]*\)\s*$/;
 /** The question was read by one of the loose forms ("how is your X", "any X experience"), not by EXPERIENCE_QUESTION_RE. */
 function usesLooseToolForm(q: string): boolean {
-  if (process.env.NATIVELY_SHORT_TOOL_ASK !== '0') {
+  if (process.env.MOCOCUE_SHORT_TOOL_ASK !== '0') {
     const own = q.replace(RESOLVER_BRACKET_TAIL_RE, '');
     // Loose only when the question's OWN words are a loose form. When they hold no form at all, the match comes
     // from the bracket and is read exactly as before.
-    if (own !== q && (EXPERIENCE_QUESTION_RE.exec(own) !== null || (process.env.NATIVELY_HOW_IS_YOUR_TOOL !== '0' && howIsYourTool(own) !== null))) return EXPERIENCE_QUESTION_RE.exec(own) === null;
+    if (own !== q && (EXPERIENCE_QUESTION_RE.exec(own) !== null || (process.env.MOCOCUE_HOW_IS_YOUR_TOOL !== '0' && howIsYourTool(own) !== null))) return EXPERIENCE_QUESTION_RE.exec(own) === null;
   }
   return EXPERIENCE_QUESTION_RE.exec(q) === null;
 }
 function execExperience(q: string): RegExpExecArray | null {
-  const loose = (text: string): RegExpExecArray | null => (process.env.NATIVELY_HOW_IS_YOUR_TOOL === '0' ? null : howIsYourTool(text));
+  const loose = (text: string): RegExpExecArray | null => (process.env.MOCOCUE_HOW_IS_YOUR_TOOL === '0' ? null : howIsYourTool(text));
   // The question's own words first: with a bracket glued on, the pattern used to match the PREVIOUS question inside
   // it, and the verdict was then about that question's tool (Redis, for a question about gRPC).
-  if (process.env.NATIVELY_SHORT_TOOL_ASK !== '0') {
+  if (process.env.MOCOCUE_SHORT_TOOL_ASK !== '0') {
     const own = q.replace(RESOLVER_BRACKET_TAIL_RE, '');
     if (own !== q) { const m = EXPERIENCE_QUESTION_RE.exec(own) ?? loose(own) ?? loose(q); if (m) return m; }
   }
@@ -124,7 +124,7 @@ export function isOwnershipExperienceQuestion(question: string): boolean {
  * A further list of verbs for a duty someone has carried out. The same words also ask about the interview itself
  * ("have you prepared any questions for us?", "have you reviewed the job description?", "have you interviewed
  * elsewhere?"): those are left out, and so is a question whose object only points back ("I sent the case study. Have
- * you reviewed it?"): what "it" is decides whether a résumé could say. NATIVELY_EXPERIENCE_DUTY_VERBS=0 turns this off.
+ * you reviewed it?"): what "it" is decides whether a résumé could say. MOCOCUE_EXPERIENCE_DUTY_VERBS=0 turns this off.
  */
 const DUTY_VERBS = 'planned|organi[sz]ed|scheduled|rostered|designed|created|set up|prepared|delivered|produced|developed|co-?ordinated|budgeted|forecast(?:ed)?|drafted|analy[sz]ed|reviewed|tested|procured|sourced|purchased|installed|maintained|processed|monitored|tracked|resolved|investigated|assessed|approved|signed off|administered|inducted|onboarded|appraised|interviewed|facilitated|hosted|pitched|invoiced|reconciled|migrated|automated|configured|documented|scoped|estimated|escalated|sold';
 const DUTY_QUESTION_RE = new RegExp(`\\bhave you (?:ever |actually |personally )?(?:${DUTY_VERBS})\\b`, 'i');
@@ -132,7 +132,7 @@ const DUTY_QUESTION_RE = new RegExp(`\\bhave you (?:ever |actually |personally )
 const POINTS_BACK_OBJECT_RE = new RegExp(`\\bhave you (?:ever |actually |personally )?(?:${DUTY_VERBS})\\s+(?:(?:it|them)\\b|(?:that|this|those|these|one|any|some)(?=\\s*(?:[?.,!]|$)|\\s+(?:before|yet|already|all|too|then|now|again|yourself|personally|recently|lately|properly|fully|here|there|in|on|at|for|with|by|to|from|out|up|much|often|either|as|so|and|or|though|ever|together|alone|through|over|since|when|while|of)\\b))`, 'i');
 const NOT_A_DUTY_RE = /\b(?:interviewed (?:with|at|for|here|before|anywhere)\b|for (?:us|me|today|this (?:interview|role|job|meeting|position))|with us\b|(?:our|this company['’]s) (?:[\w-]+ ){0,2}(?:products?|site|website|app|company|job|role|posting|ad|advert|description|values|process|offer|package|team|accounts?|report)|the (?:job description|job spec|posting|role description|advert|website|offer|package|contract)|elsewhere|anything\b|any (?:questions|others?)\b|your (?:notice|move|commute|start date|references?|questions|availability|diary|calendar|cv|résumé|resume|house|home|flat|car|visa|paperwork)|with your (?:current |present |old |last )?(?:employer|manager|boss|company|agency|recruiter))/i;
 export function isDutyExperienceQuestion(question: string, env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.NATIVELY_EXPERIENCE_DUTY_VERBS === '0') return false;
+  if (env.MOCOCUE_EXPERIENCE_DUTY_VERBS === '0') return false;
   const q = String(question ?? '').replace(RESOLVER_BRACKET_TAIL_RE, '');
   return DUTY_QUESTION_RE.test(q) && !NOT_A_DUTY_RE.test(q) && !POINTS_BACK_OBJECT_RE.test(q);
 }
@@ -395,7 +395,7 @@ export type ToolRecordVerdict = { thing: string; verdict: 'absent' | 'listed' | 
 const NAME_SHAPED_RE = /^(?:\p{Lu}[\p{L}\p{N}.+#-]*|\p{Ll}+\p{Lu}[\p{L}\p{N}.+#-]*|\p{Ll}[\p{L}\p{N}-]*[.+#][\p{L}\p{N}.+#]*|\.\p{Lu}[\p{L}\p{N}]*)$/u;
 /** What may follow the tool's name without changing which tool is asked about ("a lot", "recently", "as a cache"). */
 const QUALIFIER_RE = /^(?:(?:a lot|a bit|a little|much|before|recently|lately|yet|at all|well|extensively|professionally|personally|yourself|hands-on|in production|in prod|at work|at scale|day to day|day-to-day|here|there|too|either|though)(?:\s+|$))*(?:(?:for|in|on|at|with|as|to|from|during|when|while|since|before|after)\b.*)?$/i;
-/** After "how is your <tool>": "How are your Python skills?", "How is your Python these days?". Used only for that form (NATIVELY_HOW_IS_YOUR_TOOL), so "Have you used Docker currently?" is read as before. */
+/** After "how is your <tool>": "How are your Python skills?", "How is your Python these days?". Used only for that form (MOCOCUE_HOW_IS_YOUR_TOOL), so "Have you used Docker currently?" is read as before. */
 const HOW_IS_YOUR_QUALIFIER_RE = /^(?:(?:skills?|knowledge|level|these days|nowadays|lately|now|at the moment|currently|today|experience|before|at all|much|professionally|in production)(?:\s+|$))*$/i;
 /** The company in front of a product's name: "AWS Lambda" is Lambda, "Apache Spark" is Spark. */
 const VENDOR_WORDS = new Set(['aws', 'amazon', 'apache', 'google', 'azure', 'microsoft', 'gcp', 'oracle', 'ibm', 'hashicorp']);
@@ -541,13 +541,13 @@ const CALENDAR_WORDS = new Set(['monday', 'tuesday', 'wednesday', 'thursday', 'f
 /**
  * A day, a month or a holiday, written with a capital like a name. The plural counts too (2026-12-18): "Have you worked
  * Sundays?" was read as a tool called Sundays, and the request said "Sundays is nowhere in the user's record, so they
- * have not used it. First: 'No, I haven't used Sundays.'" NATIVELY_CALENDAR_PLURAL_NOT_TOOL=0 reads only the singular.
+ * have not used it. First: 'No, I haven't used Sundays.'" MOCOCUE_CALENDAR_PLURAL_NOT_TOOL=0 reads only the singular.
  */
 const HOLIDAY_WORDS = new Set(['christmas', 'easter', 'holiday', 'holidays', 'weekend', 'weekends']);
 function isCalendarWord(word: string): boolean {
   const w = word.toLowerCase();
   if (CALENDAR_WORDS.has(w)) return true;
-  if (process.env.NATIVELY_CALENDAR_PLURAL_NOT_TOOL === '0') return false;
+  if (process.env.MOCOCUE_CALENDAR_PLURAL_NOT_TOOL === '0') return false;
   return HOLIDAY_WORDS.has(w) || (w.endsWith('s') && CALENDAR_WORDS.has(w.slice(0, -1)));
 }
 

@@ -54,7 +54,7 @@ interface CatalogModel {
 }
 
 interface CatalogProvider {
-    id: 'natively' | 'ollama' | 'custom' | 'openrouter' | 'ninerouter' | 'voyage' | 'openai' | 'gemini' | 'local';
+    id: 'mococue' | 'ollama' | 'custom' | 'openrouter' | 'ninerouter' | 'voyage' | 'openai' | 'gemini' | 'local';
     name: string;
     cloud: boolean;
     managed?: boolean;
@@ -417,7 +417,7 @@ export const EmbeddingSettings: React.FC<EmbeddingSettingsProps> = ({ renderPart
                 setStoredKeys({
                     gemini: !!creds.hasGeminiKey,
                     openai: !!creds.hasOpenaiKey,
-                    natively: !!creds.hasNativelyKey,
+                    mococue: !!creds.hasMocoCueKey,
                 });
             }
         } catch { /* best-effort */ }

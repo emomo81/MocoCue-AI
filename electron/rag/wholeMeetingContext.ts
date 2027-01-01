@@ -2,7 +2,7 @@
  * The whole meeting as the Ask context, when it fits (2026-10-31).
  *
  * The meeting page's Ask sent the model only the retrieved chunks that matched
- * the question. In the 21-meeting Natively vs Granola benchmark that lost
+ * the question. In the 21-meeting MocoCue AI vs Granola benchmark that lost
  * answers Granola got from the same audio: "What does Gareth need?" retrieved
  * nothing about Gareth (his own lines never say his name and every other
  * speaker is labelled THEM), so the answer was "That didn't come up" while

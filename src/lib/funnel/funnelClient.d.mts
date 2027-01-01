@@ -35,7 +35,7 @@ export interface FunnelClientDeps {
   getEntitlement?: () => string | undefined;
   deviceId?: () => string | undefined;
   getCredentials?: () => { trialToken?: string; apiKey?: string } | undefined;
-  /** x-natively-device and x-natively-licence, when there are any. */
+  /** x-mococue-device and x-mococue-licence, when there are any. */
   identityHeaders?: () => Record<string, string>;
   ensureInstallToken?: (installId: string) => Promise<{ token?: string; skipped?: string; failed?: string }>;
   invalidateInstallToken?: (installId: string) => void;

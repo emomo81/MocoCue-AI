@@ -10,8 +10,8 @@
 // line when ready: {"type":"listening","port":N,"url":"http://127.0.0.1:N/v1/notices"}.
 // Events the app posts are printed to stdout, one JSON line each.
 //
-// Run the dev app with NATIVELY_NOTICES_URL set to that url, and with
-// NATIVELY_NOTICES_TEST_KEYS pointing at a file with the public key that signed
+// Run the dev app with MOCOCUE_NOTICES_URL set to that url, and with
+// MOCOCUE_NOTICES_TEST_KEYS pointing at a file with the public key that signed
 // the envelopes (the app trusts nothing else). Pictures are not served here:
 // they must come from the one bucket origin the app allows, so a dev run uses a
 // payload without pictures, or one with a picture uploaded for real.

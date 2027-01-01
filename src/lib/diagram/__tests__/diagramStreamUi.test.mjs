@@ -168,7 +168,7 @@ describe('every gate reads a fence line the way the scanner does', async () => {
   const B = 'flowchart LR\n    a --> b';
   const OPENINGS = [
     ['```mermaid', '```'], ['``` mermaid', '```'], ['~~~ mermaid', '~~~'], ['```Mermaid', '```'], ['~~~mermaid', '~~~'],
-    ['   ```mermaid', '   ```'], ['1. ```mermaid', '   ```'], ['- ```natively-chart', '  ```'], ['```mermaid title', '```'], ['````natively-diagram', '````'],
+    ['   ```mermaid', '   ```'], ['1. ```mermaid', '   ```'], ['- ```mococue-chart', '  ```'], ['```mermaid title', '```'], ['````mococue-diagram', '````'],
   ];
 
   test('what the scanner calls a visual block, every gate lets through', () => {
@@ -183,7 +183,7 @@ describe('every gate reads a fence line the way the scanner does', async () => {
   });
 
   test('a fence line whose tag is finished stays hidden while the line is not', () => {
-    for (const tail of ['```m', '```merm', '```mermaid', '```mermaid ', '```mermaid\r', '```mermaid source', '``` merm', '~~~ natively-ch', '1. ```merm']) {
+    for (const tail of ['```m', '```merm', '```mermaid', '```mermaid ', '```mermaid\r', '```mermaid source', '``` merm', '~~~ mococue-ch', '1. ```merm']) {
       assert.equal(isMermaidOpeningTail({ kind: 'opening-fence', text: tail }), true, JSON.stringify(tail));
     }
     for (const tail of ['```', '```python', '```python ', '```js title', '```mermaidx', '```mermaid-like ']) {

@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-screen-never-dropped-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-screen-never-dropped-'));
 
 const cis = path.resolve(process.cwd(), 'dist-electron/electron/context-intelligence');
 const load = (rel) => import(pathToFileURL(path.join(cis, rel)).href);

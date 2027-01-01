@@ -4,7 +4,7 @@
  * User export (Windows 3.0.0) sent to show transcription reconnecting after
  * 10-15 s held 10 lines: "log opened (prior=truncated) … Another instance is
  * already running. Exiting this instance." The second process's first write —
- * its single-instance-lock report — reset the shared natively_debug.log before
+ * its single-instance-lock report — reset the shared mococue_debug.log before
  * it exited. Shared code on macOS and Windows; the policy is pure.
  */
 import { test } from 'node:test';

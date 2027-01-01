@@ -12,7 +12,7 @@
  * reconnect mid-meeting carries the same terms:
  *   Soniox (BYOK)    config.context.terms
  *   Deepgram (BYOK)  keyterm (Nova-3) / keywords (Nova-2)
- *   Natively         context_terms in the auth frame; natively-api hands them
+ *   MocoCue AI         context_terms in the auth frame; mococue-api hands them
  *                    to Soniox as context.terms (it keeps the first 10)
  *   Google           speechContexts phrases
  *   Whisper-style    a "Glossary: …" prompt (Groq / OpenAI REST, OpenAI
@@ -34,8 +34,8 @@ const MAX_TERM_CHARS = 40;
  *  words use ("C++", "C#", "AT&T", "Node.js", "TCP/IP", ".NET"). */
 const TERM_RE = /^[\p{L}\p{M}\p{N}.#][\p{L}\p{M}\p{N} .'’&+#/_-]*$/u;
 const HAS_WORD_RE = /[\p{L}\p{N}]/u;
-/** natively-api's own sanitizer (lib/sttContextTerms.js) accepts only this. */
-const NATIVELY_TERM_RE = /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .'’-]*$/u;
+/** mococue-api's own sanitizer (lib/sttContextTerms.js) accepts only this. */
+const MOCOCUE_TERM_RE = /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .'’-]*$/u;
 /** Whisper's prompt window is 224 tokens; a few characters a token. */
 const WHISPER_PROMPT_MAX_CHARS = 600;
 
@@ -44,8 +44,8 @@ const WHISPER_PROMPT_MAX_CHARS = 600;
  * own inlined copy of this module, so a provider loaded from its own bundle
  * would read an empty copy of a module-level list. One process, one list.
  */
-const SLOT = Symbol.for('natively.sttContextTerms');
-const DICT_SLOT = Symbol.for('natively.sttDictionaryTerms');
+const SLOT = Symbol.for('mococue.sttContextTerms');
+const DICT_SLOT = Symbol.for('mococue.sttDictionaryTerms');
 const store = globalThis as unknown as Record<symbol, string[] | undefined>;
 
 export function sanitizeSttTerms(input: readonly unknown[] | null | undefined, max: number = MAX_TERMS): string[] {
@@ -100,9 +100,9 @@ export function deepgramHintParams(model: string, terms: readonly string[]): Rec
     return model.startsWith('nova-3') ? { keyterm: [...terms] } : model.startsWith('nova-2') ? { keywords: [...terms] } : {};
 }
 
-/** The terms natively-api forwards (its narrower charset; the server keeps the first 10). */
-export function nativelyContextTerms(terms: readonly string[]): string[] {
-    return terms.filter((t) => NATIVELY_TERM_RE.test(t));
+/** The terms mococue-api forwards (its narrower charset; the server keeps the first 10). */
+export function mocoCueContextTerms(terms: readonly string[]): string[] {
+    return terms.filter((t) => MOCOCUE_TERM_RE.test(t));
 }
 
 /** Google speechContexts: one phrase set, or nothing. */

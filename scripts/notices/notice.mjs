@@ -1,4 +1,4 @@
-// Admin CLI for server notices (talks to natively-api; see README.md).
+// Admin CLI for server notices (talks to mococue-api; see README.md).
 //
 //   node scripts/notices/notice.mjs upload-image <file>
 //   node scripts/notices/notice.mjs create <envelope.json> <audience.json> [--test]
@@ -9,15 +9,15 @@
 //   node scripts/notices/notice.mjs stats <id> [--include-test]
 //   node scripts/notices/notice.mjs settings [--interval-s <3600..604800>] [--gap-h <1..720>]
 //
-// Environment: NATIVELY_ADMIN_SECRET (required, never printed) and
-// NATIVELY_API_URL (default https://api.natively.software). Prints the
+// Environment: MOCOCUE_ADMIN_SECRET (required, never printed) and
+// MOCOCUE_API_URL (default https://api.mococue-ai.vercel.app). Prints the
 // server's answer as JSON. Node only, so it runs the same on macOS and Windows.
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { isEntryScript } from '../lib/is-entry-script.mjs';
 import { sniffImageType } from './imageType.mjs';
 
-export const DEFAULT_API_URL = 'https://api.natively.software';
+export const DEFAULT_API_URL = 'https://api.mococue-ai.vercel.app';
 export const MAX_IMAGE_BYTES = 1024 * 1024;
 export const STATUSES = Object.freeze(['draft', 'test', 'live', 'stopped']);
 
@@ -31,16 +31,16 @@ const GAP_MAX = 720;
 export { sniffImageType };
 
 function baseUrl(env) {
-  const raw = (env.NATIVELY_API_URL ?? '').trim() || DEFAULT_API_URL;
+  const raw = (env.MOCOCUE_API_URL ?? '').trim() || DEFAULT_API_URL;
   let u;
   try {
     u = new URL(raw);
   } catch {
-    throw new Error('NATIVELY_API_URL is not a valid address');
+    throw new Error('MOCOCUE_API_URL is not a valid address');
   }
   const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1' || u.hostname === '[::1]';
   if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) {
-    throw new Error('NATIVELY_API_URL must start with https:// (plain http is allowed only for localhost or 127.0.0.1)');
+    throw new Error('MOCOCUE_API_URL must start with https:// (plain http is allowed only for localhost or 127.0.0.1)');
   }
   return `${u.origin}${u.pathname.replace(/\/+$/, '')}`;
 }
@@ -87,8 +87,8 @@ function parse(args, options, allowPositionals = true) {
  * @returns {{ method: string, url: string, headers: Record<string,string>, body: string | null }}
  */
 export function buildRequest(command, args, env) {
-  const secret = (env.NATIVELY_ADMIN_SECRET ?? '').trim();
-  if (!secret) throw new Error('NATIVELY_ADMIN_SECRET is not set (export it in your shell; this tool never prints it)');
+  const secret = (env.MOCOCUE_ADMIN_SECRET ?? '').trim();
+  if (!secret) throw new Error('MOCOCUE_ADMIN_SECRET is not set (export it in your shell; this tool never prints it)');
   const base = baseUrl(env);
   const make = (method, route, body) => ({
     method,

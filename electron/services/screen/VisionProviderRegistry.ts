@@ -54,9 +54,9 @@ export interface VisionProviderBuildInputs {
 
 /**
  * Produce the ordered list of vision providers for the given mode. Order is
- * (with the Active Model not Natively, Natively moves to just before the
+ * (with the Active Model not MocoCue AI, MocoCue AI moves to just before the
  * signed-in Codex / Antigravity record rung):
- *   vision_first / vision_only: Natively → OpenAI → Gemini Flash-Lite →
+ *   vision_first / vision_only: MocoCue AI → OpenAI → Gemini Flash-Lite →
  *                                Gemini Flash → Claude → Gemini Pro → Groq Scout
  *                                → LiteLLM → NVIDIA NIM → … → signed-in Codex /
  *                                Antigravity (record only) → Ollama → Codex → Custom
@@ -84,28 +84,28 @@ export function buildVisionProviders(
   const cloudAllowed = inputs.mode !== 'private_vision'
     && (inputs.purpose === 'record' || !selectionIsLocal());
 
-  // Natively reads the screen FIRST only when it is the Active Model
+  // MocoCue AI reads the screen FIRST only when it is the Active Model
   // (2026-12-09). For a user on their own model it comes after their own API
   // keys, as it does for answers: before this, every screenshot went to
-  // Natively first and spent the plan's AI usage even with the user's own
+  // MocoCue AI first and spent the plan's AI usage even with the user's own
   // vision-capable key set up. It stays ahead of the signed-in Codex /
   // Antigravity record rung, which is last on purpose. Unknown Active Model
   // (no helper yet): the order is unchanged.
   // The selection, not the raw model id: a custom / cURL / Ollama pick leaves
-  // a stale model id behind (possibly 'natively'). The id is only the fallback
+  // a stale model id behind (possibly 'mococue'). The id is only the fallback
   // when the helper cannot name a selection.
   const selection = readActiveSelection();
   const activeModel = readActiveModelId();
-  const nativelyActive = selection ? selection.provider === 'natively' : activeModel === 'natively';
+  const mocoCueActive = selection ? selection.provider === 'mococue' : activeModel === 'mococue';
   // Automatic screen-share snapshots (allowOAuthRecord: false, every 10-30 s)
   // keep the old order: moving them onto the user's own pay-per-use keys is a
-  // new background cost nobody asked for. The Natively AI switch stops them
+  // new background cost nobody asked for. The MocoCue AI switch stops them
   // spending the plan.
-  const nativelyLast = inputs.allowOAuthRecord !== false
-    && (selection !== null || activeModel !== '') && !nativelyActive;
+  const mocoCueLast = inputs.allowOAuthRecord !== false
+    && (selection !== null || activeModel !== '') && !mocoCueActive;
 
   if (cloudAllowed) {
-    if (!nativelyLast) providers.push(natively(credentials, inputs));
+    if (!mocoCueLast) providers.push(mococue(credentials, inputs));
     providers.push(openai(credentials, inputs));
     // Gemini cascade leads with flash-lite (cheapest/fastest), then flash.
     providers.push(geminiFlashLite(credentials, inputs));
@@ -137,7 +137,7 @@ export function buildVisionProviders(
     providers.push(ninerouter(credentials, inputs));
     providers.push(opencode(credentials, inputs));
     providers.push(deepseek(credentials, inputs));
-    if (nativelyLast) providers.push(natively(credentials, inputs));
+    if (mocoCueLast) providers.push(mococue(credentials, inputs));
     // Last of the cloud rungs: only when nothing above can read the screen.
     providers.push(oauthModel(inputs));
   }
@@ -153,23 +153,23 @@ export function buildVisionProviders(
 
 // ─── Provider builders ────────────────────────────────────────────────────
 
-function natively(creds: CredentialsManager, _inputs: VisionProviderBuildInputs): VisionProviderConfig {
-  // Natively AI switched off in Settings > AI Providers (2026-12-09): not a
+function mococue(creds: CredentialsManager, _inputs: VisionProviderBuildInputs): VisionProviderConfig {
+  // MocoCue AI switched off in Settings > AI Providers (2026-12-09): not a
   // rung. LLMHelper's outbound boundary would refuse it anyway, but only after
   // the chain had spent an attempt on it.
-  const apiKey = isProviderFamilyDisabled('natively', creds.getDisabledProviders?.() ?? [])
+  const apiKey = isProviderFamilyDisabled('mococue', creds.getDisabledProviders?.() ?? [])
     ? null
-    : creds.getNativelyApiKey();
+    : creds.getMocoCueApiKey();
   return {
-    id: 'natively',
+    id: 'mococue',
     displayName: 'MocoCue AI API',
-    modelId: 'natively',
+    modelId: 'mococue',
     isLocal: false,
     isConfigured: !!apiKey,
     supportsVision: !!apiKey,
     scopeAllowsScreenshots: true,
-    hint: 'natively',
-    invoke: async (p) => callLLMHelperVision('natively', p),
+    hint: 'mococue',
+    invoke: async (p) => callLLMHelperVision('mococue', p),
   };
 }
 
@@ -716,7 +716,7 @@ function selectionIsLocal(): boolean {
 /**
  * The rung that carries the SELECTED model, with a key that changes whenever
  * that selection does, or null when no rung does. Vendor rungs (OpenAI,
- * Claude, Gemini, Groq, Natively) run a fixed model, so the selection does not
+ * Claude, Gemini, Groq, MocoCue AI) run a fixed model, so the selection does not
  * own their breaker. Used by ScreenUnderstandingService to forget a breaker
  * that was opened for a different selection.
  */
@@ -751,7 +751,7 @@ function registryVisionFacts(
 // is about the MODEL, whichever rung would send to it — the same rule, and
 // the same list, as LLMHelper.buildVisionChain's fixedRungModel.
 const FIXED_RUNG_PROVIDER: Readonly<Record<string, string>> = {
-  natively: 'natively', openai: 'openai', claude: 'claude', groq_scout: 'groq',
+  mococue: 'mococue', openai: 'openai', claude: 'claude', groq_scout: 'groq',
   gemini_flash_lite: 'gemini', gemini_flash: 'gemini', gemini_pro: 'gemini',
 };
 
@@ -783,9 +783,9 @@ async function callLLMHelperVision(providerId: string, params: VisionInvocationP
   // builds an AbortController per attempt and arms it with perProviderTimeoutMs
   // (12s), but this hand-off dropped both, so the chain's budget and its
   // cancellation were INERT for every cloud rung — whatever inner deadline the
-  // provider method happened to carry was the real one. For the Natively rung
-  // that was generateWithNatively's 8s text default, which is why every
-  // screenshot in natively_debug (3).log failed at exactly 8.0s and the
+  // provider method happened to carry was the real one. For the MocoCue AI rung
+  // that was generateWithMocoCue's 8s text default, which is why every
+  // screenshot in mococue_debug (3).log failed at exactly 8.0s and the
   // chain's 12s never appeared anywhere.
   return helper.runVisionRequest(
     providerId,
@@ -803,9 +803,9 @@ async function callLLMHelperVision(providerId: string, params: VisionInvocationP
  */
 async function getActiveLLMHelper(): Promise<any | null> {
   const g = global as any;
-  if (typeof g.__nativelyGetLLMHelper === 'function') {
+  if (typeof g.__mocoCueGetLLMHelper === 'function') {
     try {
-      return g.__nativelyGetLLMHelper();
+      return g.__mocoCueGetLLMHelper();
     } catch {
       return null;
     }

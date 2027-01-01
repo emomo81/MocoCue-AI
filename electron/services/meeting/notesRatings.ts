@@ -13,7 +13,7 @@
  *
  * The export writes one JSON object per line (JSONL) into a folder the caller
  * picks. Each line is one rating with the meeting it is about: the transcript
- * as Natively TranscriptSegment-shaped lines (`segments`, the shape
+ * as MocoCue AI TranscriptSegment-shaped lines (`segments`, the shape
  * benchmark/transcripts/*.segments.json uses), the user's own notes, and the
  * notes that were rated. There is no UI for it; it is called from code.
  *
@@ -35,7 +35,7 @@ export interface NotesRatingStore {
 }
 
 export const NOTES_RATING_COMMENT_MAX = 500;
-export const RATED_NOTES_EXPORT_SCHEMA = 'natively.rated_notes.v1';
+export const RATED_NOTES_EXPORT_SCHEMA = 'mococue.rated_notes.v1';
 
 /** The notes the user is looking at: the current ones, or an earlier version by id. */
 function notesFor(store: NotesRatingStore, meetingId: string, versionId?: number | null): any | null {
@@ -142,7 +142,7 @@ export function exportRatedNotesJsonl(
     const stamp = new Date((opts.now ?? Date.now)()).toISOString().replace(/[:.]/g, '-');
     const dir = path.resolve(folder);
     fsx.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, `natively-rated-notes-${stamp}.jsonl`);
+    const file = path.join(dir, `mococue-rated-notes-${stamp}.jsonl`);
     fsx.writeFileSync(file, records.map((r) => JSON.stringify(r)).join('\n') + (records.length ? '\n' : ''), 'utf8');
     return { file, count: records.length };
 }

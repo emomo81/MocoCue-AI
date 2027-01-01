@@ -48,7 +48,7 @@ const SNAPSHOT_MIN_GAP_MS = 1200;
 // The view each card last opened into, for cards that do not say (the Modes
 // manager opens on whichever mode it restores). View names only: tab ids,
 // section names, mode ids. Nothing a user typed.
-const VIEWS_KEY = 'natively_genie_opening_views_v1';
+const VIEWS_KEY = 'mococue_genie_opening_views_v1';
 const readViews = (): Record<string, string> => {
   try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || '{}') || {}; } catch { return {}; }
 };

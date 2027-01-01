@@ -5,10 +5,10 @@
 // THE BUG: ProcessingHelper re-initialized embeddings with a hand-picked subset
 // — `{ openaiKey, geminiKey, providerDataScopes }` — and nothing else. It ran
 // after the correct startup init and CLOBBERED it, silently dropping:
-//   nativelyApiKey, ollamaUrl, every model/dims field, and (fatally) the user's
+//   mocoCueApiKey, ollamaUrl, every model/dims field, and (fatally) the user's
 //   embeddingMode / embeddingProvider selection.
 //
-// Observed: settings held {mode:'manual', provider:'natively'}, yet the pipeline
+// Observed: settings held {mode:'manual', provider:'mococue'}, yet the pipeline
 // resolved gemini, because by the time it resolved, the config in play was the
 // subset — which has no concept of a chosen provider. Selecting a model in
 // Settings appeared to do nothing.

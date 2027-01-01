@@ -9,7 +9,7 @@
  *   1. NO NETWORK ROUTE (2026-08-27) — the notary host is unreachable.
  *   2. NO USABLE CREDENTIAL (2026-09-08) — a build got all the way through
  *      Developer-ID signing and then died in afterSign with
- *      "No Keychain password item found for profile: natively-notary".
+ *      "No Keychain password item found for profile: mococue-notary".
  *
  * Both now fail here instead, in seconds, with the fix in the message.
  *
@@ -23,7 +23,7 @@
  * stops the build. A timeout, a blip, or any unrecognised Apple error warns and
  * proceeds — a preflight that blocks a working build is worse than no preflight.
  *
- * Escape hatch: NATIVELY_SKIP_NOTARY_PREFLIGHT=1 (or NATIVELY_SKIP_NOTARIZE=1).
+ * Escape hatch: MOCOCUE_SKIP_NOTARY_PREFLIGHT=1 (or MOCOCUE_SKIP_NOTARIZE=1).
  * No-op on non-darwin: nothing outside macOS notarizes, and `xcrun` is macOS-only,
  * so neither check ever runs on Windows.
  */
@@ -49,7 +49,7 @@ const {
         `(${reachable.detail}).\n` +
         '  Notarization would fail ~10 minutes from now, after compiling, packing and signing —\n' +
         '  so this stops before any of that work is spent.\n' +
-        '  Fix your connection and re-run, or set NATIVELY_SKIP_NOTARY_PREFLIGHT=1 to build anyway.'
+        '  Fix your connection and re-run, or set MOCOCUE_SKIP_NOTARY_PREFLIGHT=1 to build anyway.'
     );
     process.exit(1);
   }

@@ -43,13 +43,13 @@ const KEY_SETS = {
   gemini: ['gemini'],
   openai: ['openai'],
   deepseek: ['deepseek'],
-  vendors: ['natively', 'openai', 'gemini', 'claude', 'groq'],
-  everything: ['natively', 'openai', 'gemini', 'claude', 'groq', 'deepseek', 'openrouter', 'litellm', 'nvidia_nim', 'ninerouter', 'fluxion', 'agentrouter'],
+  vendors: ['mococue', 'openai', 'gemini', 'claude', 'groq'],
+  everything: ['mococue', 'openai', 'gemini', 'claude', 'groq', 'deepseek', 'openrouter', 'litellm', 'nvidia_nim', 'ninerouter', 'fluxion', 'agentrouter'],
 };
 function credentials(keys) {
   const has = (k) => keys.includes(k) ? `key-${k}` : undefined;
   return {
-    getNativelyApiKey: () => has('natively'), getOpenaiApiKey: () => has('openai'), getGeminiApiKey: () => has('gemini'),
+    getMocoCueApiKey: () => has('mococue'), getOpenaiApiKey: () => has('openai'), getGeminiApiKey: () => has('gemini'),
     getClaudeApiKey: () => has('claude'), getGroqApiKey: () => has('groq'), getDeepseekApiKey: () => has('deepseek'),
     getOpenrouterApiKey: () => has('openrouter'), getNvidiaNimApiKey: () => has('nvidia_nim'), getFluxionApiKey: () => has('fluxion'),
     getAgentRouterApiKey: () => has('agentrouter'),
@@ -64,13 +64,13 @@ function credentials(keys) {
 const IMG = ' -d \'{"image":"{{IMAGE_BASE64}}","q":"{{TEXT}}"}\'';
 const NOIMG = ' -d \'{"q":"{{TEXT}}"}\'';
 const custom = (id, url, body) => ({ id, name: id, curlCommand: `curl ${url}${body}`, responsePath: 'text' });
-const providerOf = (m) => m === 'natively' ? 'natively'
+const providerOf = (m) => m === 'mococue' ? 'mococue'
   : /^(openrouter|litellm|fluxion|agentrouter|ninerouter|nvidia_nim)\//.test(m) ? m.split('/')[0]
   : m.startsWith('deepseek-') ? 'deepseek' : m.startsWith('claude-') ? 'claude' : m.startsWith('gemini-') ? 'gemini' : 'openai';
 
 /** label → the live helper's state. `stale` is a cloud model id left over while something local is selected. */
 const SELECTIONS = {
-  'gemini-3.8-flash': {}, 'gpt-3.5-turbo': {}, 'gpt-5.5': {}, 'claude-opus-5': {}, natively: {},
+  'gemini-3.8-flash': {}, 'gpt-3.5-turbo': {}, 'gpt-5.5': {}, 'claude-opus-5': {}, mococue: {},
   'deepseek-v4-flash': {}, 'deepseek-v4-pro': {}, 'openrouter/openai/gpt-4o': {}, 'litellm/internal': {},
   'fluxion/claude-opus-5': {}, 'agentrouter/claude-opus-5': {}, 'ninerouter/openai/gpt-5': {}, 'nvidia_nim/meta/llama-3.2-90b-vision-instruct': {},
   'ollama selected': { selection: { provider: 'ollama', model: 'llava' }, stale: 'gemini-3.8-flash', ollamaTarget: { model: 'llava:7b', url: 'http://127.0.0.1:11434' } },
@@ -89,7 +89,7 @@ function installHelper(label, over = {}) {
   const model = s.stale ?? label;
   const selection = s.selection
     ?? (s.custom ? { provider: 'custom', model: s.custom.id } : s.curl ? { provider: 'curl', model: s.curl.id } : { provider: providerOf(model), model });
-  globalThis.__nativelyGetLLMHelper = () => ({
+  globalThis.__mocoCueGetLLMHelper = () => ({
     getCurrentModelId: () => model,
     getActiveCustomProvider: () => s.custom ?? null,
     getActiveCurlProvider: () => s.curl ?? null,
@@ -150,16 +150,16 @@ function expected(name, before, purpose = 'prepass') {
   // (d) Defect 9: the OpenAI rung said `gpt-4o` while the request went to the
   //     SELECTED OpenAI model. It now names, and sends to, the fixed vision model.
   rungs = rungs.map((r) => (r === 'openai=gpt-4o' ? `openai=${FIXED.openai}` : r));
-  // (g) 2026-12-09: Natively reads the screen first only when it is the Active
+  // (g) 2026-12-09: MocoCue AI reads the screen first only when it is the Active
   //     Model. With an own model active it moves behind the user's own cloud
   //     rungs (still ahead of the custom / cURL / local rungs).
-  const nat = rungs.indexOf('natively=natively');
-  if (nat >= 0 && label !== 'natively') {
+  const nat = rungs.indexOf('mococue=mococue');
+  if (nat >= 0 && label !== 'mococue') {
     rungs.splice(nat, 1);
     const ownCloud = (r) => !/^(ollama|codex|custom|curl|oauth)/.test(r) && !r.endsWith(' (local)');
     let at = 0;
     rungs.forEach((r, i) => { if (ownCloud(r)) at = i + 1; });
-    rungs.splice(at, 0, 'natively=natively');
+    rungs.splice(at, 0, 'mococue=mococue');
   }
   return rungs;
 }
@@ -281,28 +281,28 @@ describe('with a local model selected, no cloud provider gets the pre-pass scree
   test('a local custom endpoint that is text-only: no pre-pass, and still nothing cloud', () => {
     assert.deepEqual(eligible('everything', 'custom local, text only', 'vision_first'), []);
   });
-  // Rule (g), 2026-12-09: with an own model active, Natively reads after the user's own cloud keys.
+  // Rule (g), 2026-12-09: with an own model active, MocoCue AI reads after the user's own cloud keys.
   test('a HOSTED custom endpoint is a cloud selection: the cloud order is untouched', () => {
     const rungs = ids(eligible('vendors', 'custom hosted, reads images', 'vision_first'));
-    assert.deepEqual(rungs, ['openai', 'gemini_flash_lite', 'gemini_flash', 'claude', 'gemini_pro', 'groq_scout', 'natively', 'custom']);
+    assert.deepEqual(rungs, ['openai', 'gemini_flash_lite', 'gemini_flash', 'claude', 'gemini_pro', 'groq_scout', 'mococue', 'custom']);
   });
   test('a cloud selection: the cloud order is untouched', () => {
     assert.deepEqual(ids(eligible('vendors', 'claude-opus-5', 'vision_first')),
-      ['openai', 'gemini_flash_lite', 'gemini_flash', 'claude', 'gemini_pro', 'groq_scout', 'natively']);
-    assert.deepEqual(ids(eligible('vendors', 'natively', 'vision_first')),
-      ['natively', 'openai', 'gemini_flash_lite', 'gemini_flash', 'claude', 'gemini_pro', 'groq_scout'], 'MocoCue AI active: it reads first');
+      ['openai', 'gemini_flash_lite', 'gemini_flash', 'claude', 'gemini_pro', 'groq_scout', 'mococue']);
+    assert.deepEqual(ids(eligible('vendors', 'mococue', 'vision_first')),
+      ['mococue', 'openai', 'gemini_flash_lite', 'gemini_flash', 'claude', 'gemini_pro', 'groq_scout'], 'MocoCue AI active: it reads first');
   });
   test('no live helper, or one that cannot name a selection: today\'s behaviour, not a refusal', () => {
     const want = ids(eligible('vendors', 'gemini-3.8-flash', 'vision_first'));
     assert.deepEqual(ids(eligible('vendors', 'gemini-3.8-flash', 'vision_first', { getDirectAssistSelection: () => { throw new Error('no adapter'); } })), want);
     assert.deepEqual(ids(eligible('vendors', 'gemini-3.8-flash', 'vision_first', { getDirectAssistSelection: undefined })), want);
     installHelper('gemini-3.8-flash');
-    delete globalThis.__nativelyGetLLMHelper;
+    delete globalThis.__mocoCueGetLLMHelper;
     const { buildVisionProviders: build } = require(dist('services/screen/VisionProviderRegistry.js'));
     const rungs = build({ mode: 'vision_first', localOnly: false, scopeAllowsScreenshots: true }, credentials(KEY_SETS.vendors))
       .filter((p) => p.isConfigured && p.supportsVision).map((p) => p.id);
-    // No helper: the Active Model is unknown, so Natively keeps its old first place (rule g does not apply).
-    assert.deepEqual(rungs, ['natively', ...want.filter((id) => id !== 'natively')]);
+    // No helper: the Active Model is unknown, so MocoCue AI keeps its old first place (rule g does not apply).
+    assert.deepEqual(rungs, ['mococue', ...want.filter((id) => id !== 'mococue')]);
   });
 });
 
@@ -312,7 +312,7 @@ describe('a selected DeepSeek model', () => {
   const ids = (list) => list.map((r) => r.split('=')[0]);
   test('Flash, with a DeepSeek key: it runs the pre-pass, after every other own cloud rung, then MocoCue AI', () => {
     assert.deepEqual(eligible('deepseek', 'deepseek-v4-flash', 'vision_first'), ['deepseek=deepseek-v4-flash']);
-    assert.deepEqual(ids(eligible('everything', 'deepseek-v4-flash', 'vision_first')).slice(-2), ['deepseek', 'natively']);
+    assert.deepEqual(ids(eligible('everything', 'deepseek-v4-flash', 'vision_first')).slice(-2), ['deepseek', 'mococue']);
   });
   test('Pro: never seated — it answers without seeing the image', () => {
     assert.ok(!ids(eligible('everything', 'deepseek-v4-pro', 'vision_first')).includes('deepseek'));
@@ -347,7 +347,7 @@ describe('a selected cURL provider', () => {
     const rungs = ids(eligible('vendors', 'curl hosted, reads images', 'vision_first'));
     assert.equal(rungs.at(-1), 'curl');
     assert.equal(rungs[0], 'openai', 'the cloud order is untouched');
-    assert.equal(rungs.at(-2), 'natively', 'rule (g): MocoCue AI after the own cloud keys');
+    assert.equal(rungs.at(-2), 'mococue', 'rule (g): MocoCue AI after the own cloud keys');
     assert.deepEqual(eligible('vendors', 'curl hosted, reads images', 'private_vision'), []);
   });
   test('text-only (no image placeholder, no messages body): not seated', () => {
@@ -438,11 +438,11 @@ describe('a breaker never outlives the selection it was about', () => {
     installHelper('curl local, reads images');
     assert.equal(selectionRung().id, 'curl');
     // Vendor rungs run a FIXED model, so the selection does not own their breaker.
-    for (const label of ['gemini-3.8-flash', 'gpt-5.5', 'claude-opus-5', 'natively', 'ollama selected']) {
+    for (const label of ['gemini-3.8-flash', 'gpt-5.5', 'claude-opus-5', 'mococue', 'ollama selected']) {
       installHelper(label);
       assert.equal(selectionRung(), null, label);
     }
-    delete globalThis.__nativelyGetLLMHelper;
+    delete globalThis.__mocoCueGetLLMHelper;
     assert.equal(selectionRung(), null);
   });
   test('the service: a gateway rung skipped for model A is tried again as soon as model B is selected', async () => {

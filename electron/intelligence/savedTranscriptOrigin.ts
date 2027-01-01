@@ -22,7 +22,7 @@ const KNOWN_ORIGINS = new Set(['stt', 'manual_chat', 'assistant', 'system_instru
  */
 const SAVED_CHAT_REPLY = 'assistant_chat';
 
-const ASSISTANT_SPEAKER_RE = /^(assistant|ai|model|(?:natively|mococue(?: ai)?))$/i;
+const ASSISTANT_SPEAKER_RE = /^(assistant|ai|model|(?:mococue|mococue(?: ai)?))$/i;
 
 export interface SavedTranscriptLine {
   speaker?: string;
@@ -64,7 +64,7 @@ export function isSpokenSavedLine(seg: SavedTranscriptLine | null | undefined): 
   const origin = typeof seg.origin === 'string' ? seg.origin : '';
   if (origin) {
     if (origin === 'stt') return true;
-    return origin === 'test' && process.env.NATIVELY_TEST_TRANSCRIPT_INJECTION === '1';
+    return origin === 'test' && process.env.MOCOCUE_TEST_TRANSCRIPT_INJECTION === '1';
   }
   return !ASSISTANT_SPEAKER_RE.test(String(seg.speaker || '').trim());
 }

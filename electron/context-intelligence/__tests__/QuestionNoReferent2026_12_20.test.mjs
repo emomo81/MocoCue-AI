@@ -1,6 +1,6 @@
 // "Will I have to work weekends on this rota? (referring to: Christmas)" (2026-12-20). The plain one-word referent the
 // resolver adds is left out of the question line the model sees; the follow-up and rephrasing forms stay.
-// NATIVELY_QUESTION_NO_REFERENT=0 shows it again. Text only: the same on macOS and Windows.
+// MOCOCUE_QUESTION_NO_REFERENT=0 shows it again. Text only: the same on macOS and Windows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -23,6 +23,6 @@ test('a plain referent is left out', () => {
 });
 test('the other forms stay, and the switch', () => {
   assert.equal(questionLine('Why not? (follow-up to: "Do you work weekends?")'), 'Why not? (follow-up to: "Do you work weekends?")');
-  process.env.NATIVELY_QUESTION_NO_REFERENT = '0';
-  try { assert.equal(questionLine('Will I have to work weekends on this rota? (referring to: Christmas)'), 'Will I have to work weekends on this rota? (referring to: Christmas)'); } finally { delete process.env.NATIVELY_QUESTION_NO_REFERENT; }
+  process.env.MOCOCUE_QUESTION_NO_REFERENT = '0';
+  try { assert.equal(questionLine('Will I have to work weekends on this rota? (referring to: Christmas)'), 'Will I have to work weekends on this rota? (referring to: Christmas)'); } finally { delete process.env.MOCOCUE_QUESTION_NO_REFERENT; }
 });

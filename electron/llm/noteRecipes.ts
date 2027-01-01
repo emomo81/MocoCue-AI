@@ -1,11 +1,11 @@
 /**
- * Notepad recipes (2026-10-31): Granola's recipe list, in Natively's words.
+ * Notepad recipes (2026-10-31): Granola's recipe list, in MocoCue AI's words.
  *
  * A recipe is a named instruction run over one meeting. Granola keeps its recipe
  * prompts on its server (a static read of Granola 7.722.1 found names and
  * descriptions only), so each instruction here is written from the shape of
  * Granola's own answers on the same seven benchmark meetings
- * (~/natively-granola-bench/results/<id>/granola-recipes.json): "Write tldr" is one
+ * (~/mococue-granola-bench/results/<id>/granola-recipes.json): "Write tldr" is one
  * line of who and what, then two bullets; "List my todos" is To do / Inferred with
  * bold dates; the follow-up email is a Subject line and a short note signed with
  * the user's first name.

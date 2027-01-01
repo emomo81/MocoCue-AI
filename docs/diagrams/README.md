@@ -1,7 +1,7 @@
 # Diagrams and charts
 
 When a turn asks for a system design, a diagram, a data model, a chart or a
-calculation that is clearer drawn, Natively answers with a short explanation
+calculation that is clearer drawn, MocoCue AI answers with a short explanation
 and one visual block **in the same generation**, and draws that block as a card
 as soon as its closing fence arrives — while the rest of the answer is still
 streaming.
@@ -11,8 +11,8 @@ There are three kinds of block, each with its own fence tag:
 | Tag | Holds | Drawn by |
 | --- | --- | --- |
 | `mermaid` | Mermaid source | the pinned Mermaid (11.17.2), sanitised, shown as an image |
-| `natively-chart` | one JSON object: a typed chart | `chartSpec.mjs` (checks, calculations) → `chartSvg.mjs` (SVG) — no Mermaid, no chart library |
-| `natively-diagram` | one JSON object: a notation model (`chen-er`, `automaton`) | `chenEr.mjs` (own SVG) · `automaton.mjs` (checked, then compiled to Mermaid this app writes) |
+| `mococue-chart` | one JSON object: a typed chart | `chartSpec.mjs` (checks, calculations) → `chartSvg.mjs` (SVG) — no Mermaid, no chart library |
+| `mococue-diagram` | one JSON object: a notation model (`chen-er`, `automaton`) | `chenEr.mjs` (own SVG) · `automaton.mjs` (checked, then compiled to Mermaid this app writes) |
 
 A comparison that is clearer as rows and columns is an ordinary Markdown table.
 
@@ -49,7 +49,7 @@ More to try, in any mode (each is an explicit request):
 
 Switch: **Settings › Intelligence › Notes & answers › Diagrams and charts**
 (default on; off shows every visual block as plain code). Env override:
-`NATIVELY_SYSTEM_DESIGN_DIAGRAMS=0|1`.
+`MOCOCUE_SYSTEM_DESIGN_DIAGRAMS=0|1`.
 
 ## What decides that a turn gets a diagram
 
@@ -268,7 +268,7 @@ with the source one tap away, never silently turned into something else):
 Mermaid `pie`, `xychart-beta`, `quadrantChart`, `sankey-beta`, `journey`,
 `kanban`, `requirementDiagram`, `C4*`, `architecture-beta`, `gitGraph`,
 `block-beta`, `packet-beta`, `zenuml`. Anything with numbers goes through
-`natively-chart`, where the numbers are checked.
+`mococue-chart`, where the numbers are checked.
 
 An unsupported notation is never passed off as supported: a request for an EER
 specialization, a BPMN diagram, a circuit or a formal DFD gets what the contract
@@ -295,7 +295,7 @@ Checks the notation itself gets, beyond “it parses”:
 ### Charts: a typed payload, not chart code
 
 ````
-```natively-chart
+```mococue-chart
 {"v":1,"type":"line","title":"Monthly revenue at 5% net growth",
  "x":{"label":"Month"},"y":{"label":"Revenue","unit":"USD"},
  "compute":{"kind":"compound_growth","baseline":10000,"ratePercent":5,"period":"month","periods":3},
@@ -463,7 +463,7 @@ before a byte is written.
 
 One contract per request, holding the rules of the **one** kind the turn needs,
 the mode note when something is drawn, and at most one reference example of the
-same view (22 in the library; 0–2 by `NATIVELY_DIAGRAM_EXAMPLES`). Measured on
+same view (22 in the library; 0–2 by `MOCOCUE_DIAGRAM_EXAMPLES`). Measured on
 the wire against DeepSeek: the system prompt is about 27,100 characters with a
 catalog contract and 23,200 without (median; largest seen 30,300). The signals
 that select the text are bounded enums, so the registered system prompt stays
@@ -617,7 +617,7 @@ and sixteen for the catalog (ER, class, forecast, break-even, stage counts,
 observed trend, troubleshooting tree, career timeline, rollout schedule, mind
 map, blockers, buying roles, requirements-to-evidence table, research method,
 Chen, DFA). One is attached to a fresh turn by default (0–2 via
-`NATIVELY_DIAGRAM_EXAMPLES`), chosen locally by view, mode and topic words — no
+`MOCOCUE_DIAGRAM_EXAMPLES`), chosen locally by view, mode and topic words — no
 embeddings, no extra model call. A catalog view only ever takes an example of
 its own view. A calculation whose input was stated nowhere takes none, and the
 forecast example's numbers are deliberately unlike anything a user is likely to
@@ -638,7 +638,7 @@ Entry format:
 }
 ```
 
-A catalog entry has `fence` (`mermaid` | `natively-chart` | `natively-diagram` |
+A catalog entry has `fence` (`mermaid` | `mococue-chart` | `mococue-diagram` |
 `table`), `body` instead of `mermaid`, and optionally `modes` and `chartIntent`.
 
 To add one: append the entry, bump `DIAGRAM_EXAMPLES_VERSION`, run
@@ -653,7 +653,7 @@ Content-free marks per answer (`diagramTimings.mjs`): request accepted, first
 token, first text visible, block complete (receipt), block revealed, diagram
 visible, answer complete, plus parse/render/cold-load milliseconds and the
 repair outcome. Read them in a running app with
-`window.__nativelyDiagramTimings()`.
+`window.__mocoCueDiagramTimings()`.
 
 Measured 2026-10-01 with `npm run test:diagram:live` (DeepSeek `deepseek-flash`
 through the real engine, 40 turns: 14 system-design, 19 catalog, 6 controls, and

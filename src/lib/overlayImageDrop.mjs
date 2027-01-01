@@ -20,7 +20,7 @@ export function imageFilesFromDrop(files) {
 }
 
 /**
- * What a paste into the Ask box does. Any text pastes natively, even beside an
+ * What a paste into the Ask box does. Any text pastes mococue, even beside an
  * image: Excel, Word and PowerPoint copy a picture of the copied text too.
  * Without text, an image item is attached; `files` are the image files a
  * copied file brings (Windows Explorer puts a file there, not a picture).

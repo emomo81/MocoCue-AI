@@ -2,16 +2,16 @@
 // Intelligence paywall, with their own AI key saved, and met the same paywall
 // (Unlock Pro, the same pack) ~15 times over two days, then left a 1-star
 // review. Their pack's Pro was paused: a pack includes Pro only while the AI
-// model, Fast Response and speech-to-text all run on Natively API
+// model, Fast Response and speech-to-text all run on MocoCue API
 // (packs/packProRule.ts), and Fast Response on Auto had picked their own key.
 //
 // Two changes, both pinned here:
 //   1. The Profile Intelligence and Modes paywalls say why Pro is paused and
-//      offer "Use Natively API" (license:resume-pack-pro), which moves ONLY
+//      offer "Use MocoCue API" (license:resume-pack-pro), which moves ONLY
 //      the AI model, Fast Response and speech-to-text, never the reranker or
 //      embeddings (those re-index and do not pause Pro).
 //   2. Fast Response on Auto picks nothing while the licence is a pack's and
-//      the AI is on Natively API, so it cannot pause the pack's Pro.
+//      the AI is on MocoCue API, so it cannot pause the pack's Pro.
 //
 // Platform: every module here is pure or reads settings through
 // CredentialsManager / LicenseManager, which hide the macOS Keychain /
@@ -26,7 +26,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import os from 'node:os';
 import { packProBlock, packProCauses } from '../packs/packProRule.ts';
-import { planPackSwitch } from '../packs/packNativelySwitch.ts';
+import { planPackSwitch } from '../packs/packMocoCueSwitch.ts';
 import {
   packPauseReason, packPauseFailed, PACK_PAUSE_TITLE, PACK_PAUSE_BUTTON,
 } from '../../../src/lib/packProPause.ts';
@@ -35,12 +35,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
 const read = (p) => readFileSync(path.join(root, p), 'utf8');
 
-const pack = { licenceProvider: 'natively_api', licencePlan: 'pack_heavy' };
+const pack = { licenceProvider: 'mococue_api', licencePlan: 'pack_heavy' };
 
 describe('packProCauses: which setting pauses a pack\'s Pro', () => {
-  const MODELS = ['natively', 'gemini-3.1-flash-lite', 'gpt-5', null];
-  const FAST = [null, undefined, 'natively', 'groq', 'gemini', 'deepseek'];
-  const STT = ['natively', 'soniox', 'deepgram', null];
+  const MODELS = ['mococue', 'gemini-3.1-flash-lite', 'gpt-5', null];
+  const FAST = [null, undefined, 'mococue', 'groq', 'gemini', 'deepseek'];
+  const STT = ['mococue', 'soniox', 'deepgram', null];
 
   test('agrees with packProBlock on every combination: paused exactly when blocked', () => {
     for (const defaultModel of MODELS) for (const fastFamily of FAST) for (const sttProvider of STT) {
@@ -57,14 +57,14 @@ describe('packProCauses: which setting pauses a pack\'s Pro', () => {
   });
 
   test('tells the main model and Fast Response apart (both are "ai" in packProBlock)', () => {
-    assert.deepEqual(packProCauses({ ...pack, defaultModel: 'natively', fastFamily: 'groq', sttProvider: 'natively' }), { model: false, fast: true, stt: false });
-    assert.deepEqual(packProCauses({ ...pack, defaultModel: 'gpt-5', fastFamily: null, sttProvider: 'natively' }), { model: true, fast: false, stt: false });
+    assert.deepEqual(packProCauses({ ...pack, defaultModel: 'mococue', fastFamily: 'groq', sttProvider: 'mococue' }), { model: false, fast: true, stt: false });
+    assert.deepEqual(packProCauses({ ...pack, defaultModel: 'gpt-5', fastFamily: null, sttProvider: 'mococue' }), { model: true, fast: false, stt: false });
     assert.deepEqual(packProCauses({ ...pack, defaultModel: 'gpt-5', fastFamily: 'gemini', sttProvider: 'soniox' }), { model: true, fast: true, stt: true });
   });
 
   test('only a pack licence: plans, lifetime and Dodo licences are never paused', () => {
     for (const plan of ['pro', 'max', 'ultra', 'unlimited', undefined]) {
-      assert.equal(packProCauses({ licenceProvider: 'natively_api', licencePlan: plan, defaultModel: 'gpt-5', fastFamily: 'groq', sttProvider: 'soniox' }), null, String(plan));
+      assert.equal(packProCauses({ licenceProvider: 'mococue_api', licencePlan: plan, defaultModel: 'gpt-5', fastFamily: 'groq', sttProvider: 'soniox' }), null, String(plan));
     }
     assert.equal(packProCauses({ licenceProvider: 'dodo', licencePlan: 'pack_heavy', defaultModel: 'gpt-5', sttProvider: 'soniox' }), null);
   });
@@ -99,7 +99,7 @@ describe('the paywall\'s words', () => {
 
 describe('when the switch cannot run: where to change it by hand', () => {
   test('names the exact setting per cause; Fast Response is turned off, never "set to MocoCue AI API"', () => {
-    // Natively API is not an option in the Background Model picker.
+    // MocoCue API is not an option in the Background Model picker.
     assert.equal(packPauseFailed({ model: false, fast: true, stt: false }),
       'Could not switch it from here. In Settings, turn Fast Response Mode off in AI Providers.');
     assert.equal(packPauseFailed({ model: true, fast: false, stt: true }),
@@ -112,7 +112,7 @@ describe('when the switch cannot run: where to change it by hand', () => {
 
 describe('"Use MocoCue AI API" moves only what a pack\'s Pro depends on', () => {
   const base = {
-    licencePremium: true, licenceProvider: 'natively_api', licenceIsPack: true,
+    licencePremium: true, licenceProvider: 'mococue_api', licenceIsPack: true,
     keyId: 'k1', mainKeyId: 'k1',
     memory: { keyId: 'k1', pack: true, prev: {} }, // switched once already, at purchase
     savedModel: 'gpt-5', liveModel: 'gpt-5', sttProvider: 'soniox',
@@ -199,7 +199,7 @@ describe('wiring (source): the handler, the preload and both paywalls', () => {
 // ── the real LLMHelper (built bundle; npm test builds it first) ─────────────
 const bundle = path.resolve(root, 'dist-electron/electron/LLMHelper.js');
 test('real LLMHelper: Fast Response Auto stays off the user\'s own keys while a pack holds Pro', { skip: !existsSync(bundle) && 'build:electron not run' }, () => {
-  process.env.CODEX_HOME ||= mkdtempSync(path.join(os.tmpdir(), 'natively-codex-home-'));
+  process.env.CODEX_HOME ||= mkdtempSync(path.join(os.tmpdir(), 'mococue-codex-home-'));
   const require = createRequire(import.meta.url);
   const electronPath = require.resolve('electron');
   require.cache[electronPath] ||= {
@@ -210,7 +210,7 @@ test('real LLMHelper: Fast Response Auto stays off the user\'s own keys while a 
     },
   };
   const { LLMHelper } = require(bundle);
-  const helper = ({ pick = null, active = 'natively' } = {}) => {
+  const helper = ({ pick = null, active = 'mococue' } = {}) => {
     const h = Object.create(LLMHelper.prototype);
     h.groqFastTextMode = true;
     h.isLocalOnlyMode = false;
@@ -230,16 +230,16 @@ test('real LLMHelper: Fast Response Auto stays off the user\'s own keys while a 
     // picks the user's own fastest key.
     LLMHelper.setAutoFastPackCheck(null);
     const before = helper().fastResponseFamilyNow();
-    assert.ok(before && before !== 'natively', `Auto picked ${before}`);
+    assert.ok(before && before !== 'mococue', `Auto picked ${before}`);
     LLMHelper.setAutoFastPackCheck(() => false);
     assert.equal(helper().fastResponseFamilyNow(), before, 'not a pack: unchanged');
 
-    // A pack licence with the AI on Natively API: Auto picks nothing, so the
-    // Active Model (Natively API) answers and the pack rule sees no other provider.
+    // A pack licence with the AI on MocoCue API: Auto picks nothing, so the
+    // Active Model (MocoCue API) answers and the pack rule sees no other provider.
     LLMHelper.setAutoFastPackCheck(() => true);
     const h = helper();
     assert.equal(h.fastResponseFamilyNow(), null);
-    assert.equal(packProBlock({ ...pack, defaultModel: h.getCurrentModelId(), fastFamily: h.fastResponseFamilyNow(), sttProvider: 'natively' }), null,
+    assert.equal(packProBlock({ ...pack, defaultModel: h.getCurrentModelId(), fastFamily: h.fastResponseFamilyNow(), sttProvider: 'mococue' }), null,
       'the pack keeps Pro with Fast Response on');
 
     // The Active Model on the user's own provider: Pro is paused by the model
@@ -252,11 +252,11 @@ test('real LLMHelper: Fast Response Auto stays off the user\'s own keys while a 
     // An explicit Background Model pick is the user's choice: still answers,
     // and the paywall names Fast Response as the cause.
     const picked = helper({ pick: 'gpt-5.4-mini' }).fastResponseFamilyNow();
-    assert.ok(picked && picked !== 'natively', `explicit pick answered on ${picked}`);
-    assert.deepEqual(packProCauses({ ...pack, defaultModel: 'natively', fastFamily: picked, sttProvider: 'natively' }), { model: false, fast: true, stt: false });
+    assert.ok(picked && picked !== 'mococue', `explicit pick answered on ${picked}`);
+    assert.deepEqual(packProCauses({ ...pack, defaultModel: 'mococue', fastFamily: picked, sttProvider: 'mococue' }), { model: false, fast: true, stt: false });
 
     // Not only what is reported: no fast stream is opened, so the Active Model
-    // (Natively API) answers the turn.
+    // (MocoCue API) answers the turn.
     assert.equal(LLMHelper.prototype.openFastModelStream.call(helper(), 'USER', undefined, 'BASE', undefined, false), null);
     LLMHelper.setAutoFastPackCheck(null);
     assert.notEqual(LLMHelper.prototype.openFastModelStream.call(helper(), 'USER', undefined, 'BASE', undefined, false), null,

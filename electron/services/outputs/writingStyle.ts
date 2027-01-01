@@ -1,4 +1,4 @@
-// Follow-ups in the user's own writing voice. Natively keeps, on this computer
+// Follow-ups in the user's own writing voice. MocoCue AI keeps, on this computer
 // only, the follow-ups the user edited before copying or sending them, and any
 // writing samples they paste in the Modes Manager. From those it derives a short style
 // profile (greeting, sign-off, sentence length, formality, emoji, phrases they
@@ -402,7 +402,7 @@ export class WritingStyleService {
 
 /**
  * The style guide for one follow-up draft. With the LLM draft switched off
- * (NATIVELY_FOLLOWUP_DRAFT_V2=0, the template draft) there is no model call at
+ * (MOCOCUE_FOLLOWUP_DRAFT_V2=0, the template draft) there is no model call at
  * all: not for the draft, and not for deriving the style profile either.
  */
 export async function styleGuideForDraft(

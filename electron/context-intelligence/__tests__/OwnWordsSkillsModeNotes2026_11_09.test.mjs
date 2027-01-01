@@ -23,7 +23,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'own-words-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'own-words-'));
 const require = createRequire(import.meta.url);
 const root = process.cwd();
 const dist = (p) => path.join(root, 'dist-electron/electron', p);
@@ -31,7 +31,7 @@ const electronPath = require.resolve('electron');
 require.cache[electronPath] = {
   id: electronPath, filename: electronPath, loaded: true,
   exports: {
-    app: { isReady: () => true, getPath: () => process.env.NATIVELY_TEST_USERDATA, getVersion: () => '0.0.0-test' },
+    app: { isReady: () => true, getPath: () => process.env.MOCOCUE_TEST_USERDATA, getVersion: () => '0.0.0-test' },
     safeStorage: { isEncryptionAvailable: () => false },
     BrowserWindow: { getAllWindows: () => [] },
     shell: { openPath: async () => '' },
@@ -218,15 +218,15 @@ describe('the same context on every path that skips the V3 composer', () => {
   });
 
   test('"Profile and history" off: About you is withheld, as on the V3 bridge; the user\'s notes and skills stay', () => {
-    const prev = process.env.NATIVELY_DENY_PROVIDER_SCOPES;
-    process.env.NATIVELY_DENY_PROVIDER_SCOPES = 'profile_history';
+    const prev = process.env.MOCOCUE_DENY_PROVIDER_SCOPES;
+    process.env.MOCOCUE_DENY_PROVIDER_SCOPES = 'profile_history';
     try {
       const out = renderPersonalContextBlock(ctx);
       assert.doesNotMatch(out, /I'm Carlo/);
       assert.match(out, /moved to Manila from Cebu/);
       assert.match(out, /Salamat!/);
     } finally {
-      if (prev === undefined) delete process.env.NATIVELY_DENY_PROVIDER_SCOPES; else process.env.NATIVELY_DENY_PROVIDER_SCOPES = prev;
+      if (prev === undefined) delete process.env.MOCOCUE_DENY_PROVIDER_SCOPES; else process.env.MOCOCUE_DENY_PROVIDER_SCOPES = prev;
     }
   });
 

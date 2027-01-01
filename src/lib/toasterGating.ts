@@ -13,9 +13,9 @@
  * declare stages in src/lib/onboarding/stageCatalog.ts.
  */
 
-const OPENS_COUNT_KEY = 'natively_app_opens_count';
-const SESSION_OPEN_TRACKED_KEY = 'natively_session_open_tracked';
-const SESSION_TOASTER_SHOWN_KEY = 'natively_session_toaster_shown';
+const OPENS_COUNT_KEY = 'mococue_app_opens_count';
+const SESSION_OPEN_TRACKED_KEY = 'mococue_session_open_tracked';
+const SESSION_TOASTER_SHOWN_KEY = 'mococue_session_toaster_shown';
 
 /**
  * Tracks the app open event. Should be called exactly once during app initialization.

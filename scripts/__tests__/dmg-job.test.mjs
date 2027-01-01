@@ -176,7 +176,7 @@ test('waits while running, then returns the done result', async () => {
   const states = [
     { runId: 'r', status: 'running', pid: 11 },
     { runId: 'r', status: 'running', pid: 11 },
-    { runId: 'r', status: 'done', dmg: '/release/Natively-3.2.0-arm64.dmg' },
+    { runId: 'r', status: 'done', dmg: '/release/MocoCue AI-3.2.0-arm64.dmg' },
   ];
   let i = 0;
   const res = await job.waitForDmgJob({
@@ -184,7 +184,7 @@ test('waits while running, then returns the done result', async () => {
     read: () => states[Math.min(i++, states.length - 1)],
     isAlive: () => true, killGroup: () => assert.fail('must not kill a job that finished'), ...fakeClock(), log: quiet,
   });
-  assert.deepEqual(res, { status: 'done', dmg: '/release/Natively-3.2.0-arm64.dmg' });
+  assert.deepEqual(res, { status: 'done', dmg: '/release/MocoCue AI-3.2.0-arm64.dmg' });
 });
 
 test('returns failed with the job error', async () => {
@@ -285,7 +285,7 @@ test('a DMG older than the signed app is stale; same age or newer is fresh', () 
 
 test('app signed time comes from the code signature, falling back to Info.plist', () => {
   const dir = tmp();
-  const app = path.join(dir, 'Natively.app');
+  const app = path.join(dir, 'MocoCue AI.app');
   fs.mkdirSync(path.join(app, 'Contents', '_CodeSignature'), { recursive: true });
   fs.writeFileSync(path.join(app, 'Contents', 'Info.plist'), 'p');
   const plistTime = fs.statSync(path.join(app, 'Contents', 'Info.plist')).mtimeMs;

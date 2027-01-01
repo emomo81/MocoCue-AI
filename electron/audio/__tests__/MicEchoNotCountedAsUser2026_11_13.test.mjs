@@ -1,6 +1,6 @@
 // Live-pipeline forensics F-CTX-12 (2026-11-13): on laptop speakers the other
 // side's words come back through the microphone, are transcribed on the mic
-// channel and stored as [ME]. Only the Natively relay holds echo back (server
+// channel and stored as [ME]. Only the MocoCue AI relay holds echo back (server
 // side); every BYOK provider, on macOS and Windows, let it through, and a
 // mic final after an answer runs the refinement follow-up ("Can you make that
 // shorter?" said by the interviewer became the user asking for it).

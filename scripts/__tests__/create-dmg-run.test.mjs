@@ -17,7 +17,7 @@ const noSleep = () => {};
 
 function setup() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'create-dmg-run-'));
-  return { dir, outDmg: path.join(dir, 'Natively-3.2.0-arm64.dmg') };
+  return { dir, outDmg: path.join(dir, 'MocoCue AI-3.2.0-arm64.dmg') };
 }
 const fail = (status) => Object.assign(new Error(`Command failed: create-dmg … (status ${status})`), { status });
 
@@ -37,7 +37,7 @@ test('exit 64 (Finder step) is retried, and the leftover rw image is removed bef
     calls++;
     leftoverSeenAtRetry.push(fs.readdirSync(dir).filter((f) => f.startsWith('rw.')).length);
     if (calls === 1) {
-      fs.writeFileSync(path.join(dir, 'rw.33719.Natively-3.2.0-arm64.dmg'), 'x');
+      fs.writeFileSync(path.join(dir, 'rw.33719.MocoCue AI-3.2.0-arm64.dmg'), 'x');
       throw fail(64);
     }
     fs.writeFileSync(outDmg, 'dmg');
@@ -53,7 +53,7 @@ test('exit 64 (Finder step) is retried, and the leftover rw image is removed bef
 test('exit 64 on every attempt: gives up after maxAttempts with a SHORT error naming the cause', () => {
   const { dir, outDmg } = setup();
   let calls = 0;
-  const exec = () => { calls++; fs.writeFileSync(path.join(dir, `rw.${calls}.Natively-3.2.0-arm64.dmg`), 'x'); throw fail(64); };
+  const exec = () => { calls++; fs.writeFileSync(path.join(dir, `rw.${calls}.MocoCue AI-3.2.0-arm64.dmg`), 'x'); throw fail(64); };
   assert.throws(
     () => runCreateDmg({ args: [], outDmg, exec, sleepSync: noSleep, log: quiet, maxAttempts: 3 }),
     (e) => {
@@ -87,8 +87,8 @@ test('exit 2 WITHOUT a DMG, and any other exit code, fail at once (no retry)', (
 
 test('only THIS dmg\'s working images are removed, never another arch\'s or other files', () => {
   const { dir, outDmg } = setup();
-  for (const f of ['rw.1.Natively-3.2.0-arm64.dmg', 'rw.2.Natively-3.2.0.dmg', 'Natively-3.2.0.dmg', 'rw.notes.txt', 'rw.x.Natively-3.2.0-arm64.dmg']) {
+  for (const f of ['rw.1.MocoCue AI-3.2.0-arm64.dmg', 'rw.2.MocoCue AI-3.2.0.dmg', 'MocoCue AI-3.2.0.dmg', 'rw.notes.txt', 'rw.x.MocoCue AI-3.2.0-arm64.dmg']) {
     fs.writeFileSync(path.join(dir, f), 'x');
   }
-  assert.deepEqual(leftoverWorkImages(outDmg).map((p) => path.basename(p)), ['rw.1.Natively-3.2.0-arm64.dmg']);
+  assert.deepEqual(leftoverWorkImages(outDmg).map((p) => path.basename(p)), ['rw.1.MocoCue AI-3.2.0-arm64.dmg']);
 });

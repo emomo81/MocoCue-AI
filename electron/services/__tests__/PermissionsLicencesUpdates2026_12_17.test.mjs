@@ -1,7 +1,7 @@
 // Permissions, keys and licences, plan limits and updates as diagnostic events
 // (2026-12-17, plan C3, Task 8): telemetry/permissionsCore.mjs,
 // telemetry/accountEventsCore.mjs, telemetry/accountEvents.ts and their wiring in
-// main.ts, ipcHandlers.ts, proEntitlementWiring.ts, nativelyPackFallback.ts and
+// main.ts, ipcHandlers.ts, proEntitlementWiring.ts, mocoCuePackFallback.ts and
 // premium LicenseManager.ts.
 //
 // The platform is an argument, so the macOS and the Windows branch both run on
@@ -311,7 +311,7 @@ function rig({ enabled = true, sentry = false, answer } = {}) {
   const fetches = []
   const funnel = []
   const svc = app.telemetryService
-  svc.configure({ enabled, localEnabled: false, sinks: [{ name: 'natively', enabled: true }, ...(sentry ? [{ name: 'sentry', enabled: true, dsn: SENTRY_DSN }] : [])] })
+  svc.configure({ enabled, localEnabled: false, sinks: [{ name: 'mococue', enabled: true }, ...(sentry ? [{ name: 'sentry', enabled: true, dsn: SENTRY_DSN }] : [])] })
   svc.setRelay((r) => records.push(r))
   svc.setMeetingId(null)
   app.resetAccountEventsForTests()
@@ -398,7 +398,7 @@ describe('key_check: what the server said about a MocoCue AI key', () => {
     // A 429 says nothing about the key (final fix wave F4, KeyVerdict2026_12_18).
     assert.deepEqual(keyCheckProps({ status: 429, body: { ok: false, error: 'rate_limited' }, at: 'entry' }), { at: 'entry', http_status: 429, result: 'rate_limited', error_code: 'rate_limited' })
     assert.deepEqual(keyCheckProps({ status: 404, body: {}, at: 'entry' }), { at: 'entry', http_status: 404, result: 'invalid', error_code: 'other', expected: true })
-    assert.deepEqual(keyCheckProps({ status: 401, body: { ok: false, error: 'natively_sk_live_ABCDEFGHIJKLMNOP' }, at: 'entry' }).error_code, 'other', 'a code the app does not know is never sent as it came')
+    assert.deepEqual(keyCheckProps({ status: 401, body: { ok: false, error: 'mococue_sk_live_ABCDEFGHIJKLMNOP' }, at: 'entry' }).error_code, 'other', 'a code the app does not know is never sent as it came')
     assert.deepEqual(keyCheckProps({ status: 503, body: {}, at: 'entry' }), { at: 'entry', http_status: 503, result: 'error' })
     assert.deepEqual(keyCheckProps({ status: 200, body: null, at: 'entry' }), { at: 'entry', http_status: 200, result: 'error' })
     assert.deepEqual(keyCheckProps({ status: 0, at: 'entry' }), { at: 'entry', result: 'network' })
@@ -529,8 +529,8 @@ describe('key_entered for api_key carries the server verdict (server R16)', () =
   test('the hash is all the reporter keeps: no key in its state', () => {
     const seen = []
     const r = createKeyEnteredReporter({ send: () => {}, hash: (k) => { seen.push(k); return 'x' + k.length }, now: () => 0 })
-    r.entered('natively_sk_secret', 'network')
-    assert.ok(!JSON.stringify(r.debugState()).includes('natively_sk_secret'))
+    r.entered('mococue_sk_secret', 'network')
+    assert.ok(!JSON.stringify(r.debugState()).includes('mococue_sk_secret'))
   })
 })
 
@@ -538,8 +538,8 @@ describe('key_check and key_entered through the real service', () => {
   test('a check sends key_check and feeds the funnel verdict for a waiting key', async () => {
     const r = rig()
     try {
-      app.apiKeyEntered('natively_sk_test_aaaa', 'network')
-      app.reportKeyCheck('natively_sk_test_aaaa', { status: 200, body: { ok: true, has_pro: false, plan: 'standard' } }, 'periodic')
+      app.apiKeyEntered('mococue_sk_test_aaaa', 'network')
+      app.reportKeyCheck('mococue_sk_test_aaaa', { status: 200, body: { ok: true, has_pro: false, plan: 'standard' } }, 'periodic')
       await turn()
       assert.deepEqual(r.named('key_check').map((e) => e.properties), [{ at: 'periodic', http_status: 200, result: 'no_pro' }])
       assert.deepEqual(r.funnel, ['network', 'ok'])
@@ -549,23 +549,23 @@ describe('key_check and key_entered through the real service', () => {
   test('a wrong key typed: key_check invalid is expected and never reaches Sentry; the server message stays out', async () => {
     const r = rig({ sentry: true })
     try {
-      app.reportKeyCheck('natively_sk_typo', { status: 401, body: { ok: false, error: 'key_not_found', message: 'Contact jo.doe@example.com' } }, 'entry')
+      app.reportKeyCheck('mococue_sk_typo', { status: 401, body: { ok: false, error: 'key_not_found', message: 'Contact jo.doe@example.com' } }, 'entry')
       await turn()
       const [ev] = r.named('key_check')
       assert.equal(ev.properties.expected, true)
       assert.equal(ev.properties.error_code, 'key_not_found')
       assert.equal(r.sentryPosts().length, 0)
       assert.ok(!JSON.stringify(r.records).includes('jo.doe'))
-      assert.ok(!JSON.stringify(r.records).includes('natively_sk_typo'))
+      assert.ok(!JSON.stringify(r.records).includes('mococue_sk_typo'))
     } finally { r.done() }
   })
 
   test('Usage statistics off: no key_check, and the funnel still gets its verdict (it follows its own switch)', async () => {
     const r = rig({ enabled: false })
     try {
-      const since = app.beginKeyEntry('natively_sk_test_bbbb')
-      app.reportKeyCheck('natively_sk_test_bbbb', { status: 200, body: { ok: true, has_pro: true } }, 'entry')
-      app.apiKeyEntered('natively_sk_test_bbbb', app.keyVerdictSince('natively_sk_test_bbbb', since))
+      const since = app.beginKeyEntry('mococue_sk_test_bbbb')
+      app.reportKeyCheck('mococue_sk_test_bbbb', { status: 200, body: { ok: true, has_pro: true } }, 'entry')
+      app.apiKeyEntered('mococue_sk_test_bbbb', app.keyVerdictSince('mococue_sk_test_bbbb', since))
       await turn()
       assert.equal(r.records.length, 0)
       assert.deepEqual(r.funnel, ['ok'])
@@ -575,11 +575,11 @@ describe('key_check and key_entered through the real service', () => {
   test('a key saved while a lifetime licence is kept (skipped, never asked): nothing, then ok at the usage card\'s read', async () => {
     const r = rig()
     try {
-      const since = app.beginKeyEntry('natively_sk_test_hhhh')
-      const verdict = app.keyVerdictSince('natively_sk_test_hhhh', since) ?? keyEnteredFallback({ success: false, skipped: true })
-      app.apiKeyEntered('natively_sk_test_hhhh', verdict)
+      const since = app.beginKeyEntry('mococue_sk_test_hhhh')
+      const verdict = app.keyVerdictSince('mococue_sk_test_hhhh', since) ?? keyEnteredFallback({ success: false, skipped: true })
+      app.apiKeyEntered('mococue_sk_test_hhhh', verdict)
       assert.deepEqual(r.funnel, [], 'not asked: nothing yet')
-      app.observeKeyUsage('natively_sk_test_hhhh', 200) // get-natively-usage reads the key
+      app.observeKeyUsage('mococue_sk_test_hhhh', 200) // get-mococue-usage reads the key
       assert.deepEqual(r.funnel, ['ok'])
     } finally { r.done() }
   })
@@ -587,9 +587,9 @@ describe('key_check and key_entered through the real service', () => {
   test('a /v1/usage read is a check for the funnel but never a key_check (it is a request, not a key check)', async () => {
     const r = rig()
     try {
-      app.apiKeyEntered('natively_sk_test_cccc', null)
-      app.observeKeyUsage('natively_sk_test_cccc', 200)
-      app.observeKeyUsage('natively_sk_test_cccc', 200)
+      app.apiKeyEntered('mococue_sk_test_cccc', null)
+      app.observeKeyUsage('mococue_sk_test_cccc', 200)
+      app.observeKeyUsage('mococue_sk_test_cccc', 200)
       await turn()
       assert.deepEqual(r.funnel, ['ok'])
       assert.equal(r.named('key_check').length, 0)
@@ -691,7 +691,7 @@ describe('licence_check and key_check from the real LicenseManager (premium)', {
   const EMAIL = 'jo.doe@example.com'
   let lm
   const fresh = () => {
-    delete globalThis.__nativelyLicenseManagerV1__
+    delete globalThis.__mocoCueLicenseManagerV1__
     app.LicenseManager.instance = undefined
     return app.LicenseManager.getInstance()
   }
@@ -900,11 +900,11 @@ describe('licence_check and key_check from the real LicenseManager (premium)', {
     reset(); native()
     const r = rig({ answer: async (url) => (url.endsWith('/v1/pro/verify') ? { status: 401, body: { ok: false, error: 'key_not_found', message: `Write to ${EMAIL}` } } : { status: 200, body: {} }) })
     try {
-      const res = await lm.activateWithApiKey('natively_sk_test_dddd')
+      const res = await lm.activateWithApiKey('mococue_sk_test_dddd')
       assert.equal(res.keyRejected, true)
       await turn()
       assert.deepEqual(r.named('key_check').map((e) => e.properties), [{ at: 'entry', http_status: 401, result: 'invalid', error_code: 'key_not_found', expected: true }])
-      assert.ok(!JSON.stringify(r.records).includes('natively_sk_test_dddd'))
+      assert.ok(!JSON.stringify(r.records).includes('mococue_sk_test_dddd'))
       leaks(r)
     } finally { r.done() }
   })
@@ -914,7 +914,7 @@ describe('licence_check and key_check from the real LicenseManager (premium)', {
     store({ key: KEY, hwid: HWID, activatedAt: new Date().toISOString(), verifiedAt: new Date().toISOString(), provider: 'gumroad' })
     const r = rig()
     try {
-      const res = await lm.activateWithApiKey('natively_sk_test_eeee')
+      const res = await lm.activateWithApiKey('mococue_sk_test_eeee')
       assert.equal(res.skipped, true)
       await turn()
       assert.equal(r.named('key_check').length, 0)
@@ -926,15 +926,15 @@ describe('licence_check and key_check from the real LicenseManager (premium)', {
     reset(); native()
     const r = rig({ answer: async () => new TypeError('fetch failed') })
     try {
-      await lm.activateWithApiKey('natively_sk_test_ffff', 'periodic')
+      await lm.activateWithApiKey('mococue_sk_test_ffff', 'periodic')
       await turn()
       assert.deepEqual(r.named('key_check').map((e) => e.properties), [{ at: 'periodic', result: 'network' }])
     } finally { r.done() }
   })
 
-  test('a natively_api licence re-check is a key_check (startup), not a licence_check', async () => {
+  test('a mococue_api licence re-check is a key_check (startup), not a licence_check', async () => {
     reset(); native()
-    store({ key: 'natively_sk_test_gggg', hwid: '', activatedAt: new Date().toISOString(), verifiedAt: new Date().toISOString(), provider: 'natively_api', plan: 'pro' })
+    store({ key: 'mococue_sk_test_gggg', hwid: '', activatedAt: new Date().toISOString(), verifiedAt: new Date().toISOString(), provider: 'mococue_api', plan: 'pro' })
     const r = rig({ answer: async () => ({ status: 200, body: { ok: true, has_pro: true, plan: 'pro' } }) })
     try {
       assert.equal(await lm.isPremiumAsync('startup'), true)
@@ -1136,7 +1136,7 @@ describe('wiring in main.ts, ipcHandlers.ts and the licence code', () => {
     assert.ok(!/keyEntered\('api_key', 'ok'\)/.test(ipc), "no keyEntered('api_key', 'ok')")
     assert.ok(!/keyEntered\('api_key', keyRejection \? 'invalid' : 'ok'\)/.test(ipc))
     assert.match(ipc, /setKeyEnteredSender\(\(verdict\) => funnelTelemetry\.keyEntered\('api_key', verdict\)\)/)
-    const h = ipc.indexOf("safeHandle('set-natively-api-key'")
+    const h = ipc.indexOf("safeHandle('set-mococue-api-key'")
     const handler = ipc.slice(h, ipc.indexOf("safeHandle('", h + 40))
     assert.match(handler, /beginKeyEntry\(apiKey\)/)
     assert.match(handler, /apiKeyEntered\(apiKey, keyVerdict\)/)
@@ -1145,16 +1145,16 @@ describe('wiring in main.ts, ipcHandlers.ts and the licence code', () => {
     // A later check in the same save (the Pro retry's /v1/usage read after a 5xx) gives the verdict.
     assert.match(handler, /const later = [^\n]*keyVerdictSince\(apiKey, keyCheckSince\)[^\n]*\n\s*if \(later === 'ok' \|\| later === 'invalid'\) keyVerdict = later;/)
     // The held pack key: the verdict of its own /v1/usage answer during this save, else nothing yet.
-    const held = ipc.indexOf("console.log('[IPC] set-natively-api-key: pack key held beside the saved plan key')")
+    const held = ipc.indexOf("console.log('[IPC] set-mococue-api-key: pack key held beside the saved plan key')")
     assert.match(ipc.slice(held - 900, held), /apiKeyEntered\(pastedKey, keyVerdictSince\(pastedKey, checkedSince\)\)/)
     // The pro_licence entry is left as it was.
     assert.match(ipc, /funnelTelemetry\.keyEntered\('pro_licence', result\?\.success \? 'ok' : 'invalid'\)/)
   })
 
   test('every /v1/usage read the app makes for a key feeds the funnel verdict', () => {
-    const panel = ipc.slice(ipc.indexOf("safeHandle('get-natively-usage'"), ipc.indexOf("safeHandle('get-natively-usage'") + 2500)
-    assert.match(panel, /fetch\(`\$\{NATIVELY_API_BASE\}\/v1\/usage`[\s\S]{0,400}observeKeyUsage\(key, res\.status\)/)
-    const fetchKeyUsage = ipc.slice(ipc.indexOf('const fetchKeyUsage = async'), ipc.indexOf('const resyncNativelyKeyInUse'))
+    const panel = ipc.slice(ipc.indexOf("safeHandle('get-mococue-usage'"), ipc.indexOf("safeHandle('get-mococue-usage'") + 2500)
+    assert.match(panel, /fetch\(`\$\{MOCOCUE_API_BASE\}\/v1\/usage`[\s\S]{0,400}observeKeyUsage\(key, res\.status\)/)
+    const fetchKeyUsage = ipc.slice(ipc.indexOf('const fetchKeyUsage = async'), ipc.indexOf('const resyncMocoCueKeyInUse'))
     assert.match(fetchKeyUsage, /observeKeyUsage\(key, res\.status\)/)
     assert.match(fetchKeyUsage, /observeKeyUsage\(key, 0\)/)
     assert.match(read('electron/services/proEntitlementWiring.ts'), /observeKeyUsage\(key, res\.status\)/)
@@ -1166,8 +1166,8 @@ describe('wiring in main.ts, ipcHandlers.ts and the licence code', () => {
     assert.match(read('electron/services/proAccess.ts'), /isPremiumAsync\(at\)/)
     assert.match(read('electron/services/packs/packClockWiring.ts'), /isPremiumAsync\('periodic'\)/)
     assert.match(read('electron/services/proEntitlementWiring.ts'), /activateWithApiKey\(key, 'periodic'\)/)
-    assert.match(ipc, /onNativelyPlanLimit\(\(limit\) => \{ reportQuotaExhausted\(limit\.code, limit\.onTrial\); void packFallback\.onPlanLimit\(limit\); \}\)/)
-    assert.match(read('electron/services/packs/nativelyPackFallback.ts'), /reportQuotaExhausted\(code, false\)/)
+    assert.match(ipc, /onMocoCuePlanLimit\(\(limit\) => \{ reportQuotaExhausted\(limit\.code, limit\.onTrial\); void packFallback\.onPlanLimit\(limit\); \}\)/)
+    assert.match(read('electron/services/packs/mocoCuePackFallback.ts'), /reportQuotaExhausted\(code, false\)/)
   })
 
   test('premium LicenseManager reports through accountEvents (when premium/ is here)', { skip: HAS_PREMIUM ? false : 'premium/ is not in this checkout' }, () => {

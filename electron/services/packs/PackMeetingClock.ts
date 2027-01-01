@@ -1,5 +1,5 @@
 /**
- * The Pro pack meeting clock: reports live meeting time to natively-api so a
+ * The Pro pack meeting clock: reports live meeting time to mococue-api so a
  * Pro pack ends when its hours are used.
  *
  * WHY (2026-11-06, Evin). A Pro pack (Light $5 = 2 h within 2 days, Heavy $10
@@ -7,12 +7,12 @@
  * unlocks Pro as well as the API.
  *
  * 2026-11-16 (Evin): the hours count only while the AI and speech-to-text both
- * run on Natively API (`counts`). With either on the customer's own provider,
+ * run on MocoCue API (`counts`). With either on the customer's own provider,
  * Pro is off (packProRule.ts), so the pack cannot become a cheap Pro licence,
- * and only the Natively part's own allowance is used: AI tokens for Natively
- * AI, voice minutes for Natively speech-to-text.
+ * and only the MocoCue AI part's own allowance is used: AI tokens for MocoCue AI
+ * AI, voice minutes for MocoCue AI speech-to-text.
  *
- * HOW. While a meeting is live and a Natively API key is saved, the clock
+ * HOW. While a meeting is live and a MocoCue API key is saved, the clock
  * ticks once a minute and POSTs the seconds since the last tick to
  * /v1/pack/meeting-tick as { meeting_id, seq, seconds }. The server debits
  * each (key, meeting_id, seq) once, so a tick re-sent after a lost response is
@@ -61,7 +61,7 @@ export interface PackEndedInfo {
 }
 
 export interface PackMeetingClockDeps {
-  /** The saved Natively API key, or null/undefined (none, or a trial sentinel). */
+  /** The saved MocoCue API key, or null/undefined (none, or a trial sentinel). */
   getApiKey(): string | null | undefined;
   /** POST the tick. Throws on a network error. */
   postTick(key: string, body: TickBody): Promise<TickAnswer>;
@@ -85,8 +85,8 @@ export interface PackMeetingClockDeps {
   onPackState?(pack: any): void;
   /**
    * Do the pack's meeting hours count right now? (2026-11-16) Only while the AI
-   * and speech-to-text both run on Natively API (packProRule.ts): with either on
-   * another provider the pack gives no Pro, and only the Natively part's own
+   * and speech-to-text both run on MocoCue API (packProRule.ts): with either on
+   * another provider the pack gives no Pro, and only the MocoCue AI part's own
    * allowance (AI tokens or voice minutes) is used. Asked once per tick; time
    * that does not count is dropped, never billed later. Absent → always counts.
    * The time since the last tick goes by the state it RAN under (read at that
@@ -301,7 +301,7 @@ export function createPackMeetingClock(deps: PackMeetingClockDeps) {
 
     /**
      * The key in use changed mid-meeting (a held pack key took over from a
-     * used-up plan, or the plan's key came back; nativelyPackFallback.ts). The
+     * used-up plan, or the plan's key came back; mocoCuePackFallback.ts). The
      * time so far is billed to the key it ran on, and the rest of the meeting
      * is a new meeting on the new key, metered only if that key is a pack.
      */

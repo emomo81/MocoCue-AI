@@ -32,7 +32,7 @@ export function samplePayload() {
           type: 'buttons',
           items: [
             { id: 'plans', label: 'See plans', style: 'primary', action: { type: 'open_app', target: 'plans' } },
-            { id: 'later', label: 'Not now', style: 'plain', retires: false, action: { type: 'open_url', url: 'https://heynatively.com/sale' } },
+            { id: 'later', label: 'Not now', style: 'plain', retires: false, action: { type: 'open_url', url: 'https://mococue-ai.vercel.app/sale' } },
           ],
         },
       ],

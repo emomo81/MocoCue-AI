@@ -1,10 +1,10 @@
 # Homebrew Cask distribution
 
 Resolves [#577](https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/issues/577)
-— `brew install --cask natively` for macOS.
+— `brew install --cask mococue` for macOS.
 
 Everything that can live in this repo does: the cask itself
-(`packaging/homebrew/Casks/natively.rb`), the renderer that produces it
+(`packaging/homebrew/Casks/mococue.rb`), the renderer that produces it
 (`scripts/render-homebrew-cask.mjs`), and the workflow that re-runs the renderer
 on every published release (`.github/workflows/homebrew-cask-sync.yml`).
 
@@ -17,7 +17,7 @@ Both are below.
 ## The tag-case trap — read this first
 
 The cask's download URL is
-`.../releases/download/<TAG>/Natively-<version>-arm64.dmg`, and that path is
+`.../releases/download/<TAG>/MocoCue AI-<version>-arm64.dmg`, and that path is
 **case-sensitive**. The repo's tags are not consistent:
 
 | Tags | Case |
@@ -29,8 +29,8 @@ The cask's download URL is
 Verified against the live release:
 
 ```
-V2.8.8/Natively-2.8.8-arm64.dmg  ->  200
-v2.8.8/Natively-2.8.8-arm64.dmg  ->  404
+V2.8.8/MocoCue AI-2.8.8-arm64.dmg  ->  200
+v2.8.8/MocoCue AI-2.8.8-arm64.dmg  ->  404
 ```
 
 A cask carries exactly one URL template, so it cannot try both. The renderer
@@ -56,22 +56,22 @@ version — `render-homebrew-cask.mjs` does this for you.
 The repo must be named `homebrew-tap` for `brew tap` to find it:
 
 ```bash
-gh repo create Natively-AI-assistant/homebrew-tap --public \
+gh repo create MocoCue AI-AI-assistant/homebrew-tap --public \
   --description "Homebrew tap for MocoCue AI"
 
 git clone https://github.com/Natively-AI-assistant/homebrew-tap
 cd homebrew-tap
 mkdir -p Casks
-cp ../natively-cluely-ai-assistant/packaging/homebrew/Casks/natively.rb Casks/
-git add Casks/natively.rb
-git commit -m "natively 2.8.8"
+cp ../mococue-cluely-ai-assistant/packaging/homebrew/Casks/mococue.rb Casks/
+git add Casks/mococue.rb
+git commit -m "mococue 2.8.8"
 git push
 ```
 
 Users can then install with:
 
 ```bash
-brew install --cask Natively-AI-assistant/tap/natively
+brew install --cask MocoCue-AI-assistant/tap/mococue
 ```
 
 ### 2. Add the sync token
@@ -79,7 +79,7 @@ brew install --cask Natively-AI-assistant/tap/natively
 `homebrew-cask-sync.yml` pushes the regenerated cask to that repo. The default
 `GITHUB_TOKEN` cannot write to another repository, so it needs its own:
 
-1. Create a fine-grained PAT scoped to `Natively-AI-assistant/homebrew-tap`
+1. Create a fine-grained PAT scoped to `MocoCue AI-AI-assistant/homebrew-tap`
    with **Contents: read and write**.
 2. Add it to this repo as the secret `HOMEBREW_TAP_TOKEN`
    (Settings → Secrets and variables → Actions).
@@ -113,17 +113,17 @@ which is the failure a user would otherwise hit as a checksum mismatch during
 Without installing a 1 GB app:
 
 ```bash
-ruby -c packaging/homebrew/Casks/natively.rb        # syntax
-brew style packaging/homebrew/Casks/natively.rb     # rubocop, Homebrew's rules
+ruby -c packaging/homebrew/Casks/mococue.rb        # syntax
+brew style packaging/homebrew/Casks/mococue.rb     # rubocop, Homebrew's rules
 
 # Full audit + a real download that checks the sha256, but no install:
-# Throwaway namespace: a plain `natively/...` tap can collide with one you have.
-brew tap-new natively-casktest/local --no-git
-cp packaging/homebrew/Casks/natively.rb "$(brew --repository)/Library/Taps/natively-casktest/homebrew-local/Casks/"
-brew audit --cask --new natively-casktest/local/natively
-brew livecheck --cask natively-casktest/local/natively
-brew fetch --cask natively-casktest/local/natively      # downloads + verifies sha256
-brew untap natively-casktest/local
+# Throwaway namespace: a plain `mococue/...` tap can collide with one you have.
+brew tap-new mococue-casktest/local --no-git
+cp packaging/homebrew/Casks/mococue.rb "$(brew --repository)/Library/Taps/mococue-casktest/homebrew-local/Casks/"
+brew audit --cask --new mococue-casktest/local/mococue
+brew livecheck --cask mococue-casktest/local/mococue
+brew fetch --cask mococue-casktest/local/mococue      # downloads + verifies sha256
+brew untap mococue-casktest/local
 ```
 
 `brew audit` is a developer command and refuses to run against outdated Xcode
@@ -153,16 +153,16 @@ It is deliberately the second step, not the first:
 - Running the tap for a couple of releases proves the renderer and the
   `livecheck` block behave before a third party depends on them.
 
-When you do submit to core, the same `natively.rb` is the PR — drop the
+When you do submit to core, the same `mococue.rb` is the PR — drop the
 `verified:` line only if the homepage and download host ever come to match.
 
 ---
 
 ## What the `zap` stanza removes
 
-`brew uninstall --cask natively` removes the app. `brew uninstall --zap` also
+`brew uninstall --cask mococue` removes the app. `brew uninstall --zap` also
 removes user data. The paths are derived from Electron's `app.getName()`, which
-returns package.json's `name` (`natively`) — **not** the `MocoCue AI` product
+returns package.json's `name` (`mococue`) — **not** the `MocoCue AI` product
 name — plus the `com.apple.corespeechd` app ID for the preference domain (that
 app ID is unchanged by the stealth revert). The userData profile is pinned to
 `MocoCue AI` and migrated back from the 2.9.x disguise name (see
@@ -171,11 +171,11 @@ app ID is unchanged by the stealth revert). The userData profile is pinned to
 
 ```
 ~/Library/Application Support/corespeechd
-~/Library/Application Support/Natively
-~/Library/Application Support/natively
-~/Library/Caches/natively
-~/Library/Caches/natively-updater
-~/Library/Logs/natively
+~/Library/Application Support/MocoCue AI
+~/Library/Application Support/mococue
+~/Library/Caches/mococue
+~/Library/Caches/mococue-updater
+~/Library/Logs/mococue
 ~/Library/Preferences/com.apple.corespeechd.plist
 ~/Library/Saved Application State/com.apple.corespeechd.savedState
 ```
@@ -195,8 +195,8 @@ They stay.
 ## Auto-updates
 
 The cask declares `auto_updates true` because signed builds carry
-`nativelySigned` and take the real `autoUpdater.quitAndInstall()` path. Homebrew
+`mocoCueSigned` and take the real `autoUpdater.quitAndInstall()` path. Homebrew
 therefore leaves the app alone on `brew upgrade` and lets MocoCue AI update
-itself; `brew upgrade --cask --greedy natively` forces it through Homebrew if a
+itself; `brew upgrade --cask --greedy mococue` forces it through Homebrew if a
 user prefers that. Without this stanza Homebrew and the in-app updater fight
 over the bundle.

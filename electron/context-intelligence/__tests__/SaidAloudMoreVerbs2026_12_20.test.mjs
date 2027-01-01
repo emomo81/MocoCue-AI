@@ -4,7 +4,7 @@
 // list of what they said aloud was not sent. Replayed eight times each way: without the list every answer presented
 // one of the app's suggested lines as said ("you said plainly that it isn't free", "your USD 75,000 before
 // discount"); with it all eight quoted what the user did say ("an option, six thousand five hundred on this model").
-// NATIVELY_SAID_ALOUD_MORE_VERBS=0 turns the new phrasings off.
+// MOCOCUE_SAID_ALOUD_MORE_VERBS=0 turns the new phrasings off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { asksOwnPastSpeech, saidAloudNote } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
-const off = (fn) => { process.env.NATIVELY_SAID_ALOUD_MORE_VERBS = '0'; try { return fn(); } finally { delete process.env.NATIVELY_SAID_ALOUD_MORE_VERBS; } };
+const off = (fn) => { process.env.MOCOCUE_SAID_ALOUD_MORE_VERBS = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_SAID_ALOUD_MORE_VERBS; } };
 
 const NEW = [
   'did i make it clear the afterburner is extra', 'have i brought up dbt at all', 'what on the sheet have i not mentioned yet',

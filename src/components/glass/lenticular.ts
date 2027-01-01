@@ -1,4 +1,4 @@
-// Copied from natively-website src/components/glass/lenticular.ts (2026-11-07); since then the
+// Copied from mococue-website src/components/glass/lenticular.ts (2026-11-07); since then the
 // rib highlight dims over dark grounds (catchLight, 2026-11-09). Pale grounds are unchanged.
 /**
  * Lenticular glass backdrops: eight abstract scenes seen through a sheet of

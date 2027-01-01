@@ -138,7 +138,7 @@ const hasExactMarkdownSectionOrder = (answer: string): boolean => {
 };
 
 const containsForbiddenCodingContext = (answer: string): boolean =>
-  /\b(resume|job description|salary|compensation|negotiation|(?:MocoCue AI|Natively)|as an AI|AI assistant)\b/i.test(answer);
+  /\b(resume|job description|salary|compensation|negotiation|(?:MocoCue AI|MocoCue AI)|as an AI|AI assistant)\b/i.test(answer);
 
 /**
  * Deterministic, content-free coding scaffold for IMMEDIATE display while the
@@ -439,7 +439,7 @@ export const repairCodingMarkdown = (rawResponse: string, question?: string, lan
   // if there's no complexity section AND no extractable bound do we use the
   // honest O(?) placeholder.
   const complexitySection = (parsed.sections.complexity || '').trim();
-  // Live regression (2026-08-10, real natively-api answer): the model stated
+  // Live regression (2026-08-10, real mococue-api answer): the model stated
   // "runs in O(n) time and O(1) space" in prose that sat AFTER its own bold
   // heading, so it landed in a parsed section rather than the preamble — and
   // scanning only the preamble missed it, overwriting a correct bound with the
@@ -497,7 +497,7 @@ export const validateCodingMarkdown = (response: string): AnswerValidationResult
     && !leaksContext;
 
   // SUBSTANTIVELY COMPLETE ANSWERS ARE NOT REWRITTEN (live regression,
-  // 2026-08-10). Reproduced against the real natively-api backend on a healthy
+  // 2026-08-10). Reproduced against the real mococue-api backend on a healthy
   // ~1.7s answer — no deadline, nothing malformed: the model simply wrote a
   // correct, complete solution in its OWN format (bold pseudo-headings) instead
   // of the six `##` headings. The reformat then LOST content — it dropped the

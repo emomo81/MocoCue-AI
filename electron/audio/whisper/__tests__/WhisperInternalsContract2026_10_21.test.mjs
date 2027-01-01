@@ -34,7 +34,7 @@ test('transformers.js is pinned to a version whose internals were verified', () 
   const declared = readJson('package.json').dependencies[PKG];
   assert.match(declared, /^\d+\.\d+\.\d+$/, `${PKG} must be an exact version, not a range ("${declared}")`);
   // verify-transformers-upgrade.mjs runs this file before it records the version.
-  if (process.env.NATIVELY_TRANSFORMERS_VERIFYING !== declared) {
+  if (process.env.MOCOCUE_TRANSFORMERS_VERIFYING !== declared) {
     assert.ok(VERIFIED_VERSIONS.includes(declared), `${PKG} ${declared} has not been verified: run npm run verify:transformers`);
   }
   const lock = readJson('package-lock.json');

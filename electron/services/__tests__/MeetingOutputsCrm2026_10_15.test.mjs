@@ -3,7 +3,7 @@
 // uses (timeouts, size caps, https only, plain-words failures). Fake fetch only.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,11 +40,11 @@ describe('who gets looked up', () => {
         const c = crm.crmCandidates([
             { email: 'Dana@Acme.com', name: 'Dana' },
             { email: 'dana@acme.com' },
-            { email: 'me@natively.app' },
+            { email: 'me@mococue.ai' },
             { email: 'room-4@resource.calendar.google.com' },
             { email: 'not-an-email' },
             { email: 'lee@beta.io' },
-        ], ['ME@natively.app']);
+        ], ['ME@mococue.ai']);
         assert.deepEqual(c, [{ email: 'dana@acme.com', name: 'Dana' }, { email: 'lee@beta.io' }]);
     });
     test('capped so one send is never a burst of lookups', () => {

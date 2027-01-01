@@ -61,7 +61,7 @@ describe('a mic line spoken over the interviewer is not the user\'s own question
 });
 
 describe('the overlapping line is left out of that answer\'s prompt', () => {
-  // Kept in, it steered 3/3 live answers (Natively API) to certificates even with the right question chosen.
+  // Kept in, it steered 3/3 live answers (MocoCue API) to certificates even with the right question chosen.
   test('the speech window loses only the newest matching [ME] line', () => {
     const win = ['[ME]: What kind of certificate may be needed?', '[INTERVIEWER]: ' + INTERVIEWER.text, '[ME]: What kind of certificate may be needed?'].join('\n');
     assert.equal(speechWindowWithoutUserLine(win, MIC.text), ['[ME]: What kind of certificate may be needed?', '[INTERVIEWER]: ' + INTERVIEWER.text].join('\n'));

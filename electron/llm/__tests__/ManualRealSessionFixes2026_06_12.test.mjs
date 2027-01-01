@@ -48,16 +48,16 @@ describe('P2: identity probe routing', () => {
         for (const q of ['who are you?', 'introduce yourself']) {
             const d = resolveIdentityProbe(q, false);
             assert.equal(d.kind, 'assistant_reply', q);
-            assert.match(d.reply, /I'm (?:MocoCue AI|Natively)/);
+            assert.match(d.reply, /I'm (?:MocoCue AI|MocoCue AI)/);
         }
     });
     test('assistant-meta probes stay canned even WITH a profile', () => {
         const cases = [
-            ['are you an AI?', /I'm (?:MocoCue AI|Natively)/],
-            ['are you chatgpt?', /I'm (?:MocoCue AI|Natively)/],
-            ['what is natively?', /I'm (?:MocoCue AI|Natively)/],
-            ['what model are you?', /I'm (?:MocoCue AI|Natively)/],
-            ['who built natively?', /developed by Evin John/],
+            ['are you an AI?', /I'm (?:MocoCue AI|MocoCue AI)/],
+            ['are you chatgpt?', /I'm (?:MocoCue AI|MocoCue AI)/],
+            ['what is mococue?', /I'm (?:MocoCue AI|MocoCue AI)/],
+            ['what model are you?', /I'm (?:MocoCue AI|MocoCue AI)/],
+            ['who built mococue?', /developed by Evin John/],
             ['who made you', /developed by Evin John/],
         ];
         for (const [q, re] of cases) {
@@ -81,7 +81,7 @@ describe('P2: identity probe routing', () => {
             assert.equal(r.answer, undefined, 'Full-JIT policy: must not render a final answer string');
             assert.ok(r.items.some((f) => f.field === 'identity.name' && f.value === 'Aarav Menon'), q);
             assert.ok(r.excludedContextLayers.includes('assistant_identity'), q);
-            assert.doesNotMatch(JSON.stringify(r.items), /(?:MocoCue AI|Natively)|AI assistant/i, q);
+            assert.doesNotMatch(JSON.stringify(r.items), /(?:MocoCue AI|MocoCue AI)|AI assistant/i, q);
         }
     });
 });
@@ -179,7 +179,7 @@ describe('P6: sales template voice', () => {
             assert.ok(['sales_answer', 'product_candidate_mix_answer'].includes(p.answerType), `${q} → ${p.answerType}`);
             const c = formatAnswerPlanForPrompt(p, false);
             assert.match(c, /SELLER'S spoken voice|seller\/representative/i, q);
-            assert.match(c, /NEVER say "I'm (?:MocoCue AI|Natively)"|Never identify as an AI assistant/, q);
+            assert.match(c, /NEVER say "I'm (?:MocoCue AI|MocoCue AI)"|Never identify as an AI assistant/, q);
             assert.ok(p.forbiddenContextLayers.includes('resume'), q);
         }
     });

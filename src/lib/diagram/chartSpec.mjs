@@ -1,8 +1,8 @@
-// The `natively-chart` payload: what a model may ask to have charted, and the
+// The `mococue-chart` payload: what a model may ask to have charted, and the
 // checks it must pass before anything is drawn.
 //
 // A chart is written as a small JSON object in a fenced block tagged
-// `natively-chart`. It is Natively's own bounded schema — not a Vega or
+// `mococue-chart`. It is MocoCue AI's own bounded schema — not a Vega or
 // Chart.js specification, not code, and it can name no URL: the only things it
 // can hold are labels, numbers, and a request for one of the calculations in
 // chartCompute.mjs.

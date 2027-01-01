@@ -258,7 +258,7 @@ test('every real settings tab is an allowed open_app target; others are not', ()
 });
 test('open_url: https only, parseable, 500 chars max, no embedded credentials', () => {
   const urlCase = (url) => { const p = samplePayload(); buttons(p).items[0].action = { type: 'open_url', url }; return validatePayload(p).ok; };
-  assert.equal(urlCase('https://heynatively.com/a?b=c'), true);
+  assert.equal(urlCase('https://mococue-ai.vercel.app/a?b=c'), true);
   assert.equal(urlCase('javascript:alert(1)'), false);
   assert.equal(urlCase('file:///etc/passwd'), false);
   assert.equal(urlCase('https://'), false);

@@ -263,7 +263,7 @@ export class EmbeddingPipeline {
         console.log('[EmbeddingPipeline] Initializing with config:', {
             openaiKey: !!config.openaiKey,
             geminiKey: !!config.geminiKey,
-            nativelyApiKey: !!config.nativelyApiKey,
+            mocoCueApiKey: !!config.mocoCueApiKey,
             ollamaUrl: config.ollamaUrl || null,
             geminiEmbeddingModel: config.geminiEmbeddingModel || null,
             geminiEmbeddingDims: config.geminiEmbeddingDims || null,
@@ -620,7 +620,7 @@ export class EmbeddingPipeline {
      * the corpus" apart from "the pinned provider is missing or down, and this
      * is a temporary stand-in". Both look identical to
      * getIncompatibleSpaceCount(), which compares rows against whatever is
-     * active and knows nothing about intent — so a Natively pin whose key had
+     * active and knows nothing about intent — so a MocoCue AI pin whose key had
      * been cleared cleared every 2048-d voyage-4 vector and re-embedded the
      * whole corpus at 384-d MiniLM, then did it again in reverse once the key
      * came back. Measured 2026-09-13 against Evin's live corpus.

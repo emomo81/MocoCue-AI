@@ -135,7 +135,7 @@ export const STT_PROVIDER_NAMES: Record<string, string> = {
     azure: 'Azure',
     ibmwatson: 'IBM Watson',
     google: 'Google',
-    natively: 'MocoCue AI',
+    mococue: 'MocoCue AI',
     nvidia_nim: 'NVIDIA NIM',
     'local-whisper': 'the local model',
     'apple-speech': 'Apple Speech',
@@ -149,7 +149,7 @@ export function sttProviderName(id: string): string {
 export type FailoverCause = 'quota' | 'other';
 
 /** Providers whose key the user brings, so "your key" and its credit limit are theirs to check. */
-const KEYLESS_STT_PROVIDERS = new Set(['natively', 'local-whisper', 'apple-speech']);
+const KEYLESS_STT_PROVIDERS = new Set(['mococue', 'local-whisper', 'apple-speech']);
 
 /**
  * "Transcribing with Deepgram while Soniox is down." — or, when the provider

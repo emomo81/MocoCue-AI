@@ -121,7 +121,7 @@ for (const [platform, zoom] of [['darwin', { pid: 7, bundleId: 'us.zoom.xos' }],
         const d = wireMeetingDetection({
             platform,
             native: { getMicUsers: () => mic, getVisibleWindows: () => [] },
-            self: platform === 'win32' ? { pid: 1, execPath: 'C:\\n\\Natively.exe' } : { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' },
+            self: platform === 'win32' ? { pid: 1, execPath: 'C:\\n\\MocoCue AI.exe' } : { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' },
             isMeetingActive: () => false, promptsBlocked: () => false, events: () => null,
             requestStart: (r) => starts.push(r), notify: () => true, showPanel: (o) => panel.push(o),
             launcherFocused: () => true, autoStart: () => true,

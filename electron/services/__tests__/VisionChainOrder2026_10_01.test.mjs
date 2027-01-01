@@ -41,14 +41,14 @@ const TIERS = [
 // Which providers are configured. Each name maps to the state that makes its rung possible.
 const KEYS = {
   openai: { openaiClient: {} }, claude: { claudeClient: {} }, gemini: { client: {} }, groq: { groqClient: {} },
-  natively: { hasNatively: () => true }, deepseek: { deepseekClient: {} }, openrouter: { openrouterClient: {} },
+  mococue: { hasMocoCue: () => true }, deepseek: { deepseekClient: {} }, openrouter: { openrouterClient: {} },
   litellm: { litellmClient: {} }, nvidia_nim: { nvidiaNimClient: {} }, ninerouter: { ninerouterClient: {} },
   fluxion: { hasFluxionCredential: () => true }, agentrouter: { hasAgentRouterCredential: () => true },
   codex: { isCodexAvailable: () => true },
   // As the real method: the user's own Antigravity selection, else the first discovered model.
   antigravity: { antigravityFallbackModel() { return this.currentModelId.startsWith('antigravity:') ? this.currentModelId.slice('antigravity:'.length) : 'gemini-3-pro-high'; } },
 };
-const VENDORS = ['openai', 'claude', 'gemini', 'groq', 'natively'];
+const VENDORS = ['openai', 'claude', 'gemini', 'groq', 'mococue'];
 const EVERYTHING = [...VENDORS, 'deepseek', 'openrouter', 'litellm', 'nvidia_nim', 'ninerouter', 'fluxion', 'agentrouter', 'codex', 'antigravity'];
 const KEY_SETS = [
   [], ['gemini'], ['openai'], ['claude'], ['deepseek'], ['openai', 'gemini'], ['claude', 'gemini'], VENDORS, EVERYTHING,
@@ -56,7 +56,7 @@ const KEY_SETS = [
 // A selection is a model id, or `[label, state]` for the ones that are not just an id.
 const SELECTIONS = [
   'gpt-5.4', 'gpt-5.5', 'o3', 'gpt-3.5-turbo', 'claude-sonnet-4-6', 'claude-opus-5', 'gemini-3.1-flash-lite', 'gemini-3.8-flash',
-  'gemini-3.1-pro-preview', 'gemini-2.5-flash', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile', 'natively', 'deepseek-v4-flash',
+  'gemini-3.1-pro-preview', 'gemini-2.5-flash', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile', 'mococue', 'deepseek-v4-flash',
   'deepseek-v4-pro', 'openrouter/openai/gpt-4o', 'fluxion/claude-opus-5', 'agentrouter/gpt-6-astra', 'litellm/internal-model',
   'nvidia_nim/meta/llama-3.2-90b-vision-instruct', 'ninerouter/openai/gpt-5', 'codex-cli', 'antigravity:claude-opus-5',
   ['ollama llava', { useOllama: true, ollamaModel: 'llava', ollamaVisionModel: 'llava', currentModelId: 'gemini-3.8-flash' }],
@@ -75,7 +75,7 @@ function helper(keys, selection) {
     litellmBaseURL: 'http://localhost:4000/v1', ninerouterBaseURL: 'http://localhost:20128/v1',
     visionHealth: new Map(), modelVersionManager: { getAllVisionTiers: () => TIERS },
     codexCliConfig: { enabled: false, model: 'gpt-5.5' }, isCodexAvailable: () => false, antigravityFallbackModel: () => null,
-    hasNatively: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
+    hasMocoCue: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
     maybeProbeSelectedVision: () => {}, refreshOpenRouterVisionData: async () => {},
   });
   for (const k of keys) Object.assign(h, KEYS[k]);
@@ -104,7 +104,7 @@ function ownRungs(label) {
   if (/^(?:gpt-|o\d)/.test(label)) return ['openai_selected', 'openai'];
   if (label.startsWith('claude-')) return ['claude_selected', 'claude'];
   if (label.startsWith('gemini-')) return ['gemini_selected', 'gemini_flash_lite', 'gemini_flash', 'gemini_pro'];
-  if (label === 'natively') return ['natively'];
+  if (label === 'mococue') return ['mococue'];
   if (label.startsWith('antigravity:')) return ['antigravity'];
   if (label.startsWith('qwen/') || label.startsWith('llama-')) return ['groq'];
   return [];
@@ -123,15 +123,15 @@ test('the chain order changes only by the selection moving to the front', async 
     let is = now[name];
     let was = wasRaw;
     const label = name.slice(name.indexOf('] ') + 2);
-    // 2026-12-09: Natively reads first only when it is the selection; for any
+    // 2026-12-09: MocoCue AI reads first only when it is the selection; for any
     // other selection it follows every own cloud rung (and stays ahead of the
     // local ones). Checked here, then left out of the comparison below.
-    if (label !== 'natively' && is.includes('natively')) {
-      const at = is.indexOf('natively');
+    if (label !== 'mococue' && is.includes('mococue')) {
+      const at = is.indexOf('mococue');
       const LOCAL = new Set(['ollama', 'custom', 'curl']);
       assert.ok(is.slice(at + 1).every((id) => LOCAL.has(id)), `${name}: an own cloud rung comes after MocoCue AI (${is.join(' > ')})`);
-      is = is.filter((id) => id !== 'natively');
-      was = was.filter((id) => id !== 'natively');
+      is = is.filter((id) => id !== 'mococue');
+      was = was.filter((id) => id !== 'mococue');
     }
     if (JSON.stringify(is) === JSON.stringify(was)) continue;
     const own = ownRungs(label);
@@ -164,13 +164,13 @@ const chainIds = async (keys, selection, state = {}) => {
 };
 const coolingUntil = (id, until) => new Map([[id, { openUntil: until, consecutiveFails: 3, ttftEma: null }]]);
 
-test('a stale "natively" id behind an Ollama or custom pick: MocoCue AI follows the own cloud rungs (2026-12-09)', async () => {
+test('a stale "mococue" id behind an Ollama or custom pick: MocoCue AI follows the own cloud rungs (2026-12-09)', async () => {
   for (const pick of [
-    { useOllama: true, ollamaModel: 'llava', ollamaVisionModel: 'llava', currentModelId: 'natively' },
-    { customProvider: { id: 'c1', name: 'Mine', curlCommand: 'curl https://example.com -d \'{"image":"{{IMAGE_BASE64}}"}\'' }, currentModelId: 'natively' },
+    { useOllama: true, ollamaModel: 'llava', ollamaVisionModel: 'llava', currentModelId: 'mococue' },
+    { customProvider: { id: 'c1', name: 'Mine', curlCommand: 'curl https://example.com -d \'{"image":"{{IMAGE_BASE64}}"}\'' }, currentModelId: 'mococue' },
   ]) {
     const ids = await chainIds(VENDORS, ['stale', pick]);
-    const at = ids.indexOf('natively');
+    const at = ids.indexOf('mococue');
     assert.ok(at > ids.indexOf('openai') && at > ids.indexOf('claude'), ids.join(' > '));
   }
 });
@@ -206,7 +206,7 @@ test('a selected Gemini model that is none of the three fixed ones gets its own 
   const r = await chainOf(VENDORS, 'gemini-2.5-flash');
   assert.equal(r.ids[0], 'gemini_selected');
   assert.match(r.names[0], /gemini-2\.5-flash/);
-  assert.deepEqual(r.ids.slice(1), ['openai', 'claude', 'gemini_flash_lite', 'gemini_flash', 'gemini_pro', 'groq', 'natively'], 'everything else keeps its place');
+  assert.deepEqual(r.ids.slice(1), ['openai', 'claude', 'gemini_flash_lite', 'gemini_flash', 'gemini_pro', 'groq', 'mococue'], 'everything else keeps its place');
 });
 test('a selected OpenAI or Claude model reads with ITSELF; the fixed vision model stays as the fallback', async () => {
   const o = await chainOf(VENDORS, 'gpt-5.5');
@@ -247,7 +247,7 @@ test('a model nothing is known about gets no rung of its own until its test pass
   } finally { __setVisionCapabilityStore(new VisionCapabilityStore({ filePath: null })); }
 });
 test('MocoCue AI selected leads; a selected Groq vision model leads; a Groq text model does not', async () => {
-  assert.equal((await chainOf(VENDORS, 'natively')).ids[0], 'natively');
+  assert.equal((await chainOf(VENDORS, 'mococue')).ids[0], 'mococue');
   const g = await chainOf(VENDORS, 'qwen/qwen3.8-27b');
   assert.equal(g.ids[0], 'groq');
   assert.match(g.names[0], /qwen3\.8-27b/);
@@ -354,7 +354,7 @@ test('a new key retries the selection at once: every setter clears its own rungs
     ['setDeepseekApiKey', [''], ['deepseek']],
     ['setLitellmConfig', ['', ''], ['litellm']],
     ['setNinerouterConfig', ['', ''], ['ninerouter']],
-    ['setNativelyKey', [null], ['natively']],
+    ['setMocoCueKey', [null], ['mococue']],
   ]) {
     const h = Object.assign(Object.create(LLMHelper.prototype), state());
     for (const id of [...ids, 'someone_else']) h.visionHealth.set(id, { openUntil: Date.now() + DAY, consecutiveFails: 3, ttftEma: null });
@@ -405,7 +405,7 @@ test('any other leading selection is tried twice, not three times', async () => 
 test('a rung that is the only chance keeps the full attempts', async () => {
   assert.equal((await attemptsOf(['deepseek'], 'deepseek-v4-flash')).deepseek, undefined, 'alone in the chain');
   const coolingOthers = new Map(['openai', 'claude', 'gemini_flash_lite', 'gemini_flash', 'gemini_pro', 'groq'].map((id) => [id, { openUntil: Date.now() + 60_000, consecutiveFails: 3, ttftEma: null }]));
-  assert.equal((await attemptsOf(VENDORS, 'natively', { visionHealth: coolingOthers })).natively, undefined, 'every rung behind it has its breaker open');
+  assert.equal((await attemptsOf(VENDORS, 'mococue', { visionHealth: coolingOthers })).mococue, undefined, 'every rung behind it has its breaker open');
 });
 test('no selection rung, or one that does not lead: nothing is capped', async () => {
   assert.deepEqual(Object.values(await attemptsOf(['openai', 'gemini'], 'gpt-3.5-turbo')).filter((v) => v !== undefined), []);
@@ -413,15 +413,15 @@ test('no selection rung, or one that does not lead: nothing is capped', async ()
   assert.equal(cooling.fluxion, undefined, 'a selection whose breaker is open is tried last, like any other rung');
 });
 test('through the engine: an unreachable selected provider is tried twice (request + parallel retry), then the next rung answers', async () => {
-  let natively = 0;
-  const h = Object.assign(helper(['openai', 'natively'], 'natively'), {
-    streamWithNatively: async function* () { natively++; throw new Error('MocoCue AI API connect timeout (4s)'); },
+  let mococue = 0;
+  const h = Object.assign(helper(['openai', 'mococue'], 'mococue'), {
+    streamWithMocoCue: async function* () { mococue++; throw new Error('MocoCue AI API connect timeout (4s)'); },
     streamWithOpenaiMultimodal: async function* () { yield 'seen'; },
   });
   const out = [];
   for await (const piece of h.streamVisionWithFallback(REQ)) out.push(piece);
   assert.deepEqual(out, ['seen']);
-  assert.equal(natively, 2, 'three attempts cost ~16 s with MocoCue AI unreachable (measured 2026-10-01)');
+  assert.equal(mococue, 2, 'three attempts cost ~16 s with MocoCue AI unreachable (measured 2026-10-01)');
 });
 test('the engine\'s log names the budget actually in force for a capped rung', async () => {
   // It printed the engine default ("attempt 1/3") for a rung capped at 2, so a
@@ -430,19 +430,19 @@ test('the engine\'s log names the budget actually in force for a capped rung', a
   const real = { log: console.log, warn: console.warn };
   console.log = (...a) => lines.push(a.join(' ')); console.warn = (...a) => lines.push(a.join(' '));
   try {
-    const h = Object.assign(helper(['openai', 'natively'], 'natively'), {
-      streamWithNatively: async function* () { throw new Error('MocoCue AI API connect timeout (4s)'); },
+    const h = Object.assign(helper(['openai', 'mococue'], 'mococue'), {
+      streamWithMocoCue: async function* () { throw new Error('MocoCue AI API connect timeout (4s)'); },
       streamWithOpenaiMultimodal: async function* () { yield 'seen'; },
     });
     for await (const _ of h.streamVisionWithFallback(REQ)) { /* drain */ }
   } finally { console.log = real.log; console.warn = real.warn; }
-  // Natively's second try is its parallel retry, inside the one attempt (2026-11-26).
-  const natively = lines.filter((l) => /\[Vision\] (?:MocoCue AI|Natively) API attempt/.test(l));
-  assert.deepEqual(natively.map((l) => l.match(/attempt (\d\/\d)/)[1]), ['1/1']);
+  // MocoCue AI's second try is its parallel retry, inside the one attempt (2026-11-26).
+  const mococue = lines.filter((l) => /\[Vision\] (?:MocoCue AI|MocoCue AI) API attempt/.test(l));
+  assert.deepEqual(mococue.map((l) => l.match(/attempt (\d\/\d)/)[1]), ['1/1']);
   assert.match(lines.find((l) => /committed to OpenAI/.test(l)), /attempt 1\/3/, 'an uncapped fallback rung still reads 1/3');
 });
 
-// ── 2026-11-26: a slow Natively screenshot request is not killed at 4 s ──────
+// ── 2026-11-26: a slow MocoCue AI screenshot request is not killed at 4 s ──────
 // The API sends its headers with the first token, so the 4 s "connect" timer
 // measured the vision model's first token and killed healthy requests (2.1-4.0 s
 // measured, often over). Now a second identical request starts beside a slow
@@ -455,19 +455,19 @@ const abortable = (sig) => new Promise((_, rej) => {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('the MocoCue AI screenshot rung carries a parallel retry and no 4 s connect limit', async () => {
-  const withSpare = (await chainOf(['openai', 'natively'], 'natively')).chain.find((p) => p.id === 'natively');
-  assert.equal(withSpare.hedgeWith?.id, 'natively#hedge', 'its own id, so its breaker is judged apart from the primary');
+  const withSpare = (await chainOf(['openai', 'mococue'], 'mococue')).chain.find((p) => p.id === 'mococue');
+  assert.equal(withSpare.hedgeWith?.id, 'mococue#hedge', 'its own id, so its breaker is judged apart from the primary');
   assert.equal(withSpare.maxAttempts, 1, 'the parallel retry IS the second try: still at most two requests');
   assert.equal(withSpare.ttftTimeoutMs, 9000, 'gives up early enough for the spare to answer inside the 13 s turn');
 
-  const alone = (await chainOf(['natively'], 'natively')).chain.find((p) => p.id === 'natively');
+  const alone = (await chainOf(['mococue'], 'mococue')).chain.find((p) => p.id === 'mococue');
   assert.ok(alone.hedgeWith, 'the parallel retry does not depend on a spare');
   assert.equal(alone.maxAttempts, undefined, 'the only rung keeps the engine default');
   assert.equal(alone.ttftTimeoutMs, 20000, 'the vision first-token budget, not 9 s');
 
   let connectMs = null;
-  const h = Object.assign(helper(['natively'], 'natively'), {
-    streamWithNatively: async function* (_u, _s, _i, _sig, ms) { connectMs = ms; yield 'seen'; },
+  const h = Object.assign(helper(['mococue'], 'mococue'), {
+    streamWithMocoCue: async function* (_u, _s, _i, _sig, ms) { connectMs = ms; yield 'seen'; },
   });
   await drain(h.streamVisionWithFallback(REQ));
   assert.equal(connectMs, 20000, 'the request is not handed the 4 s interactive connect timeout');
@@ -476,8 +476,8 @@ test('the MocoCue AI screenshot rung carries a parallel retry and no 4 s connect
 test('a slow first request that answers first is shown; the parallel retry is cancelled', async () => {
   let calls = 0; let retryStartedAt = 0; let retryCancelled = false; let openai = 0;
   const startedAt = Date.now();
-  const h = Object.assign(helper(['openai', 'natively'], 'natively'), {
-    streamWithNatively: async function* (_u, _s, _i, sig) {
+  const h = Object.assign(helper(['openai', 'mococue'], 'mococue'), {
+    streamWithMocoCue: async function* (_u, _s, _i, sig) {
       const me = ++calls;
       if (me === 1) { await Promise.race([sleep(4600), abortable(sig)]); yield 'from first'; return; }
       retryStartedAt = Date.now();
@@ -497,8 +497,8 @@ test('a slow first request that answers first is shown; the parallel retry is ca
 
 test('when the parallel retry answers first it is shown and the first request is cancelled', async () => {
   let calls = 0; let firstCancelled = false;
-  const h = Object.assign(helper(['natively'], 'natively'), {
-    streamWithNatively: async function* (_u, _s, _i, sig) {
+  const h = Object.assign(helper(['mococue'], 'mococue'), {
+    streamWithMocoCue: async function* (_u, _s, _i, sig) {
       const me = ++calls;
       if (me === 1) { try { await abortable(sig); } catch (e) { firstCancelled = true; throw e; } }
       yield 'from retry';

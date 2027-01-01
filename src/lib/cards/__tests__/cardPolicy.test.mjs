@@ -22,10 +22,10 @@ test('card classes and priorities match the spec', () => {
       plans: ['onboarding', null],
       browser_extension: ['onboarding', null],
       trial_promo: ['onboarding', null],
-      natively_api_new: ['onboarding', null],
+      mococue_api_new: ['onboarding', null],
       demo_video: ['onboarding', null],
       max_ultra: ['promo', 1],
-      natively_api_existing: ['promo', 2],
+      mococue_api_existing: ['promo', 2],
       profile_ad: ['promo', 3],
       jd_ad: ['promo', 4],
       review_prompt: ['promo', 5],
@@ -162,9 +162,9 @@ test('pickPromotional returns null on day one or with the budget spent', () => {
 // ── legacy migration ─────────────────────────────────────────────────────
 test('migration retires what users already answered', () => {
   const l = migrateLegacy(emptyLedger(T0), {
-    reviewed: true, donated: true, trialClaimed: true, dismissedAds: ['natively_api', 'jd'],
+    reviewed: true, donated: true, trialClaimed: true, dismissedAds: ['mococue_api', 'jd'],
   }, T0);
-  for (const id of ['review_prompt', 'support', 'trial_promo', 'natively_api_new', 'natively_api_existing', 'jd_ad']) {
+  for (const id of ['review_prompt', 'support', 'trial_promo', 'mococue_api_new', 'mococue_api_existing', 'jd_ad']) {
     assert.equal(entryOf(l, id).retired, true, id);
     assert.equal(entryOf(l, id).retiredReason, 'migrated', id);
   }

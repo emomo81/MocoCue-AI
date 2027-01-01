@@ -1,5 +1,5 @@
 /**
- * Plain-spawn + CDP driver for Natively.
+ * Plain-spawn + CDP driver for MocoCue AI.
  *
  * NOT Playwright's _electron, deliberately: a Playwright-launched Electron
  * writes safeStorage credentials a normally-launched app cannot decrypt, and
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const APP_DIR = '/Users/evin/natively-cluely-ai-assistant/.claude/worktrees/ninerouter-provider';
+const APP_DIR = '/Users/evin/mococue-cluely-ai-assistant/.claude/worktrees/ninerouter-provider';
 const ELECTRON = path.join(APP_DIR, 'node_modules/electron/dist/Electron.app/Contents/MacOS/Electron');
 const PORT = 9346;
 const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'nr-drive-'));
@@ -25,7 +25,7 @@ const child = spawn(ELECTRON, [
   `--remote-debugging-port=${PORT}`,
   `--user-data-dir=${USER_DATA}`,
   '--no-sandbox',
-], { env: { ...process.env, NODE_ENV: 'production', NATIVELY_DRIVE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+], { env: { ...process.env, NODE_ENV: 'production', MOCOCUE_DRIVE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
 
 const appLog = [];
 child.stdout.on('data', d => { appLog.push(String(d)); });

@@ -23,7 +23,7 @@ const RECONNECT_MAX_ATTEMPTS = 10;
 // after approximately 36 seconds of accumulated audio" (elevenlabs.io/docs,
 // "Transcripts and commit strategies"). This client never committed, so every
 // final — the thing SessionTracker stores and Auto Answer judges — arrived
-// once per ~36 s of audio. natively-api's own ElevenLabs relay has always sent
+// once per ~36 s of audio. mococue-api's own ElevenLabs relay has always sent
 // commit_strategy=vad; the BYOK client did not.
 //
 // 0.8 s of silence ends a segment: long enough not to cut a question at a
@@ -164,7 +164,7 @@ export class ElevenLabsStreamingSTT extends EventEmitter {
     /** No-op - channel count is expected to be mono by ElevenLabs Scribe */
     public setAudioChannelCount(_count: number): void {}
 
-    /** Recognition language - maps Natively key to ISO-639-1 for ElevenLabs, or 'auto' to omit code */
+    /** Recognition language - maps MocoCue AI key to ISO-639-1 for ElevenLabs, or 'auto' to omit code */
     public setRecognitionLanguage(key: string): void {
         const newCode = key === 'auto' ? '' : (RECOGNITION_LANGUAGES[key]?.iso639 ?? this.languageCode);
         if (this.languageCode !== newCode) {
@@ -286,7 +286,7 @@ export class ElevenLabsStreamingSTT extends EventEmitter {
     /**
      * Write raw PCM audio data.
      * ElevenLabs WebSocket expects "input_audio_chunk" in base64 16-bit PCM.
-     * Note: Input from Natively DSP is 32-bit Float PCM (F32).
+     * Note: Input from MocoCue AI DSP is 32-bit Float PCM (F32).
      */
     public write(chunk: Buffer): void {
         if (!this.isActive) return;

@@ -49,12 +49,12 @@ test('a marker from a build before these fields reports as before', () => {
 
 test('windowOfUrl names the window, never returns the URL', () => {
   assert.equal(windowOfUrl('http://127.0.0.1:5173/?window=overlay'), 'overlay')
-  assert.equal(windowOfUrl('file:///C:/Program%20Files/Natively/resources/app.asar/dist/index.html?window=launcher'), 'launcher')
-  assert.equal(windowOfUrl('file:///Applications/Natively.app/Contents/Resources/app.asar/dist/index.html?window=model-selector'), 'model_selector')
+  assert.equal(windowOfUrl('file:///C:/Program%20Files/MocoCue AI/resources/app.asar/dist/index.html?window=launcher'), 'launcher')
+  assert.equal(windowOfUrl('file:///Applications/MocoCue AI.app/Contents/Resources/app.asar/dist/index.html?window=model-selector'), 'model_selector')
   assert.equal(windowOfUrl('file:///x/index.html?window=notes'), 'notes')
   assert.equal(windowOfUrl('file:///x/index.html?window=something-new'), 'other')
   assert.equal(windowOfUrl('file:///x/audio/capture.html'), 'capture')
-  assert.equal(windowOfUrl('file:///C:/Users/a/AppData/Local/Temp/natively-pdf-1/notes.html'), 'pdf')
+  assert.equal(windowOfUrl('file:///C:/Users/a/AppData/Local/Temp/mococue-pdf-1/notes.html'), 'pdf')
   assert.equal(windowOfUrl(''), 'none')
   assert.equal(windowOfUrl(undefined), 'none')
   assert.equal(windowOfUrl('not a url'), 'other')

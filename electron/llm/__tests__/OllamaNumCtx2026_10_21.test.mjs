@@ -1,6 +1,6 @@
 // Ollama runs a model at its own default context window, 4096 tokens on any
 // machine with under 24 GiB of VRAM (docs.ollama.com/context-length), unless the
-// request sends options.num_ctx. Natively sent none and trimmed prompts to
+// request sends options.num_ctx. MocoCue AI sent none and trimmed prompts to
 // 32k-128k, so the ~6k-token system prompt alone overflowed and Ollama dropped
 // the start of the prompt without an error: answers that ignored the mode and
 // the context. Both Ollama request bodies now send num_ctx, and every trim uses
@@ -23,7 +23,7 @@ test('7B+ models ask for 16k, small ones 8k, never more than the native window',
   assert.equal(ollamaRequestContext('llama3.1:8b', {}), 16_384);
   assert.equal(ollamaRequestContext('qwen2.5-coder:7b', {}), 16_384);
   assert.equal(ollamaRequestContext('qwen3:4b', {}), 8_192, 'a 4B is local-small: the 8k cap, inside qwen3\'s 32k native window');
-  assert.equal(ollamaRequestContext('llama3:8b', {}), 8_000, 'llama3 (no .1) is natively 8k');
+  assert.equal(ollamaRequestContext('llama3:8b', {}), 8_000, 'llama3 (no .1) is mococue 8k');
   for (const id of ['llama3.1:8b', 'gemma2:2b', 'mistral:7b', 'phi3:mini', 'unknown-model']) {
     const n = ollamaRequestContext(id, {});
     assert.ok(n > 4096, `${id}: must be above Ollama's 4096 default, got ${n}`);

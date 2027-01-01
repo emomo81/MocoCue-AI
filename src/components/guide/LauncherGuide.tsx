@@ -64,7 +64,7 @@ export const LauncherGuide: React.FC<Props> = ({ onOpenSettings, onOpenMeeting, 
     Promise.all([api?.getLocalTrial?.().catch(() => null), api?.getStoredCredentials?.().catch(() => null)])
       .then(([local, creds]) => {
         if (!alive) return;
-        setCoverage(startCoverage({ trial: local ?? null, hasNativelyKey: !!creds?.hasNativelyKey }));
+        setCoverage(startCoverage({ trial: local ?? null, hasMocoCueKey: !!creds?.hasMocoCueKey }));
         const ev = trialEventFromLocal(local);
         if (ev) dispatch({ type: ev });
       })
@@ -101,7 +101,7 @@ export const LauncherGuide: React.FC<Props> = ({ onOpenSettings, onOpenMeeting, 
     onOpenSettings(tab);
   }, [step, justDone, state?.updatedAt, onOpenSettings]);
 
-  // Step 8: Settings closed, back on Home where Start Natively is, once.
+  // Step 8: Settings closed, back on Home where Start MocoCue AI is, once.
   const homeFor = useRef<number | null>(null);
   useEffect(() => {
     if (step !== 'start2' || justDone || homeFor.current === (state?.updatedAt ?? 0)) return;

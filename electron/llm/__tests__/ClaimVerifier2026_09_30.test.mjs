@@ -30,28 +30,28 @@ describe('which turns are verified', () => {
   // too on 2026-10-15 (owner's decision: it still replaced 9 of 11 answers in the app). The comparison switch
   // restores both.
   const withInterviewPass = (fn) => {
-    const before = process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW;
-    process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW = '1';
-    try { fn(); } finally { if (before === undefined) delete process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW; else process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW = before; }
+    const before = process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW;
+    process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW = '1';
+    try { fn(); } finally { if (before === undefined) delete process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW; else process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW = before; }
   };
   test('Technical Interview answers in one pass: no turn is verified, heard or typed', () => {
-    assert.equal(process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW, undefined, 'the comparison switch must be unset for this suite');
+    assert.equal(process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW, undefined, 'the comparison switch must be unset for this suite');
     for (const surface of ['spoken', 'typed', undefined]) {
       assert.equal(claimVerifierKind({ modeId: 'technical-interview', question: 'Tell me about a time you debugged a production outage.', draft: 'x', surface }), null);
       assert.equal(claimVerifierKind({ modeId: 'technical-interview', question: 'What would you say is your biggest weakness?', draft: "I've had to work on scope, and on my last project I sat on a blocker too long.", surface }), null);
     }
   });
   test('Looking for work answers in one pass too: no turn is verified, heard or typed (2026-10-15)', () => {
-    assert.equal(process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW, undefined, 'the comparison switch must be unset for this suite');
+    assert.equal(process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW, undefined, 'the comparison switch must be unset for this suite');
     // The 2026-11-27 commitment-question experiment (ClaimVerifierCommitment2026_11_27) checks a SPOKEN "why leave?";
     // switched off here, this is the 2026-10-15 decision as it stands without it.
-    process.env.NATIVELY_VERIFY_COMMITMENT = '0';
+    process.env.MOCOCUE_VERIFY_COMMITMENT = '0';
     try {
       for (const surface of ['spoken', 'typed', undefined]) {
         assert.equal(claimVerifierKind({ modeId: 'looking-for-work', question: 'Why do you want to leave?', draft: 'x', surface }), null);
         assert.equal(claimVerifierKind({ modeId: 'looking-for-work', question: 'What would you say is your biggest weakness?', draft: "I've had to work on scope, and on my last project I sat on a blocker too long.", surface }), null);
       }
-    } finally { delete process.env.NATIVELY_VERIFY_COMMITMENT; }
+    } finally { delete process.env.MOCOCUE_VERIFY_COMMITMENT; }
   });
   test('comparison switch on: every Looking-for-work turn is verified again', () => withInterviewPass(() => {
     for (const surface of ['spoken', 'typed', undefined]) assert.equal(claimVerifierKind({ modeId: 'looking-for-work', question: 'Why do you want to leave?', draft: 'x', surface }), 'personal');
@@ -416,12 +416,12 @@ describe('where the pass sits in the what-to-answer pipeline', () => {
     const fnc = ENGINE.indexOf('let silenceViaNormalizer = false;');
     assert.ok(av > 0 && cv > av && fnc > cv, `order av=${av} cv=${cv} fnc=${fnc}`);
   });
-  test('gated off for coding answers, sentinels, non-V3 turns and by NATIVELY_CLAIM_VERIFIER=0', () => {
+  test('gated off for coding answers, sentinels, non-V3 turns and by MOCOCUE_CLAIM_VERIFIER=0', () => {
     const gate = ENGINE.slice(ENGINE.indexOf('// CLAIM VERIFIER (2026-09-30)'), ENGINE.indexOf('fullAnswer = await this.verifyAnswerClaims({'));
     assert.match(gate, /!isCodingAnswerType\(answerPlan\.answerType\)/);
     assert.match(gate, /!IntelligenceEngine\.isNonAnswerSentinel\(fullAnswer\)/);
     assert.match(gate, /requestSnapshot\.v3Prompt/);
-    assert.match(gate, /process\.env\.NATIVELY_CLAIM_VERIFIER !== '0'/);
+    assert.match(gate, /process\.env\.MOCOCUE_CLAIM_VERIFIER !== '0'/);
   });
   test('runs on the answer\'s replayed call under its own system prompt, through the shared runner', () => {
     const body = ENGINE.slice(ENGINE.indexOf('private async verifyAnswerClaims('), ENGINE.indexOf('private repairFirstUsefulMs('));
@@ -456,7 +456,7 @@ describe('the typed surface', () => {
     const block = typed();
     assert.match(block, /v3Stream\.outcome\.truncated !== true/);
     assert.match(block, /!\(imagePaths\?\.length\)/);
-    assert.match(block, /process\.env\.NATIVELY_CLAIM_VERIFIER !== '0'/);
+    assert.match(block, /process\.env\.MOCOCUE_CLAIM_VERIFIER !== '0'/);
     assert.match(block, /cv\.claimVerifierSystemPrompt\(cvMode, 'typed', \{ noDocuments: cv\.materialHasNoDocuments\(composed\.user\) \}\)/);
     assert.match(block, /cv\.claimVerifierStandaloneMessage\(composed\.user, body\)/);
   });

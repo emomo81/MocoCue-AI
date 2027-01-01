@@ -90,10 +90,10 @@ export function micSettingsUri(platform) {
 
 /**
  * What Windows itself calls the microphone privacy page, and the switches a
- * desktop app such as Natively needs on it, in the page's own order.
+ * desktop app such as MocoCue AI needs on it, in the page's own order.
  *
  * Three switches, not two. "Let desktop apps access your microphone" is the one
- * that covers Natively, but on the page it sits inside the "Let apps access
+ * that covers MocoCue AI, but on the page it sits inside the "Let apps access
  * your microphone" group, and Microsoft's own steps for a desktop app are to
  * check all three, in this order. A guide that pictured only the first and the
  * last left the middle one out.

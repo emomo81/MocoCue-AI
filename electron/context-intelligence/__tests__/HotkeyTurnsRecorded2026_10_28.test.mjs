@@ -48,7 +48,7 @@ const realCodeHint = (reply, sent = {}) => new CodeHintLLM({
   fitContextForCurrentModel: (m) => m,
   streamChat: async function* (message) { sent.message = message; if (reply instanceof Error) throw reply; yield reply; },
 });
-const MISSING_SHOT = '/nonexistent/natively-test-shot.png';
+const MISSING_SHOT = '/nonexistent/mococue-test-shot.png';
 
 describe('Cmd+1', () => {
   beforeEach(() => { fakeCredentials(); setScopes({}); clearConversationState(SESSION); });

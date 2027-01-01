@@ -2,7 +2,7 @@
 //
 // The Rust capture prints its lifecycle (backend, init time, requested device
 // failing over to the default, how a run ended, join times) with println!,
-// which never reaches natively_debug.log, least of all in a packaged Windows
+// which never reaches mococue_debug.log, least of all in a packaged Windows
 // build. It now also buffers those lines; SystemAudioCapture drains them with
 // takeNativeCaptureLog() at the points where they explain something:
 //   - before logging a native error, so the cause precedes the symptom,

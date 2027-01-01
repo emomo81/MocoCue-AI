@@ -60,8 +60,8 @@ export type ToasterId =
   | 'quiet_window'
   | 'support'
   | 'review_prompt'
-  | 'natively_api_new'
-  | 'natively_api_existing'
+  | 'mococue_api_new'
+  | 'mococue_api_existing'
   | 'profile_ad'
   | 'jd_ad'
   | 'max_ultra'
@@ -109,7 +109,7 @@ export interface OrchestratorSnapshot extends OrchestratorState {
 export interface UserState {
   isPremium: boolean;
   hasProfile: boolean;
-  hasNativelyKey: boolean;
+  hasMocoCueKey: boolean;
   hasTrialToken: boolean;
   extensionConnected: boolean;
   extensionSupported: boolean;
@@ -126,10 +126,10 @@ export interface UserState {
   /** Licence plan: 'free' without one; 'other' for lifetime/legacy plans. */
   planTier: 'free' | 'pro' | 'max' | 'ultra' | 'unlimited' | 'other';
   hasJD: boolean;
-  /** Highest Natively quota use this cycle, 0–100 (0 without a Natively key). */
-  nativelyQuotaPct: number;
-  /** When the current Natively quota cycle ends (ms): Max/Ultra "acted" retires until then. */
-  nativelyQuotaResetsAt: number | null;
+  /** Highest MocoCue AI quota use this cycle, 0–100 (0 without a MocoCue AI key). */
+  mocoCueQuotaPct: number;
+  /** When the current MocoCue AI quota cycle ends (ms): Max/Ultra "acted" retires until then. */
+  mocoCueQuotaResetsAt: number | null;
   /** The last checkout this install opened (main remembers it); null when none. For the purchase survey card. */
   lastCheckout: LastCheckout | null;
   /** The Auto Answer offer card waiting to show (main: auto-answer:offer); null when none. */
@@ -269,7 +269,7 @@ type Listener = (state: OrchestratorState) => void;
 export const DEFAULT_USER_STATE: UserState = {
   isPremium: false,
   hasProfile: false,
-  hasNativelyKey: false,
+  hasMocoCueKey: false,
   hasTrialToken: false,
   extensionConnected: false,
   extensionSupported: true,
@@ -283,8 +283,8 @@ export const DEFAULT_USER_STATE: UserState = {
   hasOwnAiKey: false,
   planTier: 'free',
   hasJD: false,
-  nativelyQuotaPct: 0,
-  nativelyQuotaResetsAt: null,
+  mocoCueQuotaPct: 0,
+  mocoCueQuotaResetsAt: null,
   lastCheckout: null,
   autoAnswerOffer: null,
   serverNotice: null,

@@ -18,7 +18,7 @@ import '../../ui-components/LiquidGlassButton.css';
  *         and a round Activate-style send button
  *   sent  a quiet glass chip (.lg-chip, periwinkle edge) with an emerald
  *         check, held 12 s, then the whole pill folds away
- * Styles: `.natively-key-resend` in index.css.
+ * Styles: `.mococue-key-resend` in index.css.
  *
  * Motion, chosen to feel settled rather than snappy (it is seen rarely):
  *   reveal  a critically damped spring, no overshoot: the row opens its height
@@ -58,7 +58,7 @@ export const KeyResendLink = forwardRef<HTMLButtonElement, { open: boolean; onTo
         onClick={onToggle}
         aria-expanded={open}
         aria-controls="key-resend-pill"
-        className="natively-key-resend-link"
+        className="mococue-key-resend-link"
       >
         {t('Lost your key?')}
       </button>
@@ -108,7 +108,7 @@ export function KeyResendHelp({ open, onClose }: { open: boolean; onClose: (from
     setSending(true);
     setError(null);
     try {
-      const r = await window.electronAPI?.resendNativelyKey?.(address);
+      const r = await window.electronAPI?.resendMocoCueKey?.(address);
       if (r?.ok) setPhase('sent');
       else setError(errorText(r?.error));
     } catch {
@@ -157,7 +157,7 @@ export function KeyResendHelp({ open, onClose }: { open: boolean; onClose: (from
               layout
               transition={reduce ? { duration: 0 } : SETTLE}
               data-state={phase}
-              className={`natively-key-resend ${phase === 'open' ? '' : 'lg-chip self-start'} max-w-full`}
+              className={`mococue-key-resend ${phase === 'open' ? '' : 'lg-chip self-start'} max-w-full`}
               style={{ borderRadius: 9999, transformOrigin: '50% 0%' }}
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -170,9 +170,9 @@ export function KeyResendHelp({ open, onClose }: { open: boolean; onClose: (from
                     // Our own error line, not Chromium's native bubble.
                     noValidate
                     onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(true); } }}
-                    className="natively-key-resend-form"
+                    className="mococue-key-resend-form"
                   >
-                    <Mail size={13} strokeWidth={2} aria-hidden="true" className="natively-key-resend-icon ml-1" />
+                    <Mail size={13} strokeWidth={2} aria-hidden="true" className="mococue-key-resend-icon ml-1" />
                     <input
                       type="email"
                       value={email}
@@ -183,14 +183,14 @@ export function KeyResendHelp({ open, onClose }: { open: boolean; onClose: (from
                       autoComplete="email"
                       spellCheck={false}
                       autoFocus
-                      className="natively-key-resend-input"
+                      className="mococue-key-resend-input"
                     />
                     <button
                       type="button"
                       onClick={() => onClose(false)}
                       aria-label={t('Cancel')}
                       title={t('Cancel')}
-                      className="natively-key-resend-dismiss"
+                      className="mococue-key-resend-dismiss"
                     >
                       <X size={12} strokeWidth={2.25} />
                     </button>
@@ -200,14 +200,14 @@ export function KeyResendHelp({ open, onClose }: { open: boolean; onClose: (from
                       aria-label={sending ? t('Sending…') : t('Send')}
                       title={t('Send')}
                       data-state={sending ? 'saving' : ready ? 'ready' : 'idle'}
-                      className={`natively-key-cta natively-key-resend-send ${sending ? 'cursor-wait' : ready ? 'cursor-pointer' : 'cursor-default'}`}
+                      className={`mococue-key-cta mococue-key-resend-send ${sending ? 'cursor-wait' : ready ? 'cursor-pointer' : 'cursor-default'}`}
                     >
                       {sending ? <Loader2 size={13} className="animate-spin" /> : <ArrowRight size={13} strokeWidth={2.25} />}
                     </button>
                   </motion.form>
                 ) : (
-                  <motion.p key="sent" layout="position" {...swap} role="status" className="natively-key-resend-line">
-                    <span className="natively-key-resend-check" aria-hidden="true">
+                  <motion.p key="sent" layout="position" {...swap} role="status" className="mococue-key-resend-line">
+                    <span className="mococue-key-resend-check" aria-hidden="true">
                       <Check size={9} strokeWidth={3} />
                     </span>
                     <span>{t("If that email has a MocoCue AI API key or Pro license, it's on its way. Check Spam and Promotions too.")}</span>

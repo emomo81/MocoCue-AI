@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const code = readFileSync(path.join(here, '..', 'NativelyInterface.tsx'), 'utf8');
+const code = readFileSync(path.join(here, '..', 'MocoCueInterface.tsx'), 'utf8');
 const start = code.indexOf('const handleAnswerNow = async () => {');
 const end = code.indexOf('const selectSkill = useCallback(', start);
 const handler = code.slice(start, end);

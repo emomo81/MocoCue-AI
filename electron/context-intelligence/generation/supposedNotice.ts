@@ -10,7 +10,7 @@
  *
  * Only this shape: a supposed length in days, weeks or months, a start ("start", "join", "begin", "be with us"; not
  * "be here", which a delivery question also says), and a date with its month. Counted from today,
- * which is the earliest the notice can begin. NATIVELY_SUPPOSED_NOTICE=0 turns it off.
+ * which is the earliest the notice can begin. MOCOCUE_SUPPOSED_NOTICE=0 turns it off.
  */
 const ONES: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth',
@@ -56,7 +56,7 @@ const written = (d: Date): string => `${WEEKDAY_NAMES[d.getUTCDay()]} ${d.getUTC
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
 export function supposedNoticeNote(input: { question: string | undefined; heard: boolean; now: Date | undefined }): string {
-  if (process.env.NATIVELY_SUPPOSED_NOTICE === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_SUPPOSED_NOTICE === '0' || !input.heard) return '';
   const found = supposedNotice(input.question);
   if (!found) return '';
   const d0 = input.now instanceof Date && !Number.isNaN(input.now.getTime()) ? input.now : new Date();

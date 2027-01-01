@@ -29,7 +29,7 @@ const mpi = await import(
 );
 const { tryBuildManualProfileFastPathAnswer } = mpi;
 
-const NATIVELY_PROJECT_WITH_HIGHLIGHTS = {
+const MOCOCUE_PROJECT_WITH_HIGHLIGHTS = {
   identity: { name: 'Evin John' },
   name: 'Evin John',
   projects: [
@@ -45,7 +45,7 @@ const NATIVELY_PROJECT_WITH_HIGHLIGHTS = {
   ],
 };
 
-const NATIVELY_PROJECT_NO_HIGHLIGHTS = {
+const MOCOCUE_PROJECT_NO_HIGHLIGHTS = {
   identity: { name: 'Evin John' },
   name: 'Evin John',
   projects: [
@@ -61,19 +61,19 @@ describe('project metric-bearing highlights are recalled when present', () => {
   test('"How many users and stars did MocoCue AI get?" selects the highlights evidence with the real 4,000+/500+ metric', () => {
     const r = tryBuildManualProfileFastPathAnswer({
       question: 'How many users and stars did MocoCue AI get, and in what timeframe?',
-      profile: NATIVELY_PROJECT_WITH_HIGHLIGHTS, source: 'manual_input',
+      profile: MOCOCUE_PROJECT_WITH_HIGHLIGHTS, source: 'manual_input',
     });
     assert.ok(r);
     assert.equal(r.answer, undefined, 'Full-JIT policy: must not render a final answer string');
     const highlights = r.items.find((f) => f.field === 'projects.0.highlights');
     assert.ok(highlights, 'must select the highlights field as evidence');
     assert.ok(highlights.value.some((h) => /4,000\+?/.test(h) && /500\+?/.test(h)));
-    assert.deepEqual(r.selectedProjects[0].highlights, NATIVELY_PROJECT_WITH_HIGHLIGHTS.projects[0].highlights);
+    assert.deepEqual(r.selectedProjects[0].highlights, MOCOCUE_PROJECT_WITH_HIGHLIGHTS.projects[0].highlights);
   });
 
   test('"Tell me about MocoCue AI" still selects the project evidence with a metric highlight present', () => {
     const r = tryBuildManualProfileFastPathAnswer({
-      question: 'Tell me about MocoCue AI.', profile: NATIVELY_PROJECT_WITH_HIGHLIGHTS, source: 'manual_input',
+      question: 'Tell me about MocoCue AI.', profile: MOCOCUE_PROJECT_WITH_HIGHLIGHTS, source: 'manual_input',
     });
     assert.ok(r);
     assert.equal(r.answerType, 'project_answer');
@@ -84,7 +84,7 @@ describe('project metric-bearing highlights are recalled when present', () => {
 describe('backward compatibility — profiles without `highlights` are unaffected', () => {
   test('"Tell me about MocoCue AI" selects project evidence normally when highlights is absent', () => {
     const r = tryBuildManualProfileFastPathAnswer({
-      question: 'Tell me about MocoCue AI.', profile: NATIVELY_PROJECT_NO_HIGHLIGHTS, source: 'manual_input',
+      question: 'Tell me about MocoCue AI.', profile: MOCOCUE_PROJECT_NO_HIGHLIGHTS, source: 'manual_input',
     });
     assert.ok(r);
     assert.equal(r.answerType, 'project_answer');

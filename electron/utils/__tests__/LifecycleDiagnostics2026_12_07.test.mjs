@@ -55,7 +55,7 @@ function fakeWindow() {
 }
 
 async function launch(platform) {
-  userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-diag-'));
+  userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-diag-'));
   handlers = {}; powerHandlers = {}; windows = [];
   LifecycleTracker.instance = null;
   const tracker = LifecycleTracker.getInstance();

@@ -65,8 +65,8 @@ function answeredBy(llmHelper: unknown, signal: AbortSignal | undefined | null, 
     const tried: { ai: AnsweringAi; end: AnswerEnding }[] = [];
     for (let ai: AnsweringAi | undefined = { ...last, failed: last.failed ?? ended }; ai; ai = ai.before) tried.push({ ai, end: failedEnding(ai.failed) });
     const { ai } = tried.find((t) => !t.end.unreached) ?? tried.find((t) => t.end.errorKind !== 'held_back') ?? tried[0];
-    // Natively's own limit is said in full only by what the answer ended with (a trial, or a plan).
-    const own = ai.provider === 'natively' && accountOrSetupKind(ended);
+    // MocoCue AI's own limit is said in full only by what the answer ended with (a trial, or a plan).
+    const own = ai.provider === 'mococue' && accountOrSetupKind(ended);
     return { ...ai, error: own ? ended : ai.failed, own: { selected: last.own?.selected, labels: tried.flatMap((t) => t.ai.own?.labels ?? []) } };
   } catch { return null; }
 }
@@ -85,7 +85,7 @@ function rootError(err: unknown): unknown {
 
 const NETWORK_CODE_RE = /^(?:ECONN|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|EPIPE|UND_ERR)/;
 /** The app's own words for "no AI can take this": none set up or switched on, or none that reads the screenshot. */
-const NO_USABLE_AI_RE = /^No vision-capable provider configured\b|\bNo AI provider is available\b|\bswitched off in Settings > AI Providers|\bdisabled in local-only mode\b|\bNot signed in to ChatGPT\b|\bdisabled or ChatGPT is signed out\b|\bclient not initialized$|^(?:MocoCue AI|Natively) API key not set$|^Trial token not found$|^(?:Custom|cURL) provider not configured$/;
+const NO_USABLE_AI_RE = /^No vision-capable provider configured\b|\bNo AI provider is available\b|\bswitched off in Settings > AI Providers|\bdisabled in local-only mode\b|\bNot signed in to ChatGPT\b|\bdisabled or ChatGPT is signed out\b|\bclient not initialized$|^(?:MocoCue AI|MocoCue AI) API key not set$|^Trial token not found$|^(?:Custom|cURL) provider not configured$/;
 /** The app's own words for a saved endpoint it will not call (an address inside a cloud's own network). */
 const REFUSED_ENDPOINT_RE = /^Custom provider endpoint refused: /;
 const TOO_LARGE_RE = /\b413\b|request too large|context[_ ]length|maximum context|prompt is too long/i;

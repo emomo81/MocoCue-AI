@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(path.resolve(here, p), 'utf8');
 const component = read('../ClickThroughToggle.tsx');
-const overlay = read('../../NativelyInterface.tsx');
+const overlay = read('../../MocoCueInterface.tsx');
 const css = read('../../../index.css');
 
 test('the pill opens on off→on, settles after 3 s, closes at once on off', () => {

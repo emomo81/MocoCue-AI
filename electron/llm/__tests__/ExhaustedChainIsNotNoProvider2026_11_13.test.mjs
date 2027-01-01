@@ -31,7 +31,7 @@ const { providerFailureUserMessage, accountOrSetupUserMessage } = require(dist('
 
 const http500 = () => Object.assign(new Error('500 Internal Server Error'), { status: 500 });
 
-function makeHelper({ model = 'gemini-3.8-flash', gemini = null, natively = null } = {}) {
+function makeHelper({ model = 'gemini-3.8-flash', gemini = null, mococue = null } = {}) {
     const h = Object.create(LLMHelper.prototype);
     Object.assign(h, {
         useOllama: false, currentModelId: model, isLocalOnlyMode: false,
@@ -44,12 +44,12 @@ function makeHelper({ model = 'gemini-3.8-flash', gemini = null, natively = null
     h.pickConfiguredCustomProviderForFallback = () => null;
     h.getActiveModeGroundingInfo = () => null;
     h.assertOutboundScopes = () => {};
-    h.hasNatively = () => natively != null;
+    h.hasMocoCue = () => mococue != null;
     if (gemini) {
         h._client = {};
         h.streamGeminiTextCascade = gemini;
     }
-    if (natively) h.streamWithNatively = natively;
+    if (mococue) h.streamWithMocoCue = mococue;
     return h;
 }
 
@@ -76,8 +76,8 @@ describe('an exhausted chain', () => {
 
     test('the MocoCue AI race + last resort failing says the providers failed', async () => {
         const h = makeHelper({
-            model: 'natively',
-            natively: async function* () { throw Object.assign(new Error('getaddrinfo ENOTFOUND api.natively.software'), { code: 'ENOTFOUND' }); },
+            model: 'mococue',
+            mococue: async function* () { throw Object.assign(new Error('getaddrinfo ENOTFOUND api.mococue-ai.vercel.app'), { code: 'ENOTFOUND' }); },
         });
         const err = await drainInner(h);
         assert.ok(err);

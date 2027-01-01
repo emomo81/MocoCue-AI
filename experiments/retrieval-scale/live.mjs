@@ -2,7 +2,7 @@
 // LIVE tier of the retrieval-scale campaign: the REAL app, REAL providers,
 // REAL answers — graded against the fixtures' gold facts.
 //
-//   node experiments/retrieval-scale/live.mjs --sizes 15k,70k [--kind reference] [--plain] [--per 20] [--label natively]
+//   node experiments/retrieval-scale/live.mjs --sizes 15k,70k [--kind reference] [--plain] [--per 20] [--label mococue]
 //
 // BILLED: every turn is a real LLM call (plus query embed / rerank) on whatever
 // providers the copied profile has configured. Owner-approved 2026-09-19,
@@ -11,11 +11,11 @@
 // Safety, in order of what it protects:
 //   • the user's PROFILE is never opened: an isolated --user-data-dir is built
 //     from copies (credentials, licence, settings) and a READ-ONLY sqlite
-//     `.backup` of natively.db — a plain file copy of a db the running app is
+//     `.backup` of mococue.db — a plain file copy of a db the running app is
 //     writing can be inconsistent;
 //   • the user's DEBUG LOG: an isolated instance still writes
-//     ~/Documents/natively_debug.log. It is copied first, the run uses
-//     NATIVELY_KEEP_PREVIOUS_LOG=1 (the live log is renamed to .prev, the
+//     ~/Documents/mococue_debug.log. It is copied first, the run uses
+//     MOCOCUE_KEEP_PREVIOUS_LOG=1 (the live log is renamed to .prev, the
 //     user's running app keeps its inode), and it is renamed back afterwards;
 //   • the user's RUNNING APP: different userData (no single-instance clash),
 //     different debug ports, and only the PID spawned here is ever killed.
@@ -40,11 +40,11 @@ const LABEL = arg('label', 'configured');
 const PLAIN = has('plain');
 // --stack local: patch the COPIED settings to the bundled embedder + reranker (never the real profile).
 const STACK = arg('stack', 'configured');
-// --env K=V[,K=V]: extra environment for the spawned app (e.g. NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=0).
+// --env K=V[,K=V]: extra environment for the spawned app (e.g. MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=0).
 const EXTRA_ENV = Object.fromEntries((arg('env', '') || '').split(',').filter(Boolean).map((kv) => kv.split('=')));
 // --mix para: paraphrase-heavy selection — the questions a vector arm exists for.
 const MIX = arg('mix', 'default');
-// --local-api PORT: point the app at a LOCALLY RUN natively-api under NATIVELY_LOCAL_TEST_AUTH
+// --local-api PORT: point the app at a LOCALLY RUN mococue-api under MOCOCUE_LOCAL_TEST_AUTH
 // (no production database, no billing). The token is read from <work>/local-test-token, never printed.
 const LOCAL_API_PORT = arg('local-api', '');
 // --dev: a DEV SESSION, as `npm start` runs it — vite dev server on :5180 + Electron with
@@ -62,18 +62,18 @@ const PROFILE = has('profile');
 // --structuring: ingest the REALISTIC résumés (gen-resume.mjs) and compare what the structuring LLM
 // kept with the exact ground truth. No questions are asked; cost = the ingest's own LLM calls.
 const STRUCTURING = has('structuring');
-// --natively-key-from-env NAME: read NAME from natively-api/.env and set it as the natively API key
+// --mococue-key-from-env NAME: read NAME from mococue-api/.env and set it as the mococue API key
 // INSIDE THE ISOLATED INSTANCE ONLY. The value is never printed and never written to the results.
-const KEY_ENV_NAME = arg('natively-key-from-env', '');
+const KEY_ENV_NAME = arg('mococue-key-from-env', '');
 function readDotEnvKey(name) {
-  const line = fs.readFileSync(path.join(ROOT, 'natively-api/.env'), 'utf8').split(/\r?\n/).find((l) => l.startsWith(`${name}=`));
+  const line = fs.readFileSync(path.join(ROOT, 'mococue-api/.env'), 'utf8').split(/\r?\n/).find((l) => l.startsWith(`${name}=`));
   return line ? line.slice(name.length + 1).trim().replace(/^['"]|['"]$/g, '') : '';
 }
 const PORT = Number(arg('port', 9366));
-const WORK = arg('work', path.join(os.tmpdir(), 'natively-retrieval-scale-live'));
+const WORK = arg('work', path.join(os.tmpdir(), 'mococue-retrieval-scale-live'));
 const UD = path.join(WORK, 'userData');
-const REAL_UD = path.join(os.homedir(), 'Library/Application Support/natively');
-const LOG = path.join(os.homedir(), 'Documents/natively_debug.log');
+const REAL_UD = path.join(os.homedir(), 'Library/Application Support/mococue');
+const LOG = path.join(os.homedir(), 'Documents/mococue_debug.log');
 const OUT = arg('out', path.join(HERE, 'out', `live_${LABEL}_${STRUCTURING ? 'structuring' : PROFILE ? 'profile' : KIND}${PLAIN ? '_plain' : ''}.json`));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -81,10 +81,10 @@ const say = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 if (process.platform !== 'darwin') { console.error('live.mjs: profile paths here are macOS-only; pass nothing and port this block before running on Windows.'); process.exit(2); }
 if (!fs.existsSync(path.join(ROOT, 'dist-electron/electron/main.js')) || !fs.existsSync(path.join(ROOT, 'dist/index.html'))) { console.error('build missing: need dist-electron/electron/main.js and dist/index.html'); process.exit(2); }
 
-// ── API readiness gate (natively leg only) ───────────────────────────────────
+// ── API readiness gate (mococue leg only) ───────────────────────────────────
 if (KEY_ENV_NAME && !has('skip-ready-check')) {
-  const ready = await fetch('https://api.natively.software/ready', { signal: AbortSignal.timeout(15000) }).then((r) => r.json()).catch((e) => ({ ready: false, error: e.message }));
-  if (!ready.ready) { console.error(`natively API is not ready (${JSON.stringify(ready).slice(0, 160)}) — not spending live turns on it. Re-run later, or pass --skip-ready-check.`); process.exit(3); }
+  const ready = await fetch('https://api.mococue-ai.vercel.app/ready', { signal: AbortSignal.timeout(15000) }).then((r) => r.json()).catch((e) => ({ ready: false, error: e.message }));
+  if (!ready.ready) { console.error(`mococue API is not ready (${JSON.stringify(ready).slice(0, 160)}) — not spending live turns on it. Re-run later, or pass --skip-ready-check.`); process.exit(3); }
 }
 
 // ── isolated profile ─────────────────────────────────────────────────────────
@@ -106,16 +106,16 @@ if (STACK === 'local') {
 // the -shm it needs: `mode=ro` then fails with "unable to open database file" (it only ever worked
 // because the app happened to be open). With no -wal there is no writer and the file is consistent —
 // copy it. With one, take the read-only online backup as before. Either way the source is only read.
-if (fs.existsSync(path.join(REAL_UD, 'natively.db-wal'))) execFileSync('sqlite3', [`file:${path.join(REAL_UD, 'natively.db')}?mode=ro`, `.backup '${path.join(UD, 'natively.db')}'`]);
-else fs.copyFileSync(path.join(REAL_UD, 'natively.db'), path.join(UD, 'natively.db'));
-say(`isolated profile at ${UD} (db ${Math.round(fs.statSync(path.join(UD, 'natively.db')).size / 1e6)} MB, read-only backup)`);
+if (fs.existsSync(path.join(REAL_UD, 'mococue.db-wal'))) execFileSync('sqlite3', [`file:${path.join(REAL_UD, 'mococue.db')}?mode=ro`, `.backup '${path.join(UD, 'mococue.db')}'`]);
+else fs.copyFileSync(path.join(REAL_UD, 'mococue.db'), path.join(UD, 'mococue.db'));
+say(`isolated profile at ${UD} (db ${Math.round(fs.statSync(path.join(UD, 'mococue.db')).size / 1e6)} MB, read-only backup)`);
 
 // ── debug-log protection ─────────────────────────────────────────────────────
-const logBackup = path.join(WORK, `natively_debug.user-copy.${Date.now()}.log`);
+const logBackup = path.join(WORK, `mococue_debug.user-copy.${Date.now()}.log`);
 if (fs.existsSync(LOG)) fs.copyFileSync(LOG, logBackup);
 // The rotation overwrites an existing .prev (a prior crash's evidence) — keep a copy of that too.
 const hadPrev = fs.existsSync(`${LOG}.prev`);
-const prevBackup = path.join(WORK, `natively_debug.prev.user-copy.${Date.now()}.log`);
+const prevBackup = path.join(WORK, `mococue_debug.prev.user-copy.${Date.now()}.log`);
 // copyFileSync does not carry the timestamps; remember them so the restored .prev keeps its date.
 const prevTimes = hadPrev ? fs.statSync(`${LOG}.prev`) : null;
 if (hadPrev) fs.copyFileSync(`${LOG}.prev`, prevBackup);
@@ -123,7 +123,7 @@ const restoreLog = () => {
   try {
     const prev = `${LOG}.prev`;
     if (fs.existsSync(prev)) {
-      if (fs.existsSync(LOG)) fs.renameSync(LOG, path.join(WORK, `natively_debug.live-run.${Date.now()}.log`));
+      if (fs.existsSync(LOG)) fs.renameSync(LOG, path.join(WORK, `mococue_debug.live-run.${Date.now()}.log`));
       fs.renameSync(prev, LOG);
       say('debug log restored (the running app kept its inode)');
       // …and the .prev the rotation replaced goes back where it was.
@@ -134,7 +134,7 @@ const restoreLog = () => {
 
 // A run that names a local API must not start — or finish — without one. 2026-09-20: the local server
 // had exited an hour earlier (its database watchdog), the app quietly fell back to the bundled embedder
-// and the profile's own chat provider, and 24 billed turns were about to be reported as "natively".
+// and the profile's own chat provider, and 24 billed turns were about to be reported as "mococue".
 const localApiUp = async () => {
   if (!LOCAL_API_PORT) return true;
   try { return (await fetch(`http://127.0.0.1:${LOCAL_API_PORT}/health`, { signal: AbortSignal.timeout(4000) })).ok; } catch { return false; }
@@ -154,7 +154,7 @@ if (DEV) {
 // ── spawn ────────────────────────────────────────────────────────────────────
 const child = spawn(path.join(ROOT, 'node_modules/.bin/electron'), [ROOT, `--user-data-dir=${UD}`, `--remote-debugging-port=${PORT}`], {
   cwd: ROOT, stdio: ['ignore', fs.openSync(path.join(WORK, 'app.stdout.log'), 'w'), fs.openSync(path.join(WORK, 'app.stderr.log'), 'w')],
-  env: { ...process.env, NODE_ENV: DEV ? 'development' : 'production', NATIVELY_E2E: '1', NATIVELY_E2E_REFERENCE_ROOT: '/', NATIVELY_KEEP_PREVIOUS_LOG: '1', NATIVELY_H4_STAGE_TRACE: '1', ...(LOCAL_API_PORT ? { NATIVELY_API_URL: `http://127.0.0.1:${LOCAL_API_PORT}`, NATIVELY_E2E_LOCAL_TEST_TOKEN: fs.readFileSync(path.join(WORK, 'local-test-token'), 'utf8').trim() } : {}), ...EXTRA_ENV },
+  env: { ...process.env, NODE_ENV: DEV ? 'development' : 'production', MOCOCUE_E2E: '1', MOCOCUE_E2E_REFERENCE_ROOT: '/', MOCOCUE_KEEP_PREVIOUS_LOG: '1', MOCOCUE_H4_STAGE_TRACE: '1', ...(LOCAL_API_PORT ? { MOCOCUE_API_URL: `http://127.0.0.1:${LOCAL_API_PORT}`, MOCOCUE_E2E_LOCAL_TEST_TOKEN: fs.readFileSync(path.join(WORK, 'local-test-token'), 'utf8').trim() } : {}), ...EXTRA_ENV },
 });
 let cleaned = false;
 const cleanup = () => { if (cleaned) return; cleaned = true; try { vite?.kill('SIGKILL'); } catch {} try { child.kill('SIGTERM'); } catch {} setTimeout(() => { try { child.kill('SIGKILL'); } catch {} }, 4000).unref(); };
@@ -231,9 +231,9 @@ try {
   say('enable-pro →', JSON.stringify(pro).slice(0, 120));
   if (KEY_ENV_NAME) {
     const key = readDotEnvKey(KEY_ENV_NAME);
-    if (!key) throw new Error(`${KEY_ENV_NAME} not found in natively-api/.env`);
-    const set = await evalOn(ws, `window.electronAPI.setNativelyApiKey(${JSON.stringify(key)})`, 60000);
-    say(`natively key set from ${KEY_ENV_NAME} (${key.length} chars, value not shown) →`, JSON.stringify(set).slice(0, 80));
+    if (!key) throw new Error(`${KEY_ENV_NAME} not found in mococue-api/.env`);
+    const set = await evalOn(ws, `window.electronAPI.setMocoCueApiKey(${JSON.stringify(key)})`, 60000);
+    say(`mococue key set from ${KEY_ENV_NAME} (${key.length} chars, value not shown) →`, JSON.stringify(set).slice(0, 80));
     await sleep(8000); // let the embedding pipeline re-resolve its provider
   }
 

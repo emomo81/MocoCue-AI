@@ -9,7 +9,7 @@
 // makeFakeAvChain() (fakeAvChain.mjs) builds a throwaway root and a localhost server
 // certificate it signs, fresh on every run (no key is kept in the repo). The
 // integration tests stand that root in for "the OS store" and connect the same
-// ways the app does: `ws` (Natively relay, Soniox, ElevenLabs, OpenAI), Node's WebSocket
+// ways the app does: `ws` (MocoCue AI relay, Soniox, ElevenLabs, OpenAI), Node's WebSocket
 // (Deepgram SDK), fetch (LLM SDKs) and https (axios).
 //
 // Run with: npm run build:electron && node --test electron/utils/__tests__/SystemCertificates2026_10_29.test.mjs
@@ -61,11 +61,11 @@ describe('trustSystemCertificates (injected store)', () => {
     assert.equal(result.reason, 'nothing-new');
   });
 
-  test('NATIVELY_SYSTEM_CA=0 keeps the bundled list', () => {
+  test('MOCOCUE_SYSTEM_CA=0 keeps the bundled list', () => {
     let calls = 0;
     const result = trustSystemCertificates({
       tls: fakeTls({ defaults: ['A'], system: [fakeRoot], onSet: () => { calls++; } }),
-      env: { NATIVELY_SYSTEM_CA: '0' }, log: () => {},
+      env: { MOCOCUE_SYSTEM_CA: '0' }, log: () => {},
     });
     assert.equal(calls, 0);
     assert.equal(result.reason, 'disabled');

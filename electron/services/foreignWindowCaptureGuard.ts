@@ -2,7 +2,7 @@
 // Undetectable is on: file pickers, message boxes, tooltips, <select> popups,
 // menus. Electron's setContentProtection only reaches BrowserWindows, and each
 // of these is its own OS window (measured 2026-09-27 on macOS: the resume
-// picker was an 880x448 window owned by Natively reading sharing state 1, so
+// picker was an 880x448 window owned by MocoCue AI reading sharing state 1, so
 // it showed in a screen share while the launcher beside it read 0).
 //
 // The native half (native-module/src/capture_exclusion.rs) is a sweep, not a

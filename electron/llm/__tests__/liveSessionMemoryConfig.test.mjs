@@ -7,7 +7,7 @@
 //
 // Every case runs with ALL of the module's env vars cleared and then set to
 // exactly what the case needs, the module's cached env read reset, and the
-// SettingsManager singleton slot (globalThis.__nativelySettingsManagerV1__)
+// SettingsManager singleton slot (globalThis.__mocoCueSettingsManagerV1__)
 // replaced by a plain stub; everything is restored afterwards.
 //
 // Run: npm run build:electron && node --test electron/llm/__tests__/liveSessionMemoryConfig.test.mjs
@@ -31,17 +31,17 @@ const {
   __resetLiveSessionMemoryCache,
 } = mod;
 
-const SLOT = '__nativelySettingsManagerV1__';
+const SLOT = '__mocoCueSettingsManagerV1__';
 const E = {
-  enable: 'NATIVELY_ENABLE_LIVE_SESSION_MEMORY',
-  kill: 'NATIVELY_LIVE_SESSION_MEMORY_KILL_SWITCH',
-  pct: 'NATIVELY_LIVE_SESSION_MEMORY_ROLLOUT_PERCENT',
-  max: 'NATIVELY_SESSION_MEMORY_MAX_ITEMS',
-  debug: 'NATIVELY_SESSION_MEMORY_DEBUG',
+  enable: 'MOCOCUE_ENABLE_LIVE_SESSION_MEMORY',
+  kill: 'MOCOCUE_LIVE_SESSION_MEMORY_KILL_SWITCH',
+  pct: 'MOCOCUE_LIVE_SESSION_MEMORY_ROLLOUT_PERCENT',
+  max: 'MOCOCUE_SESSION_MEMORY_MAX_ITEMS',
+  debug: 'MOCOCUE_SESSION_MEMORY_DEBUG',
   nodeEnv: 'NODE_ENV',
   bench: 'BENCHMARK_MODEL',
-  internal: 'NATIVELY_INTERNAL',
-  dev: 'NATIVELY_DEV',
+  internal: 'MOCOCUE_INTERNAL',
+  dev: 'MOCOCUE_DEV',
 };
 const ALL_ENV = Object.values(E);
 

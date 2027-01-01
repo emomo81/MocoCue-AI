@@ -17,16 +17,16 @@ const PRO = 'https://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA';
 
 // ── Checkout links ───────────────────────────────────────────────────────────
 
-test('a checkout link goes to Dodo through heynatively.com/checkout, carrying the whole link', () => {
+test('a checkout link goes to Dodo through mococue-ai.vercel.app/checkout, carrying the whole link', () => {
   const tagged = tagCheckoutUrl(PRO, { installId: INSTALL, surface: 'trial_card' }).url;
   const hop = new URL(viaWebsiteCheckout(tagged));
-  assert.equal(hop.origin + hop.pathname, 'https://heynatively.com/checkout');
+  assert.equal(hop.origin + hop.pathname, 'https://mococue-ai.vercel.app/checkout');
   assert.equal(hop.searchParams.get('to'), tagged);
   assert.deepEqual([...hop.searchParams.keys()], ['to']);
 });
 
 test('only checkout links take the website hop, and never twice', () => {
-  for (const link of ['https://heynatively.com/pricing', 'https://github.com/evinjohnn/natively', 'http://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA', 'not a url']) {
+  for (const link of ['https://mococue-ai.vercel.app/pricing', 'https://github.com/evinjohnn/natively', 'http://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA', 'not a url']) {
     assert.equal(viaWebsiteCheckout(link), link);
   }
   const once = viaWebsiteCheckout(PRO);
@@ -51,7 +51,7 @@ test('only those three parameters are added: no hardware id, no email, nothing e
 
 test('a link that is not a Dodo checkout link is returned untouched', () => {
   for (const url of [
-    'https://natively.software/pricing',
+    'https://mococue-ai.vercel.app/pricing',
     'https://customer.dodopayments.com/',
     'http://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA',
     'https://checkout.dodopayments.com.evil.example/buy/pdt_0NcM6Aw0IWdspbsgUeCLA',
@@ -122,7 +122,7 @@ test('entitlement: paid states win over the trial, the trial over own keys', () 
 });
 
 test('meeting AI: ours, the user\'s own, or nobody\'s', () => {
-  assert.equal(resolveMeetingAi({ defaultModel: 'natively', hasOwnAi: true }), 'natively');
+  assert.equal(resolveMeetingAi({ defaultModel: 'mococue', hasOwnAi: true }), 'mococue');
   assert.equal(resolveMeetingAi({ defaultModel: 'gemini-3.1-flash-lite', hasOwnAi: true }), 'own');
   assert.equal(resolveMeetingAi({ defaultModel: 'gemini-3.1-flash-lite', hasOwnAi: false }), 'none');
   assert.equal(resolveMeetingAi(), 'none');
@@ -130,20 +130,20 @@ test('meeting AI: ours, the user\'s own, or nobody\'s', () => {
 
 test('a selected local model is the user\'s own AI, even with no key stored anywhere', () => {
   assert.equal(usesLocalModel('ollama-llama3.2'), true);
-  for (const m of ['natively', 'gemini-3.1-flash-lite', 'openrouter/ollama-thing', '', null, undefined, 42]) assert.equal(usesLocalModel(m), false);
+  for (const m of ['mococue', 'gemini-3.1-flash-lite', 'openrouter/ollama-thing', '', null, undefined, 42]) assert.equal(usesLocalModel(m), false);
   assert.equal(resolveMeetingAi({ defaultModel: 'ollama-llama3.2', hasOwnAi: false }), 'own');
 });
 
 test('a default model MocoCue AI serves is ours, whatever its id (khd0738: a plan, the stock Gemini id, no key of their own)', () => {
   const khd0738 = { defaultModel: 'gemini-3.1-flash-lite', hasOwnAi: false };
-  assert.equal(resolveMeetingAi({ ...khd0738, servedByNatively: true }), 'natively');
+  assert.equal(resolveMeetingAi({ ...khd0738, servedByMocoCue: true }), 'mococue');
   // Their own key may be stored too: what counts is who serves the model in use.
-  assert.equal(resolveMeetingAi({ ...khd0738, hasOwnAi: true, servedByNatively: true }), 'natively');
+  assert.equal(resolveMeetingAi({ ...khd0738, hasOwnAi: true, servedByMocoCue: true }), 'mococue');
   // Every other value is what it was.
-  assert.equal(resolveMeetingAi({ ...khd0738, servedByNatively: false }), 'none');
-  assert.equal(resolveMeetingAi({ ...khd0738, hasOwnAi: true, servedByNatively: false }), 'own');
-  assert.equal(resolveMeetingAi({ defaultModel: 'ollama-llama3.2', hasOwnAi: false, servedByNatively: false }), 'own');
-  assert.equal(resolveMeetingAi({ defaultModel: 'natively', hasOwnAi: false, servedByNatively: false }), 'natively');
+  assert.equal(resolveMeetingAi({ ...khd0738, servedByMocoCue: false }), 'none');
+  assert.equal(resolveMeetingAi({ ...khd0738, hasOwnAi: true, servedByMocoCue: false }), 'own');
+  assert.equal(resolveMeetingAi({ defaultModel: 'ollama-llama3.2', hasOwnAi: false, servedByMocoCue: false }), 'own');
+  assert.equal(resolveMeetingAi({ defaultModel: 'mococue', hasOwnAi: false, servedByMocoCue: false }), 'mococue');
 });
 
 // ── Time ─────────────────────────────────────────────────────────────────────

@@ -10,7 +10,7 @@
 // The stream that loses the slot is now parked: it keeps its own row and its
 // own tokens. These tests replay that sequence through the pure model of the
 // renderer's routing (simulateConcurrentStreams), which uses the same helpers
-// NativelyInterface.queueToken does.
+// MocoCueInterface.queueToken does.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

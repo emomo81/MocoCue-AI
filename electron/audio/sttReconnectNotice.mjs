@@ -3,12 +3,12 @@
 // When "Transcription Reconnecting" is worth saying (2026-11-09).
 //
 // main.ts sent `reconnecting` on the FIRST retryable error of a channel, and
-// the streaming providers raise one for every dropped socket (NativelyProSTT
+// the streaming providers raise one for every dropped socket (MocoCueProSTT
 // emits `error` on each WebSocket error, ahead of its own warn-after-5-attempts
 // signal). A socket that drops and is back a second later flashed a yellow
 // banner over a live call. The notice now waits: it is shown only when the
 // channel has not recovered within `delayMs`, or at once when the provider
-// says the outage is sustained (NativelyProSTT 'persistent-reconnect').
+// says the outage is sustained (MocoCueProSTT 'persistent-reconnect').
 // Anything that settles the channel first (a reconnect, a final transcript, a
 // stand-in taking over, a failure, a teardown) cancels the pending show.
 //

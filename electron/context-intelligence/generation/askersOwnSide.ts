@@ -18,7 +18,7 @@
  *  - the cause of something of theirs ("any idea why our ...", "why does our ..."), or what they would get
  *    ("how much more would we harvest ...").
  * "Why should we hire you?" and "Why do you want to join our team?" are about the user and get nothing.
- * NATIVELY_ASKERS_OWN_SIDE=0 turns it off. Text only: the same on macOS and Windows.
+ * MOCOCUE_ASKERS_OWN_SIDE=0 turns it off. Text only: the same on macOS and Windows.
  */
 const MODES = new Set(['looking-for-work', 'technical-interview', 'seminar']);
 const RESOLVER_TAIL_RE = /\s*\(referring to:[^)]*\)\s*$/i;
@@ -39,7 +39,7 @@ export function askersOwnKind(question: string | undefined): 'cause' | 'forecast
 }
 
 export function askersOwnNote(input: { question: string | undefined; heard: boolean; modeId: string | undefined }): string {
-  if (process.env.NATIVELY_ASKERS_OWN_SIDE === '0' || !input.heard || !input.modeId || !MODES.has(input.modeId)) return '';
+  if (process.env.MOCOCUE_ASKERS_OWN_SIDE === '0' || !input.heard || !input.modeId || !MODES.has(input.modeId)) return '';
   const kind = askersOwnKind(input.question);
   return kind === 'cause' ? ASKERS_OWN_CAUSE_NOTE : kind === 'forecast' ? ASKERS_OWN_FORECAST_NOTE : '';
 }

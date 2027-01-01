@@ -23,9 +23,9 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const T0 = 1_750_000_000_000; // fixed "now" for every test
 
-const OPENS_KEY = 'natively_app_opens_count';
-const SESSION_TRACKED_KEY = 'natively_session_open_tracked';
-const SESSION_SHOWN_KEY = 'natively_session_toaster_shown';
+const OPENS_KEY = 'mococue_app_opens_count';
+const SESSION_TRACKED_KEY = 'mococue_session_open_tracked';
+const SESSION_SHOWN_KEY = 'mococue_session_toaster_shown';
 
 function makeStorage() {
   const map = new Map();
@@ -51,7 +51,7 @@ const restoreGlobal = (name, desc) => {
   else delete globalThis[name];
 };
 
-const ENV_KEY = '__nativelyToasterGatingTestEnv';
+const ENV_KEY = '__mocoCueToasterGatingTestEnv';
 const env = { DEV: false };
 globalThis[ENV_KEY] = env;
 

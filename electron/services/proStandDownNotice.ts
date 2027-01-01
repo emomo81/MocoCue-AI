@@ -10,7 +10,7 @@
  * files with nothing saying why (3★ review 7f11d7b0, 2 Dec).
  *
  * This keeps one pending notice in the settings store until the user closes it
- * or Pro is back. The overlay shows it as a banner (NativelyInterface,
+ * or Pro is back. The overlay shows it as a banner (MocoCueInterface,
  * overlay/proStandDownCopy.mjs). Pure apart from the store it is handed, so
  * the same on macOS and Windows.
  */
@@ -19,7 +19,7 @@ export interface ProStandDownNotice {
     /** The Pro mode that was switched off; null when only trial data went. */
     modeName: string | null;
     /** A Pro pack's Pro paused because the AI, speech-to-text or both left
-     *  Natively API (packProRule PackProBlock): the mode comes back when both
+     *  MocoCue API (packProRule PackProBlock): the mode comes back when both
      *  are on it again (restorePackStandDown). Null for any other switch-off. */
     pack: ProStandDownPackBlock;
     /** The trial's end deleted these (wipeTrialProfileData). */

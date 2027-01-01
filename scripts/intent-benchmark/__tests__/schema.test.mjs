@@ -99,7 +99,7 @@ describe('row validation', () => {
     //
     // The founder's hand check found the last two missing: answer_form came
     // back at 10.3% disagreement, over the brief's bar, and 35 of the 38
-    // corrections asking for `none` were needs_response=no rows. If Natively
+    // corrections asking for `none` were needs_response=no rows. If MocoCue AI
     // says nothing there is no answer form and no grounding source, for the
     // same reason there is no voice and no task.
     const bad = baseRow({ labels: { ...baseRow().labels, needs_response: 'no' } });

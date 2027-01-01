@@ -46,7 +46,7 @@ const FAKES = {
   electron: "exports.app = { isPackaged: false, getPath: () => '.', getAppPath: () => '.', getVersion: () => '0', isReady: () => false, on() {} };",
 }
 const classes = await (async () => {
-  const names = ['NvidiaNimStreamingSTT', 'ElevenLabsStreamingSTT', 'SonioxStreamingSTT', 'NativelyProSTT', 'DeepgramStreamingSTT', 'OpenAIStreamingSTT', 'QwenRealtimeSTT']
+  const names = ['NvidiaNimStreamingSTT', 'ElevenLabsStreamingSTT', 'SonioxStreamingSTT', 'MocoCueProSTT', 'DeepgramStreamingSTT', 'OpenAIStreamingSTT', 'QwenRealtimeSTT']
   const out = await build({
     stdin: { contents: names.map((n) => `export { ${n} } from './${n}';`).join('\n'), resolveDir: path.join(ROOT, 'electron/audio'), loader: 'ts' },
     bundle: true, format: 'cjs', platform: 'node', write: false, logLevel: 'silent', packages: 'external',
@@ -55,7 +55,7 @@ const classes = await (async () => {
       b.onLoad({ filter: /.*/, namespace: 'fake' }, (a) => ({ contents: FAKES[a.path], loader: 'js' }))
     } }],
   })
-  const dir = path.join(ROOT, 'node_modules/.cache/natively-tests')
+  const dir = path.join(ROOT, 'node_modules/.cache/mococue-tests')
   fs.mkdirSync(dir, { recursive: true })
   const file = path.join(fs.mkdtempSync(path.join(dir, 'reopen-')), 'bundle.cjs')
   fs.writeFileSync(file, out.outputFiles[0].text)
@@ -71,7 +71,7 @@ const closes = (s, code, reason = '') => { s.readyState = 3; s.emit('close', cod
 const PROVIDERS = {
   elevenlabs: { make: () => new classes.ElevenLabsStreamingSTT('k'), ready: (s) => { opens(s); json(s, { message_type: 'session_started', config: {} }) } },
   soniox: { make: () => new classes.SonioxStreamingSTT('k'), ready: opens },
-  natively: { make: () => new classes.NativelyProSTT('k', 'mic', { flags: { isRelayEnabled: () => false } }), ready: (s) => { opens(s); json(s, { status: 'connected', provider: 'soniox' }) } },
+  mococue: { make: () => new classes.MocoCueProSTT('k', 'mic', { flags: { isRelayEnabled: () => false } }), ready: (s) => { opens(s); json(s, { status: 'connected', provider: 'soniox' }) } },
   deepgram: { make: () => new classes.DeepgramStreamingSTT('k'), ready: (s) => s.emit('open') },
   openai: { make: () => new classes.OpenAIStreamingSTT('k', undefined, 'gpt-live-transcribe'), ready: (s) => { opens(s); json(s, { type: 'session.created' }) } },
   qwen: { make: () => new classes.QwenRealtimeSTT('k'), ready: (s) => { opens(s); json(s, { type: 'session.created' }); json(s, { type: 'session.updated' }) } },
@@ -230,7 +230,7 @@ describe('Soniox', () => {
 
 describe('MocoCue AI', () => {
   test('another language, another rate and voice labels are not drops', (t) => {
-    notADrop(t, 'natively', (h) => {
+    notADrop(t, 'mococue', (h) => {
       for (const change of [() => h.stt.setRecognitionLanguage('french'), () => h.stt.setSampleRate(48000), () => h.stt.setDiarization(true)]) {
         change()
         h.wait(250)
@@ -240,7 +240,7 @@ describe('MocoCue AI', () => {
     })
   })
   test('our server restarts, the relay ends a long session, ten minutes without audio: said in the close frame', (t) => {
-    notADrop(t, 'natively', (h) => {
+    notADrop(t, 'mococue', (h) => {
       for (const [code, reason] of [[1001, 'server_restart'], [1008, 'max_session_duration'], [1000, 'no_audio_input_abandoned']]) {
         closes(h.socket, code, reason)
         h.wait(3000)
@@ -250,14 +250,14 @@ describe('MocoCue AI', () => {
     })
   })
   test('cut off', (t) => {
-    aDrop(t, 'natively', 'closed', (h) => { closes(h.socket, 1006); h.wait(3000); h.again() })
+    aDrop(t, 'mococue', 'closed', (h) => { closes(h.socket, 1006); h.wait(3000); h.again() })
   })
   // The server says 'connected' on the same socket each time it opens its own provider again:
   // ElevenLabs after two quiet minutes, or another provider when one gives up.
   const ready = (h, provider) => json(h.socket, { status: 'connected', provider, finish: true })
   test('12 times "connected" on one socket: one connection and no drop, and everybody else still gets every one', (t) => {
     const heard = []
-    const h = notADrop(t, 'natively', (h) => {
+    const h = notADrop(t, 'mococue', (h) => {
       h.stt.on('connected', (about) => heard.push(about))
       for (let i = 0; i < 12; i++) { ready(h, 'elevenlabs'); h.wait(120_000 / 12) }
     })
@@ -266,7 +266,7 @@ describe('MocoCue AI', () => {
     for (const about of heard) assert.deepEqual([about.provider, about.channel], ['elevenlabs', 'mic'])
   })
   test('after them a real drop is one drop, and the new socket may say it again too', (t) => {
-    aDrop(t, 'natively', 'closed', (h) => {
+    aDrop(t, 'mococue', 'closed', (h) => {
       for (let i = 0; i < 12; i++) ready(h, 'elevenlabs')
       closes(h.socket, 1006)
       h.wait(3000)
@@ -275,7 +275,7 @@ describe('MocoCue AI', () => {
     })
   })
   test('the server goes over to another provider: no drop', (t) => {
-    const h = notADrop(t, 'natively', (h) => {
+    const h = notADrop(t, 'mococue', (h) => {
       json(h.socket, { status: 'provider_switched', from: 'soniox', to: 'deepgram', reason: 'x', has_replay: true })
       ready(h, 'deepgram')
       h.wait(15_000)
@@ -284,7 +284,7 @@ describe('MocoCue AI', () => {
     assert.equal(h.sockets.length, 1)
   })
   test('repeated ones use up none of the ten: 11 real drops are ten events', (t) => {
-    const h = after(t, 'natively', (h) => {
+    const h = after(t, 'mococue', (h) => {
       for (let i = 0; i < 11; i++) {
         for (let n = 0; n < 12; n++) ready(h, 'elevenlabs')
         h.wait(15_000)
@@ -297,13 +297,13 @@ describe('MocoCue AI', () => {
     assert.deepEqual([h.drops(), h.connected()], [Array(10).fill('closed'), 11])
   })
   test('a server restart after repeated ones is still no drop', (t) => {
-    notADrop(t, 'natively', (h) => { ready(h, 'elevenlabs'); closes(h.socket, 1001, 'server_restart'); h.wait(3000); h.again(); ready(h, 'elevenlabs') })
+    notADrop(t, 'mococue', (h) => { ready(h, 'elevenlabs'); closes(h.socket, 1001, 'server_restart'); h.wait(3000); h.again(); ready(h, 'elevenlabs') })
   })
   test('a link that went dead is cut by the class itself', (t) => {
-    aDrop(t, 'natively', 'closed', (h) => { h.wait(90_000); h.again() })
+    aDrop(t, 'mococue', 'closed', (h) => { h.wait(90_000); h.again() })
   })
   test('an error of the server and the close after it are one drop', (t) => {
-    aDrop(t, 'natively', 'other', (h) => { json(h.socket, { error: 'all_stt_providers_down' }); closes(h.socket, 1005); h.wait(3000); h.again() })
+    aDrop(t, 'mococue', 'other', (h) => { json(h.socket, { error: 'all_stt_providers_down' }); closes(h.socket, 1005); h.wait(3000); h.again() })
   })
 })
 
@@ -385,6 +385,6 @@ test('every streaming class says why with "connected", and no class without a co
   const speech = fs.readdirSync(dir).filter((f) => /^\w+STT\.ts$/.test(f)).sort()
   const says = speech.filter((f) => /this\.emit\('connected', .*this\.reopen\.opened\(\)/.test(fs.readFileSync(path.join(dir, f), 'utf8')))
   const silent = speech.filter((f) => !fs.readFileSync(path.join(dir, f), 'utf8').includes("this.emit('connected'"))
-  assert.deepEqual(says, ['DeepgramStreamingSTT.ts', 'ElevenLabsStreamingSTT.ts', 'NativelyProSTT.ts', 'NvidiaNimStreamingSTT.ts', 'OpenAIStreamingSTT.ts', 'QwenRealtimeSTT.ts', 'SonioxStreamingSTT.ts'])
+  assert.deepEqual(says, ['DeepgramStreamingSTT.ts', 'ElevenLabsStreamingSTT.ts', 'MocoCueProSTT.ts', 'NvidiaNimStreamingSTT.ts', 'OpenAIStreamingSTT.ts', 'QwenRealtimeSTT.ts', 'SonioxStreamingSTT.ts'])
   assert.deepEqual(silent, ['AppleSpeechSTT.ts', 'GoogleSTT.ts', 'LocalWhisperSTT.ts', 'MissingKeySTT.ts', 'RestSTT.ts'])
 })

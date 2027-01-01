@@ -427,12 +427,12 @@ export function commitTrace(trace: IntelligenceTrace | null | undefined): void {
 }
 
 /**
- * One line per committed trace in natively_debug.log.
+ * One line per committed trace in mococue_debug.log.
  *
  * The ring above has no production reader, so with the Diagnostics trace switch
  * on, the per-answer routing record — the thing the switch exists for — was
  * collected and then never reachable by the user or support. The console is
- * patched into natively_debug.log (main.ts), which Settings → Export debug logs
+ * patched into mococue_debug.log (main.ts), which Settings → Export debug logs
  * collects. Only fixed-vocabulary fields and numbers are written: `errors` and
  * `routerDecision` are free-form and could quote a provider message, so they
  * stay in the in-memory record only.

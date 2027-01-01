@@ -14,8 +14,8 @@
  *
  * WHY THE DEFAULT IS A PRODUCT ADDRESS. The registry lives in a repository
  * published from a separate account. Hardcoding that account here would put its
- * name in Natively's source and inside every shipped app.asar, which anyone can
- * extract. A natively.software address keeps the account out of the binary —
+ * name in MocoCue AI's source and inside every shipped app.asar, which anyone can
+ * extract. A mococue-ai.vercel.app address keeps the account out of the binary —
  * though a redirect only obscures a destination, it does not hide one.
  */
 
@@ -26,7 +26,7 @@ import { fetchRemoteRegistry, stageFromDirectory, type RegistryEntry } from './E
 import { downloadExtensionPayload, type DownloadOptions } from './ExtensionPayloadDownloader';
 
 /**
- * Natively's own API, which PROXIES the registry rather than redirecting to it.
+ * MocoCue AI's own API, which PROXIES the registry rather than redirecting to it.
  *
  * A redirect would put the upstream URL in the Location header, so every client
  * would learn where the registry is published — which defeats the point of not
@@ -37,7 +37,7 @@ import { downloadExtensionPayload, type DownloadOptions } from './ExtensionPaylo
  * SPA shell: `/extensions/registry.json` returned 200 with `text/html`, which
  * fails at JSON.parse rather than failing honestly.
  */
-export const DEFAULT_REGISTRY_URL = 'https://api.natively.software/v1/extensions/registry.json';
+export const DEFAULT_REGISTRY_URL = 'https://api.mococue-ai.vercel.app/v1/extensions/registry.json';
 
 /** How long a fetched registry is reused before going back to the network. */
 export const REGISTRY_CACHE_TTL_MS = 15 * 60 * 1000;
@@ -55,7 +55,7 @@ let cache: { url: string; snapshot: RegistrySnapshot } | null = null;
 
 /** Explicit argument wins, then the env override, then the product address. */
 export function resolveRegistryUrl(requested?: string): { ok: true; url: string } | { ok: false; error: string } {
-  const candidate = (requested || process.env.NATIVELY_EXTENSION_REGISTRY_URL || DEFAULT_REGISTRY_URL).trim();
+  const candidate = (requested || process.env.MOCOCUE_EXTENSION_REGISTRY_URL || DEFAULT_REGISTRY_URL).trim();
   try {
     const parsed = new URL(candidate);
     // https only: a renderer-supplied string must not become a file:// read or
@@ -147,7 +147,7 @@ export async function stageFromRegistry(
   }
 
   const stagingDir = options.stagingDir
-    ?? fs.mkdtempSync(path.join(os.tmpdir(), `natively-ext-${id}-`));
+    ?? fs.mkdtempSync(path.join(os.tmpdir(), `mococue-ext-${id}-`));
   fs.mkdirSync(stagingDir, { recursive: true });
 
   // Thread the caller's fetch through to the downloader. Without this the

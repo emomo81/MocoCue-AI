@@ -42,7 +42,7 @@ const HYBRID_RETRIEVAL_BUDGET_MS = 1500;
 // false-refuse. Grounded answers get a larger (but still bounded) budget so their
 // hybrid retrieval completes. Env-overridable.
 const HYBRID_RETRIEVAL_BUDGET_DOC_GROUNDED_MS =
-    Number(process.env.NATIVELY_HYBRID_RETRIEVAL_DOC_GROUNDED_MS) || 6000;
+    Number(process.env.MOCOCUE_HYBRID_RETRIEVAL_DOC_GROUNDED_MS) || 6000;
 
 /**
  * Resolve `promise` or, after `ms`, resolve `fallback` instead — whichever is
@@ -1016,7 +1016,7 @@ The user triggered this action with a coding problem on screen and NO new questi
             // (or refute) whether the extracted question survives assembly at long
             // context (H1/H2) and diff a working minute-2 press against a failing
             // minute-24 press.
-            if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+            if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                 try {
                     const caps = this.llmHelper.getCapabilities();
                     console.log('[TRACE:LONGCTX] prompt_assembled', JSON.stringify({
@@ -1216,7 +1216,7 @@ The user triggered this action with a coding problem on screen and NO new questi
             // actually dispatched, with a case-insensitive survive check (the
             // old check was case-sensitive against a lower-cased transcript:
             // 40 of its 147 live "false" verdicts were pure casing artifacts).
-            if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+            if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                 try {
                     const _q = (answerPlan?.question || '').trim();
                     const _lcUser = _wtaUserMessage.toLowerCase();

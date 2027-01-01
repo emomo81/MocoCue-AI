@@ -1,7 +1,7 @@
 /**
  * The thinking setting each Claude model is sent (2026-10-01).
  *
- * Natively sent `thinking: { type: 'disabled' }` on EVERY native Claude request,
+ * MocoCue AI sent `thinking: { type: 'disabled' }` on EVERY native Claude request,
  * for low time-to-first-token. Anthropic's per-model table
  * (platform.claude.com/docs/en/build-with-claude/thinking, read 2026-10-01):
  *

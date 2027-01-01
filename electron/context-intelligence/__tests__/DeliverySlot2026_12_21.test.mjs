@@ -1,5 +1,5 @@
 // The next delivery day and its order deadline, worked out in code (2026-12-21). Fixed delivery weekdays with a lead
-// time of N working days; weekends are not working days. NATIVELY_DELIVERY_SLOT=0 turns it off. Calendar arithmetic
+// time of N working days; weekends are not working days. MOCOCUE_DELIVERY_SLOT=0 turns it off. Calendar arithmetic
 // only: the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/DeliverySlot2026_12_21.test.mjs
@@ -27,7 +27,7 @@ describe('the next delivery day', () => {
     assert.equal(deliverySlotNote({ question: 'How much is the grower feed?', heard: true, material: SHEET, now }), '');
     assert.equal(deliverySlotNote({ question: 'If we order today, when does it come?', heard: true, material: SHEET + ' Closed on public holidays.', now }), '');
     assert.equal(deliverySlotNote({ question: 'If we order today, when does it come?', heard: true, material: 'Assistant: deliveries run Tuesdays and Fridays, two working days before.', now }), '');
-    const before = process.env.NATIVELY_DELIVERY_SLOT; process.env.NATIVELY_DELIVERY_SLOT = '0';
-    try { assert.equal(deliverySlotNote({ question: 'If we order today, when does it come?', heard: true, material: SHEET, now }), ''); } finally { if (before === undefined) delete process.env.NATIVELY_DELIVERY_SLOT; else process.env.NATIVELY_DELIVERY_SLOT = before; }
+    const before = process.env.MOCOCUE_DELIVERY_SLOT; process.env.MOCOCUE_DELIVERY_SLOT = '0';
+    try { assert.equal(deliverySlotNote({ question: 'If we order today, when does it come?', heard: true, material: SHEET, now }), ''); } finally { if (before === undefined) delete process.env.MOCOCUE_DELIVERY_SLOT; else process.env.MOCOCUE_DELIVERY_SLOT = before; }
   });
 });

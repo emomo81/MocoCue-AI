@@ -1,6 +1,6 @@
 
 [package]
-name = "natively-audio"
+name = "mococue-audio"
 version = "0.1.0"
 edition = "2021"
 license-file = "../LICENSE"
@@ -46,7 +46,7 @@ objc2-foundation = "0.2"
 block2 = "0.5"
 # CGEventTap: session-wide keyboard interception for true Cluely-grade
 # stealth input. The tap captures keystrokes BEFORE they reach the
-# foreground app, so the user can type into Natively while Zoom/browser
+# foreground app, so the user can type into MocoCue AI while Zoom/browser
 # stays as the OS-level frontmost+key application throughout. core-graphics
 # wraps CGEventTapCreate/CGEventGetFlags/CGEventKeyboardGetUnicodeString;
 # core-foundation gives us the CFRunLoop the tap must attach to.
@@ -118,7 +118,7 @@ tracing = "0.1.44"
 [profile.release]
 strip = false
 
-[profile.release.package.natively-audio]
+[profile.release.package.mococue-audio]
 strip = "debuginfo"
 
 [features]

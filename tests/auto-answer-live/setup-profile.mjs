@@ -1,17 +1,17 @@
 // Configure the isolated profile for an auto-answer pass.
-//   node tests/auto-answer-live/setup-profile.mjs --llm natively|deepseek|gemini [--mode <name substring>]
+//   node tests/auto-answer-live/setup-profile.mjs --llm mococue|deepseek|gemini [--mode <name substring>]
 import { connect, envKey, sleep } from './cdp.mjs';
 const args = process.argv.slice(2);
 const opt = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d);
-const llm = opt('llm', 'natively');
+const llm = opt('llm', 'mococue');
 const modeName = opt('mode', null);
 const { evalIn, browser } = await connect();
 const call = (fn, arg) => evalIn('launcher', fn, arg, 60000);
 
 const out = {};
 out.verbose = await call(() => window.electronAPI.setVerboseLogging(true));
-if (llm === 'natively') {
-  out.key = await call((k) => window.electronAPI.setNativelyApiKey(k), envKey('NATIVELY_API_KEY'));
+if (llm === 'mococue') {
+  out.key = await call((k) => window.electronAPI.setMocoCueApiKey(k), envKey('MOCOCUE_API_KEY'));
 } else if (llm === 'deepseek') {
   out.key = await call((k) => window.electronAPI.setDeepseekApiKey(k), envKey('DEEPSEEK_API_KEY'));
 } else if (llm === 'gemini') {

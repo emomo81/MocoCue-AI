@@ -1,5 +1,5 @@
 import { _electron as electron } from '@playwright/test';
-const env={...process.env,NATIVELY_E2E:'1',NATIVELY_API_URL:'http://localhost:3000',NODE_ENV:'development',NATIVELY_DEV_BYPASS_SCREEN_TCC:'1',NATIVELY_E2E_LOCAL_TEST_TOKEN:'local-test',OPENAI_API_KEY:'',OLLAMA_URL:'http://127.0.0.1:1'};
+const env={...process.env,MOCOCUE_E2E:'1',MOCOCUE_API_URL:'http://localhost:3000',NODE_ENV:'development',MOCOCUE_DEV_BYPASS_SCREEN_TCC:'1',MOCOCUE_E2E_LOCAL_TEST_TOKEN:'local-test',OPENAI_API_KEY:'',OLLAMA_URL:'http://127.0.0.1:1'};
 const app=await electron.launch({args:['dist-electron/electron/main.js'],env,timeout:60000});
 const errs=[];
 app.process().stderr.on('data',d=>{const s=d.toString();if(/Error|crash|FATAL|uncaught|heap|out of memory/i.test(s))errs.push(s.trim().slice(0,200));});

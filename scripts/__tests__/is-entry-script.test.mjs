@@ -25,7 +25,7 @@ const REPO = path.resolve(__dirname, '..', '..');
 /** A real script file plus a directory link that reaches it by another path. */
 function linkedScript(t, name = 'tool.mjs') {
   // realpath: os.tmpdir() is itself a symlink on macOS (/var -> /private/var).
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'natively-entry-script-')));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-entry-script-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const real = path.join(dir, 'real');
   fs.mkdirSync(real);
@@ -91,7 +91,7 @@ test('an entry path that no longer exists falls back to its name, and errs towar
 // ---------------------------------------------------------------------------
 
 function linkedCheckout(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-linked-checkout-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-linked-checkout-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const link = path.join(dir, 'checkout');
   try {
@@ -110,9 +110,9 @@ test('run-with-env runs its command, and returns its exit code, through a linked
     process.execPath,
     [
       path.join(link, 'scripts', 'run-with-env.mjs'),
-      '--set', 'NATIVELY_ENTRY_SCRIPT_PROBE=reached',
+      '--set', 'MOCOCUE_ENTRY_SCRIPT_PROBE=reached',
       '--', 'node', '-e',
-      'process.stdout.write(String(process.env.NATIVELY_ENTRY_SCRIPT_PROBE)); process.exit(7)',
+      'process.stdout.write(String(process.env.MOCOCUE_ENTRY_SCRIPT_PROBE)); process.exit(7)',
     ],
     { encoding: 'utf8' },
   );

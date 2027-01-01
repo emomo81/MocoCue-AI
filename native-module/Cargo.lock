@@ -1110,7 +1110,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "natively-audio"
+name = "mococue-audio"
 version = "0.1.0"
 dependencies = [
  "anyhow",

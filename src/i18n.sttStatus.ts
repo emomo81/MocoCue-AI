@@ -1,6 +1,6 @@
 // src/i18n.sttStatus.ts
 //
-// The overlay's transcription banners (NativelyInterface.tsx, sttStatusBanner):
+// The overlay's transcription banners (MocoCueInterface.tsx, sttStatusBanner):
 // what stopped, then what to do. English source → [ru, zh, ja, es, pt], one row
 // per sentence, so a language can never miss a row the others have. Same shape
 // as src/i18n.ambientChat.ts.

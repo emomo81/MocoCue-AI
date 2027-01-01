@@ -5,7 +5,7 @@ import type { PackProPausedBy } from '../lib/packProPause';
  * A Pro pack whose Pro is paused, as the Profile Intelligence and Modes
  * paywalls need it (2026-12-08): read from license:get-details (packProPaused,
  * packProPausedBy), read again whenever the licence changes, and `resume()`
- * for their "Use Natively API" button (license:resume-pack-pro).
+ * for their "Use MocoCue API" button (license:resume-pack-pro).
  *
  * `active`: the paywall is showing. Nothing is read otherwise.
  * `pause`: null when no pack is paused (no pack, or Pro is on).

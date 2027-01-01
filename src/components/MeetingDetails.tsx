@@ -15,7 +15,7 @@ import '../ui-components/LiquidGlassButton.css';
 import { LiquidGlassButton, useLensTracking } from '../ui-components/LiquidGlassButton';
 import { isMac } from '../utils/platformUtils';
 import EditableTextBlock from './EditableTextBlock';
-import { NativelyWordmark } from './NativelyWordmark';
+import { MocoCueWordmark } from './MocoCueWordmark';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/prism-light';
@@ -112,7 +112,7 @@ const ASK_BAR_SATURATION_DARK = 1.4;
 const ASK_BAR_SATURATION_LIGHT = 1.2;
 
 /*
- * The send orb — the website's send button (heynatively.com/chat): a round
+ * The send orb — the website's send button (mococue-ai.vercel.app/chat): a round
  * button in the lavender Liquid Glass, deep lavender arrow. Owner request,
  * 2026-10-30: "this should be liquid glass like in the website". It was a
  * solid grey/white disc, on the reasoning that a second glass surface inside
@@ -219,7 +219,7 @@ function extractCodeBlock(body: string): { lang: string; code: string } | null {
     const m = matches[0];
     if (trimmed.replace(m[0], '').trim().length > 0) return null; // prose outside fence
     // A diagram is not a code hero: let the markdown renderer hand it to the diagram card.
-    if (['mermaid', 'natively-chart', 'natively-diagram'].includes((m[1] || '').toLowerCase())) return null;
+    if (['mermaid', 'mococue-chart', 'mococue-diagram'].includes((m[1] || '').toLowerCase())) return null;
     return { lang: m[1] || '', code: m[2].replace(/\n$/, '') };
 }
 
@@ -372,7 +372,7 @@ const THESIS_MD_COMPONENTS = {
 
 // Markdown for a Usage answer: the shared components plus KaTeX ($$…$$, $…$, and
 // \(…\) converted to $…$), and "**Label:**" lines kept on their own lines.
-// Same math pipeline as the overlay (NativelyInterface).
+// Same math pipeline as the overlay (MocoCueInterface).
 const KATEX_OPTIONS = { throwOnError: false, strict: false, errorColor: '#cc0000' };
 const ANSWER_REMARK = [remarkGfm, remarkMath];
 const ANSWER_REHYPE = [[rehypeKatex, KATEX_OPTIONS]] as any;
@@ -767,13 +767,13 @@ const UsageInteraction: React.FC<{
                 </div>
             )}
 
-            {/* AI answer — open canvas (no bubble): the website's "natively" wordmark,
+            {/* AI answer — open canvas (no bubble): the website's "mococue" wordmark,
                 then the body full width beneath it, then the hover-revealed timestamp.
                 14px tall puts its x-height (7.8px) a touch over the 13px label it replaced. */}
             {interaction.answer && (
                 <motion.div {...enter({ y: 8 }, staggerDelay + 0.08)} className="group/a">
                     <div className="mb-2 flex items-center select-none">
-                        <NativelyWordmark height={14} className="block shrink-0 text-text-secondary" />
+                        <MocoCueWordmark height={14} className="block shrink-0 text-text-secondary" />
                     </div>
                     <div className="min-w-0">
                         <div className="text-text-secondary text-[15px] leading-relaxed max-w-none select-text">

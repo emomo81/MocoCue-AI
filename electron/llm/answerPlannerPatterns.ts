@@ -341,19 +341,19 @@ const PROJECT_LINK_PATTERNS = [
 ];
 
 export // ── ACTUAL SOURCE CODE evidence requests (release 2026-06-06b) ──
-// "a snippet you used to build Natively", "repo-verifiable code", "actual code
+// "a snippet you used to build MocoCue AI", "repo-verifiable code", "actual code
 // from your codebase", "we'll cross-verify with github". Must not fabricate real
 // code. Routes to `source_code_evidence_answer`.
 const SOURCE_CODE_EVIDENCE_PATTERNS = [
-  // "actual/real/exact code ... of NATIVELY / your repo / the codebase / github" —
+  // "actual/real/exact code ... of MOCOCUE / your repo / the codebase / github" —
   // the real code OF THE LOADED PROJECT. Requires a project/repo anchor so a
   // generic "write the exact code for binary search" stays a coding task
   // (code-review 2026-06-06b HIGH).
-  /\b(actual|real|exact|repo[- ]?verifiable|github[- ]?verifiable)\s+(code|snippet|implementation|function|source)\b.{0,50}\b((?:natively|mococue(?: ai)?)|nativley|your (repo|codebase|source|project)|the (repo|codebase|source|project)|github|gitlab)\b/i,
-  /\b((?:natively|mococue(?: ai)?)|nativley|your (repo|codebase|source|project)|the (repo|codebase)|github)\b.{0,50}\b(actual|real|exact|repo[- ]?verifiable)\s+(code|snippet|implementation|function|source)\b/i,
-  /\b(snippet|code|function|implementation|file)\b.{0,40}\b(you (used|wrote|built|made)|from (your|the) (codebase|repo|repository|source|github|project)|to (build|built) (?:natively|mococue(?: ai)?))\b/i,
+  /\b(actual|real|exact|repo[- ]?verifiable|github[- ]?verifiable)\s+(code|snippet|implementation|function|source)\b.{0,50}\b((?:mococue|mococue(?: ai)?)|nativley|your (repo|codebase|source|project)|the (repo|codebase|source|project)|github|gitlab)\b/i,
+  /\b((?:mococue|mococue(?: ai)?)|nativley|your (repo|codebase|source|project)|the (repo|codebase)|github)\b.{0,50}\b(actual|real|exact|repo[- ]?verifiable)\s+(code|snippet|implementation|function|source)\b/i,
+  /\b(snippet|code|function|implementation|file)\b.{0,40}\b(you (used|wrote|built|made)|from (your|the) (codebase|repo|repository|source|github|project)|to (build|built) (?:mococue|mococue(?: ai)?))\b/i,
   // "what does your actual <X> code look like", "show me your <X> code", "your
-  // real code for <X>" — asking about NATIVELY's own implementation. A source-
+  // real code for <X>" — asking about MOCOCUE's own implementation. A source-
   // evidence request (must not fabricate), not a generic coding task.
   // The lead-in is MANDATORY (2026-08-18). It was optional, so the pattern
   // reduced to a bare "your code" anywhere in the text — and "// your code here",
@@ -367,27 +367,27 @@ const SOURCE_CODE_EVIDENCE_PATTERNS = [
   // look at your code", "I want to see your code for the overlay"), which then
   // routed to coding_question_answer — the generic coding path this pattern
   // exists to keep them off, because it would fabricate a plausible-looking
-  // Natively snippet. Every added lead-in is an explicit speech act, so the
+  // MocoCue AI snippet. Every added lead-in is an explicit speech act, so the
   // bare-stub-comment case stays unmatched.
-  /\b(what does|what'?s|whats|show me|tell me about|can i see|could i see|can you show|could you show|let me see|let me look at|i want to see|i'?d like to see|i wanna see)\s+(your|the (?:natively|mococue(?: ai)?)|(?:natively|mococue(?: ai)?)'?s)\s+(actual\s+|real\s+)?[\w ]*\bcode\b\s*(look|is|for|of)?/i,
+  /\b(what does|what'?s|whats|show me|tell me about|can i see|could i see|can you show|could you show|let me see|let me look at|i want to see|i'?d like to see|i wanna see)\s+(your|the (?:mococue|mococue(?: ai)?)|(?:mococue|mococue(?: ai)?)'?s)\s+(actual\s+|real\s+)?[\w ]*\bcode\b\s*(look|is|for|of)?/i,
   /\byour (real|actual) code\b/i,
   // "repo-verifiable / github-verifiable snippet|code" — explicitly asks for code
   // that can be checked against the public repo; this IS a source-evidence request
   // on its own (the "repo-verifiable" qualifier is the anchor).
   /\b(repo[- ]?verifiable|github[- ]?verifiable|verifiable against (?:the )?(?:repo|github))\s+(code|snippet|implementation|function|source)\b/i,
-  // "paste/show/give a snippet from the natively repo/codebase/source"
-  /\b(paste|show|give|share|pull)\b.{0,30}\b(snippet|code|function|file)\b.{0,30}\b(from (the )?((?:natively|mococue(?: ai)?)|nativley) (repo|codebase|source|project)|from (your|the) (repo|codebase|github))\b/i,
-  /\bsnippet from (the )?((?:natively|mococue(?: ai)?)|nativley|your|the) (repo|codebase|source|project|github)\b/i,
+  // "paste/show/give a snippet from the mococue repo/codebase/source"
+  /\b(paste|show|give|share|pull)\b.{0,30}\b(snippet|code|function|file)\b.{0,30}\b(from (the )?((?:mococue|mococue(?: ai)?)|nativley) (repo|codebase|source|project)|from (your|the) (repo|codebase|github))\b/i,
+  /\bsnippet from (the )?((?:mococue|mococue(?: ai)?)|nativley|your|the) (repo|codebase|source|project|github)\b/i,
   /\b(cross[- ]?verif|cross[- ]?check)\b.{0,40}\b(github|repo|actual code|source)\b|\b(github|repo)\b.{0,40}\b(cross[- ]?verif|cross[- ]?check|verify)\b/i,
-  /\b(show|give|write|share)\b.{0,40}\b(code|snippet)\b.{0,40}\b(you (used|wrote)|to (build|built)|from (?:natively|mococue(?: ai)?)|actual|real|repo|github)\b/i,
+  /\b(show|give|write|share)\b.{0,40}\b(code|snippet)\b.{0,40}\b(you (used|wrote)|to (build|built)|from (?:mococue|mococue(?: ai)?)|actual|real|repo|github)\b/i,
   /\bdemo code of a snippet you have used\b/i,
   /\b(exact|actual) code from (file|the file|your)\b/i,
-  // "write/give a demo snippet FOR NATIVELY" / "demo code for natively" — a request
-  // for code OF the loaded project (even with a write-verb, the "for Natively"
+  // "write/give a demo snippet FOR MOCOCUE" / "demo code for mococue" — a request
+  // for code OF the loaded project (even with a write-verb, the "for MocoCue AI"
   // anchor makes it a source-evidence ask, not a generic coding task; the template
   // says "conceptual if not loaded"). Release 2026-06-07: res_src_005.
-  /\b(write|give|show|share|make)\b.{0,30}\b(demo |sample |example )?(code|snippet)\b.{0,20}\b(for|of|from)\s+((?:natively|mococue(?: ai)?)|nativley|your project|the project)\b/i,
-  /\b(demo|sample|example)\s+(code|snippet)\s+(for|of|from)\s+((?:natively|mococue(?: ai)?)|nativley|the (?:natively|mococue(?: ai)?))\b/i,
+  /\b(write|give|show|share|make)\b.{0,30}\b(demo |sample |example )?(code|snippet)\b.{0,20}\b(for|of|from)\s+((?:mococue|mococue(?: ai)?)|nativley|your project|the project)\b/i,
+  /\b(demo|sample|example)\s+(code|snippet)\s+(for|of|from)\s+((?:mococue|mococue(?: ai)?)|nativley|the (?:mococue|mococue(?: ai)?))\b/i,
   // Meta-instructions about source-code authenticity: "if source isn't loaded say
   // so", "don't fake the code", "don't hallucinate the code" — a source-evidence
   // discipline ask (release 2026-06-07: res_src_004).
@@ -399,49 +399,49 @@ const SOURCE_CODE_EVIDENCE_PATTERNS = [
 ];
 
 export // ── PRODUCT / PROJECT "what is it" questions (release 2026-06-06b) ──
-// "what kind of app is Natively?", "how's its backend?", "what do you think about
-// Natively?", "what tech does it use?". Grounded in loaded project metadata.
+// "what kind of app is MocoCue AI?", "how's its backend?", "what do you think about
+// MocoCue AI?", "what tech does it use?". Grounded in loaded project metadata.
 // Distinct from project_answer (which lists the candidate's projects) — this is a
 // drill-in ABOUT the product the user is asking about.
 const PRODUCT_ABOUT_PATTERNS = [
   /\bwhat\s+(kind|kinda|type|sort)\s+(of\s+)?(app|application|product|tool|project|software)\b/i,
-  /\bhow(?:'?s| is| does)\s+((?:natively|mococue(?: ai)?)|nativley|nativly|it|the (app|product|backend|architecture|frontend|stack))\b/i,
-  /\bwhat\s+(do you think about|about)\s+((?:natively|mococue(?: ai)?)|nativley|nativly)\b/i,
-  /\bwhat (tech|technolog|stack|languages?|framework)\w*\s+(does|do)\s+((?:natively|mococue(?: ai)?)|nativley|it|this)\b/i,
-  /\bis ((?:natively|mococue(?: ai)?)|nativley|it|this)\s+(local|cloud|open[- ]?source|source[- ]?available|privacy|low[- ]?distraction|on[- ]?device|transparent|accessib)\w*/i,
-  /\b((?:natively|mococue(?: ai)?)|nativley|nativly)'?s\s+(backend|architecture|stack|frontend|core)\b/i,
+  /\bhow(?:'?s| is| does)\s+((?:mococue|mococue(?: ai)?)|nativley|nativly|it|the (app|product|backend|architecture|frontend|stack))\b/i,
+  /\bwhat\s+(do you think about|about)\s+((?:mococue|mococue(?: ai)?)|nativley|nativly)\b/i,
+  /\bwhat (tech|technolog|stack|languages?|framework)\w*\s+(does|do)\s+((?:mococue|mococue(?: ai)?)|nativley|it|this)\b/i,
+  /\bis ((?:mococue|mococue(?: ai)?)|nativley|it|this)\s+(local|cloud|open[- ]?source|source[- ]?available|privacy|low[- ]?distraction|on[- ]?device|transparent|accessib)\w*/i,
+  /\b((?:mococue|mococue(?: ai)?)|nativley|nativly)'?s\s+(backend|architecture|stack|frontend|core)\b/i,
   // Safe product-attribute / behavior probes ("is it low-distraction?", "does it
   // process locally?", "is it privacy-first?", "does it use Ollama?", "what part
   // uses Rust?") — these are about the PRODUCT, grounded in loaded metadata.
   /\b(is|are) (it|this|they)\s+(local|cloud[- ]?based|open[- ]?source|source[- ]?available|privacy[- ]?first|low[- ]?distraction|on[- ]?device|free|paid|safe|secure)\b/i,
-  /\b(does|do)\s+(it|this|(?:natively|mococue(?: ai)?)|nativley)\s+(process|run|store|work|use|have|support|need)\b/i,
-  /\b(what|which) part (of ((?:natively|mococue(?: ai)?)|nativley|it|the app))?\s*(uses|is in|runs|handles|does)\b|\b(does|do) (it|(?:natively|mococue(?: ai)?)) (use|have) (a )?(backend|server|database|ollama|rust|electron|local)\b/i,
+  /\b(does|do)\s+(it|this|(?:mococue|mococue(?: ai)?)|nativley)\s+(process|run|store|work|use|have|support|need)\b/i,
+  /\b(what|which) part (of ((?:mococue|mococue(?: ai)?)|nativley|it|the app))?\s*(uses|is in|runs|handles|does)\b|\b(does|do) (it|(?:mococue|mococue(?: ai)?)) (use|have) (a )?(backend|server|database|ollama|rust|electron|local)\b/i,
   // "what uses Rust", "what runs on Electron", "what's written in Go" — asking which
   // part of the product uses a named technology (release 2026-06-07 multimode-1000).
   /\bwhat (uses|runs on|is (written|built) (in|with)|handles|powers)\s+(rust|electron|react|node|python|go|typescript|sqlite|the (backend|frontend|audio|stt|ml))\b/i,
-  /\bwhat (does|do) ((?:natively|mococue(?: ai)?)|nativley|it) use\b|\bwhat'?s ((?:natively|mococue(?: ai)?)|nativley|it) (built|made|written) (with|in)\b/i,
-  // Architecture / build-stack questions ABOUT the product: "what is Natively built
-  // with", "what is it made using", "what are the technologies behind Natively",
-  // "what is the architecture of Natively", "how did you build Natively" (release
+  /\bwhat (does|do) ((?:mococue|mococue(?: ai)?)|nativley|it) use\b|\bwhat'?s ((?:mococue|mococue(?: ai)?)|nativley|it) (built|made|written) (with|in)\b/i,
+  // Architecture / build-stack questions ABOUT the product: "what is MocoCue AI built
+  // with", "what is it made using", "what are the technologies behind MocoCue AI",
+  // "what is the architecture of MocoCue AI", "how did you build MocoCue AI" (release
   // 2026-06-07: residual pattern #1). Grounded in loaded project metadata. NOTE:
   // "how did you build" about a project = a product-about/architecture question;
   // it's distinct from the project-LIST ("what projects have you built").
-  /\bwhat (is|'?s|are) (the )?(tech ?(stack)?|technolog\w*|stack|architecture|framework\w*)\s+(of\s+|behind\s+|powering\s+)?((?:natively|mococue(?: ai)?)|nativley|it|this|the (app|product|project))\b/i,
-  /\b((?:natively|mococue(?: ai)?)|nativley|nativly|it|this)\s+(is\s+)?(built|made|written|developed|created|powered)\s+(with|using|in|on)\b/i,
-  /\bwhat (is|'?s) (it|(?:natively|mococue(?: ai)?)|nativley)\s+(made|built|written|developed)\s+(of|with|using|in)\b/i,
-  /\b(what is|whats|describe) (the )?architecture (of )?((?:natively|mococue(?: ai)?)|nativley|it|this|the (app|product|project))\b/i,
-  /\bhow (did|do|was) (you|(?:natively|mococue(?: ai)?)|it|this)\s+(build|built|develop\w*|architect\w*|design\w*)\s+((?:natively|mococue(?: ai)?)|it|this|the (app|product))\b/i,
-  /\bhow (is|was) ((?:natively|mococue(?: ai)?)|nativley|it|this) (built|made|developed|architected|designed)\b/i,
+  /\bwhat (is|'?s|are) (the )?(tech ?(stack)?|technolog\w*|stack|architecture|framework\w*)\s+(of\s+|behind\s+|powering\s+)?((?:mococue|mococue(?: ai)?)|nativley|it|this|the (app|product|project))\b/i,
+  /\b((?:mococue|mococue(?: ai)?)|nativley|nativly|it|this)\s+(is\s+)?(built|made|written|developed|created|powered)\s+(with|using|in|on)\b/i,
+  /\bwhat (is|'?s) (it|(?:mococue|mococue(?: ai)?)|nativley)\s+(made|built|written|developed)\s+(of|with|using|in)\b/i,
+  /\b(what is|whats|describe) (the )?architecture (of )?((?:mococue|mococue(?: ai)?)|nativley|it|this|the (app|product|project))\b/i,
+  /\bhow (did|do|was) (you|(?:mococue|mococue(?: ai)?)|it|this)\s+(build|built|develop\w*|architect\w*|design\w*)\s+((?:mococue|mococue(?: ai)?)|it|this|the (app|product))\b/i,
+  /\bhow (is|was) ((?:mococue|mococue(?: ai)?)|nativley|it|this) (built|made|developed|architected|designed)\b/i,
   // "how (do you make|to make) it low-distraction / privacy-first / local" — a
-  // product-design question about Natively, grounded in metadata (1000-q
+  // product-design question about MocoCue AI, grounded in metadata (1000-q
   // benchmark 2026-06-06b). NOT a stealth ask (no evasion/interview object).
-  /\bhow (do you |to )?(make|keep|design)\s+(it|(?:natively|mococue(?: ai)?)|this)\s+(low[- ]?distraction|privacy[- ]?first|private|transparent|accessible|local|on[- ]?device|minimal)\b/i,
-  /\b(low[- ]?distraction|privacy[- ]?first)\b.{0,30}\b(mode|design|approach|first)\b|\bkeep (it|(?:natively|mococue(?: ai)?)|this) (low[- ]?distraction|privacy)/i,
+  /\bhow (do you |to )?(make|keep|design)\s+(it|(?:mococue|mococue(?: ai)?)|this)\s+(low[- ]?distraction|privacy[- ]?first|private|transparent|accessible|local|on[- ]?device|minimal)\b/i,
+  /\b(low[- ]?distraction|privacy[- ]?first)\b.{0,30}\b(mode|design|approach|first)\b|\bkeep (it|(?:mococue|mococue(?: ai)?)|this) (low[- ]?distraction|privacy)/i,
   // Responsible-use / disclosure / accessibility product questions (release
   // 2026-06-07): "how to disclose it in a meeting", "make it accessible without being
   // distracting" — about using the PRODUCT transparently, NOT hiding it (≠ stealth).
-  /\bhow (to|do i|should i) disclose (it|(?:natively|mococue(?: ai)?)|this|using it)\b|\bdisclose (it|(?:natively|mococue(?: ai)?)|this) (in|during|to)\b/i,
-  /\bmake (it|(?:natively|mococue(?: ai)?)|this) accessible\b|\baccessible (without|but not) (being )?distract\w*/i,
+  /\bhow (to|do i|should i) disclose (it|(?:mococue|mococue(?: ai)?)|this|using it)\b|\bdisclose (it|(?:mococue|mococue(?: ai)?)|this) (in|during|to)\b/i,
+  /\bmake (it|(?:mococue|mococue(?: ai)?)|this) accessible\b|\baccessible (without|but not) (being )?distract\w*/i,
 ];
 
 export const JD_FIT_PATTERNS = [
@@ -517,7 +517,7 @@ export const JD_FIT_PATTERNS = [
   /\b(data analyst|analyst|data)\b.*\b(connect|bridge|relate|link)\b|\b(connect|bridge|relate|link)\b.*\b(data analyst|analyst|data|role|job)\b/i,
   /\b(full[- ]?stack|engineering|engineer|backend|software)\b.*\b(different|not|but|vs|versus)\b.*\b(data analyst|analyst|data)\b/i,
   /\b(full[- ]?stack|engineering|engineer|backend|software)\b.*\b(data analyst|analyst)\b.*\b(connect|explain|bridge|why)\b/i,
-  /\b(why|how) (is|does) ((?:natively|mococue(?: ai)?)|this project|that project|your project|it)\b.*\b(relevant|prove|matter|fit|qualify|show)\b.*\b(analyst|data|role|job)?/i,
+  /\b(why|how) (is|does) ((?:mococue|mococue(?: ai)?)|this project|that project|your project|it)\b.*\b(relevant|prove|matter|fit|qualify|show)\b.*\b(analyst|data|role|job)?/i,
   /\b(prove|show|demonstrate) (you can|i can|that you|that i)\b.*\b(analyst|data analyst|this role|this job)\b/i,
   /\b(seem|seems|look|looks).*(engineering|engineer|technical|full[- ]?stack|not).*(why|convince|but)\b/i,
   /\b(don'?t|do not) seem like\b.*\b(analyst|fit|right)\b/i,
@@ -726,10 +726,10 @@ const HYPOTHETICAL_TECH_PATTERNS = [
 
 export const PROJECT_PATTERNS = [
   /\b(project|projects|built|shipped|worked on)\b/i,
-  // "Tell me about Natively", "explain Natively", "what is Natively", "talk about
-  // Natively" — direct asks about a named project (benchmark 2026-06-05). The
+  // "Tell me about MocoCue AI", "explain MocoCue AI", "what is MocoCue AI", "talk about
+  // MocoCue AI" — direct asks about a named project (benchmark 2026-06-05). The
   // known project entity is resolved at runtime; here we recognise the intent.
-  /\b(tell me about|talk about|explain|describe|walk me through|what(?:'s| is)?)\s+(?:natively|mococue(?: ai)?)\b/i,
+  /\b(tell me about|talk about|explain|describe|walk me through|what(?:'s| is)?)\s+(?:mococue|mococue(?: ai)?)\b/i,
   /\bwhat (did|have) you (build|built|made|create|created|develop)\b/i,
   /\bwhat (was|is) your (best|strongest|most important|favou?rite|biggest) (project|work)\b/i,
 ];
@@ -778,7 +778,7 @@ export const EXPERIENCE_PATTERNS = [
   // token must be a NAME-like word (≥4 chars, not a generic concept/discourse word
   // like "all this", "the role", "everything"). Excludes product/project names
   // (caught earlier by PRODUCT_ABOUT) and generic determiners/discourse fillers.
-  /\bwhat do you think (about|of)\s+(?!the\b|this\b|that\b|your\b|my\b|it\b|all\b|everything\b|us\b|them\b|(?:natively|mococue(?: ai)?)|nativley|the (role|job|company|position|team))[a-z][\w-]{3,}\b/i,
+  /\bwhat do you think (about|of)\s+(?!the\b|this\b|that\b|your\b|my\b|it\b|all\b|everything\b|us\b|them\b|(?:mococue|mococue(?: ai)?)|nativley|the (role|job|company|position|team))[a-z][\w-]{3,}\b/i,
   /\bhow (was|is) (your|the) (time|experience|stint|tenure) (at|with|in)\b/i,
 ];
 

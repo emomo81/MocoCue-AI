@@ -1,6 +1,6 @@
 // Settings › Overlay › Your buttons (2026-10-30): the user's own overlay
 // buttons (lib/overlayCustomButtons.ts). Each has a name of at most ten
-// characters, a description in plain sentences under the parts Natively's
+// characters, a description in plain sentences under the parts MocoCue AI's
 // own buttons are written in (what it does, what to read, how the answer
 // looks, what never to do, what to say when there is nothing), and a switch
 // that takes a screenshot at every press. Saving has a model rewrite the
@@ -18,7 +18,7 @@
 // Motion is Settings' own vocabulary (SettingsRow.tsx), so nothing here moves
 // unlike the panes around it. The list, the empty box and the editor fold in
 // and out by height (CollapseItem), so the Overlay card below glides instead
-// of jumping; "How Natively runs it" folds the same way; the helper line and
+// of jumping; "How MocoCue AI runs it" folds the same way; the helper line and
 // the Save label are text swaps in a box sized to their longest state; the
 // "New" button is a control swap. Every change answers a click, so the whole
 // section is motion-ready from the start (AnimatePresence initial={false}

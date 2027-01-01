@@ -39,13 +39,13 @@ export function usesLocalModel(defaultModel) {
 /**
  * Whose AI answers a meeting: ours, the user's own, or nobody's.
  *
- * `servedByNatively`: the answer path would send this model's turn to Natively
+ * `servedByMocoCue`: the answer path would send this model's turn to MocoCue AI
  * now. A plan user on the stock Gemini id with no key of their own is answered by
- * Natively, and used to read 'none' (khd0738, 2026-12-17). A local model stays
+ * MocoCue AI, and used to read 'none' (khd0738, 2026-12-17). A local model stays
  * 'own': the funnel catalogue, here and on the server, has no value for it.
  */
-export function resolveMeetingAi({ defaultModel, hasOwnAi, servedByNatively } = {}) {
-  if (defaultModel === 'natively' || servedByNatively === true) return 'natively';
+export function resolveMeetingAi({ defaultModel, hasOwnAi, servedByMocoCue } = {}) {
+  if (defaultModel === 'mococue' || servedByMocoCue === true) return 'mococue';
   return hasOwnAi || usesLocalModel(defaultModel) ? 'own' : 'none';
 }
 

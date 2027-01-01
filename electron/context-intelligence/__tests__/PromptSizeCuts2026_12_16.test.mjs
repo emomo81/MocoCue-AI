@@ -78,8 +78,8 @@ describe('the conversation header explains only the kinds of line the block hold
     assert.equal(conversationHeader('THEM: hello\nME: hi'), FULL_HEADER);
     assert.equal(conversationHeader(''), FULL_HEADER);
   });
-  test('NATIVELY_CONVERSATION_HEADER_FULL=1 writes the whole header on every turn', () => {
-    withEnv('NATIVELY_CONVERSATION_HEADER_FULL', '1', () => assert.equal(conversationHeader('[ME]: hi'), FULL_HEADER));
+  test('MOCOCUE_CONVERSATION_HEADER_FULL=1 writes the whole header on every turn', () => {
+    withEnv('MOCOCUE_CONVERSATION_HEADER_FULL', '1', () => assert.equal(conversationHeader('[ME]: hi'), FULL_HEADER));
   });
 });
 
@@ -118,9 +118,9 @@ describe('a transcript passage the conversation block already holds is sent once
     const doc = '<evidence source_type="REFERENCE_FILE" authority="DOCUMENT_FACT" direct_fact="true">\nTHEM: Thanks for joining.\n</evidence>';
     assert.equal(withoutTranscriptAlreadyInConversation(`${doc}\n\n${resume}`, conversation), `${doc}\n\n${resume}`);
   });
-  test('NATIVELY_TRANSCRIPT_DEDUPE=0 sends both', () => {
+  test('MOCOCUE_TRANSCRIPT_DEDUPE=0 sends both', () => {
     const block = `${resume}\n\n${transcript(['THEM: Thanks for joining.'])}`;
-    withEnv('NATIVELY_TRANSCRIPT_DEDUPE', '0', () => assert.equal(withoutTranscriptAlreadyInConversation(block, conversation), block));
+    withEnv('MOCOCUE_TRANSCRIPT_DEDUPE', '0', () => assert.equal(withoutTranscriptAlreadyInConversation(block, conversation), block));
   });
 });
 
@@ -169,16 +169,16 @@ describe('the fixed text of the "only the user knows" section rides in the syste
     assert.ok(!typed.system.includes(own.OWN_ANSWER_SHAPE_HEADING));
     assert.ok(!typed.user.includes(own.OWN_ANSWER_SHAPE_HEADING));
   });
-  test('NATIVELY_OWN_ANSWER_SHAPE_IN_SYSTEM=0 puts the whole section back in the user message', () => {
-    withEnv('NATIVELY_OWN_ANSWER_SHAPE_IN_SYSTEM', '0', () => {
+  test('MOCOCUE_OWN_ANSWER_SHAPE_IN_SYSTEM=0 puts the whole section back in the user message', () => {
+    withEnv('MOCOCUE_OWN_ANSWER_SHAPE_IN_SYSTEM', '0', () => {
       const c = compose('looking-for-work', Q);
       assert.ok(!c.system.includes(own.OWN_ANSWER_SHAPE_HEADING));
       assert.ok(c.user.includes(own.OWN_ANSWER_SHAPE));
       assert.ok(!c.user.includes(own.OWN_ANSWER_SHAPE_POINTER));
     });
   });
-  test('NATIVELY_OWN_ANSWER_SHAPE=0 still removes the section from both', () => {
-    withEnv('NATIVELY_OWN_ANSWER_SHAPE', '0', () => {
+  test('MOCOCUE_OWN_ANSWER_SHAPE=0 still removes the section from both', () => {
+    withEnv('MOCOCUE_OWN_ANSWER_SHAPE', '0', () => {
       const c = compose('looking-for-work', Q);
       assert.ok(!c.system.includes(own.OWN_ANSWER_SHAPE_HEADING));
       assert.ok(!c.user.includes(own.OWN_ANSWER_SHAPE_HEADING));

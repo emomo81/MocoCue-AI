@@ -5,7 +5,7 @@
  * DEFAULT model (agentrouter/deepseek-v4-flash) and on gpt-6-astra failed in
  * under 80 ms with "all vision models are unavailable", while both models read
  * the same screenshot correctly when it was sent to them through AgentRouter.
- * The capability table said text-only for both — DeepSeek because Natively's
+ * The capability table said text-only for both — DeepSeek because MocoCue AI's
  * DIRECT DeepSeek path is text-only, gpt-6 because the table did not know it.
  *
  * These pin the capability entries the fix added, and that the DeepSeek one is

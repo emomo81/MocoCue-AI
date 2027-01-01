@@ -1,4 +1,4 @@
-// "Open Natively when you log in" is on by default for new installs.
+// "Open MocoCue AI when you log in" is on by default for new installs.
 //
 // The Settings toggle reads the OS login item itself (getOpenAtLogin), so the
 // default has to be written to the OS once, on a fresh install, and never again:
@@ -56,7 +56,7 @@ export function decideOpenAtLoginDefault(input: OpenAtLoginDefaultInput): OpenAt
       if (input.isPortable) return { enable: false, nextState: 'done' };
       return { enable: true, nextState: 'done' };
     default:
-      // Natively ships for macOS and Windows only; don't guess a login item.
+      // MocoCue AI ships for macOS and Windows only; don't guess a login item.
       return { enable: false, nextState: 'done' };
   }
 }

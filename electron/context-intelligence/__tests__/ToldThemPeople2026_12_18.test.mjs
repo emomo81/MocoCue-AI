@@ -21,7 +21,7 @@ const { advance, resolveReference } = require(path.join(DIST, 'context-intellige
 
 const scope = { userId: 'local', sessionId: 'told-them' };
 const state = () => advance(null, { scope, question: 'What is the rollback plan?', answerSummary: 'We have a 48 hour rollback window after cutover, and the old system stays read-only during that time.' });
-const without = (fn) => env('NATIVELY_TOLD_THEM_PEOPLE', '0', fn);
+const without = (fn) => env('MOCOCUE_TOLD_THEM_PEOPLE', '0', fn);
 const read = (q, heard) => resolveReference(q, state(), scope, { heard });
 
 describe('"told them"', () => {

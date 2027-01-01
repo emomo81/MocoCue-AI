@@ -23,7 +23,7 @@ const FT = path.join(ROOT, 'dist-electron/electron/services/FunnelTelemetry.js')
 const IPC = path.join(ROOT, 'dist-electron/electron/ipcHandlers.js');
 const HAVE_BUILD = fs.existsSync(FT) && fs.existsSync(IPC);
 const PRO_LINK = 'https://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA';
-const ENV_KEYS = ['NATIVELY_FUNNEL_ENDPOINT', 'NATIVELY_FUNNEL_ENABLED', 'NATIVELY_API_URL'];
+const ENV_KEYS = ['MOCOCUE_FUNNEL_ENDPOINT', 'MOCOCUE_FUNNEL_ENABLED', 'MOCOCUE_API_URL'];
 
 const origLoad = Module._load;
 const savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
@@ -34,7 +34,7 @@ function fakeElectronFor(userData, packaged, extra = {}) {
   return {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: packaged,
-      getVersion: () => '9.9.9-test', getName: () => 'natively',
+      getVersion: () => '9.9.9-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(), isReady: () => true,
     },
@@ -58,7 +58,7 @@ function load({ packaged = true, settings, state, rawState } = {}) {
     return origLoad.call(this, request, ...rest);
   };
   delete require.cache[FT];
-  delete globalThis.__nativelySettingsManagerV1__;
+  delete globalThis.__mocoCueSettingsManagerV1__;
   const { FunnelTelemetry } = require(FT);
   const ft = FunnelTelemetry.getInstance();
   globalThis.fetch = async (url) => {
@@ -139,7 +139,7 @@ describe('the last checkout, in FunnelTelemetry', { skip: HAVE_BUILD ? false : '
     assert.equal(h.ft.track('checkout_opened', CHECKOUT), 'queued');
     const last = h.ft.lastCheckout();
     assert.equal(last?.product, 'api_pro', 'statistics on: the checkout');
-    const settings = globalThis.__nativelySettingsManagerV1__;
+    const settings = globalThis.__mocoCueSettingsManagerV1__;
     assert.equal(settings.set('telemetryEnabled', false), true);
     assert.equal(h.ft.lastCheckout(), null, 'statistics off: nothing');
     assert.deepEqual(h.state().lastCheckout, last, 'kept on disk, not deleted');
@@ -198,8 +198,8 @@ describe('the last checkout and the survey event, through the real IPC handlers'
 
   before(() => {
     userData = fs.mkdtempSync(path.join(os.tmpdir(), 'funnel-lastco-ipc-'));
-    process.env.NATIVELY_FUNNEL_ENDPOINT = 'http://127.0.0.1:9/never-dispatched';
-    delete process.env.NATIVELY_FUNNEL_ENABLED;
+    process.env.MOCOCUE_FUNNEL_ENDPOINT = 'http://127.0.0.1:9/never-dispatched';
+    delete process.env.MOCOCUE_FUNNEL_ENABLED;
     const win = { isDestroyed: () => false, webContents: { send: noop } };
     const fakeElectron = {
       ...fakeElectronFor(userData, false),
@@ -229,11 +229,11 @@ describe('the last checkout and the survey event, through the real IPC handlers'
       return origLoad.call(this, request, ...rest);
     };
     delete require.cache[IPC];
-    delete globalThis.__nativelySettingsManagerV1__;
+    delete globalThis.__mocoCueSettingsManagerV1__;
     globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: 'not_stubbed' }) });
     const mod = require(IPC);
     const appState = {
-      processingHelper: { getLLMHelper: () => ({ setModel() {}, setNativelyKey() {} }) },
+      processingHelper: { getLLMHelper: () => ({ setModel() {}, setMocoCueKey() {} }) },
       sendModelChanged() {}, reconfigureSttProvider: async () => {}, getKnowledgeOrchestrator: () => null,
     };
     try { mod.initializeIpcHandlers(appState); } catch { /* app-lifecycle wiring only */ }

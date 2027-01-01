@@ -5,13 +5,13 @@
 // disputed payment; the app ignores the answer.
 //
 //   licence_activated   a Dodo or Gumroad licence names itself by its hash
-//                       (x-natively-licence, never the key); a natively_api
-//                       licence is the API key, sent as x-natively-key.
+//                       (x-mococue-licence, never the key); a mococue_api
+//                       licence is the API key, sent as x-mococue-key.
 //   daily               the identity headers as they are (with the stored
 //                       licence's hash, if any) and the API key, if any.
 //                       Nothing when there is neither. A trial's placeholder
 //                       ('__trial__', TRIAL_SENTINEL_KEY) is not a key: only a
-//                       natively_sk_ key counts, as the server reads them.
+//                       mococue_sk_ key counts, as the server reads them.
 //
 // Switched by `isEnabled` (a packaged app, or one pointed at its own server),
 // never by Usage statistics (Evin, spec §8). Fire-and-forget: one retry 60 s
@@ -20,7 +20,7 @@
 // Pure: the network, the clock and the store are passed in, so macOS and
 // Windows run the same code. Nothing here logs a key, a hash or the install id.
 
-import { LICENCE_HEADER, identityHeaders } from './nativelyIdentityCore.mjs'
+import { LICENCE_HEADER, identityHeaders } from './mocoCueIdentityCore.mjs'
 
 const RETRY_AFTER_MS = 60_000
 
@@ -30,11 +30,11 @@ const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10)
 /** @param {unknown} v */
 const trimmed = (v) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
 
-// natively-api's own test for a key (lib/funnelIdentity.js KEY_SHAPE).
-const API_KEY_SHAPE = /^natively_sk_[A-Za-z0-9_-]{8,200}$/
+// mococue-api's own test for a key (lib/funnelIdentity.js KEY_SHAPE).
+const API_KEY_SHAPE = /^mococue_sk_[A-Za-z0-9_-]{8,200}$/
 
 /**
- * A Natively API key, or undefined for anything else: a free trial keeps the
+ * A MocoCue API key, or undefined for anything else: a free trial keeps the
  * placeholder '__trial__' where the key goes, and a trial user has no licence
  * and no key, so sends nothing.
  * @param {unknown} v
@@ -81,7 +81,7 @@ export function createEvidencePresence({ endpoint, fetchImpl, headers, installId
       delete out[LICENCE_HEADER]
       Object.assign(out, identityHeaders({ licenceKey: licence.key, provider: licence.provider }))
     }
-    if (key) out['x-natively-key'] = key
+    if (key) out['x-mococue-key'] = key
     return out[LICENCE_HEADER] || key ? out : null
   }
 
@@ -126,7 +126,7 @@ export function createEvidencePresence({ endpoint, fetchImpl, headers, installId
         const key = trimmed(licence.key)
         if (!key) return
         let caller = null
-        if (licence.provider === 'natively_api') {
+        if (licence.provider === 'mococue_api') {
           const apiKey = apiKeyOf(key)
           if (apiKey) caller = callerHeaders({}, apiKey)
         } else {

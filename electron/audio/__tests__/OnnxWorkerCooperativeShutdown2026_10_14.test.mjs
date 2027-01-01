@@ -213,7 +213,7 @@ test('the quit path asks EVERY live worker to exit and reports the ones that did
 test('every bundle shares one registry (globalThis, not module scope)', () => {
   __resetOnnxWorkerRegistryForTests();
   trackOnnxWorker(fakeWorker());
-  assert.equal(globalThis.__nativelyOnnxWorkerRegistryV1__.live.size, 1);
+  assert.equal(globalThis.__mocoCueOnnxWorkerRegistryV1__.live.size, 1);
 });
 
 test('the worker handles shutdown before anything else and exits its own thread', () => {

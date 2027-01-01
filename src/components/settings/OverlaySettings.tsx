@@ -7,8 +7,8 @@
 // (OverlayCustomButtons.tsx) makes the user's own buttons, which join the tray.
 //
 // A switcher at the top (2026-10-20) picks what every meeting opens
-// (utils/meetingSurface.ts): the Natively overlay (all of the above) or the
-// Natively notepad (the notes window, drawn here by NotesWindow itself with
+// (utils/meetingSurface.ts): the MocoCue AI overlay (all of the above) or the
+// MocoCue AI notepad (the notes window, drawn here by NotesWindow itself with
 // sample notes), and the page shows that one.
 //
 // The preview is scaled to fit the page (the overlay card is 600px, the page
@@ -305,7 +305,7 @@ const Preview: React.FC<{ opacity: number; theme: MeetingInterfaceTheme }> = ({ 
     }, []);
 
     return (
-        <div ref={stageRef} className="natively-key-card rounded-xl border border-border-subtle bg-bg-item-surface py-6 overflow-hidden">
+        <div ref={stageRef} className="mococue-key-card rounded-xl border border-border-subtle bg-bg-item-surface py-6 overflow-hidden">
             {/* items-start: a stretched inner box would be measured at the
                 wrapper's (scaled) height and shrink itself every frame. */}
             <div style={{ height: fit.height || undefined }} className="flex items-start justify-center">
@@ -501,7 +501,7 @@ const NOTEPAD_PREVIEW = { width: 460, height: 780, scale: 0.6 } as const;
 
 /** The notepad as it opens: the real page, on its own window frame. */
 const NotepadPreview: React.FC = () => (
-    <div className="natively-key-card rounded-xl border border-border-subtle bg-bg-item-surface py-6 flex justify-center overflow-hidden">
+    <div className="mococue-key-card rounded-xl border border-border-subtle bg-bg-item-surface py-6 flex justify-center overflow-hidden">
         <div style={{ width: NOTEPAD_PREVIEW.width * NOTEPAD_PREVIEW.scale, height: NOTEPAD_PREVIEW.height * NOTEPAD_PREVIEW.scale }} className="shrink-0">
             <div
                 style={{ width: NOTEPAD_PREVIEW.width, height: NOTEPAD_PREVIEW.height, transform: `scale(${NOTEPAD_PREVIEW.scale})`, transformOrigin: 'top left' }}
@@ -524,7 +524,7 @@ const NotepadPreview: React.FC = () => (
 const FIELD = 'rounded-xl border border-border-subtle bg-[color:color-mix(in_srgb,var(--text-primary)_5%,var(--bg-card))] transition-[border-color,background-color] duration-200 ease-out';
 
 // Issue #854: an answer you asked for stops scrolling at its first line
-// (NativelyInterface, answerStartHoldIdRef). Off by default. Overlay only: the
+// (MocoCueInterface, answerStartHoldIdRef). Off by default. Overlay only: the
 // meeting notepad has its own chat.
 const AnswerStartInViewRow: React.FC = () => {
     const t = useT();

@@ -7,7 +7,7 @@
  * answers, none written before the question was finished (6 before), no paid
  * draft that nobody saw (114 before) and about half the AI tokens per shown
  * answer, at about 0.2 s (on-device decider) to 0.8 s (cloud judge) later.
- * NATIVELY_AUTO_ANSWER_DRAFT_AHEAD=on restores the old behaviour.
+ * MOCOCUE_AUTO_ANSWER_DRAFT_AHEAD=on restores the old behaviour.
  *
  * Pinned here: the switch, main's wiring of both triggers to it, and, on the
  * real engine with main's decide-first host, that no answer starts before the
@@ -47,13 +47,13 @@ function hostBlock(source) {
 }
 
 describe('the switch', () => {
-    test('decides first unless NATIVELY_AUTO_ANSWER_DRAFT_AHEAD=on', () => {
+    test('decides first unless MOCOCUE_AUTO_ANSWER_DRAFT_AHEAD=on', () => {
         assert.equal(autoAnswerDraftsAhead({}), false);
-        assert.equal(autoAnswerDraftsAhead({ NATIVELY_AUTO_ANSWER_DRAFT_AHEAD: '' }), false);
-        assert.equal(autoAnswerDraftsAhead({ NATIVELY_AUTO_ANSWER_DRAFT_AHEAD: 'off' }), false);
-        assert.equal(autoAnswerDraftsAhead({ NATIVELY_AUTO_ANSWER_DRAFT_AHEAD: '1' }), false);
-        assert.equal(autoAnswerDraftsAhead({ NATIVELY_AUTO_ANSWER_DRAFT_AHEAD: 'on' }), true);
-        assert.equal(autoAnswerDraftsAhead({ NATIVELY_AUTO_ANSWER_DRAFT_AHEAD: ' ON ' }), true);
+        assert.equal(autoAnswerDraftsAhead({ MOCOCUE_AUTO_ANSWER_DRAFT_AHEAD: '' }), false);
+        assert.equal(autoAnswerDraftsAhead({ MOCOCUE_AUTO_ANSWER_DRAFT_AHEAD: 'off' }), false);
+        assert.equal(autoAnswerDraftsAhead({ MOCOCUE_AUTO_ANSWER_DRAFT_AHEAD: '1' }), false);
+        assert.equal(autoAnswerDraftsAhead({ MOCOCUE_AUTO_ANSWER_DRAFT_AHEAD: 'on' }), true);
+        assert.equal(autoAnswerDraftsAhead({ MOCOCUE_AUTO_ANSWER_DRAFT_AHEAD: ' ON ' }), true);
     });
 });
 
@@ -110,11 +110,11 @@ describe('the engine with the decide-first host', () => {
 });
 
 describe('start at the held verdict (2026-12-13)', () => {
-  test('on unless NATIVELY_AUTO_ANSWER_START_AT_VERDICT=off', async () => {
+  test('on unless MOCOCUE_AUTO_ANSWER_START_AT_VERDICT=off', async () => {
     const { autoAnswerStartsAtVerdict } = await import(pathToFileURL(path.join(root, 'dist-electron/electron/llm/draftAheadGuard.js')).href);
     assert.equal(autoAnswerStartsAtVerdict({}), true);
-    assert.equal(autoAnswerStartsAtVerdict({ NATIVELY_AUTO_ANSWER_START_AT_VERDICT: 'OFF ' }), false);
-    assert.equal(autoAnswerStartsAtVerdict({ NATIVELY_AUTO_ANSWER_START_AT_VERDICT: 'on' }), true);
+    assert.equal(autoAnswerStartsAtVerdict({ MOCOCUE_AUTO_ANSWER_START_AT_VERDICT: 'OFF ' }), false);
+    assert.equal(autoAnswerStartsAtVerdict({ MOCOCUE_AUTO_ANSWER_START_AT_VERDICT: 'on' }), true);
   });
   test('main.ts hands the engine startHeldAnswer behind that switch, and prefetchAnswer stays behind draft-ahead', () => {
     const src = fs.readFileSync(path.join(root, 'electron/main.ts'), 'utf8');

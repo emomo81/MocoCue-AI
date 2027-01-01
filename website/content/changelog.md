@@ -44,4 +44,4 @@ December 2026. The first version with a Windows installer.
 
 ## Before MocoCue AI
 
-Earlier changes were made in the original app, Natively. See [About MocoCue AI](./about.md).
+Earlier changes were made in the original app. See [About MocoCue AI](./about.md).

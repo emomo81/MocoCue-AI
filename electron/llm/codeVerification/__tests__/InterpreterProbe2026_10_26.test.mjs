@@ -28,7 +28,7 @@ const until = async (check, ms = 60000) => {
 const sleeper = (log, ms, exitCode = 0) =>
   ['-e', `require('fs').appendFileSync(${JSON.stringify(log)}, 'x'); setTimeout(() => process.exit(${exitCode}), ${ms})`];
 const launches = log => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8').length : 0);
-const tmpLog = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'natively-probe-')), 'launches.txt');
+const tmpLog = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-probe-')), 'launches.txt');
 
 describe('interpreter probe', () => {
   test('Windows waits 10s for the first answer, other platforms 2s', () => {
@@ -51,7 +51,7 @@ describe('interpreter probe', () => {
     assert.equal(await probe(node, sleeper(log, 0, 3)), false);
     assert.equal(await probe(node, sleeper(log, 0, 3)), false);
     assert.equal(launches(log), 1);
-    assert.equal(await probe('natively-no-such-command-2026'), false);
+    assert.equal(await probe('mococue-no-such-command-2026'), false);
   });
 
   test('a slow probe answers "unavailable" now, and its late clean exit makes the next answer "available"', async () => {

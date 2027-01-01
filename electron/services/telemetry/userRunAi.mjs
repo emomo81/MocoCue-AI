@@ -35,11 +35,11 @@ const USER_RUN = new Set(USER_RUN_AI)
 export const BUILT_IN_AI = Object.freeze([
   // AI: Direct Assist's providers and LLMHelper's names for them (getCurrentProvider, the Background Model
   // families, where 'codex' is the Codex CLI), and the screenshot chain's own rung names for Groq and the CLIs.
-  'natively', 'gemini', 'openai', 'claude', 'groq', 'deepseek', 'openrouter', 'fluxion', 'agentrouter', 'opencode',
+  'mococue', 'gemini', 'openai', 'claude', 'groq', 'deepseek', 'openrouter', 'fluxion', 'agentrouter', 'opencode',
   'codex-cli', 'codex', 'antigravity', 'groq_scout', 'oauth_model',
   // Speech to text at the vendor's own address (the OpenAI one at an address the user typed is sent as 'custom').
   'deepgram', 'soniox', 'qwen', 'elevenlabs', 'azure', 'ibmwatson', 'google',
-  // Hosted rerankers (Natively and OpenRouter are above).
+  // Hosted rerankers (MocoCue AI and OpenRouter are above).
   'jina', 'voyage',
 ])
 
@@ -102,7 +102,7 @@ const FIXED_CODES = new Set([
 const fixedCode = (code) => FIXED_CODES.has(code) || /^[1-5]\d\d$/.test(code)
 
 /** The hosted speech-to-text providers: the app's own ids, at the vendor's own address. */
-const HOSTED_SPEECH = new Set(['natively', 'deepgram', 'soniox', 'qwen', 'elevenlabs', 'openai', 'groq', 'azure', 'ibmwatson', 'google'])
+const HOSTED_SPEECH = new Set(['mococue', 'deepgram', 'soniox', 'qwen', 'elevenlabs', 'openai', 'groq', 'azure', 'ibmwatson', 'google'])
 
 /**
  * The speech-to-text provider an event names. OpenAI at an address the user typed is a server of theirs: 'custom'. An

@@ -10,7 +10,7 @@
  *     Error: abortedUpload(resumeRequest: … completedParts: [ …148 parts… ],
  *       error: The operation couldn't be completed. (Network.NWError error 54 -
  *       Connection reset by peer))
- *     ⨯ Command failed: xcrun notarytool submit …/Natively-2.8.7-arm64.dmg --wait
+ *     ⨯ Command failed: xcrun notarytool submit …/MocoCue AI-2.8.7-arm64.dmg --wait
  *
  *   notarytool does NOT retry. The single `execFileSync` in afterAllArtifactBuild.cjs
  *   turned one dropped TCP connection into a full rebuild (another ~2× 28-minute app

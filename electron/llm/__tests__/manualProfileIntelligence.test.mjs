@@ -72,7 +72,7 @@ describe('manual Profile Intelligence evidence selector (Full-JIT)', () => {
     assert.match(values(result), /Acme Analytics/);
     assert.match(values(result), /Data Analyst/);
     assert.match(values(result), /Northstar Labs/);
-    assert.doesNotMatch(values(result), /(?:MocoCue AI|Natively)|AI assistant/i);
+    assert.doesNotMatch(values(result), /(?:MocoCue AI|MocoCue AI)|AI assistant/i);
   });
 
   test('MANUAL-PI-PROJECTS-001: selects project evidence only', () => {
@@ -156,7 +156,7 @@ describe('manual Profile Intelligence evidence selector (Full-JIT)', () => {
       const r = route(question);
       assert.ok(r, `${question} should select candidate identity evidence`);
       assert.match(values(r), /Evin John/);
-      assert.doesNotMatch(values(r), /(?:MocoCue AI|Natively)|AI assistant/i);
+      assert.doesNotMatch(values(r), /(?:MocoCue AI|MocoCue AI)|AI assistant/i);
     }
   });
 

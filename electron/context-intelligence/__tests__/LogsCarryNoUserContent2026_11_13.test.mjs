@@ -18,17 +18,17 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 describe('logSafeText', () => {
   test('gate closed (production / unbound): only the length', () => {
-    delete process.env.NATIVELY_CONTEXT_DEBUG_INCLUDE_CONTENT;
+    delete process.env.MOCOCUE_CONTEXT_DEBUG_INCLUDE_CONTENT;
     assert.equal(dbg.logSafeText('Jordan Rivera'), '<13 chars>');
     assert.equal(dbg.logSafeText(null), '<0 chars>');
   });
   test('gate open (dev build + verbose + env): the text', () => {
     dbg.bindContextDebugConfig({ isProductionBuild: false, readStoredLevel: () => 'verbose' });
-    process.env.NATIVELY_CONTEXT_DEBUG_INCLUDE_CONTENT = '1';
+    process.env.MOCOCUE_CONTEXT_DEBUG_INCLUDE_CONTENT = '1';
     try {
       assert.equal(dbg.logSafeText('Jordan Rivera'), 'Jordan Rivera');
     } finally {
-      delete process.env.NATIVELY_CONTEXT_DEBUG_INCLUDE_CONTENT;
+      delete process.env.MOCOCUE_CONTEXT_DEBUG_INCLUDE_CONTENT;
       dbg.bindContextDebugConfig({ isProductionBuild: true, readStoredLevel: () => null });
     }
   });

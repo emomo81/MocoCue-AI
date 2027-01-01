@@ -1,7 +1,7 @@
 // One answer in the wrong language, then six more (2026-12-20). An English residents' meeting opened with "Dzień
 // dobry everyone"; the opening answer came back in Polish once, and six later answers to plain English questions were
 // Polish too: the only Polish on the page was the app's own earlier suggestion. When a heard question is English and an
-// earlier suggested line is not, one line says the question was asked in English. NATIVELY_LANGUAGE_DRIFT_NOTE=0 turns
+// earlier suggested line is not, one line says the question was asked in English. MOCOCUE_LANGUAGE_DRIFT_NOTE=0 turns
 // it off. Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ describe('left alone', () => {
     assert.equal(languageDriftNote('Ile mamy w funduszu remontowym?', true, POLISH), '');
     assert.equal(languageDriftNote('Dzień dobry everyone, is the roofer here with us?', true, POLISH), '');
     assert.equal(languageDriftNote(Q, false, POLISH), '');
-    process.env.NATIVELY_LANGUAGE_DRIFT_NOTE = '0';
-    try { assert.equal(languageDriftNote(Q, true, POLISH), ''); } finally { delete process.env.NATIVELY_LANGUAGE_DRIFT_NOTE; }
+    process.env.MOCOCUE_LANGUAGE_DRIFT_NOTE = '0';
+    try { assert.equal(languageDriftNote(Q, true, POLISH), ''); } finally { delete process.env.MOCOCUE_LANGUAGE_DRIFT_NOTE; }
   });
 });

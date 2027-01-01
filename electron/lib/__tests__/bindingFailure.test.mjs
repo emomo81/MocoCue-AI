@@ -23,7 +23,7 @@ const {
   diagnoseBindingFailure,
 } = require('../bindingFailure.cjs');
 
-const ROOT = '/Users/evin/natively-cluely-ai-assistant/node_modules/better-sqlite3';
+const ROOT = '/Users/evin/mococue-cluely-ai-assistant/node_modules/better-sqlite3';
 const REAL_PATH = `${ROOT}/build/Release/better_sqlite3.node`;
 
 /** Verbatim from the failing launch, trimmed to 3 of the 13 candidates. */

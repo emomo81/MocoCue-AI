@@ -339,7 +339,7 @@ const carriesContent = (t: string): boolean =>
 /**
  * One sentence OR clause is an instruction and carries nothing else. `lenient`
  * admits the unshaped short lane and is for WHOLE sentences only: a fragment
- * rescued from a sentence that was rejected ("My main project is Natively, a
+ * rescued from a sentence that was rejected ("My main project is MocoCue AI, a
  * meeting copilot." -> "a meeting copilot.") is the tail of a fact, and must be
  * instruction-shaped in its own right.
  */

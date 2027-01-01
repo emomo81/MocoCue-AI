@@ -14,7 +14,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(SRC, file), 'utf8');
 const card = read('components/trial/TrialMeterToaster.tsx');
-const quota = read('components/NativelyQuotaBanner.tsx');
+const quota = read('components/MocoCueQuotaBanner.tsx');
 const app = read('App.tsx');
 
 test('it is the quota notice\'s sibling: the same glass pane, corner and slide', () => {
@@ -44,13 +44,13 @@ test('low is amber, used up is red, and neither is a stripe down the side', () =
 test('the bar is Liquid Glass, and the filled part sits exactly on its track in both themes', () => {
   // Evin, 2026-10-10: "the progress line in light mode is not aligned", then,
   // of a flat strip, "why not liquid glass". The Settings meter
-  // (.natively-meter-*) draws its light-theme track with a white lip INSIDE the
+  // (.mococue-meter-*) draws its light-theme track with a white lip INSIDE the
   // bottom edge, so the groove is seen a pixel shorter than the fill that sits
   // in it. This card keeps the glass (a sheen, a top rim, the bloom) and draws
   // the lip under the strip instead.
   const css = read('components/trial/TrialMeterToaster.css');
   assert.ok(card.includes("import './TrialMeterToaster.css'"));
-  assert.ok(!card.includes('natively-meter-'), 'not the Settings meter, whose lip is inside the groove');
+  assert.ok(!card.includes('mococue-meter-'), 'not the Settings meter, whose lip is inside the groove');
   assert.ok(card.includes('className="trial-meter-track"') && card.includes('className="trial-meter-fill"'));
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
   const block = (sel) => rules.match(new RegExp(`(?:^|\\})\\s*${sel.replace(/[.[\]'=]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
@@ -177,10 +177,10 @@ test('its telemetry surface is in the app\'s catalogue', () => {
   assert.ok(card.includes("surface: 'trial_meter'"));
 });
 
-// natively-api is a submodule CI does not check out; funnelCatalogParity
+// mococue-api is a submodule CI does not check out; funnelCatalogParity
 // compares the two catalogues whenever it is present.
-const SERVER_CATALOG = path.resolve(SRC, '../natively-api/lib/funnelCatalog.js');
-const serverSkip = fs.existsSync(SERVER_CATALOG) ? false : 'natively-api is not checked out';
+const SERVER_CATALOG = path.resolve(SRC, '../mococue-api/lib/funnelCatalog.js');
+const serverSkip = fs.existsSync(SERVER_CATALOG) ? false : 'mococue-api is not checked out';
 
 test('its telemetry surface is in the server\'s catalogue', { skip: serverSkip }, () => {
   const server = fs.readFileSync(SERVER_CATALOG, 'utf8');

@@ -16,7 +16,7 @@ const WATCH = process.argv.includes('--watch');
 // private premium submodule. This opt-in mode still bundles every core Electron
 // entrypoint, but leaves private runtime imports unresolved for the packaged
 // premium build to supply. Normal development and release builds are unchanged.
-const CORE_SMOKE = process.env.NATIVELY_CORE_SMOKE === '1';
+const CORE_SMOKE = process.env.MOCOCUE_CORE_SMOKE === '1';
 const path = require('path');
 const fs = require('fs');
 
@@ -100,7 +100,7 @@ const buildOptions = {
     [MICROSOFT_TENANT_EXPRESSION]: JSON.stringify(microsoftCalendar.tenant),
     // An unofficial build (no premium/): refusals point to the official build
     // (electron/services/coreBuild.ts).
-    'process.env.NATIVELY_CORE_ONLY_BUILD': JSON.stringify(CORE_ONLY ? '1' : '0'),
+    'process.env.MOCOCUE_CORE_ONLY_BUILD': JSON.stringify(CORE_ONLY ? '1' : '0'),
   },
   bundle: true,           // resolve all static + dynamic imports so postProcessor
                          // is inlined and the path rewrite works (vs bundle:false
@@ -174,14 +174,14 @@ const buildOptions = {
   // BEFORE esbuild's deferred __esm module initializers — a top-level statement
   // inside main.ts gets wrapped in a lazy init that never ran at process start).
   // Under the real-UI eval's rapid app-relaunch load, macOS getaddrinfo returns
-  // spurious ENOTFOUND for api.natively.software (a Railway CNAME), failing the
+  // spurious ENOTFOUND for api.mococue-ai.vercel.app (a Railway CNAME), failing the
   // app's fetch() to /v1/pro/verify and /v1/chat and corrupting the eval — even
   // though `dig`/dns.resolve4 resolve it fine. We reroute dns.lookup for that one
   // host to dns.resolve4 (direct DNS query, no getaddrinfo cache). Gated on
-  // NATIVELY_UI_EVAL='1' and idempotent (__nativelyDnsPinned guard), so it is a
+  // MOCOCUE_UI_EVAL='1' and idempotent (__mocoCueDnsPinned guard), so it is a
   // strict no-op in production and across the multiple bundles that carry it.
   banner: {
-    js: `try{if(process.env.NATIVELY_UI_EVAL==='1'&&!globalThis.__nativelyDnsPinned){globalThis.__nativelyDnsPinned=1;var __dns=require('dns');var __ol=__dns.lookup.bind(__dns);__dns.lookup=function(h,o,cb){if(typeof o==='function'){cb=o;o={};}if(h==='api.natively.software'){return __dns.resolve4(h,function(e,a){if(e||!a||!a.length)return __ol(h,o,cb);if(o&&o.all)return cb(null,[{address:a[0],family:4}]);return cb(null,a[0],4);});}return __ol(h,o,cb);};console.log('[eval] dns.lookup→resolve4 pinned for api.natively.software');}}catch(__e){try{console.warn('[eval] dns pin banner failed:',__e&&__e.message);}catch(_){}}`,
+    js: `try{if(process.env.MOCOCUE_UI_EVAL==='1'&&!globalThis.__mocoCueDnsPinned){globalThis.__mocoCueDnsPinned=1;var __dns=require('dns');var __ol=__dns.lookup.bind(__dns);__dns.lookup=function(h,o,cb){if(typeof o==='function'){cb=o;o={};}if(h==='api.mococue-ai.vercel.app'){return __dns.resolve4(h,function(e,a){if(e||!a||!a.length)return __ol(h,o,cb);if(o&&o.all)return cb(null,[{address:a[0],family:4}]);return cb(null,a[0],4);});}return __ol(h,o,cb);};console.log('[eval] dns.lookup→resolve4 pinned for api.mococue-ai.vercel.app');}}catch(__e){try{console.warn('[eval] dns pin banner failed:',__e&&__e.message);}catch(_){}}`,
   },
   logLevel: 'warning',
 };
@@ -214,7 +214,7 @@ const copyAssets = () => {
 // dist-electron/build-info.json, replaced on every build (write-build-info.mjs says why).
 const recordBuildInfo = async () => {
   const { writeBuildInfo } = await import('./write-build-info.mjs');
-  if (writeBuildInfo({ outDir }).dev) console.log('[build-electron] NATIVELY_DEV_BUILD=1: this build reports itself as a development build');
+  if (writeBuildInfo({ outDir }).dev) console.log('[build-electron] MOCOCUE_DEV_BUILD=1: this build reports itself as a development build');
   recordCoreOnlyBuild(outDir, CORE_ONLY);
 };
 

@@ -32,8 +32,8 @@ import { EventEmitter } from 'events';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '64';
-process.env.NATIVELY_COHERE_SHARED_WORKER = '0';
+process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '64';
+process.env.MOCOCUE_COHERE_SHARED_WORKER = '0';
 
 class FakeWorker extends EventEmitter {
   constructor() { super(); this.posted = []; FakeWorker.instances.push(this); }
@@ -163,12 +163,12 @@ test('a local channel says how long the meeting may wait for it: the limit its o
 });
 
 test('on a shared Cohere worker the limit is two passes: this channel\'s last pass runs after the other channel\'s', () => {
-  process.env.NATIVELY_COHERE_SHARED_WORKER = '1';
+  process.env.MOCOCUE_COHERE_SHARED_WORKER = '1';
   try {
     assert.equal(new LocalWhisperSTT(BIG).meetingEndWaitMs, 30_000);
     assert.equal(new LocalWhisperSTT('Xenova/whisper-tiny.en').meetingEndWaitMs, 15_000, 'only where two channels take turns on one model');
   } finally {
-    process.env.NATIVELY_COHERE_SHARED_WORKER = '0';
+    process.env.MOCOCUE_COHERE_SHARED_WORKER = '0';
   }
 });
 

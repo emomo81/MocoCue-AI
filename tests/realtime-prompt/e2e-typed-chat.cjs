@@ -6,8 +6,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const root = path.resolve(__dirname, '..', '..');
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-e2e-chat-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-e2e-chat-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
 const d = (p) => path.join(root, 'dist-electron/electron', p);
 // Under ELECTRON_RUN_AS_NODE `require('electron')` has no `app`; anything touching
 // CredentialsManager dies on app.getPath. Shim it at the isolated dir (memory:
@@ -15,7 +15,7 @@ const d = (p) => path.join(root, 'dist-electron/electron', p);
 const Module = require('node:module');
 const realLoad = Module._load;
 const fakeElectron = {
-  app: { getPath: () => userData, getName: () => 'natively-e2e', getVersion: () => '0.0.0-e2e', isPackaged: false, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => root },
+  app: { getPath: () => userData, getName: () => 'mococue-e2e', getVersion: () => '0.0.0-e2e', isPackaged: false, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => root },
   safeStorage: { isEncryptionAvailable: () => false, encryptString: (x) => Buffer.from(String(x)), decryptString: (b) => b.toString() },
   ipcMain: { handle() {}, on() {}, removeHandler() {} }, BrowserWindow: { getAllWindows: () => [] },
   shell: {}, dialog: {}, screen: {}, nativeTheme: { on() {} }, powerMonitor: { on() {} }, systemPreferences: {},

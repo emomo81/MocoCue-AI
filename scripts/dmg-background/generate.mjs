@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Regenerate build/dmg-background.tiff, the macOS installer (DMG) window picture:
- * "To install, drag Natively to Applications" in EB Garamond with a hand-drawn
+ * "To install, drag MocoCue AI to Applications" in EB Garamond with a hand-drawn
  * periwinkle arrow between where Finder puts the app icon and the Applications link.
  *
  *   node scripts/dmg-background/generate.mjs            # writes build/dmg-background.tiff
@@ -65,7 +65,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden}
 body{background:${GROUND};position:relative;font-family:G,serif;color:${INK}}
 h1{position:absolute;top:62px;left:0;right:0;margin:0;text-align:center;font-weight:400;font-size:50px;line-height:62px;letter-spacing:-0.01em}
 </style></head><body>
-<h1>To install, <em>drag</em> Natively<br>to Applications</h1>
+<h1>To install, <em>drag</em> MocoCue AI<br>to Applications</h1>
 ${arrowSvg()}
 </body></html>`;
 
@@ -80,7 +80,7 @@ async function launch() {
 }
 
 const preview = process.argv.includes('--preview');
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-dmg-bg-'));
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-dmg-bg-'));
 const browser = await launch();
 try {
   const shots = [];

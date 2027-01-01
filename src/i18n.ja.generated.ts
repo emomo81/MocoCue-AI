@@ -1,11 +1,11 @@
-// Auto-generated JA translations for the Natively renderer.
+// Auto-generated JA translations for the MocoCue AI renderer.
 // Each entry: English source string → Japanese translation.
 // Falls back to English if a key is not present, so missing entries degrade
-// gracefully. Covers SettingsOverlay, HelpSettings, NativelyInterface,
+// gracefully. Covers SettingsOverlay, HelpSettings, MocoCueInterface,
 // MeetingDetails, ProfileIntelligenceSettings, Launcher, AboutSection, etc.
 //
 // Style notes:
-//  - "Natively" stays as-is (brand name, no translation)
+//  - "MocoCue AI" stays as-is (brand name, no translation)
 //  - Abbreviations like API, AI, STT, RAG, URL, JSON, etc. are kept in English
 //  - Use standard Japanese (ja-JP) with kanji, hiragana, katakana as appropriate
 //  - Tone is polite (desu/masu form) where the source is formal, casual where the source is casual

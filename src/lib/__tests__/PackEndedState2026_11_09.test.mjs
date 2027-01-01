@@ -76,7 +76,7 @@ test('banner: not a pack, no line', () => {
 // meters; the card read `quota.ai` and Settings · plans crashed.
 test('Plans never builds an ended pack\'s quota from normalizeQuota({})', async () => {
   const { readFile } = await import('node:fs/promises');
-  const src = await readFile(new URL('../../components/settings/NativelyApiSettings.tsx', import.meta.url), 'utf8');
+  const src = await readFile(new URL('../../components/settings/MocoCueApiSettings.tsx', import.meta.url), 'utf8');
   assert.ok(src.includes('endedPackFromRefusal(r, usageCache)'), 'the ended-pack fallback is still wired');
   assert.ok(!/normalizeQuota\(\s*\{\s*\}\s*\)/.test(src), 'normalizeQuota({}) is null; the card would crash on quota.ai');
 });
@@ -91,7 +91,7 @@ test('pack-ended reaches the windows only with the server\'s reason', async () =
   const wiring = await readFile(new URL('../../../electron/services/packs/packClockWiring.ts', import.meta.url), 'utf8');
   assert.match(wiring, /if \(reason\) broadcast\('pack-ended', \{ reason \}\)/);
   assert.ok(!/broadcast\('pack-ended', \{ reason: reason \?\? null \}\)/.test(wiring), 'no reasonless broadcast');
-  const overlay = await readFile(new URL('../../components/NativelyInterface.tsx', import.meta.url), 'utf8');
+  const overlay = await readFile(new URL('../../components/MocoCueInterface.tsx', import.meta.url), 'utf8');
   assert.match(overlay, /onPackEnded\?\.\(\(\{ reason \}\) => \{ if \(reason\) setPackEndedReason\(reason\); \}\)/);
 });
 
@@ -112,8 +112,8 @@ test('a top-up mid-meeting is wired from the clock to every window', async () =>
   assert.match(wiring, /\/v1\/usage/);
   const preload = await read('../../../electron/preload.ts');
   assert.match(preload, /ipcRenderer\.on\('pack-renewed', sub\)/);
-  const overlay = await read('../../components/NativelyInterface.tsx');
+  const overlay = await read('../../components/MocoCueInterface.tsx');
   assert.match(overlay, /onPackRenewed\?\.\(\(\) => setPackEndedReason\(null\)\)/);
-  const plans = await read('../../components/settings/NativelyApiSettings.tsx');
+  const plans = await read('../../components/settings/MocoCueApiSettings.tsx');
   assert.match(plans, /onPackRenewed\?\.\(refresh\)/);
 });

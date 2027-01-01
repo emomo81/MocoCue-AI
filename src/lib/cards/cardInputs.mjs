@@ -19,7 +19,7 @@ function tierOf(plan) {
 }
 
 /**
- * The paying user's tier. The plan the Natively API reports with the usage is
+ * The paying user's tier. The plan the MocoCue API reports with the usage is
  * the fresh one: the stored licence plan is never rewritten after an upgrade.
  */
 function planTierOf(licence, usage) {
@@ -28,7 +28,7 @@ function planTierOf(licence, usage) {
   return tierOf(licence.plan);
 }
 
-/** The fullest METERED Natively meter this cycle, 0–100 (unmetered meters never count). */
+/** The fullest METERED MocoCue AI meter this cycle, 0–100 (unmetered meters never count). */
 export function quotaPercent(usage) {
   const q = usage?.ok ? usage.quota : undefined;
   if (!q) return 0;
@@ -41,7 +41,7 @@ export function quotaPercent(usage) {
   return max;
 }
 
-/** When the current Natively quota cycle ends (ms), or undefined. */
+/** When the current MocoCue AI quota cycle ends (ms), or undefined. */
 export function quotaCycleEnd(usage) {
   const t = Date.parse(usage?.quota?.resets_at ?? '');
   return Number.isFinite(t) ? t : undefined;
@@ -56,7 +56,7 @@ export function quotaCycleEnd(usage) {
 export function cardInputsFromSources({ creds, licence, profile, trialLocal, extension, usage, lastCheckout, funnelEnabled } = {}) {
   const patch = {};
   if (creds) {
-    patch.hasNativelyKey = !!creds.hasNativelyKey;
+    patch.hasMocoCueKey = !!creds.hasMocoCueKey;
     // Main answers with the Trial ended rule (trialPolicy.hasOwnAiKey), which
     // also counts custom and cURL providers; the flags are the fallback.
     patch.hasOwnAiKey = typeof creds.hasOwnAiKey === 'boolean'
@@ -79,8 +79,8 @@ export function cardInputsFromSources({ creds, licence, profile, trialLocal, ext
     patch.extensionConnected = !!extension.extensionConnected;
   }
   if (usage) {
-    patch.nativelyQuotaPct = quotaPercent(usage);
-    patch.nativelyQuotaResetsAt = quotaCycleEnd(usage) ?? null;
+    patch.mocoCueQuotaPct = quotaPercent(usage);
+    patch.mocoCueQuotaResetsAt = quotaCycleEnd(usage) ?? null;
   }
   // null is an answer (no checkout yet); undefined is a source that did not answer.
   // The purchase question needs to know the plan: pass the last checkout on only

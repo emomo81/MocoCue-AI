@@ -131,12 +131,12 @@ export type DirectAssistEvent =
 
 /** Mirrors electron/llm/visionResolver.ts VisionModelState (the renderer never imports from electron/*). */
 export interface VisionModelState {
-  /** The user's own answer; `auto` leaves it to Natively. */
+  /** The user's own answer; `auto` leaves it to MocoCue AI. */
   setting: 'auto' | 'on' | 'off'
   /** The answer in force, the setting included, and where it came from. */
   reads: 'yes' | 'no' | 'unknown'
   source: 'override' | 'route' | 'provider' | 'test' | 'names' | null
-  /** What Natively itself can tell. */
+  /** What MocoCue AI itself can tell. */
   auto: { reads: 'yes' | 'no' | 'unknown'; source: 'override' | 'route' | 'provider' | 'test' | 'names' | null; testedAt?: number }
   provider: string
   /** A one-time image test of this model is running now. */
@@ -224,7 +224,7 @@ export interface ElectronAPI {
   dismissOverlayPopovers?: (opts?: { settings?: boolean; model?: boolean }) => Promise<void>
   onToggleExpand: (callback: () => void) => () => void
   /**
-   * #630: 'shown-after-mirror', the screen stopped mirroring and Natively,
+   * #630: 'shown-after-mirror', the screen stopped mirroring and MocoCue AI,
    * hidden during it, is back; 'shown-while-mirrored', the user showed it on a
    * mirrored screen.
    */
@@ -337,7 +337,7 @@ export interface ElectronAPI {
   getIpCountry?: () => Promise<string | null>
   /** Where this computer is right now, and the countries the checkout does not accept; null when it cannot be told. */
   getCheckoutGeo?: () => Promise<{ country: string | null; noCheckout: string[] | null } | null>
-  /** Which kinds of Natively key are saved here (a plan's, a pack's). Never the keys. */
+  /** Which kinds of MocoCue AI key are saved here (a plan's, a pack's). Never the keys. */
   getSavedKeyKinds?: () => Promise<import('./savedKeyKinds').SavedKeyKinds>
   /** A checkout link just opened in the browser. Sent to the launcher only. */
   onCheckoutOpened?: (callback: (checkout: import('./openedCheckout').OpenedCheckout) => void) => () => void
@@ -418,7 +418,7 @@ export interface ElectronAPI {
   getDisabledProviders: () => Promise<string[]>
   setDisabledProviders: (providers: string[]) => Promise<{ success: boolean; error?: string }>
   setCloudEnabledModels: (provider: string, models: string[]) => Promise<{ success: boolean; error?: string }>
-  setNativelyApiKey: (apiKey: string) => Promise<{ success: boolean; error?: string; proPending?: boolean; proError?: string; storedAs?: 'pack' }>
+  setMocoCueApiKey: (apiKey: string) => Promise<{ success: boolean; error?: string; proPending?: boolean; proError?: string; storedAs?: 'pack' }>
   setNvidiaNimSttModel: (model: string) => Promise<{ success: boolean; error?: string }>
   setSttModel: (provider: 'deepgram' | 'openai', model: string) => Promise<{ success: boolean; error?: string }>
   // ── In-app review / testimonial prompt ─────────────────────────────────
@@ -452,18 +452,18 @@ export interface ElectronAPI {
     can_use_publicly: boolean;
     display_name_publicly: boolean;
   }) => Promise<{ ok: boolean; error?: string; status?: number }>
-  // See src/types/nativelyUsage.ts — one definition, shared with the preload
+  // See src/types/mocoCueUsage.ts — one definition, shared with the preload
   // bridge. Four user-facing categories over five server-side meters.
-  getNativelyUsage: (force?: boolean, which?: 'active' | 'main' | 'pack') => Promise<import('./nativelyUsage').NativelyUsageResponse>
-  getNativelyUpgradeLink?: (family?: 'pack' | 'plan') => Promise<{ ok: boolean; token?: string | null; email?: string | null; error?: string }>
+  getMocoCueUsage: (force?: boolean, which?: 'active' | 'main' | 'pack') => Promise<import('./mocoCueUsage').MocoCueUsageResponse>
+  getMocoCueUpgradeLink?: (family?: 'pack' | 'plan') => Promise<{ ok: boolean; token?: string | null; email?: string | null; error?: string }>
   /** Move a live yearly plan up a yearly tier in place. No expectedAmount = preview only, nothing charged. */
-  nativelyYearlyUpgrade?: (plan: string, expectedAmount?: number) => Promise<{ ok: boolean; changed?: boolean; error?: string; preview?: { plan: string; amount: number; currency: string } | null }>
-  getNativelyPackKey?: () => Promise<import('./nativelyUsage').NativelyPackKeyState>
-  removeNativelyPackKey?: () => Promise<{ ok: boolean; error?: string }>
-  onNativelyPackFallbackChanged?: (cb: (state: { held: boolean; inUse: boolean; until: string | null; reason: string }) => void) => () => void
-  getNativelyPlans: () => Promise<import('./nativelyUsage').NativelyPlansResponse>
-  resendNativelyKey: (email: string) => Promise<{ ok: boolean; message?: string; error?: string }>
-  getStoredCredentials: () => Promise<{ hasNativelyKey?: boolean; hasOwnAiKey?: boolean; hasGeminiKey: boolean; hasGroqKey: boolean; hasOpenaiKey: boolean; hasClaudeKey: boolean; hasDeepseekKey: boolean; hasNvidiaNimKey?: boolean; hasOpenrouterKey?: boolean; hasFluxionKey?: boolean; fluxionProtocol?: 'openai' | 'anthropic'; hasAgentRouterKey?: boolean; hasLitellmBaseURL?: boolean; litellmBaseURL?: string | null; litellmMaxTokens?: number | null; hasNinerouterBaseURL?: boolean; hasNinerouterKey?: boolean; ninerouterBaseURL?: string | null; ninerouterMaxTokens?: number | null; ninerouterThinking?: string | null; ninerouterModelMeta?: Record<string, { reasoning?: boolean; thinkingCanDisable?: boolean; thinkingFormat?: string }>; hasOpencodeKey?: boolean; opencodePreferredModel?: string; googleServiceAccountPath: string | null; sttProvider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech'; hasSttGroqKey: boolean; hasSttOpenaiKey: boolean; hasDeepgramKey: boolean; hasElevenLabsKey: boolean; hasAzureKey: boolean; azureRegion: string; hasIbmWatsonKey: boolean; ibmWatsonRegion: string; groqSttModel?: string; nvidiaNimSttModel?: string; sttModels?: { deepgram?: string; openai?: string }; hasSonioxKey?: boolean; hasQwenAsrKey?: boolean; hasTavilyKey?: boolean; geminiPreferredModel?: string; groqPreferredModel?: string; openaiPreferredModel?: string; claudePreferredModel?: string; deepseekPreferredModel?: string; nvidia_nimPreferredModel?: string; openrouterPreferredModel?: string; fluxionPreferredModel?: string; agentrouterPreferredModel?: string; litellmPreferredModel?: string; ninerouterPreferredModel?: string; disabledProviders?: string[]; cloudEnabledModels?: Record<string, string[]>; sttGroqKey?: string; sttOpenaiKey?: string; sttDeepgramKey?: string; sttElevenLabsKey?: string; sttAzureKey?: string; sttIbmKey?: string; sttSonioxKey?: string; sttQwenAsrKey?: string; openAiSttBaseUrl?: string }>
+  mocoCueYearlyUpgrade?: (plan: string, expectedAmount?: number) => Promise<{ ok: boolean; changed?: boolean; error?: string; preview?: { plan: string; amount: number; currency: string } | null }>
+  getMocoCuePackKey?: () => Promise<import('./mocoCueUsage').MocoCuePackKeyState>
+  removeMocoCuePackKey?: () => Promise<{ ok: boolean; error?: string }>
+  onMocoCuePackFallbackChanged?: (cb: (state: { held: boolean; inUse: boolean; until: string | null; reason: string }) => void) => () => void
+  getMocoCuePlans: () => Promise<import('./mocoCueUsage').MocoCuePlansResponse>
+  resendMocoCueKey: (email: string) => Promise<{ ok: boolean; message?: string; error?: string }>
+  getStoredCredentials: () => Promise<{ hasMocoCueKey?: boolean; hasOwnAiKey?: boolean; hasGeminiKey: boolean; hasGroqKey: boolean; hasOpenaiKey: boolean; hasClaudeKey: boolean; hasDeepseekKey: boolean; hasNvidiaNimKey?: boolean; hasOpenrouterKey?: boolean; hasFluxionKey?: boolean; fluxionProtocol?: 'openai' | 'anthropic'; hasAgentRouterKey?: boolean; hasLitellmBaseURL?: boolean; litellmBaseURL?: string | null; litellmMaxTokens?: number | null; hasNinerouterBaseURL?: boolean; hasNinerouterKey?: boolean; ninerouterBaseURL?: string | null; ninerouterMaxTokens?: number | null; ninerouterThinking?: string | null; ninerouterModelMeta?: Record<string, { reasoning?: boolean; thinkingCanDisable?: boolean; thinkingFormat?: string }>; hasOpencodeKey?: boolean; opencodePreferredModel?: string; googleServiceAccountPath: string | null; sttProvider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'mococue' | 'local-whisper' | 'apple-speech'; hasSttGroqKey: boolean; hasSttOpenaiKey: boolean; hasDeepgramKey: boolean; hasElevenLabsKey: boolean; hasAzureKey: boolean; azureRegion: string; hasIbmWatsonKey: boolean; ibmWatsonRegion: string; groqSttModel?: string; nvidiaNimSttModel?: string; sttModels?: { deepgram?: string; openai?: string }; hasSonioxKey?: boolean; hasQwenAsrKey?: boolean; hasTavilyKey?: boolean; geminiPreferredModel?: string; groqPreferredModel?: string; openaiPreferredModel?: string; claudePreferredModel?: string; deepseekPreferredModel?: string; nvidia_nimPreferredModel?: string; openrouterPreferredModel?: string; fluxionPreferredModel?: string; agentrouterPreferredModel?: string; litellmPreferredModel?: string; ninerouterPreferredModel?: string; disabledProviders?: string[]; cloudEnabledModels?: Record<string, string[]>; sttGroqKey?: string; sttOpenaiKey?: string; sttDeepgramKey?: string; sttElevenLabsKey?: string; sttAzureKey?: string; sttIbmKey?: string; sttSonioxKey?: string; sttQwenAsrKey?: string; openAiSttBaseUrl?: string }>
   // R-10 resolution flow: ambiguous credential stores (names + last-4 only; null when nothing to resolve).
   getAmbiguousCredentialStores: () => Promise<{
     keyring: { keys: { name: string; last4: string }[]; mtimeIso: string | null };
@@ -512,7 +512,7 @@ export interface ElectronAPI {
   onTrialAutoStart: (cb: (data: { state: 'pending' | 'settled' } | { state: 'failed'; reason: 'unreachable' | 'rate_limited' }) => void) => () => void
 
   // STT Provider Management
-  setSttProvider: (provider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech') => Promise<{ success: boolean; error?: string }>
+  setSttProvider: (provider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'mococue' | 'local-whisper' | 'apple-speech') => Promise<{ success: boolean; error?: string }>
   getSttProvider: () => Promise<string>
   getAppleSpeechLocales: () => Promise<{ available: boolean; supported: string[]; installed: string[]; reserved: string[]; maxReserved: number }>
   installAppleSpeechLocale: (locale: string) => Promise<{ ok: boolean; error?: string }>
@@ -712,7 +712,7 @@ export interface ElectronAPI {
   }>
   getEmbeddingCatalog: () => Promise<{
     providers: Array<{
-      id: 'natively' | 'ollama' | 'custom' | 'openrouter' | 'voyage' | 'openai' | 'gemini' | 'local'
+      id: 'mococue' | 'ollama' | 'custom' | 'openrouter' | 'voyage' | 'openai' | 'gemini' | 'local'
       name: string
       cloud: boolean
       managed?: boolean
@@ -744,11 +744,11 @@ export interface ElectronAPI {
   // Embedding retrieval finds the candidate set; reranking decides the order of
   // those candidates. Configured independently of the embedding provider.
   getRerankerStatus: () => Promise<{
-    provider: 'local' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom'
+    provider: 'local' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom'
     openrouterModel: string | null
     jinaModel: string | null
     voyageModel?: string | null
-    nativelyModel?: string | null
+    mocoCueModel?: string | null
     customModel?: string | null
     customEndpoint?: string | null
     hasCustomKey?: boolean
@@ -769,7 +769,7 @@ export interface ElectronAPI {
     /** The catalogue model in use, when one is selected AND fully installed. */
     selectedLocal: { id: string; name: string } | null
     /** What would actually run right now, resolved the way retrieval resolves it. */
-    effective: { kind: 'local' | 'extension' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom'; id: string | null }
+    effective: { kind: 'local' | 'extension' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom'; id: string | null }
     lastTest: { at: string; model: string; latencyMs: number; ok: boolean; failure?: string } | null
   }>
   getRerankerCatalog: (opts?: { refresh?: boolean }) => Promise<{
@@ -785,11 +785,11 @@ export interface ElectronAPI {
     error?: string
   }>
   setRerankerConfig: (next: {
-    provider?: 'local' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom'
+    provider?: 'local' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom'
     openrouterModel?: string
     jinaModel?: string
     voyageModel?: string
-    nativelyModel?: string
+    mocoCueModel?: string
     customModel?: string
     candidateCount?: number
     fallbackToLocal?: boolean
@@ -807,7 +807,7 @@ export interface ElectronAPI {
   getCustomRerankerModels: () => Promise<Array<{ id: string; label: string }>>
   getRerankerHostedProviders: () => Promise<{
     providers: Array<{
-      id: 'natively' | 'openrouter' | 'jina' | 'voyage'
+      id: 'mococue' | 'openrouter' | 'jina' | 'voyage'
       name: string
       keyUrl: string
       keyPlaceholder: string
@@ -1070,7 +1070,7 @@ export interface ElectronAPI {
   codexCliDoctor: (config?: any) => Promise<{ success: boolean; action: string; output?: string; error?: string; resolvedPath?: string; config?: any }>;
   getCodexCliModels: () => Promise<{ source: 'codex-cli' | 'unavailable'; models: { id: string; name: string }[]; fetchedAt?: string; clientVersion?: string }>;
   // ChatGPT OAuth (PKCE) — replaces the old `codex login` CLI subprocess.
-  codexLoginStatus: () => Promise<{ success: boolean; signedIn: boolean; source?: 'natively' | 'codex-cli' | null; cliLogin?: 'ok' | 'expired' | 'missing' | 'api-key' | 'invalid'; email?: string; expiresAt?: number; error?: string }>;
+  codexLoginStatus: () => Promise<{ success: boolean; signedIn: boolean; source?: 'mococue' | 'codex-cli' | null; cliLogin?: 'ok' | 'expired' | 'missing' | 'api-key' | 'invalid'; email?: string; expiresAt?: number; error?: string }>;
   antigravityStatus: () => Promise<{ signedIn: boolean; inProgress: boolean; expiresAt?: number; projectId?: string; error?: string; verificationRequired?: boolean }>;
   antigravityStartLogin: () => Promise<{ success: boolean; error?: string }>;
   antigravityCancelLogin: () => Promise<void>;
@@ -1383,9 +1383,9 @@ export interface ElectronAPI {
   // License Management
   licenseActivate: (key: string) => Promise<{ success: boolean; error?: string }>
   licenseCheckPremium: () => Promise<boolean>
-  /** packProPaused / packProPausedBy: a Pro pack whose Pro is paused because a provider is off Natively API. */
+  /** packProPaused / packProPausedBy: a Pro pack whose Pro is paused because a provider is off MocoCue API. */
   licenseGetDetails: () => Promise<{ isPremium: boolean; plan?: string; provider?: string; packProPaused?: 'ai' | 'stt' | 'both'; packProPausedBy?: { model: boolean; fast: boolean; stt: boolean } | null }>
-  /** Moves the AI model, Fast Response and speech-to-text back to Natively API so a paused pack's Pro comes back. success: Pro is on now. */
+  /** Moves the AI model, Fast Response and speech-to-text back to MocoCue API so a paused pack's Pro comes back. success: Pro is on now. */
   licenseResumePackPro: () => Promise<{ success: boolean; isPremium: boolean; packProPaused: 'ai' | 'stt' | 'both' | null; packProPausedBy: { model: boolean; fast: boolean; stt: boolean } | null }>
   /** Async startup check — calls Dodo validate endpoint to detect server-side revocations. */
   licenseCheckPremiumAsync: () => Promise<boolean>
@@ -1414,7 +1414,7 @@ export interface ElectronAPI {
   exportDebugLogs: () => Promise<{ success: boolean; path?: string; files?: string[]; error?: string }>;
 
   // Windows shortcut guard — the always-on WH_KEYBOARD_LL hook that swallows
-  // and self-dispatches Natively's own chords. Default on; an explicit false is
+  // and self-dispatches MocoCue AI's own chords. Default on; an explicit false is
   // the opt-out for EDR/AV-sensitive setups. No-op off Windows.
   getStealthShortcutGuard: () => Promise<boolean>;
   setStealthShortcutGuard: (enabled: boolean) => Promise<{ success: boolean }>;
@@ -1447,9 +1447,9 @@ export interface ElectronAPI {
   /** One of the user's own AI keys was refused for good (LLMHelper.onOwnKeyRefused). */
   onOwnKeyRefused: (callback: (info: { provider: 'gemini' | 'groq' | 'openai' | 'deepseek' | 'claude'; reason: 'no_credit' | 'invalid' }) => void) => () => void;
   // The on-device Auto Answer model: paid download (API keys + Pro) and its before/after card.
-  getAutoAnswerModelStatus?: () => Promise<{ install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaNatively?: boolean }>;
-  installAutoAnswerModel?: () => Promise<{ install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaNatively?: boolean }>;
-  removeAutoAnswerModel?: () => Promise<{ install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaNatively?: boolean }>;
+  getAutoAnswerModelStatus?: () => Promise<{ install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaMocoCue?: boolean }>;
+  installAutoAnswerModel?: () => Promise<{ install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaMocoCue?: boolean }>;
+  removeAutoAnswerModel?: () => Promise<{ install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaMocoCue?: boolean }>;
   onAutoAnswerModelProgress?: (callback: (install: AutoAnswerModelInstall) => void) => () => void;
   getDirectAssistEnabled: () => Promise<boolean>;
   setDirectAssistEnabled: (enabled: boolean) => Promise<{ success: boolean; error?: string }>;
@@ -1622,7 +1622,7 @@ export interface DomCaptureMeta {
 
 /* ─────────────── Smart Browser Context v2 (RENDERER mirror) ───────────────
  * Duplicated per subsystem (the extension package + electron compile separately
- * and can't share a file). Canonical source: natively-browser/src/capture/types.ts;
+ * and can't share a file). Canonical source: mococue-browser/src/capture/types.ts;
  * desktop mirror: electron/services/browser-context/types.ts. A drift-guard test
  * in each suite string-compares the union literals across all three copies. Keep
  * these in sync when editing a union.

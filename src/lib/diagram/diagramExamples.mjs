@@ -16,7 +16,7 @@
 // Since version 2 the library also covers the nine meeting modes: ER and class
 // diagrams, charts, timelines, schedules, decision trees and the two notation
 // models. Those entries add:
-//   fence       'mermaid' (default) | 'natively-chart' | 'natively-diagram' | 'table'
+//   fence       'mermaid' (default) | 'mococue-chart' | 'mococue-diagram' | 'table'
 //   body        the block content for a non-Mermaid entry (`mermaid` holds it otherwise)
 //   modes       built-in modes the example is most at home in (a tie-breaker only)
 //   chartIntent for a chart: forecast | breakeven | funnel | trend | …
@@ -234,7 +234,7 @@ export const DIAGRAM_EXAMPLES = Object.freeze([
     id: 'chart-forecast-net-growth',
     view: 'chart',
     chartIntent: 'forecast',
-    fence: 'natively-chart',
+    fence: 'mococue-chart',
     modes: ['sales', 'general', 'team-meet'],
     topics: ['revenue', 'growth', 'forecast', 'projection', 'monthly', 'mrr', 'arr', 'billings'],
     question: 'Assume billings are €48,200 a month now. Show the next four months at 2% net monthly growth.',
@@ -256,7 +256,7 @@ export const DIAGRAM_EXAMPLES = Object.freeze([
     id: 'chart-break-even',
     view: 'chart',
     chartIntent: 'breakeven',
-    fence: 'natively-chart',
+    fence: 'mococue-chart',
     modes: ['sales'],
     topics: ['savings', 'break even', 'breakeven', 'payback', 'cost', 'roi'],
     question: 'It costs $12,000 to set up and saves $2,500 a month. Show when it pays for itself over eight months.',
@@ -276,7 +276,7 @@ export const DIAGRAM_EXAMPLES = Object.freeze([
     id: 'chart-stage-counts',
     view: 'chart',
     chartIntent: 'funnel',
-    fence: 'natively-chart',
+    fence: 'mococue-chart',
     modes: ['sales', 'recruiting'],
     topics: ['pipeline', 'funnel', 'stages', 'conversion', 'deals', 'candidates', 'dropping'],
     question: 'Of the 200 leads created in Q3, 120 were qualified, 60 got a proposal and 22 closed. Where do they drop out?',
@@ -302,7 +302,7 @@ export const DIAGRAM_EXAMPLES = Object.freeze([
     id: 'chart-observed-trend',
     view: 'chart',
     chartIntent: 'trend',
-    fence: 'natively-chart',
+    fence: 'mococue-chart',
     modes: ['team-meet', 'call-center', 'general'],
     topics: ['trend', 'metric', 'changed', 'over time', 'weekly', 'tickets', 'incidents', 'sprint'],
     question: 'Open tickets were 120, 134, 150 and 141 over the last four weeks, and week three of the export is missing. Plot it.',
@@ -476,7 +476,7 @@ export const DIAGRAM_EXAMPLES = Object.freeze([
   {
     id: 'chen-customer-order',
     view: 'chen',
-    fence: 'natively-diagram',
+    fence: 'mococue-diagram',
     modes: ['lecture', 'technical-interview'],
     topics: ['chen', 'er', 'entity', 'relationship', 'weak entity', 'participation'],
     question: 'Draw customers and orders in Chen notation.',
@@ -505,7 +505,7 @@ export const DIAGRAM_EXAMPLES = Object.freeze([
   {
     id: 'automaton-ends-in-ab',
     view: 'automaton',
-    fence: 'natively-diagram',
+    fence: 'mococue-diagram',
     modes: ['lecture', 'technical-interview'],
     topics: ['dfa', 'nfa', 'automaton', 'automata', 'language', 'strings', 'accept', 'regular'],
     question: 'Construct a DFA over {a, b} that accepts strings ending in ab.',

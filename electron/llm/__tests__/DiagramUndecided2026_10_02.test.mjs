@@ -30,9 +30,9 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
-delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
+delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '../../..');
@@ -199,7 +199,7 @@ describe('a decision the rules made on weak evidence', () => {
 });
 
 describe('the privacy scope holds for an undecided turn', () => {
-  const DENY = 'NATIVELY_DENY_PROVIDER_SCOPES';
+  const DENY = 'MOCOCUE_DENY_PROVIDER_SCOPES';
   const withDenied = (fn) => {
     const before = process.env[DENY];
     process.env[DENY] = 'transcript';

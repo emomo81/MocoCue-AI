@@ -6,7 +6,7 @@ against the **real model**, so a fix can be compared with a reference level.
 ## Run
 
 ```sh
-NATIVELY_E2E=1 NATIVELY_TEST_TRANSCRIPT_INJECTION=1 npm run dev:agent   # isolated app, own CDP port
+MOCOCUE_E2E=1 MOCOCUE_TEST_TRANSCRIPT_INJECTION=1 npm run dev:agent   # isolated app, own CDP port
 node tests/meeting-memory/live-memory-harness.mjs <scenario> --reps 2 --label <name> [--mode technical-interview]
 node tests/meeting-memory/summarize.mjs <name>                          # tables for every run with that label
 ```
@@ -18,7 +18,7 @@ composed prompts, so every lost fact can be traced to "never reached the
 prompt" or "reached it and was not used".
 
 For credentials, copy `credentials.enc`, `credentials.provenance.json`,
-`license.enc`, `natively-preferences-secure.json`, `Local State` and
+`license.enc`, `mococue-preferences-secure.json`, `Local State` and
 `settings.json` from the real profile into `.agent/userdata` (a plain spawn
 decrypts them; nothing is written back). Set `ambientChatEnabled: true` there
 so a meeting starts without mic/screen permission prompts.

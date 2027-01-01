@@ -1,5 +1,5 @@
 /**
- * Which calendar event a Natively session belongs to, decided from time alone.
+ * Which calendar event a MocoCue AI session belongs to, decided from time alone.
  *
  * Every start, not just one from the calendar notification, asks this which
  * event is on now. The answer names the meeting (its title), who was in it (its
@@ -11,7 +11,7 @@
  * How the others do it (researched 2026-09-27): Krisp matches the recording's
  * time to the event's; Granola links the note you open at or after an event's
  * start and pre-arms one opened early; bots (Otter, Fireflies, Fathom) are the
- * event, so need no matching. Natively has no meeting-app signal at start, so
+ * event, so need no matching. MocoCue AI has no meeting-app signal at start, so
  * time and the event's own shape (other people on it) are the evidence.
  *
  * Pure, with no Electron and no I/O, so the tests run it directly.

@@ -1,7 +1,7 @@
 // macOS 27's dyld rejects a native module whose string table is not 8-byte
 // aligned, and Xcode 27's linker leaves it 4 bytes off whenever the indirect
 // symbol count is odd (found 2026-10-18: the rebuilt module would not load, so
-// Apple Calendar read "Needs a newer version of Natively"). These tests build
+// Apple Calendar read "Needs a newer version of MocoCue AI"). These tests build
 // small Mach-O images by hand, so they run on macOS and Windows alike.
 
 import { test } from 'node:test';
@@ -102,7 +102,7 @@ test('anything but a thin 64-bit Mach-O is refused, and never reads as misaligne
 });
 
 test('the file step aligns and signs a copy, then puts it in place; an aligned file runs nothing', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-test-'));
   const file = path.join(dir, 'index.darwin-arm64.node');
   const calls = [];
   const run = (cmd, args) => calls.push([cmd, ...args]);
@@ -131,7 +131,7 @@ test('the file step aligns and signs a copy, then puts it in place; an aligned f
 // too, which made the next run return 0 without signing.
 
 test('a layout the aligner refuses leaves the module exactly as it was', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-test-'));
   const file = path.join(dir, 'index.darwin-arm64.node');
   const original = machO({ stroff: 4 + 8 * 40, trailing: 16 });
   fs.writeFileSync(file, original);
@@ -146,7 +146,7 @@ test('a layout the aligner refuses leaves the module exactly as it was', () => {
 });
 
 test('a failed re-sign leaves the module as it was, and the next run still aligns and signs it', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-test-'));
   const file = path.join(dir, 'index.darwin-arm64.node');
   const original = machO({ stroff: 4 + 8 * 40 });
   fs.writeFileSync(file, original);
@@ -171,7 +171,7 @@ test('a failed re-sign leaves the module as it was, and the next run still align
 
 // Read-only directories need POSIX permissions, and root ignores them.
 test('a module that cannot be replaced is left whole, with nothing left beside it', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-test-'));
   const file = path.join(dir, 'index.darwin-arm64.node');
   const original = machO({ stroff: 4 + 8 * 40 });
   fs.writeFileSync(file, original);
@@ -192,7 +192,7 @@ test('a module that cannot be replaced is left whole, with nothing left beside i
 const deadPid = () => spawnSync(process.execPath, ['-e', '']).pid;
 
 test('a swap file left by a killed run is deleted on the next run, even when nothing needs aligning', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-test-'));
   const file = path.join(dir, 'index.darwin-arm64.node');
   fs.writeFileSync(file, machO({ stroff: 8 * 41 }));
   const dead = deadPid();
@@ -207,7 +207,7 @@ test('a swap file left by a killed run is deleted on the next run, even when not
 });
 
 test('a swap file of a build that is still running is left alone', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-test-'));
   const file = path.join(dir, 'index.darwin-arm64.node');
   fs.writeFileSync(file, machO({ stroff: 8 * 41 }));
   const live = `index.darwin-arm64.node.stale-align-${process.ppid}`;
@@ -220,7 +220,7 @@ test('a swap file of a build that is still running is left alone', () => {
 
 // Creating a symlink on Windows needs Developer Mode or admin rights.
 test('through a symlink, the module it points to is aligned and the link stays a link', { skip: process.platform === 'win32' }, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-test-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-test-'));
   const real = path.join(dir, 'build', 'index.darwin-arm64.node');
   fs.mkdirSync(path.dirname(real));
   fs.writeFileSync(real, machO({ stroff: 4 + 8 * 40 }));

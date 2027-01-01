@@ -22,7 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-profile-reach-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-profile-reach-'));
 const base = path.resolve(process.cwd(), 'dist-electron/electron/context-intelligence');
 const load = (p) => import(pathToFileURL(path.join(base, p)).href);
 const { decide, orchestrate } = await load('orchestration/orchestrator.js');
@@ -143,7 +143,7 @@ describe('profile port, end to end over the raw text alone', () => {
 });
 
 describe('a fired intent\'s vocabulary reaches the raw text', () => {
-  // Measured LIVE (natively stack, real ingest of a 15k-token JD): "How much does
+  // Measured LIVE (mococue stack, real ingest of a 15k-token JD): "How much does
   // the position pay?" was answered "158 to 183 thousand euro" — the app's own
   // derived salary ESTIMATE — while the JD says $214,000–$262,000. The intent
   // boost went to the structured compensation section (empty: structuring was

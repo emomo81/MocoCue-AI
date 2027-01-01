@@ -13,7 +13,7 @@ import { loginFromResume } from './githubRepoLinks';
 
 // On globalThis, not a module variable: the build bundles each file with its
 // own copy of this module, and every copy must see the one manager.
-const SLOT = '__nativelyRepoBriefManager';
+const SLOT = '__mocoCueRepoBriefManager';
 const slot = globalThis as unknown as Record<string, RepoBriefManager | null | undefined>;
 const getInstance = (): RepoBriefManager | null => slot[SLOT] ?? null;
 const setInstance = (m: RepoBriefManager | null): void => { slot[SLOT] = m; };
@@ -24,7 +24,7 @@ const setInstance = (m: RepoBriefManager | null): void => { slot[SLOT] = m; };
 // Profile Intelligence off). Set by initRepoBriefs; on globalThis for the
 // same bundling reason as the manager. Unset (tests, a build that never wires
 // it) leaves answers as they were.
-const ALLOWED_SLOT = '__nativelyRepoBriefAnswersAllowed';
+const ALLOWED_SLOT = '__mocoCueRepoBriefAnswersAllowed';
 const allowedSlot = globalThis as unknown as Record<string, (() => boolean) | null | undefined>;
 function answersAllowed(): boolean {
   const check = allowedSlot[ALLOWED_SLOT];
@@ -38,7 +38,7 @@ export function setRepoBriefAnswersAllowedForTests(check: (() => boolean) | null
 }
 
 function userDataDir(): string {
-  if (process.env.NATIVELY_TEST_USERDATA) return process.env.NATIVELY_TEST_USERDATA;
+  if (process.env.MOCOCUE_TEST_USERDATA) return process.env.MOCOCUE_TEST_USERDATA;
   const { app } = require('electron') as typeof import('electron');
   return app.getPath('userData');
 }
@@ -53,13 +53,13 @@ export function initRepoBriefs(getProfile: () => any = () => null, allowedInAnsw
   if (allowedInAnswers) allowedSlot[ALLOWED_SLOT] = allowedInAnswers;
   const existing = getInstance();
   if (existing) return existing;
-  const { nativelyApiBase } = require('../nativelyApiBase') as typeof import('../nativelyApiBase');
+  const { mocoCueApiBase } = require('../mocoCueApiBase') as typeof import('../mocoCueApiBase');
   const client = createRepoBriefClient({
-    baseUrl: nativelyApiBase(),
+    baseUrl: mocoCueApiBase(),
     getKey: () => {
       try {
         const { CredentialsManager } = require('../CredentialsManager') as typeof import('../CredentialsManager');
-        return CredentialsManager.getInstance().getNativelyApiKey();
+        return CredentialsManager.getInstance().getMocoCueApiKey();
       } catch { return undefined; }
     },
     // Project Intel is Pro: the licence alone is enough (2026-12-07). Same

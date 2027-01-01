@@ -15,8 +15,8 @@ import path from 'node:path';
 import Module, { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-license-cause-'));
-process.env.NATIVELY_TEST_USERDATA = USER_DATA;
+const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-license-cause-'));
+process.env.MOCOCUE_TEST_USERDATA = USER_DATA;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const electronStub = path.join(HERE, '__electron_license_stub.mjs');
@@ -42,7 +42,7 @@ after(() => {
 });
 
 test('activateWithApiKey logs the certificate failure behind "fetch failed"', async () => {
-  delete globalThis.__nativelyLicenseManagerV1__;
+  delete globalThis.__mocoCueLicenseManagerV1__;
   LicenseManager.instance = undefined;
   const manager = LicenseManager.getInstance();
 
@@ -51,7 +51,7 @@ test('activateWithApiKey logs the certificate failure behind "fetch failed"', as
   const lines = [];
   console.error = (...args) => { lines.push(args.map(String).join(' ')); };
 
-  const result = await manager.activateWithApiKey('natively_sk_abcdefghijklmnopqrstuvwxyz0123');
+  const result = await manager.activateWithApiKey('mococue_sk_abcdefghijklmnopqrstuvwxyz0123');
   console.error = originalError;
 
   assert.equal(result.success, false);

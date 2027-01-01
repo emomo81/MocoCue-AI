@@ -5,7 +5,7 @@
  * macOS and Windows; the only OS-specific input (the system proxy) arrives as an
  * injected resolveProxy, so tests need no Electron.
  *
- * WHAT LEAVES THIS COMPUTER: an ordinary connection to Natively (the same one
+ * WHAT LEAVES THIS COMPUTER: an ordinary connection to MocoCue AI (the same one
  * that just failed) and a HEAD request to two public connectivity-check
  * endpoints. No key, no header, no body.
  */
@@ -116,7 +116,7 @@ export function createRealProbes(opts: RealProbeOptions = {}): DiagnosisProbes {
     proxy: async () => {
       if (env.HTTPS_PROXY || env.https_proxy || env.HTTP_PROXY || env.http_proxy) return 'env';
       try {
-        const answer = await opts.resolveProxy?.('https://api.natively.software');
+        const answer = await opts.resolveProxy?.('https://api.mococue-ai.vercel.app');
         return answer && !/^\s*DIRECT\s*$/i.test(answer) ? 'system' : 'none';
       } catch { return 'none'; }
     },

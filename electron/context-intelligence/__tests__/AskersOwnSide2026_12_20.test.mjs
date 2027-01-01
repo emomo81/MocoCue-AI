@@ -4,7 +4,7 @@
 // contention on seat holds": their busy hour as a fact, and seat holds carried over from the candidate's own service
 // (3 of 3 recordings, 21 of 24 replays). With one line under the question: 0 of 24, and all 24 open by saying the
 // system has not been seen. The same for what the asker would get in their own case ("How much more would we harvest
-// with bokashi?" from an association the talk never studied). NATIVELY_ASKERS_OWN_SIDE=0 turns it off.
+// with bokashi?" from an association the talk never studied). MOCOCUE_ASKERS_OWN_SIDE=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -52,7 +52,7 @@ describe('left alone', () => {
     for (const modeId of ['general', 'sales', 'recruiting', 'team-meet', 'call-center', 'lecture', undefined]) assert.equal(askersOwnNote({ question: q, heard: true, modeId }), '', String(modeId));
     for (const modeId of ['looking-for-work', 'technical-interview', 'seminar']) assert.equal(note(q, modeId), ASKERS_OWN_CAUSE_NOTE, modeId);
     assert.equal(note(q, 'technical-interview', false), '');
-    process.env.NATIVELY_ASKERS_OWN_SIDE = '0';
-    try { assert.equal(note(q), ''); } finally { delete process.env.NATIVELY_ASKERS_OWN_SIDE; }
+    process.env.MOCOCUE_ASKERS_OWN_SIDE = '0';
+    try { assert.equal(note(q), ''); } finally { delete process.env.MOCOCUE_ASKERS_OWN_SIDE; }
   });
 });

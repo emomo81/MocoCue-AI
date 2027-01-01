@@ -462,7 +462,7 @@ function missingInputRule(signals) {
   if (!words) return '';
   // (A question about a projection asks for the calculation whether or not
   // it names a chart, so the missing input is asked for either way.)
-  return `\n\nCHECKED BEFORE THIS TURN: the request does not state ${words}, and none was found in the conversation so far. If the material in this turn does state it, use exactly that and say where it comes from. Otherwise output NO \`natively-chart\` block at all: say that the calculation needs ${words}, and ask for it. Never supply one of your own, not even as an illustration, a sample or a placeholder.`;
+  return `\n\nCHECKED BEFORE THIS TURN: the request does not state ${words}, and none was found in the conversation so far. If the material in this turn does state it, use exactly that and say where it comes from. Otherwise output NO \`mococue-chart\` block at all: say that the calculation needs ${words}, and ask for it. Never supply one of your own, not even as an illustration, a sample or a placeholder.`;
 }
 
 // Bases where the visual states facts: with no facts, the answer is prose only.
@@ -484,8 +484,8 @@ function catalogArtifactStepText(signals, tag) {
   const kind = kindFor(signals);
   if (signals.ofChart) return 'The Markdown table: the rows under "Values" in <active_design>, copied exactly. It comes early, before the explanation.';
   if (kind.renderer === 'table') return 'The comparison as a Markdown table. It comes early, before the explanation.';
-  if (kind.renderer === 'chart') return 'One fenced code block tagged `natively-chart` holding the chart as JSON. It comes early, before the explanation. Exactly one chart unless the user asked for more.';
-  if (kind.renderer === 'notation') return `One fenced code block tagged \`natively-diagram\` holding the ${kind.name} as JSON. It comes early, before the explanation.`;
+  if (kind.renderer === 'chart') return 'One fenced code block tagged `mococue-chart` holding the chart as JSON. It comes early, before the explanation. Exactly one chart unless the user asked for more.';
+  if (kind.renderer === 'notation') return `One fenced code block tagged \`mococue-diagram\` holding the ${kind.name} as JSON. It comes early, before the explanation.`;
   return `One fenced code block tagged \`${tag}\` holding the complete ${kind.name}. It comes early, before the explanation. Exactly one block unless the user asked for more than one view.`;
 }
 

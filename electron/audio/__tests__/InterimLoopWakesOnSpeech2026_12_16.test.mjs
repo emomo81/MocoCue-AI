@@ -29,8 +29,8 @@ import { EventEmitter } from 'events';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '64';
-process.env.NATIVELY_COHERE_SHARED_WORKER = '0';
+process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '64';
+process.env.MOCOCUE_COHERE_SHARED_WORKER = '0';
 
 class FakeWorker extends EventEmitter {
   constructor() { super(); this.posted = []; FakeWorker.instances.push(this); }

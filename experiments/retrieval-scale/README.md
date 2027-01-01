@@ -16,7 +16,7 @@ Nothing here is imported by the app.
 | `gen-resume.mjs` | Realistic résumés (2k / 5k / 15k / 30k tokens) with ground truth, for measuring how complete LLM structuring is. Used by `live.mjs --structuring`. | node |
 | `analyze.mjs` | Stage breakdown of a result file: NOT_ROUTED / RETRIEVER_MISS / EVIDENCE_DROP / PACK_DROP. `--list`. | node |
 | `debug-query.mjs` | Full ranking for one query, with the needle's scores. | as `run-offline` |
-| `live.mjs` | The REAL app + REAL providers, graded answers. **Billed.** Isolated profile copy (read-only sqlite backup), debug-log protection, raw CDP. `--stack local`, `--env K=V`, `--mix para`, `--natively-key-from-env NAME` (refuses to launch unless the API reports ready), `--local-api PORT`, `--profile`. macOS paths only. | built app |
+| `live.mjs` | The REAL app + REAL providers, graded answers. **Billed.** Isolated profile copy (read-only sqlite backup), debug-log protection, raw CDP. `--stack local`, `--env K=V`, `--mix para`, `--mococue-key-from-env NAME` (refuses to launch unless the API reports ready), `--local-api PORT`, `--profile`. macOS paths only. | built app |
 
 No LLM is involved except in `live.mjs`.
 
@@ -42,20 +42,20 @@ Live (real app, real LLM, plain-text documents; 150 billed turns in total — th
 
 | stack | question mix | result |
 |---|---|---|
-| **natively** (voyage-4 2048d + rerank-2.5-lite), 15k | default | **18/18**, absent facts 2/2 declined honestly |
-| **natively**, 70k | default | **18/18**, absent facts 2/2 declined honestly |
-| **natively**, 70k | paraphrase-heavy | **19/20** — the miss was a spoken incident number, since fixed |
+| **mococue** (voyage-4 2048d + rerank-2.5-lite), 15k | default | **18/18**, absent facts 2/2 declined honestly |
+| **mococue**, 70k | default | **18/18**, absent facts 2/2 declined honestly |
+| **mococue**, 70k | paraphrase-heavy | **19/20** — the miss was a spoken incident number, since fixed |
 | local MiniLM, 70k, lexical-only rule ON (default) | paraphrase-heavy | 16/20, 3 false refusals |
 | local MiniLM, 70k, rule OFF | paraphrase-heavy | 17/20, 3 false refusals |
-| **natively**, PROFILE path: real résumé + JD ingest at 15k each | 12 résumé + 12 JD | **20/24** — the 4 misses are paraphrases, answered WRONG (an invented salary, "I wasn't at Oakhaven"), not refused |
+| **mococue**, PROFILE path: real résumé + JD ingest at 15k each | 12 résumé + 12 JD | **20/24** — the 4 misses are paraphrases, answered WRONG (an invented salary, "I wasn't at Oakhaven"), not refused |
 
 After the semantic arm, the query rewrite, the anchor boost and the ingest breaker (2026-09-20, same
 15k résumé + JD, same 24 questions, 72 more billed turns — 222 in total):
 
 | stack | result |
 |---|---|
-| **natively** (voyage-4 2048d + rerank-2.5-lite) via the local API | **24/24** correct. Both "promoted to Staff Engineer" questions, the salary, equity and years-of-experience paraphrases that were wrong or refused before all answer from the document. Answer latency p50 1.8 s / p95 3.7 s. The rewrite pass ran on 4 retrieval attempts. |
-| own chat provider + **bundled MiniLM** embedder (no natively service — see note) | 22/24. Fixed the same four paraphrases; the "promoted to Staff Engineer" pair was WRONG (the line did not reach the prompt). That run predates the anchor boost, and the pair passes offline with it; not re-run live. |
+| **mococue** (voyage-4 2048d + rerank-2.5-lite) via the local API | **24/24** correct. Both "promoted to Staff Engineer" questions, the salary, equity and years-of-experience paraphrases that were wrong or refused before all answer from the document. Answer latency p50 1.8 s / p95 3.7 s. The rewrite pass ran on 4 retrieval attempts. |
+| own chat provider + **bundled MiniLM** embedder (no mococue service — see note) | 22/24. Fixed the same four paraphrases; the "promoted to Staff Engineer" pair was WRONG (the line did not reach the prompt). That run predates the anchor boost, and the pair passes offline with it; not re-run live. |
 
 **Local stack, mode path, 70k plain-text reference file, paraphrase-heavy mix** (20 more turns, after
 chunker v4 and the rewrite): **19/20**, one false refusal — was 16–17/20 with three. The refusal ("How
@@ -72,7 +72,7 @@ grader also scored "seven engineers" WRONG against a gold "7" in both runs — f
 are after reading those answers.
 
 MocoCue AI leg (09-19): 60/60 queries hybrid, 60/60 reranked, 0 rerank timeouts, p50 2.0 s / p95 3.0 s.
-It ran against a **locally started natively-api** under `NATIVELY_LOCAL_TEST_AUTH` (see below) —
+It ran against a **locally started mococue-api** under `MOCOCUE_LOCAL_TEST_AUTH` (see below) —
 the hosted API was unavailable that day, and is not needed for any of this.
 
 ## What changed in the app (not committed)
@@ -92,8 +92,8 @@ the hosted API was unavailable that day, and is not needed for any of this.
 6. Chunker v4 (**re-indexes every file once**; v3 was never released): plain-text heading detection, Title Case and — by structure — sentence case; CRLF/CR normalised at
    every chunking entry point (a Windows-authored markdown file had no headings at all).
 7. Every embedding provider logs *why* its availability probe failed (key-shaped tokens masked).
-8. The embedding and rerank clients send the local-test header (same `NATIVELY_E2E` gate as chat,
-   natively API only), so a locally run server can serve the whole retrieval stack.
+8. The embedding and rerank clients send the local-test header (same `MOCOCUE_E2E` gate as chat,
+   mococue API only), so a locally run server can serve the whole retrieval stack.
 10. Profile port: a fired intent rule's vocabulary (salary|compensation|pay|…) now boosts RAW chunks
     in that class when the class is discriminative — live, "How much does the position pay?" had
     been answered with the app's own salary *estimate* instead of the JD's stated range.
@@ -119,7 +119,7 @@ the hosted API was unavailable that day, and is not needed for any of this.
     ranking query only: source planning, authority and admission still read the user's question.
     Timeout / error / no new words ⇒ the turn is exactly the first pass. Offline the trigger covers
     36 of 432 profile turns (8%) and 14 of the 22 misses left after the semantic arm. Kill switch:
-    `NATIVELY_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE=0`.
+    `MOCOCUE_RETRIEVAL_LOW_CONFIDENCE_QUERY_REWRITE=0`.
 9. Spoken identifiers: "the forty-four seventy-one outage" → 4471; a number word is never the
    head ("i n c forty 471" corruption); "X and seventy one Y" keeps its "and".
 
@@ -195,7 +195,7 @@ a real PDF uploaded through the production parser (`--real-ext pdf`). 48 billed 
 
 | stack · file | rewrite | result | rewrite fired | real time per answer |
 |---|---|---|---|---|
-| natively · 15k PDF | on | **14/14** | 0 of 14 | 3.0–3.7 s |
+| mococue · 15k PDF | on | **14/14** | 0 of 14 | 3.0–3.7 s |
 | bundled embedder · 70k PDF, paraphrase-heavy | on | 10/12 (1 wrong, 1 false refusal) | 7 of 12, each 0.9–1.4 s | ~5.1 s |
 | bundled embedder · same 12 questions | **off** | 9/12 (1 wrong, 2 false refusals) | — | ~4.4 s |
 
@@ -283,19 +283,19 @@ résumé is still slow the next lever is the per-role story generation, which is
 ingest chain on purpose (`IngestConcurrencyStarLoss2026_08_02`) and should not be made concurrent
 without that test's author.
 
-## Running the natively stack without production
+## Running the mococue stack without production
 
-`live.mjs --local-api <port>` points the app at a locally run natively-api using its local-test
+`live.mjs --local-api <port>` points the app at a locally run mococue-api using its local-test
 authentication (no production database, no billing). The server-side setup lives with the API
-repository, which is private; the desktop side needs only `NATIVELY_E2E=1` and the token file the
-driver reads from its work directory. The app sends the local-test header to the natively API URL
+repository, which is private; the desktop side needs only `MOCOCUE_E2E=1` and the token file the
+driver reads from its work directory. The app sends the local-test header to the mococue API URL
 only, never to a third-party provider.
 
 ## Blocked / needs the owner
 
-- The hosted API was unavailable for part of the campaign; the natively leg was run against a locally
+- The hosted API was unavailable for part of the campaign; the mococue leg was run against a locally
   started server instead (see above).
-- The local-embedding lexical-only rule (`NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL`): offline it
+- The local-embedding lexical-only rule (`MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL`): offline it
   costs key-less users ~11 of 162 at 70k; live +1/20 (noise). Not flipped — the rule exists for ONNX
   pressure during a live meeting with local STT, which typed turns cannot exercise.
 - Windows: everything is platform-independent TypeScript and the CRLF fix is tested with CRLF

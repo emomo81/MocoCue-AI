@@ -1,6 +1,6 @@
 // meetingBrief.ts
 //
-// The brief before a meeting, from what Natively already holds locally:
+// The brief before a meeting, from what MocoCue AI already holds locally:
 //
 //   who is coming     each attendee, when the user last met them (the newest
 //                     saved meeting whose invite had their address) and what
@@ -210,7 +210,7 @@ export function briefPromptInput(brief: MeetingBrief, description?: string): str
   return lines.join('\n');
 }
 
-/** Natively's own instruction for the talking points (one small JSON call). */
+/** MocoCue AI's own instruction for the talking points (one small JSON call). */
 export const BRIEF_TALKING_POINTS_SYSTEM = `You help someone get ready for a meeting that starts soon.
 From the notes below, write three or four talking points they could raise. Each one is a single short line in plain words, at most 18 words, specific to these people and these items: what to close out, what to chase, what to decide.
 Use only what the notes say. Never invent a fact, a number, a name or a date. If the notes are thin, write fewer points rather than generic ones.

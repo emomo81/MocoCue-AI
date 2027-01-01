@@ -3,14 +3,14 @@
 //
 //   • Natural expiry stood nothing down. The BYOK exit clears the sentinel key,
 //     which makes CredentialsManager revert the default model and STT provider
-//     off 'natively'; a trial that merely ran out of time left the app pointed
+//     off 'mococue'; a trial that merely ran out of time left the app pointed
 //     at the managed route holding a token the server now refuses. Every request
-//     failed and the model chip still read "Natively API".
-//   • Buying did not end it. `set-natively-api-key` overwrites the sentinel with
+//     failed and the model chip still read "MocoCue API".
+//   • Buying did not end it. `set-mococue-api-key` overwrites the sentinel with
 //     the real key but left the trial token in place, so "Free trial active" and
 //     its countdown kept rendering next to the key just paid for.
 //
-// And one way a trial could end that must NOT: `set-natively-api-key` stores the
+// And one way a trial could end that must NOT: `set-mococue-api-key` stores the
 // key BEFORE the server verifies it, so a REFUSED key reverted the model to
 // Gemini and killed a trial that still had time on it. A key bought minutes ago
 // can be refused for hours while provisioning catches up, which is exactly when
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const SENTINEL = '__trial__';
-const REAL_KEY = 'natively_sk_test_key_0123456789';
+const REAL_KEY = 'mococue_sk_test_key_0123456789';
 
 const handlers = new Map();
 let sends = [];
@@ -45,7 +45,7 @@ const inMinutes = (n) => new Date(Date.now() + n * 60_000).toISOString();
 /** Put the app back into "a trial is running and owns the route". */
 function giveTrial(expiresAt = inMinutes(20)) {
   cm.setTrialToken('trial_tok_test', expiresAt, new Date().toISOString());
-  cm.setNativelyApiKey(SENTINEL);
+  cm.setMocoCueApiKey(SENTINEL);
   sends = []; modelChanged = []; llmCalls = [];
 }
 
@@ -56,7 +56,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -100,7 +100,7 @@ before(() => {
     processingHelper: {
       getLLMHelper: () => ({
         setModel: (modelId) => llmCalls.push(['setModel', modelId]),
-        setNativelyKey: (key) => llmCalls.push(['setNativelyKey', key]),
+        setMocoCueKey: (key) => llmCalls.push(['setMocoCueKey', key]),
         getCodexCliConfig: () => ({ enabled: false }),
       }),
     },
@@ -117,12 +117,12 @@ before(() => {
 describe('a trial that runs out stands the runtime down', () => {
   test('the startup read reverts the sentinel, the model and the STT provider', async () => {
     giveTrial(inMinutes(-1)); // already over
-    assert.equal(cm.getDefaultModel(), 'natively', 'precondition: the trial owned the route');
+    assert.equal(cm.getDefaultModel(), 'mococue', 'precondition: the trial owned the route');
 
     const local = await handlers.get('trial:get-local')({});
 
     assert.equal(local.expired, true, 'the read must still report the expiry to the renderer');
-    assert.equal(cm.getNativelyApiKey(), undefined, 'the dead sentinel must go');
+    assert.equal(cm.getMocoCueApiKey(), undefined, 'the dead sentinel must go');
     assert.equal(cm.getDefaultModel(), 'gemini-3.1-flash-lite', 'the model must come off the managed route');
     assert.equal(cm.getSttProvider(), 'none', 'so must the STT provider');
     assert.deepEqual(modelChanged, ['gemini-3.1-flash-lite'], 'the overlay chip has to be told');
@@ -144,8 +144,8 @@ describe('a trial that runs out stands the runtime down', () => {
   test('a trial with time left is left completely alone', async () => {
     giveTrial(inMinutes(20));
     await handlers.get('trial:get-local')({});
-    assert.equal(cm.getNativelyApiKey(), SENTINEL, 'a running trial keeps the route');
-    assert.equal(cm.getDefaultModel(), 'natively');
+    assert.equal(cm.getMocoCueApiKey(), SENTINEL, 'a running trial keeps the route');
+    assert.equal(cm.getDefaultModel(), 'mococue');
     assert.deepEqual(modelChanged, [], 'and nothing is broadcast');
   });
 });
@@ -158,10 +158,10 @@ describe('buying ends the trial', () => {
     // Pro activation alone.
     verifyReply = { status: 200, body: { ok: true, has_pro: false, plan: 'standard' } };
 
-    const res = await handlers.get('set-natively-api-key')({}, REAL_KEY);
+    const res = await handlers.get('set-mococue-api-key')({}, REAL_KEY);
 
     assert.equal(res.success, true, `save failed: ${JSON.stringify(res)}`);
-    assert.equal(cm.getNativelyApiKey(), REAL_KEY, 'the real key replaces the sentinel');
+    assert.equal(cm.getMocoCueApiKey(), REAL_KEY, 'the real key replaces the sentinel');
     assert.equal(cm.getTrialToken(), undefined, 'the trial the purchase supersedes must be over');
     const ended = sends.filter((s) => s.channel === 'trial-ended');
     assert.equal(ended.length, 1, 'every window has to drop its trial card and countdown');
@@ -171,7 +171,7 @@ describe('buying ends the trial', () => {
   test('clearing a key does not invent a trial to end', async () => {
     verifyReply = { status: 200, body: { ok: true, has_pro: false, plan: 'standard' } };
     sends = [];
-    await handlers.get('set-natively-api-key')({}, '');
+    await handlers.get('set-mococue-api-key')({}, '');
     assert.equal(
       sends.filter((s) => s.channel === 'trial-ended').length,
       0,
@@ -185,19 +185,19 @@ describe('a key the server refuses must not end a running trial', () => {
     giveTrial(inMinutes(20));
     verifyReply = { status: 401, body: { ok: false, error: 'key_not_found' } };
 
-    const res = await handlers.get('set-natively-api-key')({}, REAL_KEY);
+    const res = await handlers.get('set-mococue-api-key')({}, REAL_KEY);
 
     assert.equal(res.success, false, 'the refusal is still reported to the user');
     assert.ok(cm.getTrialToken(), 'the trial must survive a key that authenticates nowhere');
     assert.equal(
-      cm.getNativelyApiKey(),
+      cm.getMocoCueApiKey(),
       SENTINEL,
       'and it must get its route back — the refusal path reverts to Gemini, which a trial user cannot call',
     );
-    assert.equal(cm.getDefaultModel(), 'natively', 'so the model goes back to the managed route too');
+    assert.equal(cm.getDefaultModel(), 'mococue', 'so the model goes back to the managed route too');
     assert.equal(
       modelChanged.at(-1),
-      'natively',
+      'mococue',
       'the last thing the overlay hears must be the restored route, not the Gemini revert',
     );
     assert.equal(
@@ -211,7 +211,7 @@ describe('a key the server refuses must not end a running trial', () => {
 describe('the trial sentinel never clobbers a real key', () => {
   test('trial:start leaves a stored key in place', async () => {
     cm.clearTrialToken();
-    cm.setNativelyApiKey(REAL_KEY);
+    cm.setMocoCueApiKey(REAL_KEY);
     llmCalls = [];
     // trial:start needs a hardware id and a /v1/trial/start reply; the fetch stub
     // refuses that URL, so the handler returns before the sentinel write either
@@ -222,6 +222,6 @@ describe('the trial sentinel never clobbers a real key', () => {
       /storedKey && storedKey !== TRIAL_SENTINEL_KEY/.test(block),
       'trial:start must check for a real key before promoting the sentinel',
     );
-    assert.equal(cm.getNativelyApiKey(), REAL_KEY);
+    assert.equal(cm.getMocoCueApiKey(), REAL_KEY);
   });
 });

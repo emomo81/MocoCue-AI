@@ -1,4 +1,4 @@
-// Ported from natively-website src/components/glass/LenticularGlass.tsx
+// Ported from mococue-website src/components/glass/LenticularGlass.tsx
 // (2026-11-07) for the in-app Unlock Pro page, so its backdrop is the
 // website's own reeded glass. Changes from the website: no prerender check
 // (Electron has none), hardwareContext inlined below, Tailwind classes as
@@ -8,7 +8,7 @@ import { CONCEPTS, FRAGMENT_SHADER, VERTEX_SHADER, conceptById, fallbackStyle, h
 
 
 /**
- * A WebGL context, only where a GPU draws it (natively-website
+ * A WebGL context, only where a GPU draws it (mococue-website
  * src/lib/hardwareWebgl.ts). In software (SwiftShader, llvmpipe: no GPU, or a
  * blocklisted one) the shader would take the renderer's main thread, so null
  * there and the CSS stand-in shows instead.

@@ -82,26 +82,26 @@ const main = async () => {
   const launchEnv = {
     ...process.env,
     NODE_ENV: 'development',
-    NATIVELY_E2E: '1',
-    NATIVELY_E2E_LOCAL_TEST_TOKEN: process.env.NATIVELY_E2E_LOCAL_TEST_TOKEN || 'local-test',
-    NATIVELY_API_URL: process.env.NATIVELY_API_BASE || 'http://127.0.0.1:3000',
-    NATIVELY_TEST_USERDATA: userDataDir,
-    NATIVELY_E2E_REFERENCE_ROOT: inputRoot,
-    NATIVELY_CONTEXT_OS_BENCHMARK_AUDIT: '1',
-    NATIVELY_CONTEXT_OS_PROMPT_AUDIT: '1',
-    NATIVELY_CONTEXT_OS_PROVIDER_CAPTURE: process.env.CTXOS_BENCHMARK_CAPTURE_RAW_RETRIEVAL === '1' ? '1' : undefined,
-    NATIVELY_CONTEXT_OS: '1',
-    NATIVELY_CONTEXT_OS_MANUAL_CHAT: '1',
-    NATIVELY_CONTEXT_OS_WTA: '1',
-    NATIVELY_CONTEXT_OS_EVIDENCE_PACK: '1',
-    NATIVELY_CONTEXT_OS_MEMORY_SAFETY: '1',
-    NATIVELY_CONTEXT_OS_ENFORCE_CAPABILITIES: '1',
-    NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION: '1',
-    NATIVELY_DOC_GROUNDED_STRICT_ISOLATION: '1',
-    NATIVELY_OKF_KNOWLEDGE_PACKS: '1',
-    NATIVELY_OKF_HYBRID_RETRIEVAL: '1',
-    NATIVELY_RAG_CONFIDENCE_GATE: '1',
-    NATIVELY_RAG_LOCAL_RERANK: '1',
+    MOCOCUE_E2E: '1',
+    MOCOCUE_E2E_LOCAL_TEST_TOKEN: process.env.MOCOCUE_E2E_LOCAL_TEST_TOKEN || 'local-test',
+    MOCOCUE_API_URL: process.env.MOCOCUE_API_BASE || 'http://127.0.0.1:3000',
+    MOCOCUE_TEST_USERDATA: userDataDir,
+    MOCOCUE_E2E_REFERENCE_ROOT: inputRoot,
+    MOCOCUE_CONTEXT_OS_BENCHMARK_AUDIT: '1',
+    MOCOCUE_CONTEXT_OS_PROMPT_AUDIT: '1',
+    MOCOCUE_CONTEXT_OS_PROVIDER_CAPTURE: process.env.CTXOS_BENCHMARK_CAPTURE_RAW_RETRIEVAL === '1' ? '1' : undefined,
+    MOCOCUE_CONTEXT_OS: '1',
+    MOCOCUE_CONTEXT_OS_MANUAL_CHAT: '1',
+    MOCOCUE_CONTEXT_OS_WTA: '1',
+    MOCOCUE_CONTEXT_OS_EVIDENCE_PACK: '1',
+    MOCOCUE_CONTEXT_OS_MEMORY_SAFETY: '1',
+    MOCOCUE_CONTEXT_OS_ENFORCE_CAPABILITIES: '1',
+    MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION: '1',
+    MOCOCUE_DOC_GROUNDED_STRICT_ISOLATION: '1',
+    MOCOCUE_OKF_KNOWLEDGE_PACKS: '1',
+    MOCOCUE_OKF_HYBRID_RETRIEVAL: '1',
+    MOCOCUE_RAG_CONFIDENCE_GATE: '1',
+    MOCOCUE_RAG_LOCAL_RERANK: '1',
     OLLAMA_URL: 'http://127.0.0.1:1',
   };
   const launchArgs = ['dist-electron/electron/main.js', `--user-data-dir=${userDataDir}`];
@@ -182,10 +182,10 @@ const main = async () => {
     throw new Error(`Reference index did not become ready: ${JSON.stringify(statuses)}`);
   }
 
-  // Real provider route: the same Natively selection used in the renderer UI;
+  // Real provider route: the same MocoCue AI selection used in the renderer UI;
   // local-test auth lives solely in the E2E launch environment.
-  const providerSet = await raw(async () => (window.electronAPI || window.api).setModel('natively'));
-  if (!providerSet?.success) throw new Error(`setModel(natively) failed: ${providerSet?.error || 'unknown'}`);
+  const providerSet = await raw(async () => (window.electronAPI || window.api).setModel('mococue'));
+  if (!providerSet?.success) throw new Error(`setModel(mococue) failed: ${providerSet?.error || 'unknown'}`);
 
   const askManual = async (question) => {
     let lastError;
@@ -218,7 +218,7 @@ const main = async () => {
   const runMetadata = {
     runId, startedAt: now(), modeId, source: bank.source,
     requestedSplits: [...requestedSplits], casesRequested: cases.length,
-    flags: Object.fromEntries(Object.entries(launchEnv).filter(([key]) => key.startsWith('NATIVELY_CONTEXT_OS') || key.startsWith('NATIVELY_OKF') || key.startsWith('NATIVELY_RAG') || key === 'NATIVELY_DOC_GROUNDED_STRICT_ISOLATION').map(([key, value]) => [key, value])),
+    flags: Object.fromEntries(Object.entries(launchEnv).filter(([key]) => key.startsWith('MOCOCUE_CONTEXT_OS') || key.startsWith('MOCOCUE_OKF') || key.startsWith('MOCOCUE_RAG') || key === 'MOCOCUE_DOC_GROUNDED_STRICT_ISOLATION').map(([key, value]) => [key, value])),
     upload: { id: upload.file.id, pageCount: upload.file.pageCount, extractedPageCount: upload.file.extractedPageCount, binarySha256: upload.file.binarySha256, contentSha256: upload.file.contentSha256 },
     indexStatuses: statuses,
   };

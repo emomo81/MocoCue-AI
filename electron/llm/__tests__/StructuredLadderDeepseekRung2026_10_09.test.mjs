@@ -20,7 +20,7 @@ function bareHelper() {
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
     rateLimitCircuit: new Map(), isLocalOnlyMode: false, client: null, openaiClient: null, claudeClient: null,
-    currentModelId: 'deepseek-flash', useOllama: false, customProvider: null, activeCurlProvider: null, nativelyKey: null,
+    currentModelId: 'deepseek-flash', useOllama: false, customProvider: null, activeCurlProvider: null, mocoCueKey: null,
     deepseekPermanentlyDead: false,
     rateLimiters: { openai: { acquire: async () => {} }, claude: { acquire: async () => {} }, gemini: { acquire: async () => {} }, deepseek: { acquire: async () => {} } },
   });
@@ -74,8 +74,8 @@ describe('structured ladder: DeepSeek is last, so nobody with a working rung is 
   test('a MocoCue AI key that answers: the server\'s extraction loop still runs, DeepSeek is never called', async () => {
     const h = bareHelper(); const d = deepseek(); h.deepseekClient = d.client;
     let purpose = null;
-    h.nativelyKey = 'k'; h.generateWithNatively = async (_m, _s, _i, opts) => { purpose = opts?.purpose; return '{"from":"natively"}'; };
-    assert.equal(await h.generateContentStructured('extract'), '{"from":"natively"}');
+    h.mocoCueKey = 'k'; h.generateWithMocoCue = async (_m, _s, _i, opts) => { purpose = opts?.purpose; return '{"from":"mococue"}'; };
+    assert.equal(await h.generateContentStructured('extract'), '{"from":"mococue"}');
     assert.equal(purpose, 'extraction');
     assert.equal(d.calls.length, 0);
   });
@@ -87,15 +87,15 @@ describe('structured ladder: DeepSeek is last, so nobody with a working rung is 
   });
   test('every other rung fails: DeepSeek answers instead of the call failing', async () => {
     const h = bareHelper(); const d = deepseek(); h.deepseekClient = d.client;
-    h.nativelyKey = 'k'; h.generateWithNatively = async () => { throw new Error('402 no credit'); };
+    h.mocoCueKey = 'k'; h.generateWithMocoCue = async () => { throw new Error('402 no credit'); };
     assert.equal(await h.generateContentStructured('extract'), '{"ok":"deepseek"}');
     assert.equal(d.calls.length, 1);
   });
   test('in the source the rung is pushed after the MocoCue AI rung and before the no-provider error', () => {
-    const natively = SOURCE.indexOf("name: 'MocoCue AI API',");
+    const mococue = SOURCE.indexOf("name: 'MocoCue AI API',");
     const rung = SOURCE.indexOf('name: `DeepSeek (${DEEPSEEK_MODEL})`,');
     const none = SOURCE.indexOf("throw new Error('No reasoning model available.");
-    assert.ok(natively > 0 && rung > natively && none > rung, `order natively ${natively} < deepseek ${rung} < error ${none}`);
+    assert.ok(mococue > 0 && rung > mococue && none > rung, `order mococue ${mococue} < deepseek ${rung} < error ${none}`);
   });
 });
 

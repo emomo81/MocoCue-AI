@@ -142,7 +142,7 @@ const PREMIUM = path.join(REPO, 'dist-electron/premium/electron/services/License
 const hasPremium = fs.existsSync(PREMIUM);
 
 describe('Dodo licence: lock on an invalid key, restore when it is valid again', { skip: !hasPremium && 'premium module not built' }, () => {
-  const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-licence-hold-'));
+  const USER_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-licence-hold-'));
   const LICENSE_PATH = path.join(USER_DATA, 'license.enc');
   const electronStub = path.join(HERE, '__electron_license_stub.mjs');
   const nativeStub = path.join(HERE, '__native_module_stub.cjs');
@@ -152,7 +152,7 @@ describe('Dodo licence: lock on an invalid key, restore when it is valid again',
   const originalResolve = Module._resolveFilename;
 
   before(async () => {
-    process.env.NATIVELY_TEST_USERDATA = USER_DATA;
+    process.env.MOCOCUE_TEST_USERDATA = USER_DATA;
     ({ HWID, control: native } = require(nativeStub));
     Module._resolveFilename = function (request, ...rest) {
       if (request === 'electron') return electronStub;
@@ -176,7 +176,7 @@ describe('Dodo licence: lock on an invalid key, restore when it is valid again',
   })}`, 'utf8'));
   const stored = () => JSON.parse(fs.readFileSync(LICENSE_PATH, 'utf8').slice(4));
   const fresh = () => {
-    delete globalThis.__nativelyLicenseManagerV1__;
+    delete globalThis.__mocoCueLicenseManagerV1__;
     LicenseManager.instance = undefined;
     return LicenseManager.getInstance();
   };
@@ -230,13 +230,13 @@ describe('Dodo licence: lock on an invalid key, restore when it is valid again',
     const previousFetch = globalThis.fetch;
     globalThis.fetch = async () => ({ status: 200, ok: true, json: async () => ({ ok: true, has_pro: true, plan: 'pro' }) });
     try {
-      const res = await mgr.activateWithApiKey('natively_sk_new');
+      const res = await mgr.activateWithApiKey('mococue_sk_new');
       assert.notEqual(res.skipped, true, 'the held licence protected nothing');
       assert.equal(res.success, true);
     } finally {
       globalThis.fetch = previousFetch;
     }
-    assert.equal(stored().provider, 'natively_api');
+    assert.equal(stored().provider, 'mococue_api');
     assert.equal(mgr.isPremium(), true);
   });
 

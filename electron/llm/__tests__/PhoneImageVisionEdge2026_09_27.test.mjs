@@ -31,7 +31,7 @@ const { PHONE_IMAGE_PREFIX, isPhoneImagePath, visionImageEdge } = require(
   process.env.PHONE_IMAGE_BUNDLE ? path.resolve(process.env.PHONE_IMAGE_BUNDLE) : dist('utils/phoneImage.js'),
 );
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-phone-edge-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-phone-edge-'));
 const helper = () => Object.create(LLMHelper.prototype);
 async function sentSize(file) {
   const { mimeType, data } = await LLMHelper.prototype.processImage.call(helper(), file);

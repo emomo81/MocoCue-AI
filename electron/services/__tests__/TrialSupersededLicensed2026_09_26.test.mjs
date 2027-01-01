@@ -28,19 +28,19 @@ let sm;
 const inMinutes = (n) => new Date(Date.now() + n * 60_000).toISOString();
 function giveTrial(expiresAt) {
   cm.setTrialToken('trial_tok_test', expiresAt, new Date().toISOString());
-  cm.setNativelyApiKey(SENTINEL);
+  cm.setMocoCueApiKey(SENTINEL);
   sends = []; wipes = 0;
 }
 const ended = () => sends.filter((s) => s.channel === 'trial-ended');
 
 before(() => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-licensed-'));
-  // natively_api licences are server-validated, not HWID-bound, so no native
+  // mococue_api licences are server-validated, not HWID-bound, so no native
   // module is needed for readStoredLicense() to accept this one. The fake
   // safeStorage below "encrypts" as plain UTF-8.
   fs.writeFileSync(path.join(userData, 'license.enc'), JSON.stringify({
-    key: 'natively_sk_licence_test', hwid: '', activatedAt: new Date().toISOString(),
-    provider: 'natively_api', plan: 'pro',
+    key: 'mococue_sk_licence_test', hwid: '', activatedAt: new Date().toISOString(),
+    provider: 'mococue_api', plan: 'pro',
   }));
 
   const win = { isDestroyed: () => false, webContents: { send: (channel, data) => sends.push({ channel, data }) } };
@@ -48,7 +48,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -79,7 +79,7 @@ before(() => {
 
   const mod = require(path.join(ROOT, 'dist-electron/electron/ipcHandlers.js'));
   const appState = {
-    processingHelper: { getLLMHelper: () => ({ setModel: noop, setNativelyKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
+    processingHelper: { getLLMHelper: () => ({ setModel: noop, setMocoCueKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
     sendModelChanged: noop,
     reconfigureSttProvider: async () => {},
     getKnowledgeOrchestrator: () => ({ setKnowledgeMode: () => { wipes += 1; }, deleteDocumentsByType: noop }),
@@ -97,7 +97,7 @@ describe('a licensed user whose old trial expired', () => {
     assert.equal(local.showEndedCard, false, 'a paying user must never be walled in');
     assert.equal(cm.getTrialToken(), undefined);
     // The token going is only half of it: the trial's route must not be left behind.
-    assert.notEqual(cm.getNativelyApiKey(), SENTINEL, 'the trial sentinel is reverted, not orphaned');
+    assert.notEqual(cm.getMocoCueApiKey(), SENTINEL, 'the trial sentinel is reverted, not orphaned');
     assert.equal(ended().length, 1);
     assert.equal(ended()[0].data.choice, 'superseded');
   });

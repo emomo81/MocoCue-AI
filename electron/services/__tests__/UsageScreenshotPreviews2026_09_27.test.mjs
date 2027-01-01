@@ -19,7 +19,7 @@ const { encodeUsageMetadata, decodeUsageMetadata } = await import(dist('db/usage
 const { SessionTracker } = await import(dist('SessionTracker.js'));
 const { default: sharp } = await import('sharp');
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-usage-previews-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-usage-previews-'));
 async function screenshot(name, width, height, alpha = false) {
     const file = path.join(dir, name);
     await sharp({ create: { width, height, channels: alpha ? 4 : 3, background: alpha ? { r: 20, g: 40, b: 60, alpha: 0.5 } : { r: 20, g: 40, b: 60 } } }).png().toFile(file);

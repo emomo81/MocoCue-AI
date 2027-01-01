@@ -4,7 +4,7 @@
 // English words in what follows. This opening has nine words and only "the" among them, so no line was given: the
 // opening answer came back in Spanish in 2 of 2 recordings, and one of the two meetings stayed in Spanish for 11 of
 // its 19 answers. A short sentence has few small words, so more words that only English has count, and two different
-// ones are enough. NATIVELY_GREETING_LANGUAGE_SHORT=0 goes back to three of the first list.
+// ones are enough. MOCOCUE_GREETING_LANGUAGE_SHORT=0 goes back to three of the first list.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { greetingLanguageNote, GREETING_LANGUAGE_NOTE } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
-const off = (fn) => { process.env.NATIVELY_GREETING_LANGUAGE_SHORT = '0'; try { return fn(); } finally { delete process.env.NATIVELY_GREETING_LANGUAGE_SHORT; } };
+const off = (fn) => { process.env.MOCOCUE_GREETING_LANGUAGE_SHORT = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_GREETING_LANGUAGE_SHORT; } };
 
 describe('a short English opening after a greeting in another language', () => {
   test('the recorded opening', () => {

@@ -3,7 +3,7 @@
 // The funnel event catalogue: every event this app may report, and every
 // property each one may carry.
 //
-// THIS FILE HAS A TWIN: natively-api/lib/funnelCatalog.js. Everything below
+// THIS FILE HAS A TWIN: mococue-api/lib/funnelCatalog.js. Everything below
 // this header is the same text in both, and funnelCatalogParity.test.mjs
 // compares them. They are two files because the app and the API are separate
 // repositories that ship on separate schedules.
@@ -22,8 +22,8 @@ export const ENTITLEMENTS = Object.freeze([
   'byok',           // the user's own provider key, local model or sign-in
   'trial',          // free trial running
   'trial_expired',  // trial over, no choice made yet
-  'api',            // Natively API plan
-  'pro',            // Natively Pro licence
+  'api',            // MocoCue API plan
+  'pro',            // MocoCue Pro licence
   'api_pro',        // both
 ])
 
@@ -42,11 +42,11 @@ export const CHECKOUT_PRODUCTS = Object.freeze([
 /** Every place in the app that can open a checkout page or offer a trial. */
 export const SURFACES = Object.freeze([
   'trial_card',            // the end-of-trial / see-your-options card
-  'trial_promo',           // the "try Natively" card
-  'plans_card',            // the Natively Plans card after getting started
-  'api_promo',             // the Natively API cards
-  'api_settings',          // Settings › Plans, Natively API
-  'pro_settings',          // Settings › Plans, Natively Pro
+  'trial_promo',           // the "try MocoCue AI" card
+  'plans_card',            // the MocoCue AI Plans card after getting started
+  'api_promo',             // the MocoCue API cards
+  'api_settings',          // Settings › Plans, MocoCue API
+  'pro_settings',          // Settings › Plans, MocoCue Pro
   'quota_banner',          // "you have run out" banner
   'profile_intelligence',  // locked Profile Intelligence
   'modes_settings',        // locked Modes
@@ -66,8 +66,8 @@ export const SURFACES = Object.freeze([
  * being added here.
  */
 export const CARD_IDS = Object.freeze([
-  'plans', 'browser_extension', 'trial_promo', 'natively_api_new', 'max_ultra',
-  'natively_api_existing', 'profile_ad', 'jd_ad', 'review_prompt', 'support', 'demo_video',
+  'plans', 'browser_extension', 'trial_promo', 'mococue_api_new', 'max_ultra',
+  'mococue_api_existing', 'profile_ad', 'jd_ad', 'review_prompt', 'support', 'demo_video',
   // 2026-12-04: the "what stopped you from buying" survey card.
   'purchase_reason',
   // 2026-12-06: the "where did you find us?" card, first days only.
@@ -94,7 +94,7 @@ export const PURCHASE_REASONS = Object.freeze([
 ])
 
 /**
- * Where someone first heard of Natively (2026-12-06), one tap on the launcher's
+ * Where someone first heard of MocoCue AI (2026-12-06), one tap on the launcher's
  * first-days card. A fixed list: never a link, a name or a typed answer.
  */
 export const FOUND_US_SOURCES = Object.freeze([
@@ -125,7 +125,7 @@ export const ANSWER_FAILURE_CAUSES = Object.freeze([
   'server',        // the provider had a server error
   'failed',        // the provider failed and said nothing more
   'trial_ended',
-  'plan_limit',    // the Natively plan's limit
+  'plan_limit',    // the MocoCue AI plan's limit
   'plan_expired',
   'not_sent',      // the app did not send it (privacy setting, attachment, images the model cannot read)
   'app',           // a fault of the app's own
@@ -141,8 +141,8 @@ export const ANSWER_FAILURE_CAUSES = Object.freeze([
  */
 export const SPEECH_FAILURE_CAUSES = Object.freeze(['auth', 'quota', 'gave_up', 'local_unavailable'])
 
-/** Whose transcription it was: Natively's, a provider key of the user's own, an on-device model. */
-export const SPEECH_ROUTES = Object.freeze(['natively', 'own', 'local', 'none'])
+/** Whose transcription it was: MocoCue AI's, a provider key of the user's own, an on-device model. */
+export const SPEECH_ROUTES = Object.freeze(['mococue', 'own', 'local', 'none'])
 
 /**
  * What a meeting opens (Settings › Overlay's switcher, electron/utils/meetingSurface.ts):
@@ -211,7 +211,7 @@ const BOOL = 'bool'
 export const TRIAL_END_REASONS = Object.freeze(['clock', 'allowance'])
 
 /**
- * Why this install cannot reach Natively (added 2026-11-18, #759). The app runs
+ * Why this install cannot reach MocoCue AI (added 2026-11-18, #759). The app runs
  * a short connection check when a key or the Pro check fails with a network
  * error (electron/services/connectivityDiagnosis.ts) and reports the result.
  * Every value is a name from these lists: error codes, a verdict, and one of a
@@ -248,7 +248,7 @@ export const FUNNEL_CATALOG = Object.freeze({
   meeting_started: {
     first: BOOL,
     // Whose AI answers: ours (a plan or the trial), the user's own, or nobody's.
-    ai: ['natively', 'own', 'none'],
+    ai: ['mococue', 'own', 'none'],
     // What it opened on: the overlay or the notepad.
     surface: MEETING_SURFACES,
     // Added 2026-11-02: Resume on a saved meeting (recording again into the
@@ -293,7 +293,7 @@ export const FUNNEL_CATALOG = Object.freeze({
     // manual press), replaced (the next automatic answer, no press). missed: a
     // manual press while Auto Answer was on, with no automatic answer in the
     // 20 s before it. Success = (kept + replaced) / (kept + replaced +
-    // superseded + missed); natively-api lib/autoAnswerReport.js.
+    // superseded + missed); mococue-api lib/autoAnswerReport.js.
     aa_mode: AUTO_ANSWER_MODES,
     aa_model: AUTO_ANSWER_MODELS,
     aa_candidates: INT,        // questions Auto Answer considered
@@ -409,7 +409,7 @@ export const FUNNEL_CATALOG = Object.freeze({
   // day per install: which kinds of failure someone met that day, not how often.
   answer_failed: {
     cause: ANSWER_FAILURE_CAUSES,
-    ai: ['natively', 'own', 'none'],
+    ai: ['mococue', 'own', 'none'],
     in_meeting: BOOL,
   },
 
@@ -500,7 +500,7 @@ export const FUNNEL_CATALOG = Object.freeze({
     mins_since_trial_start: INT,
     mins_since_byok_exit: INT,
   },
-  // Why a key or the Pro check could not reach Natively (added 2026-11-18, #759).
+  // Why a key or the Pro check could not reach MocoCue AI (added 2026-11-18, #759).
   // One report per failed attempt, at most once every 30 minutes per install.
   connect_diag: {
     reason: ['key_saved', 'pro_check', 'api_call'],
@@ -519,15 +519,15 @@ export const FUNNEL_CATALOG = Object.freeze({
     certs_dropped: INT,
     healed: BOOL,            // the app switched the certificate merge off and it worked
     // The kind of error that started the check (2026-12-07): the check itself
-    // only says whether Natively can be reached now, and it usually can.
+    // only says whether MocoCue AI can be reached now, and it usually can.
     trigger: ['timeout', 'reset', 'refused', 'dns', 'cert', 'hang_up', 'abort', 'fetch_failed', 'proxy', 'other'],
   },
-  // What the Natively key switch did (added 2026-11-20, #767): moved the AI,
-  // speech, reranker, embeddings (and turned Fast Response off) to Natively
+  // What the MocoCue AI key switch did (added 2026-11-20, #767): moved the AI,
+  // speech, reranker, embeddings (and turned Fast Response off) to MocoCue AI
   // API, put them back, left everything and forgot, or held back and why. One
   // report per decision, never per check. The booleans say which settings
   // moved (or, for 'restored', which were put back); no setting's value is sent.
-  natively_switch: {
+  mococue_switch: {
     outcome: ['switched', 'restored', 'forgot', 'held'],
     key: ['pack', 'plan'],
     trigger: ['entered', 'background'],  // the user entered the key, or the app found it
@@ -565,7 +565,7 @@ export const FUNNEL_CATALOG = Object.freeze({
     seconds: INT,            // while the window was visible and in front, at most 1800
     saw_api_plans: BOOL,     // the API plan cards were on screen
     saw_packs: BOOL,         // the Pro packs
-    saw_pro: BOOL,           // the Natively Pro licence cards
+    saw_pro: BOOL,           // the MocoCue Pro licence cards
     saw_bottom: BOOL,        // the end of the page (partner programs, refunds)
     plan_cards: INT,         // how many of the five plan cards were on screen
     saw_max_ultra: BOOL,     // Max or Ultra was on screen

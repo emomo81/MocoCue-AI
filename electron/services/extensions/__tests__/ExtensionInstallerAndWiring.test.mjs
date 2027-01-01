@@ -31,7 +31,7 @@ const { buildInstallPromptText } =
 const { RerankerRegistry } =
   require(path.join(repoRoot, 'dist-electron/electron/services/reranking/RerankerRegistry.js'));
 
-function tmpDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'natively-ext-')); }
+function tmpDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-ext-')); }
 
 const MANIFEST = {
   id: 'ettin-reranker',
@@ -42,7 +42,7 @@ const MANIFEST = {
   entrypoint: 'dist/index.js',
   author: 'community',
   homepage: 'https://github.com/example/x',
-  engines: { natively: '>=2.8.0' },
+  engines: { mococue: '>=2.8.0' },
   permissions: ['filesystem.models'],
   models: [],
 };
@@ -79,7 +79,7 @@ test('an unbuilt extension is refused before anything is copied', () => {
   const res = stageFromDirectory(dir, { rootOverride: root });
   assert.equal(res.ok, false);
   // Otherwise it installs cleanly and then fails to start with a
-  // module-not-found error that reads like a Natively bug.
+  // module-not-found error that reads like a MocoCue AI bug.
   assert.match(res.errors.join(' '), /entrypoint .* does not exist/);
 });
 
@@ -154,7 +154,7 @@ test('the registry returns metadata, and an unreachable one is not an error', as
   const payload = {
     version: 1,
     extensions: [
-      { id: 'ettin-reranker', repo: 'evinjohnn/natively-ettin-reranker', latestVersion: '1.0.0', apiVersion: '1', category: 'reranker', modelLicenses: ['Apache-2.0'] },
+      { id: 'ettin-reranker', repo: 'evinjohnn/mococue-ettin-reranker', latestVersion: '1.0.0', apiVersion: '1', category: 'reranker', modelLicenses: ['Apache-2.0'] },
       { id: 'broken' },  // no repo — dropped
     ],
   };
@@ -163,7 +163,7 @@ test('the registry returns metadata, and an unreachable one is not an error', as
   }));
   assert.equal(ok.ok, true);
   assert.equal(ok.entries.length, 1);
-  assert.equal(ok.entries[0].repo, 'evinjohnn/natively-ettin-reranker');
+  assert.equal(ok.entries[0].repo, 'evinjohnn/mococue-ettin-reranker');
   // Nothing resembling a payload URL or code is carried across this boundary.
   assert.deepEqual(
     Object.keys(ok.entries[0]).sort(),

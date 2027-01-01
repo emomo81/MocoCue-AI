@@ -5,14 +5,14 @@
 // and 0 of 24 replays did. With one worked-out line under the question 23 of 24 say it. The month is taken only
 // where it cannot be argued about: the one month the documents name with a year, or, when they name none, the next
 // such day from today (and then only when the last such day does not fit the weekday either).
-// NATIVELY_STATED_WEEKDAY_NO_MONTH=0 turns this part off; NATIVELY_STATED_WEEKDAY_NOTE=0 the whole line.
+// MOCOCUE_STATED_WEEKDAY_NO_MONTH=0 turns this part off; MOCOCUE_STATED_WEEKDAY_NOTE=0 the whole line.
 // Text and calendar only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-process.env.NATIVELY_STATED_WEEKDAY_OPEN = '0'; // the opening sentence is tested in StatedWeekdayOpen2026_12_20
+process.env.MOCOCUE_STATED_WEEKDAY_OPEN = '0'; // the opening sentence is tested in StatedWeekdayOpen2026_12_20
 
 const require = createRequire(import.meta.url);
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../dist-electron/electron');
@@ -110,8 +110,8 @@ describe('no month anywhere: the next such day, unless the last one fits', () =>
 
 describe('switches, and only a heard question', () => {
   test('off', () => {
-    assert.equal(off('NATIVELY_STATED_WEEKDAY_NO_MONTH', () => note(Q)), '');
-    assert.equal(off('NATIVELY_STATED_WEEKDAY_NOTE', () => note(Q)), '');
+    assert.equal(off('MOCOCUE_STATED_WEEKDAY_NO_MONTH', () => note(Q)), '');
+    assert.equal(off('MOCOCUE_STATED_WEEKDAY_NOTE', () => note(Q)), '');
     assert.equal(statedWeekdayNote({ question: Q, heard: false, material: SHEET, now: NOW }), '');
   });
   test('in the composed prompt, under the question', () => {

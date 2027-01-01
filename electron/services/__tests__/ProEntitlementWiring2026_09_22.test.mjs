@@ -17,14 +17,14 @@ const WIRING = code(read('../proEntitlementWiring.ts'));
 const slice = (src, from, to) => { const a = src.indexOf(from); assert.ok(a >= 0, `marker not found: ${from}`); const b = src.indexOf(to, a); return src.slice(a, b > a ? b : a + 6000); };
 
 test('startup: reconcile once, late, off the startup path, and contained', () => {
-  const block = slice(MAIN, "logStartupPhase('create-window:complete'", 'NATIVELY_LOG_GPU_STATUS');
+  const block = slice(MAIN, "logStartupPhase('create-window:complete'", 'MOCOCUE_LOG_GPU_STATUS');
   assert.match(block, /setTimeout\(\(\) => \{\s*try \{[\s\S]*getProEntitlementReconciler\(\)\.run\('startup'\)[\s\S]*\} catch/);
   assert.match(block, /\}, 8000\)/);
   assert.match(block, /\.unref\?\.\(\)/, 'a pending timer must not hold the app open');
 });
 
 test('key save: a non-final activation failure starts the retry and is REPORTED, not swallowed', () => {
-  const h = slice(IPC, "safeHandle('set-natively-api-key'", "safeHandle('get-natively-plans'");
+  const h = slice(IPC, "safeHandle('set-mococue-api-key'", "safeHandle('get-mococue-plans'");
   assert.match(h, /Pro not activated —[\s\S]*run\('key-saved'\)/);
   assert.match(h, /outcome === 'retrying'\) proPending =/);
   assert.match(h, /proPending: true, proError:/);
@@ -33,7 +33,7 @@ test('key save: a non-final activation failure starts the retry and is REPORTED,
 });
 
 test('key cleared: the pending retry is cancelled — it would be retrying a key that is gone', () => {
-  const h = slice(IPC, "safeHandle('set-natively-api-key'", "safeHandle('get-natively-plans'");
+  const h = slice(IPC, "safeHandle('set-mococue-api-key'", "safeHandle('get-mococue-plans'");
   const cleared = h.slice(h.indexOf('} else {\n        try {\n          require('));
   assert.match(h, /getProEntitlementReconciler\(\)\.stop\(\)/);
   assert.ok(h.indexOf('.stop()') < h.indexOf('lm.deactivate()'), 'stop before the licence is removed');
@@ -41,7 +41,7 @@ test('key cleared: the pending retry is cancelled — it would be retrying a key
 });
 
 test('usage fetched: the known plan is passed in, so the trigger costs no second request', () => {
-  const h = slice(IPC, "safeHandle('get-natively-usage'", "safeHandle('invalidate-natively-usage-cache'");
+  const h = slice(IPC, "safeHandle('get-mococue-usage'", "safeHandle('invalidate-mococue-usage-cache'");
   assert.match(h, /_usageCache\.set\(key[\s\S]*run\('usage-ok', \{ plan: data\.plan \}\)/);
   assert.match(h, /void getProEntitlementReconciler\(\)/, 'fire-and-forget: the usage panel must not wait on it');
 });

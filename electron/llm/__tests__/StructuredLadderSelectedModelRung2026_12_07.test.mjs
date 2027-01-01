@@ -1,8 +1,8 @@
-// Profile Intelligence is Pro, and Pro runs on the user's own keys (Natively API is required only for a
+// Profile Intelligence is Pro, and Pro runs on the user's own keys (MocoCue API is required only for a
 // Light/Heavy pack). Its every AI call (résumé and JD reading, Company Intel, negotiation, cover letter,
 // Role Insight) goes through the structured ladder, which had no rung for OpenRouter, NVIDIA NIM, LiteLLM,
 // 9Router, Sidrune, OpenCode or Groq: a Pro user whose only key was one of those got "No reasoning model
-// available", and only a Natively key made it work (review 2026-12-07). The new last rung is the selected
+// available", and only a MocoCue AI key made it work (review 2026-12-07). The new last rung is the selected
 // model on its own provider; nobody with a working rung above is moved.
 //
 // Run: npm run build:electron && node --test electron/llm/__tests__/StructuredLadderSelectedModelRung2026_12_07.test.mjs
@@ -17,7 +17,7 @@ function bareHelper(model) {
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
     rateLimitCircuit: new Map(), isLocalOnlyMode: false, client: null, openaiClient: null, claudeClient: null,
-    currentModelId: model, useOllama: false, customProvider: null, activeCurlProvider: null, nativelyKey: null,
+    currentModelId: model, useOllama: false, customProvider: null, activeCurlProvider: null, mocoCueKey: null,
     deepseekClient: null, deepseekPermanentlyDead: false, rateLimiters: {},
     _groqClient: null, _openrouterClient: null, _nvidiaNimClient: null, _litellmClient: null, _ninerouterClient: null,
     opencodeApiKey: null, fluxionApiKey: null,
@@ -62,8 +62,8 @@ describe('structured ladder: the selected-model rung is last, so nobody with a w
   test('a MocoCue AI key that answers: OpenRouter is never called and the extraction loop still runs', async () => {
     const h = bareHelper('openrouter/x'); const calls = []; ONLY[0][2](h, calls);
     let purpose = null;
-    h.nativelyKey = 'k'; h.generateWithNatively = async (_m, _s, _i, o) => { purpose = o?.purpose; return 'natively'; };
-    assert.equal(await h.generateContentStructured('x'), 'natively');
+    h.mocoCueKey = 'k'; h.generateWithMocoCue = async (_m, _s, _i, o) => { purpose = o?.purpose; return 'mococue'; };
+    assert.equal(await h.generateContentStructured('x'), 'mococue');
     assert.equal(purpose, 'extraction');
     assert.equal(calls.length, 0);
   });

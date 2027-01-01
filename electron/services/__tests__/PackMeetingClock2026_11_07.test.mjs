@@ -1,6 +1,6 @@
 // 2026-11-07. Pro packs (Light $5 = 2 h within 2 days, Heavy $10 = 5 h within
 // 5 days, since 2026-11-16) are sold as meeting hours and unlock Pro. The app reports live
-// meeting time to natively-api /v1/pack/meeting-tick once a minute, whatever
+// meeting time to mococue-api /v1/pack/meeting-tick once a minute, whatever
 // transcribes the meeting. These tests pin the clock: what it bills, what it
 // re-sends, when it stops, and that sleep is never billed.
 //
@@ -15,7 +15,7 @@ import {
   createPackMeetingClock, TICK_INTERVAL_MS, MAX_GAP_MS, MAX_PENDING,
 } from '../packs/PackMeetingClock.ts';
 
-const KEY = 'natively_sk_' + 'a'.repeat(40);
+const KEY = 'mococue_sk_' + 'a'.repeat(40);
 
 function world(over = {}) {
   let now = 1_000_000;
@@ -110,7 +110,7 @@ test('a key that is not a pack costs one request per meeting, then the clock sto
   w.clock.meetingStarted();
   assert.equal(w.timers.length, 1);
   // A different key is tried again.
-  w.setKey('natively_sk_' + 'b'.repeat(40));
+  w.setKey('mococue_sk_' + 'b'.repeat(40));
   w.clock.meetingStarted();
   assert.equal(w.timers.length, 2);
 });
@@ -290,7 +290,7 @@ test('TOP-UP: waking from sleep while paused does not start billing', async () =
 });
 
 test('TOP-UP: a new pack key pasted mid-meeting is metered under its own meeting id from seq 0', async () => {
-  const OTHER = 'natively_sk_' + 'b'.repeat(40);
+  const OTHER = 'mococue_sk_' + 'b'.repeat(40);
   const w = world({ answers: [ENDED, LIVE], isKeyLive: (k) => k === OTHER });
   w.clock.meetingStarted();
   await w.tick();
@@ -322,16 +322,16 @@ test('TOP-UP: a failed check counts as not yet, and checks never overlap', async
 });
 
 // 2026-11-16 (Evin): the hours count only while the AI and speech-to-text both
-// run on Natively API. Time on another provider is dropped, not billed later.
+// run on MocoCue API. Time on another provider is dropped, not billed later.
 // The app calls countsChanged() at every provider switch.
 test('minutes on another provider are not billed, and never billed later', async () => {
-  let natively = true;
-  const w = world({ counts: () => natively });
+  let mococue = true;
+  const w = world({ counts: () => mococue });
   w.clock.meetingStarted();
   await w.tick();                 // counted
-  natively = false; w.clock.countsChanged();
+  mococue = false; w.clock.countsChanged();
   await w.tick(); await w.tick(); // own provider: nothing sent
-  natively = true; w.clock.countsChanged();
+  mococue = true; w.clock.countsChanged();
   await w.tick();                 // counted again, only its own minute
   w.advance(10_000);
   await w.clock.meetingEnded();
@@ -339,35 +339,35 @@ test('minutes on another provider are not billed, and never billed later', async
 });
 
 test('a switch mid-minute bills the seconds before it, not the ones after', async () => {
-  let natively = true;
-  const w = world({ counts: () => natively });
+  let mococue = true;
+  const w = world({ counts: () => mococue });
   w.clock.meetingStarted();
   w.advance(55_000);
-  natively = false; w.clock.countsChanged();   // 55 s on Natively, then own STT
+  mococue = false; w.clock.countsChanged();   // 55 s on MocoCue AI, then own STT
   await w.tick(5_000);                          // the minute's last 5 s: not billed
   w.advance(40_000);
-  natively = true; w.clock.countsChanged();    // 40 s on own STT: dropped
-  await w.tick(20_000);                         // 20 s back on Natively
+  mococue = true; w.clock.countsChanged();    // 40 s on own STT: dropped
+  await w.tick(20_000);                         // 20 s back on MocoCue AI
   assert.deepEqual(w.sent.map((s) => s.seconds), [55, 20]);
 });
 
 test('a meeting that ends on another provider bills nothing for its tail', async () => {
-  let natively = true;
-  const w = world({ counts: () => natively });
+  let mococue = true;
+  const w = world({ counts: () => mococue });
   w.clock.meetingStarted();
   w.advance(30_000);
-  natively = false; w.clock.countsChanged();
+  mococue = false; w.clock.countsChanged();
   w.advance(30_000);
   await w.clock.meetingEnded();
   assert.deepEqual(w.sent.map((s) => s.seconds), [30]);
 });
 
 test('a meeting started on another provider bills nothing until the switch', async () => {
-  let natively = false;
-  const w = world({ counts: () => natively });
+  let mococue = false;
+  const w = world({ counts: () => mococue });
   w.clock.meetingStarted();
   await w.tick(); await w.tick();
-  natively = true; w.clock.countsChanged();
+  mococue = true; w.clock.countsChanged();
   await w.tick();
   assert.deepEqual(w.sent.map((s) => s.seconds), [60]);
 });

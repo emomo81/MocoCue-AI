@@ -21,11 +21,11 @@ export const CARDS = Object.freeze({
   plans: Object.freeze({ cls: 'onboarding', priority: null }),
   browser_extension: Object.freeze({ cls: 'onboarding', priority: null, followUpAfterActedMs: 7 * DAY_MS }),
   trial_promo: Object.freeze({ cls: 'onboarding', priority: null }),
-  natively_api_new: Object.freeze({ cls: 'onboarding', priority: null }),
+  mococue_api_new: Object.freeze({ cls: 'onboarding', priority: null }),
   // The full setup & demo film (src/components/onboarding/DemoVideoToaster.tsx).
   demo_video: Object.freeze({ cls: 'onboarding', priority: null }),
   max_ultra: Object.freeze({ cls: 'promo', priority: 1, actedRetiresUntilCycleEnd: true }),
-  natively_api_existing: Object.freeze({ cls: 'promo', priority: 2 }),
+  mococue_api_existing: Object.freeze({ cls: 'promo', priority: 2 }),
   profile_ad: Object.freeze({ cls: 'promo', priority: 3 }),
   jd_ad: Object.freeze({ cls: 'promo', priority: 4 }),
   review_prompt: Object.freeze({ cls: 'promo', priority: 5 }),
@@ -287,7 +287,7 @@ export function pickPromotional(candidateIds, ledger, now) {
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const AD_CAMPAIGN_CARDS = Object.freeze({
-  natively_api: ['natively_api_new', 'natively_api_existing'],
+  mococue_api: ['mococue_api_new', 'mococue_api_existing'],
   profile: ['profile_ad'],
   jd: ['jd_ad'],
   max_ultra_upgrade: ['max_ultra'],

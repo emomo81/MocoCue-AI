@@ -62,7 +62,7 @@ function addMeeting(db, id, { title = `Meeting ${id}`, startMs = 1_700_000_000_0
 }
 
 const EVENT = (title, attendees) => ({ id: `ev-${title}`, title, startTime: '2026-10-15T14:00:00Z', endTime: '2026-10-15T15:00:00Z', attendees, linkedBy: 'start' });
-const USER = { email: 'evin@natively.ai', name: 'Evin John' };
+const USER = { email: 'evin@mococue.ai', name: 'Evin John' };
 
 // ── Folder rules (pure) ─────────────────────────────────────────────────────
 describe('folder rules', () => {
@@ -77,9 +77,9 @@ describe('folder rules', () => {
   });
 
   test('title, attendee (address, domain, subdomain) and mode match; nothing else does', () => {
-    const facts1 = { title: 'Acme / Natively weekly', calendarTitle: 'Weekly Sync with ACME', attendeeEmails: ['evin@natively.ai', 'Dana@eng.acme.com'], modes: ['mode-sales', 'sales'] };
+    const facts1 = { title: 'Acme / MocoCue AI weekly', calendarTitle: 'Weekly Sync with ACME', attendeeEmails: ['evin@mococue.ai', 'Dana@eng.acme.com'], modes: ['mode-sales', 'sales'] };
     assert.equal(rules.ruleMatches({ kind: 'title', value: 'weekly sync' }, facts1), true, 'calendar title, any case');
-    assert.equal(rules.ruleMatches({ kind: 'title', value: 'natively weekly' }, facts1), true, 'or the meeting title');
+    assert.equal(rules.ruleMatches({ kind: 'title', value: 'mococue weekly' }, facts1), true, 'or the meeting title');
     assert.equal(rules.ruleMatches({ kind: 'title', value: 'retro' }, facts1), false);
     assert.equal(rules.ruleMatches({ kind: 'attendee', value: 'acme.com' }, facts1), true, 'a subdomain is the same company');
     assert.equal(rules.ruleMatches({ kind: 'attendee', value: 'dana@eng.acme.com' }, facts1), true);
@@ -121,7 +121,7 @@ describe('folders and tags (store)', () => {
     assert.equal(store.renameFolder(folder.id, 'Customer calls'), true);
 
     addMeeting(db, 'old-acme', { event: EVENT('Pricing', [{ email: 'dana@acme.com' }]) });
-    addMeeting(db, 'old-other', { event: EVENT('Standup', [{ email: 'tom@natively.ai' }]) });
+    addMeeting(db, 'old-other', { event: EVENT('Standup', [{ email: 'tom@mococue.ai' }]) });
 
     const res = store.setFolderRules(folder.id, [{ kind: 'attendee', value: 'Acme.com' }, { kind: 'title', value: 'x' }, { kind: 'attendee', value: 'acme.com' }]);
     assert.deepEqual(res.saved, [{ kind: 'attendee', value: 'acme.com' }], 'invalid and duplicate rules dropped');
@@ -197,7 +197,7 @@ describe('people in a meeting', () => {
     const refs = people.peopleInMeeting({
       calendarEvent: { attendees: [
         { email: 'Dana@Acme.com', name: 'Dana Fox' },
-        { email: 'evin@natively.ai', name: 'Evin John' },
+        { email: 'evin@mococue.ai', name: 'Evin John' },
         { email: 'no@acme.com', name: 'Declined Person', response: 'declined' },
         { email: 'tom.lee@acme.com' },
       ] },
@@ -291,7 +291,7 @@ describe('companies', () => {
       assert.equal(people.isFreeMailDomain(d), true, d);
       assert.equal(people.companyDomainForEmail(`someone@${d}`), null, d);
     }
-    for (const d of ['acme.com', 'natively.ai', 'outlook-consulting.com']) assert.equal(people.isFreeMailDomain(d), false, d);
+    for (const d of ['acme.com', 'mococue.ai', 'outlook-consulting.com']) assert.equal(people.isFreeMailDomain(d), false, d);
   });
 
   test('a company is its registrable domain, named from it until renamed', () => {
@@ -317,10 +317,10 @@ describe('companies', () => {
       { email: 'dana@acme.com', name: 'Dana Fox', via: 'attendee' },
       { email: 'lee@eng.acme.com', name: 'Lee Park', via: 'attendee' },
       { email: 'friend@gmail.com', name: 'A Friend', via: 'attendee' },
-      { email: 'tom@natively.ai', name: 'Tom', via: 'attendee' },
+      { email: 'tom@mococue.ai', name: 'Tom', via: 'attendee' },
     ]);
     store.indexMeetingPeople('m2', [{ email: 'sam@beta.io', name: 'Sam', via: 'attendee' }]);
-    const list = store.listCompanies({ excludeDomain: 'natively.ai' });
+    const list = store.listCompanies({ excludeDomain: 'mococue.ai' });
     assert.deepEqual(list.map((c) => [c.domain, c.name, c.peopleCount, c.meetingCount]), [['beta.io', 'Beta', 1, 1], ['acme.com', 'Acme', 2, 1]]);
     store.updateCompany('acme.com', { name: 'Acme Corp', notes: 'Renewal in March.', description: 'Makes rockets.', descriptionSource: 'user' });
     const acme = store.getCompany('acme.com');
@@ -471,10 +471,10 @@ describe('titles and companies from what was said', () => {
 describe('the summary prompt\'s people block', () => {
   const event = EVENT('Renewal', [
     { email: 'dana@acme.com', name: 'Dana Fox' },
-    { email: 'tom@natively.ai', name: 'Tom Ng' },
+    { email: 'tom@mococue.ai', name: 'Tom Ng' },
     { email: 'lee@acme.com', name: 'Lee Park' },
   ]);
-  const base = { calendarEvent: event, meetingStartMs: Date.parse('2026-10-15T14:00:00Z'), nowMs: Date.parse('2026-10-15T16:00:00Z'), timeZone: 'UTC', user: { email: 'evin@natively.ai', name: 'Evin John' } };
+  const base = { calendarEvent: event, meetingStartMs: Date.parse('2026-10-15T14:00:00Z'), nowMs: Date.parse('2026-10-15T16:00:00Z'), timeZone: 'UTC', user: { email: 'evin@mococue.ai', name: 'Evin John' } };
 
   test('without known people the block is exactly what it was', () => {
     const plain = ctxMod.formatMeetingPeopleBlock(ctxMod.buildMeetingPeopleContext(base));
@@ -486,10 +486,10 @@ describe('the summary prompt\'s people block', () => {
   test('accepted titles and companies sit beside the name, on both sides of the split', () => {
     const block = ctxMod.formatMeetingPeopleBlock(ctxMod.buildMeetingPeopleContext({ ...base, knownPeople: [
       { email: 'DANA@acme.com', title: 'Head of Sales', company: 'Acme' },
-      { email: 'tom@natively.ai', title: 'Engineer' },
+      { email: 'tom@mococue.ai', title: 'Engineer' },
     ] }));
     assert.match(block, /Other side on the invite: Dana Fox <dana@acme\.com> \(Head of Sales, Acme\); Lee Park <lee@acme\.com>/);
-    assert.match(block, /colleagues on the invite: Tom Ng <tom@natively\.ai> \(Engineer\)/);
+    assert.match(block, /colleagues on the invite: Tom Ng <tom@mococue\.ai> \(Engineer\)/);
     assert.match(ctxMod.MEETING_CONTEXT_RULES, /shown in brackets after a name in MEETING CONTEXT was confirmed by the user/);
     assert.match(ctxMod.MEETING_CONTEXT_RULES, /Never invent or guess anyone's job title, role or company/);
   });
@@ -515,7 +515,7 @@ describe('the summary prompt\'s people block', () => {
   test('buildNotesInputs passes them through, and hands the detector the invite\'s addresses', () => {
     const inputs = buildNotesInputs({ meetingId: 'm', startMs: base.meetingStartMs, nowMs: base.nowMs, calendarEvent: { ...event, attendees: [...event.attendees, { email: 'gone@acme.com', response: 'declined' }] }, user: base.user, knownPeople: [{ email: 'dana@acme.com', title: 'Head of Sales' }] });
     assert.match(inputs.meetingContextBlock, /Dana Fox <dana@acme\.com> \(Head of Sales\)/);
-    assert.deepEqual(inputs.participantEmails, ['dana@acme.com', 'tom@natively.ai', 'lee@acme.com']);
+    assert.deepEqual(inputs.participantEmails, ['dana@acme.com', 'tom@mococue.ai', 'lee@acme.com']);
   });
 });
 
@@ -541,18 +541,18 @@ describe('MeetingModeDetector participants', () => {
   });
 
   test('all colleagues leans Team Meet; another company leans Sales; neither decides by itself', () => {
-    assert.deepEqual(participantSignals({ participantEmails: ['tom@natively.ai', 'lee@eng.natively.ai', 'evin@natively.ai'], userEmail: 'evin@natively.ai' }), [{ type: 'team-meet', w: 2, label: 'participants:all-internal' }]);
-    assert.deepEqual(participantSignals({ participantEmails: ['tom@natively.ai', 'dana@acme.com'], userEmail: 'evin@natively.ai' }), [{ type: 'sales', w: 1, label: 'participants:external-company' }]);
-    assert.deepEqual(participantSignals({ participantEmails: ['friend@gmail.com'], userEmail: 'evin@natively.ai' }), [], 'personal mail says nothing about a company');
-    assert.deepEqual(participantSignals({ participantEmails: [], userEmail: 'evin@natively.ai' }), []);
+    assert.deepEqual(participantSignals({ participantEmails: ['tom@mococue.ai', 'lee@eng.mococue.ai', 'evin@mococue.ai'], userEmail: 'evin@mococue.ai' }), [{ type: 'team-meet', w: 2, label: 'participants:all-internal' }]);
+    assert.deepEqual(participantSignals({ participantEmails: ['tom@mococue.ai', 'dana@acme.com'], userEmail: 'evin@mococue.ai' }), [{ type: 'sales', w: 1, label: 'participants:external-company' }]);
+    assert.deepEqual(participantSignals({ participantEmails: ['friend@gmail.com'], userEmail: 'evin@mococue.ai' }), [], 'personal mail says nothing about a company');
+    assert.deepEqual(participantSignals({ participantEmails: [], userEmail: 'evin@mococue.ai' }), []);
 
     // Alone, never enough to leave General (the 3-point floor).
     const quiet = [seg('Hello'), seg('Hi there'), seg('Talk soon')];
-    assert.equal(detector.detect({ transcript: quiet, participantEmails: ['tom@natively.ai'], userEmail: 'evin@natively.ai' }).templateType, 'general');
+    assert.equal(detector.detect({ transcript: quiet, participantEmails: ['tom@mococue.ai'], userEmail: 'evin@mococue.ai' }).templateType, 'general');
     // With the transcript already leaning that way, it tips it.
     const sync = [seg('Quick status update'), seg('No blockers on my side'), seg('Thanks team')];
     const plain = detector.detect({ transcript: sync });
-    const internal = detector.detect({ transcript: sync, participantEmails: ['tom@natively.ai', 'lee@natively.ai'], userEmail: 'evin@natively.ai' });
+    const internal = detector.detect({ transcript: sync, participantEmails: ['tom@mococue.ai', 'lee@mococue.ai'], userEmail: 'evin@mococue.ai' });
     assert.ok(internal.scores['team-meet'] === plain.scores['team-meet'] + 2);
     assert.ok(internal.signals.includes('participants:all-internal'));
   });

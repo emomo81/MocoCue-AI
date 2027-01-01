@@ -1,4 +1,4 @@
-// The Meet reader (natively-browser/src/meet-dom.ts) against a page shaped like
+// The Meet reader (mococue-browser/src/meet-dom.ts) against a page shaped like
 // the real Google Meet, as measured in a live three-person call on 2026-09-27:
 //   - a camera tile is [data-participant-id][data-tile-media-id] with equal ids,
 //     its name in span.notranslate;
@@ -7,7 +7,7 @@
 //     turns) and holds still otherwise;
 //   - the user's own tile has the self-view controls (jsname nsKqzb, Ac69Jc);
 //   - with captions on, a "Captions" region prefixes utterances with names
-//     ("Gojo Satoru Hi, this is Gojo…", then "natively Thanks Gojo!…").
+//     ("Gojo Satoru Hi, this is Gojo…", then "mococue Thanks Gojo!…").
 // Meet's own markup can change without notice; this pins OUR reading of it.
 //
 // Runs the real code in Electron's Chromium (a real DOM and MutationObserver).
@@ -18,7 +18,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildSync } from 'esbuild';
 
-const READER = resolve(process.cwd(), 'natively-browser/src/meet-dom.ts');
+const READER = resolve(process.cwd(), 'mococue-browser/src/meet-dom.ts');
 const bundle = buildSync({ entryPoints: [READER], bundle: true, format: 'iife', globalName: '__meetDom', target: 'chrome114', write: false }).outputFiles[0].text;
 
 const tile = (id, name, { self = false, media = id } = {}) => `
@@ -31,7 +31,7 @@ const tile = (id, name, { self = false, media = id } = {}) => `
 
 const page = `<!doctype html><html><body>
   <div role="region" aria-label="Meeting grid">
-    ${tile(372, 'natively')}${tile(373, 'Gojo Satoru')}${tile(367, 'Evin John Ignatious', { self: true })}
+    ${tile(372, 'mococue')}${tile(373, 'Gojo Satoru')}${tile(367, 'Evin John Ignatious', { self: true })}
     ${tile(373, 'Gojo Satoru (Presentation)', { media: 900 })}
   </div>
   <script>${bundle}</script>
@@ -41,7 +41,7 @@ let failures = 0;
 const ok = (cond, msg) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${msg}`); if (!cond) failures++; };
 
 app.whenReady().then(async () => {
-  const file = join(tmpdir(), `natively-meet-dom-${process.pid}.html`);
+  const file = join(tmpdir(), `mococue-meet-dom-${process.pid}.html`);
   writeFileSync(file, page);
   const win = new BrowserWindow({ show: false, webPreferences: { backgroundThrottling: false } });
   const js = (code) => win.webContents.executeJavaScript(code);
@@ -52,7 +52,7 @@ app.whenReady().then(async () => {
     const speakingNow = async () => (await read()).filter((p) => p.speaking).map((p) => p.name);
 
     const first = await read();
-    ok(JSON.stringify(first.map((p) => p.name)) === JSON.stringify(['natively', 'Gojo Satoru', 'Evin John Ignatious']), `names from the camera tiles, not the screen share (${first.map((p) => p.name).join(', ')})`);
+    ok(JSON.stringify(first.map((p) => p.name)) === JSON.stringify(['mococue', 'Gojo Satoru', 'Evin John Ignatious']), `names from the camera tiles, not the screen share (${first.map((p) => p.name).join(', ')})`);
     ok(first.find((p) => p.name === 'Evin John Ignatious')?.self === true && first.filter((p) => p.self).length === 1, 'the user\'s own tile is marked self, and only it');
     ok((await speakingNow()).length === 0, 'nobody speaking in silence');
 
@@ -74,12 +74,12 @@ app.whenReady().then(async () => {
     // Captions on: they already show earlier lines (not speech now) ...
     await js(`document.body.insertAdjacentHTML('beforeend', '<div role="region" aria-label="Captions" id="cc"><div><span>Gojo Satoru</span><div>Hi, this is Gojo.</div></div></div>'); true`);
     ok((await speakingNow()).length === 0, 'captions already on screen are not speech now');
-    // ... then natively's words arrive in the captions (no indicator movement at all:
+    // ... then mococue's words arrive in the captions (no indicator movement at all:
     // the signal that still updates in a background tab).
-    await js(`document.getElementById('cc').insertAdjacentHTML('beforeend', '<div><span>natively</span><div>Thanks Gojo! The timeline works</div></div>'); true`);
-    ok(JSON.stringify(await speakingNow()) === JSON.stringify(['natively']), 'a new captioned utterance names its speaker');
+    await js(`document.getElementById('cc').insertAdjacentHTML('beforeend', '<div><span>mococue</span><div>Thanks Gojo! The timeline works</div></div>'); true`);
+    ok(JSON.stringify(await speakingNow()) === JSON.stringify(['mococue']), 'a new captioned utterance names its speaker');
     await js(`document.querySelector('#cc > div:last-child > div').textContent += ' for me.'; true`);
-    ok(JSON.stringify(await speakingNow()) === JSON.stringify(['natively']), 'still natively while the caption grows');
+    ok(JSON.stringify(await speakingNow()) === JSON.stringify(['mococue']), 'still mococue while the caption grows');
     await new Promise((r) => setTimeout(r, 1700));
     ok((await speakingNow()).length === 0, 'a caption that stopped growing is not speech');
   } catch (err) {

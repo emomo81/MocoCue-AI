@@ -2,7 +2,7 @@
 
 Governing plan: `docs/autopilot/CLAUDE_CODE_PROMPT_auto_answer_decider.md`. Decisions waiting
 on Evin: `docs/autopilot/decider-decisions.md`. Branch `feat/auto-answer-decider`, worktree
-`/Volumes/ExternalSSD/natively-decider`. The system disk has about 3 GB free, so the venv,
+`/Volumes/ExternalSSD/mococue-decider`. The system disk has about 3 GB free, so the venv,
 the HF cache and the ONNX artifacts all live on the ExternalSSD.
 
 Every number below comes from a run recorded in `ml/auto-answer-decider/results/ledger.jsonl`,
@@ -92,7 +92,7 @@ the fit path.
 
 **Latency**, MacBook Air M4 (4P+6E, 16 GB), macOS 27.0, laya 0.4.30, torch 2.15.0,
 onnxruntime 1.31.1. Measured at the normal desktop load of this Mac (Chrome, a dev Electron and
-Natively running; load average 4 to 6). One forward per candidate over 187 candidates, after 5
+MocoCue AI running; load average 4 to 6). One forward per candidate over 187 candidates, after 5
 warm-up calls. Tokenization is under 0.5 ms (p90 0.47 ms), so these numbers are the model.
 
 | backend | threads | p50 ms | p90 ms | max ms | run |
@@ -159,9 +159,9 @@ specialise", and it is not usable zero-shot.
 
 Run 2026-11-09 22:26–22:37 IST:
 
-    NATIVELY_API_KEY=<natively-api/.env, never printed> node electron/intelligence/autoAnswer/__tests__/judgeEvalGate.mjs
+    MOCOCUE_API_KEY=<mococue-api/.env, never printed> node electron/intelligence/autoAnswer/__tests__/judgeEvalGate.mjs
 
-The Natively decision tier, 3 passes, 561 calls, one at a time. Exit 0: **no set regressed**.
+The MocoCue AI decision tier, 3 passes, 561 calls, one at a time. Exit 0: **no set regressed**.
 
 - **Recall 36/36** in every pass, on every set.
 - **False fires: 3 per pass (3/151)**, all already documented: google-mock-interview #43,
@@ -170,7 +170,7 @@ The Natively decision tier, 3 passes, 561 calls, one at a time. Exit 0: **no set
   as false fires, did not fire in any of the 3 passes.
 - Wall time was 181 to 224 s per pass of 187 sequential calls, about 1.0 to 1.2 s per call
   including client overhead.
-- This spent production credit through the Natively key: about 1.4M tokens, roughly $0.50 by
+- This spent production credit through the MocoCue AI key: about 1.4M tokens, roughly $0.50 by
   estimate.
 
 **This is the Phase 7 bar for "the current judge": 36/36 asks, 3 false fires.**
@@ -193,8 +193,8 @@ The Natively decision tier, 3 passes, 561 calls, one at a time. Exit 0: **no set
 
 ### Commands run (Phase 0)
 
-    git worktree add -b feat/auto-answer-decider /Volumes/ExternalSSD/natively-decider main
-    git submodule update --init premium natively-api
+    git worktree add -b feat/auto-answer-decider /Volumes/ExternalSSD/mococue-decider main
+    git submodule update --init premium mococue-api
     python3.12 -m venv ml/auto-answer-decider/.venv && pip install laya torch onnx onnxruntime numpy scikit-learn scipy
     npm run build:electron
     node ml/auto-answer-decider/bench/emit_eval_states.mjs
@@ -315,7 +315,7 @@ The Natively decision tier, 3 passes, 561 calls, one at a time. Exit 0: **no set
   - Before the fix, gaps of up to 215 ms between interims set off the engine's 120 ms early
     judge mid-word, so 53% of pilot candidates were "incomplete". After: 39%.
   - Pilot: 4 transcripts → 117 candidates.
-- **Full run started 2026-11-10 21:10 UTC**, detached, logs in `natively-decider-cache/`:
+- **Full run started 2026-11-10 21:10 UTC**, detached, logs in `mococue-decider-cache/`:
   - generation: `--n 1000 --seed 1 --concurrency 2` → `data/work/transcripts.jsonl`
     (log `gen.log`);
   - pilot labeling at concurrency 1 (log `pilot-label.log`).

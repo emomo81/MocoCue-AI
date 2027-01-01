@@ -1,4 +1,4 @@
-// GitHub #630: a Natively window that opens by itself while the screen is
+// GitHub #630: a MocoCue AI window that opens by itself while the screen is
 // mirrored must not reach the projector, not even for a frame. See
 // electron/services/mirrorShowGate.ts. Fake windows record what reached the
 // screen; the guard is faked by a hold flag.

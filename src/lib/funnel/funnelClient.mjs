@@ -3,7 +3,7 @@
 // The funnel queue: record an event now, deliver it when the network allows.
 //
 // WHY NOT THE USAGE OUTBOX. electron/services/UsageOutbox.ts holds its queue
-// until a Natively key exists, because its rows are attributed to a licence. A
+// until a MocoCue AI key exists, because its rows are attributed to a licence. A
 // funnel is about the installs that have no key — never tried, tried and left,
 // left through their own keys — so it cannot wait for one. These events go to
 // POST /v1/telemetry/funnel, which needs no key.
@@ -11,7 +11,7 @@
 // WHO AN EVENT IS ABOUT. The person, not only the install (2026-10-01):
 //   - every event carries the install id and, when the machine has one, the
 //     device id — the hardware id the app already sends for trials and licences;
-//   - a request carries the trial token and the Natively key the app holds, in
+//   - a request carries the trial token and the MocoCue AI key the app holds, in
 //     headers, and the SERVER works out the trial and the account from them. An
 //     event never names an account itself.
 // The trial sentinel ('__trial__') is not a key and is never sent as one.
@@ -46,8 +46,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const VERSION = /^[0-9A-Za-z.\-+]{1,32}$/;
 const PLATFORMS = ['darwin', 'win32', 'linux'];
 const DEVICE_ID = /^[A-Za-z0-9_.:-]{8,128}$/;
-const API_KEY = /^natively_sk_[A-Za-z0-9_-]{8,200}$/;
-const TRIAL_TOKEN = /^natively_trial_[A-Za-z0-9_.=-]{8,2000}$/;
+const API_KEY = /^mococue_sk_[A-Za-z0-9_-]{8,200}$/;
+const TRIAL_TOKEN = /^mococue_trial_[A-Za-z0-9_.=-]{8,2000}$/;
 
 /**
  * The identity headers for a request. Only a real key and a real trial token:
@@ -57,7 +57,7 @@ const TRIAL_TOKEN = /^natively_trial_[A-Za-z0-9_.=-]{8,2000}$/;
 export function funnelIdentityHeaders(credentials) {
   const headers = {};
   if (typeof credentials?.trialToken === 'string' && TRIAL_TOKEN.test(credentials.trialToken)) headers['x-trial-token'] = credentials.trialToken;
-  if (typeof credentials?.apiKey === 'string' && API_KEY.test(credentials.apiKey)) headers['x-natively-key'] = credentials.apiKey;
+  if (typeof credentials?.apiKey === 'string' && API_KEY.test(credentials.apiKey)) headers['x-mococue-key'] = credentials.apiKey;
   return headers;
 }
 
@@ -251,7 +251,7 @@ export function createFunnelClient(deps) {
       }
       let credentials;
       try { credentials = deps.getCredentials?.(); } catch { credentials = undefined; }
-      // Which device and Pro licence (electron/services/nativelyIdentity.ts).
+      // Which device and Pro licence (electron/services/mocoCueIdentity.ts).
       const identityHeaders = () => { try { return deps.identityHeaders?.() ?? {}; } catch { return {}; } };
       let res;
       try {

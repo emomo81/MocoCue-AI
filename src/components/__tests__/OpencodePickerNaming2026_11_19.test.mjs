@@ -21,7 +21,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const utils = read('src/utils/modelUtils.ts');
 const groups = read('src/components/ui/modelSelectorGroups.ts');
-const chip = read('src/components/NativelyInterface.tsx');
+const chip = read('src/components/MocoCueInterface.tsx');
 const settings = read('src/components/settings/AIProvidersSettings.tsx');
 const marks = read('src/components/ui/aiProviderMarks.ts');
 

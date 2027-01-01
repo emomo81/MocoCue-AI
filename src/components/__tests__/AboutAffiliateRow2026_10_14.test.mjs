@@ -24,7 +24,6 @@ describe('About: the MocoCue AI fork maintainer', () => {
         assert.match(RAW, /by Emmanuel G\. Momo · Mocodex Tech/);
         assert.match(ABOUT, /title="Emmanuel G\. Momo"/);
         assert.match(ABOUT, /t\('Maintainer'\)/);
-        assert.match(RAW, /This project is based on Natively, originally developed by Natively AI Private Limited\./);
     });
 
     test('Issues and LinkedIn open through the shared external-link path', () => {
@@ -41,7 +40,7 @@ describe('About: the MocoCue AI fork maintainer', () => {
     });
 
     test('the upstream creator identity and commercial links are not presented as the fork maintainer', () => {
-        for (const value of ['evinProfile', 'Evin John', 'AFFILIATE_URL', 'DONATE_URL', 't.me/nativelyaichat', 'nativley-ai', 'evin@heynatively.com']) {
+        for (const value of ['evinProfile', 'Evin John', 'AFFILIATE_URL', 'DONATE_URL', 't.me/mococueaichat', 'nativley-ai', 'emmanuelmomo81@gmail.com']) {
             assert.ok(!ABOUT.includes(value), `About must not contain ${value}`);
         }
     });

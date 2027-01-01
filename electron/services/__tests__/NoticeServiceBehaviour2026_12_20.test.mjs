@@ -68,7 +68,7 @@ const lastCheck = () => [...seen].reverse().find((s) => s.url === '/v1/notices')
 const TEST_KEY = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/notices/__tests__/fixtures/test-key.json'), 'utf8'));
 const service = (over = {}) => new NoticeService({
   dev: true,
-  env: { NATIVELY_NOTICES_URL: NOTICES_URL },
+  env: { MOCOCUE_NOTICES_URL: NOTICES_URL },
   dir: freshDir(),
   keys: [TEST_KEY],
   telemetryOn: () => true,
@@ -89,7 +89,7 @@ const imageFetch = (opts = {}) => async (url, init) => {
 
 // ---------- dev gate ----------
 
-test('an unpackaged run without NATIVELY_NOTICES_URL is inert', async () => {
+test('an unpackaged run without MOCOCUE_NOTICES_URL is inert', async () => {
   const before = seen.length;
   const s = service({ env: {} });
   assert.equal(s.enabled(), false);
@@ -100,13 +100,13 @@ test('an unpackaged run without NATIVELY_NOTICES_URL is inert', async () => {
   assert.equal(seen.length, before, 'no request at all');
 });
 
-test('a packaged run uses the API base, never NATIVELY_NOTICES_URL, and ignores test keys', async () => {
+test('a packaged run uses the API base, never MOCOCUE_NOTICES_URL, and ignores test keys', async () => {
   const keyFile = path.join(root, 'src/lib/notices/__tests__/fixtures/test-key.json');
   const compiled = [{ id: 'compiled1', rank: 1, x: TEST_KEY.x }];
   const s = service({
     dev: false,
     keys: compiled,
-    env: { NATIVELY_API_URL: origin, NATIVELY_NOTICES_URL: 'http://127.0.0.1:1/v1/notices', NATIVELY_NOTICES_TEST_KEYS: keyFile },
+    env: { MOCOCUE_API_URL: origin, MOCOCUE_NOTICES_URL: 'http://127.0.0.1:1/v1/notices', MOCOCUE_NOTICES_TEST_KEYS: keyFile },
   });
   assert.deepEqual(s.loadKeys(), compiled, 'the compiled keys, not the test key file');
   assert.deepEqual(service({ dev: false, keys: undefined }).loadKeys(), NOTICE_PUBLIC_KEYS, 'default: NOTICE_PUBLIC_KEYS');
@@ -117,7 +117,7 @@ test('a packaged run uses the API base, never NATIVELY_NOTICES_URL, and ignores 
   assert.equal(lastCheck().url, '/v1/notices');
   s.shutdown();
 
-  const d = service({ keys: undefined, env: { NATIVELY_NOTICES_URL: NOTICES_URL, NATIVELY_NOTICES_TEST_KEYS: keyFile } });
+  const d = service({ keys: undefined, env: { MOCOCUE_NOTICES_URL: NOTICES_URL, MOCOCUE_NOTICES_TEST_KEYS: keyFile } });
   assert.deepEqual(d.loadKeys().map((k) => k.id), ['test1'], 'an unpackaged run reads the test key file');
 });
 
@@ -139,11 +139,11 @@ test('Usage statistics on: install id and token go with the check; key, schema, 
   const h = lastCheck().headers;
   assert.equal(h['x-install-id'], 'install-1');
   assert.equal(h['x-install-token'], 'token-1');
-  assert.equal(h['x-natively-key'], 'nk_test_key');
+  assert.equal(h['x-mococue-key'], 'nk_test_key');
   assert.equal(h['x-trial-token'], undefined);
-  assert.equal(h['x-natively-own-keys'], '1');
-  assert.equal(h['x-natively-notice-schema'], '1');
-  assert.equal(h['x-natively-platform'], process.platform);
+  assert.equal(h['x-mococue-own-keys'], '1');
+  assert.equal(h['x-mococue-notice-schema'], '1');
+  assert.equal(h['x-mococue-platform'], process.platform);
   s.shutdown();
 });
 
@@ -162,7 +162,7 @@ test('Usage statistics off: no install id, no install token, no events sent', as
   assert.equal(h['x-install-id'], undefined);
   assert.equal(h['x-install-token'], undefined);
   assert.equal(h['x-trial-token'], 'trial-tok');
-  assert.equal(h['x-natively-own-keys'], undefined);
+  assert.equal(h['x-mococue-own-keys'], undefined);
   assert.equal(idAsked + tokenAsked, 0);
   const before = seen.length;
   assert.equal(await s.postEvents([{ campaign_id: 'campaign-aaaa', event: 'shown', occurred_at: new Date().toISOString() }]), false);
@@ -310,8 +310,8 @@ test('quit during an async write with nothing pending writes the latest state at
 
 test('finding 10: no public keys (and no test keys) → no checks, no events, nothing sent', async () => {
   for (const over of [
-    { dev: false, keys: [], env: { NATIVELY_API_URL: origin } },
-    { keys: [] }, // an unpackaged run with a server but no NATIVELY_NOTICES_TEST_KEYS
+    { dev: false, keys: [], env: { MOCOCUE_API_URL: origin } },
+    { keys: [] }, // an unpackaged run with a server but no MOCOCUE_NOTICES_TEST_KEYS
   ]) {
     const before = seen.length;
     const s = service(over);
@@ -352,19 +352,19 @@ test('finding 1: start() tells the launcher to read again, at once and after the
   }
 });
 
-test('finding 7: of the identity headers only the licence hash goes; never x-natively-device', async () => {
-  assert.deepEqual([...NOTICE_IDENTITY_HEADERS], ['x-natively-licence']);
+test('finding 7: of the identity headers only the licence hash goes; never x-mococue-device', async () => {
+  assert.deepEqual([...NOTICE_IDENTITY_HEADERS], ['x-mococue-licence']);
   for (const telemetry of [true, false]) {
     const s = service({
       telemetryOn: () => telemetry,
-      identityHeaders: () => ({ 'x-natively-device': 'HW-1234567890', 'x-natively-licence': 'a'.repeat(64), 'x-other': '1' }),
+      identityHeaders: () => ({ 'x-mococue-device': 'HW-1234567890', 'x-mococue-licence': 'a'.repeat(64), 'x-other': '1' }),
     });
     s.start();
     await s.checkIfDue('launcher_shown', { force: true });
     const h = lastCheck().headers;
-    assert.equal(h['x-natively-device'], undefined, `no device id (Usage statistics ${telemetry ? 'on' : 'off'})`);
+    assert.equal(h['x-mococue-device'], undefined, `no device id (Usage statistics ${telemetry ? 'on' : 'off'})`);
     assert.equal(h['x-other'], undefined);
-    assert.equal(h['x-natively-licence'], 'a'.repeat(64));
+    assert.equal(h['x-mococue-licence'], 'a'.repeat(64));
     s.shutdown();
   }
 });
@@ -374,12 +374,12 @@ test('finding 8: the trial placeholder key is no key, so the trial token goes', 
   s.start();
   await s.checkIfDue('launcher_shown', { force: true });
   const h = lastCheck().headers;
-  assert.equal(h['x-natively-key'], undefined);
+  assert.equal(h['x-mococue-key'], undefined);
   assert.equal(h['x-trial-token'], 'trial-tok');
   s.shutdown();
 });
 
-test('finding 9: x-natively-build is dev, unofficial (packaged without premium) or release', async () => {
+test('finding 9: x-mococue-build is dev, unofficial (packaged without premium) or release', async () => {
   assert.equal(noticeBuild('dev', false), 'dev');
   assert.equal(noticeBuild('dev', true), 'dev');
   assert.equal(noticeBuild('release', true), 'unofficial');
@@ -387,13 +387,13 @@ test('finding 9: x-natively-build is dev, unofficial (packaged without premium) 
   const s = service({ build: () => 'unofficial' });
   s.start();
   await s.checkIfDue('launcher_shown', { force: true });
-  assert.equal(lastCheck().headers['x-natively-build'], 'unofficial');
+  assert.equal(lastCheck().headers['x-mococue-build'], 'unofficial');
   s.shutdown();
 });
 
 test('finding 3 + 6: the hooks reach the one service through globalThis', async () => {
   const hooks = require(path.join(root, 'dist-electron/electron/services/notices/noticeHooks.js'));
-  const slot = Symbol.for('natively.notices.service');
+  const slot = Symbol.for('mococue.notices.service');
   const prev = globalThis[slot];
   const calls = [];
   globalThis[slot] = {
@@ -401,13 +401,13 @@ test('finding 3 + 6: the hooks reach the one service through globalThis', async 
     noteCredentialsChanged: () => calls.push(['credentials']),
   };
   try {
-    hooks.noteNoticesVersion(new Response('', { headers: { 'x-natively-notices': 'abc123' } }));
+    hooks.noteNoticesVersion(new Response('', { headers: { 'x-mococue-notices': 'abc123' } }));
     hooks.noteNoticesVersion(new Response('')); // no header: nothing
     hooks.noteNoticesVersion(null);
     hooks.noticeCredentialsChanged();
     assert.deepEqual(calls, [['version', 'abc123'], ['credentials']]);
     delete globalThis[slot];
-    hooks.noteNoticesVersion(new Response('', { headers: { 'x-natively-notices': 'abc123' } })); // no service yet: harmless
+    hooks.noteNoticesVersion(new Response('', { headers: { 'x-mococue-notices': 'abc123' } })); // no service yet: harmless
     hooks.noticeCredentialsChanged();
   } finally {
     if (prev) globalThis[slot] = prev; else delete globalThis[slot];
@@ -441,31 +441,31 @@ test('item 23: a plain-http development server that is not this machine gets no 
   for (const creds of [{ key: 'nk_test_key', trial: null, ownKeys: false }, { key: null, trial: 'trial-tok', ownKeys: false }]) {
     for (const url of ['http://192.168.1.20:8787/v1/notices', 'http://example.com/v1/notices']) {
       sent.length = 0;
-      const s = service({ env: { NATIVELY_NOTICES_URL: url }, fetchImpl: capture, credentials: () => creds });
+      const s = service({ env: { MOCOCUE_NOTICES_URL: url }, fetchImpl: capture, credentials: () => creds });
       await s.request({ etag: null });
       assert.equal(sent.length, 1);
       assert.equal(sent[0].url, url);
-      assert.equal(sent[0].headers['x-natively-key'], undefined, `${url}: no key`);
+      assert.equal(sent[0].headers['x-mococue-key'], undefined, `${url}: no key`);
       assert.equal(sent[0].headers['x-trial-token'], undefined, `${url}: no trial token`);
     }
   }
   // https and this machine do get them
   for (const url of ['https://staging.example.com/v1/notices', 'http://127.0.0.1:9/v1/notices']) {
     sent.length = 0;
-    const s = service({ env: { NATIVELY_NOTICES_URL: url }, fetchImpl: capture });
+    const s = service({ env: { MOCOCUE_NOTICES_URL: url }, fetchImpl: capture });
     await s.request({ etag: null });
-    assert.equal(sent[0].headers['x-natively-key'], 'nk_test_key', url);
+    assert.equal(sent[0].headers['x-mococue-key'], 'nk_test_key', url);
   }
 });
 
 test('item 9: withNoticesVersion passes the header on and returns the answer untouched', async () => {
   const hooks = require(path.join(root, 'dist-electron/electron/services/notices/noticeHooks.js'));
-  const slot = Symbol.for('natively.notices.service');
+  const slot = Symbol.for('mococue.notices.service');
   const prev = globalThis[slot];
   const calls = [];
   globalThis[slot] = { noteServerVersion: (v) => calls.push(v), noteCredentialsChanged: () => {} };
   try {
-    const answer = new Response('body', { headers: { 'x-natively-notices': 'v-share' } });
+    const answer = new Response('body', { headers: { 'x-mococue-notices': 'v-share' } });
     const wrapped = hooks.withNoticesVersion(async (url, init) => { assert.equal(url, 'u'); assert.deepEqual(init, { method: 'POST' }); return answer; });
     assert.equal(await wrapped('u', { method: 'POST' }), answer);
     assert.deepEqual(calls, ['v-share']);

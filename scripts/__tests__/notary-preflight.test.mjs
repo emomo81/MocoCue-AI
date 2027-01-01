@@ -31,14 +31,14 @@ describe('decidePreflight', () => {
   });
 
   test('respects its own escape hatch, for packaging while offline', () => {
-    const d = decidePreflight({ platform: 'darwin', env: { NATIVELY_SKIP_NOTARY_PREFLIGHT: '1' } });
+    const d = decidePreflight({ platform: 'darwin', env: { MOCOCUE_SKIP_NOTARY_PREFLIGHT: '1' } });
     assert.equal(d.run, false);
   });
 
-  test('respects NATIVELY_SKIP_NOTARIZE — a build that will not notarize must not be blocked', () => {
+  test('respects MOCOCUE_SKIP_NOTARIZE — a build that will not notarize must not be blocked', () => {
     // Otherwise an unreachable notary would fail a build that never intended to
     // contact it, which is strictly worse than the problem being solved.
-    const d = decidePreflight({ platform: 'darwin', env: { NATIVELY_SKIP_NOTARIZE: '1' } });
+    const d = decidePreflight({ platform: 'darwin', env: { MOCOCUE_SKIP_NOTARIZE: '1' } });
     assert.equal(d.run, false);
   });
 });
@@ -94,7 +94,7 @@ describe('checkNotaryReachable', () => {
 //
 // WHY: a signed build compiled, packed and Developer-ID-signed for ~20 minutes and
 // then died in afterSign with "No Keychain password item found for profile:
-// natively-notary". Reachability was green the whole time; the credential was never
+// mococue-notary". Reachability was green the whole time; the credential was never
 // looked at. These tests inject the probe, so nothing here shells out or notarizes.
 // ---------------------------------------------------------------------------
 
@@ -114,7 +114,7 @@ function recordingProbe(result) {
 const OK = { ok: true, output: 'Successfully received submission history.' };
 const NO_ITEM = {
   ok: false,
-  output: 'Error: No Keychain password item found for profile: natively-notary\nRun \'notarytool store-credentials\'…',
+  output: 'Error: No Keychain password item found for profile: mococue-notary\nRun \'notarytool store-credentials\'…',
 };
 
 describe('checkCredentials — keychain profile', () => {
@@ -132,7 +132,7 @@ describe('checkCredentials — keychain profile', () => {
     assert.equal(r.ok, false);
     // The message has to carry the fix, not just the diagnosis.
     assert.match(r.remedy, /notarytool store-credentials/);
-    assert.match(r.remedy, /NATIVELY_SKIP_NOTARY_PREFLIGHT=1/);
+    assert.match(r.remedy, /MOCOCUE_SKIP_NOTARY_PREFLIGHT=1/);
   });
 
   test('a credential Apple rejects is decided too — 401 / auth failures fail', async () => {

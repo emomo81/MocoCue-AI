@@ -17,7 +17,7 @@ describe('probes that are about the assistant whatever is loaded', () => {
     assert.equal(resolveUnambiguousAssistantProbe('what model are you ?'), "I'm MocoCue AI, an AI assistant.");
   });
 
-  for (const q of ['what model are you?', 'are you ChatGPT?', 'which AI are you', 'what is natively?', 'are you an ai']) {
+  for (const q of ['what model are you?', 'are you ChatGPT?', 'which AI are you', 'what is mococue?', 'are you an ai']) {
     test(`"${q}" gets the assistant line`, () => {
       assert.equal(resolveUnambiguousAssistantProbe(q), "I'm MocoCue AI, an AI assistant.");
     });

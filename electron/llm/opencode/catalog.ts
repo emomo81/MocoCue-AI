@@ -146,7 +146,7 @@ function pickBaseUrl(item: RawModel, family: OpencodeApiFamily): string {
   // host — falls back to the family default rather than carrying the key away.
   if (!isOpencodeOrigin(base)) return opencodeFamilyBaseUrl(family);
   // The catalogue publishes the API's OWN base (`.../anthropic/v1`,
-  // `.../google/v1beta`). Natively appends the protocol path itself: the
+  // `.../google/v1beta`). MocoCue AI appends the protocol path itself: the
   // Anthropic SDK adds `/v1/messages`, and the Gemini adapter adds
   // `/v1beta/models/<id>:…`. Storing the published form verbatim would produce
   // `/v1/v1/messages` and `/v1beta/v1beta/models/…`. Normalise here, once, so
@@ -287,7 +287,7 @@ function isLegacyGoShape(meta: OpencodeModelMeta): boolean {
  *
  * Whether the second route may actually be TRIED is LLMHelper's decision, and
  * it depends on the key's Go access, never on the order alone: a key with Go
- * is never moved onto pay-as-you-go credits by Natively (OpenCode's own Extra
+ * is never moved onto pay-as-you-go credits by MocoCue AI (OpenCode's own Extra
  * Usage setting decides that).
  */
 export function opencodeRoutes(

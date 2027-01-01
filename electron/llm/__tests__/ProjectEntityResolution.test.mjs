@@ -27,7 +27,7 @@ describe('extractProjectEntity edge cases', () => {
     assert.equal(extractProjectEntity('how is that developed?'), '');
   });
   test('lowercase common word → empty (requires a capitalized name)', () => {
-    assert.equal(extractProjectEntity('how is natively developed?'), '');
+    assert.equal(extractProjectEntity('how is mococue developed?'), '');
   });
   test('stopword-prefix does NOT leak ("The Project" / "My Project" → stripped)', () => {
     assert.equal(extractProjectEntity('how is The Project built?'), '');

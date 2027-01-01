@@ -40,7 +40,7 @@ const { COHERE_TRANSCRIBE_2_ID, COHERE_TRANSCRIBE_2_NANO_ID, isCohereModelCached
 
 // Electron's default userData folder, per platform (the test has no `app`).
 function defaultAppUserDataDir() {
-  const appName = 'natively';
+  const appName = 'mococue';
   if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support', appName);
   if (process.platform === 'win32') {
     return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), appName);

@@ -1,15 +1,15 @@
 /**
  * Meeting detection in the running app: the detector, its signals, and the
- * "Start Natively?" offer.
+ * "Start MocoCue AI?" offer.
  *
  * A call is announced on the launcher's own panel and, unless the launcher is
  * in front, with an OS notification (the launcher may be hidden and the call
  * app in front); meetingOffer.ts keeps the two in step and runs the optional
- * automatic start. Start starts Natively through the renderer's own start
+ * automatic start. Start starts MocoCue AI through the renderer's own start
  * path (requestStart: saved devices, retention, the mic-permission recovery),
  * linked to the calendar event when the call's meeting link names one. Nothing
  * is offered while Undetectable blocks native prompts or a disguise is on: a
- * notification is its own OS window, and says "Natively".
+ * notification is its own OS window, and says "MocoCue AI".
  */
 import { MeetingDetector } from './MeetingDetector';
 import { liveMeetings, type LiveMeetingSource } from './liveMeetings';
@@ -213,7 +213,7 @@ export function electronNotify(n: OsNotification, platform: string = process.pla
         if (current === notif && closeMeansNotNow(platform, details?.reason)) current = null;
     });
     // macOS refuses an app that isn't allowed to notify (UNErrorDomain 1): an
-    // unsigned or ad-hoc-signed build, or the user switched Natively off in
+    // unsigned or ad-hoc-signed build, or the user switched MocoCue AI off in
     // System Settings › Notifications. Nothing else to show then; say why.
     notif.on('failed', (_e: unknown, error: string) => {
         console.warn(`[MeetingDetection] the OS did not show the notification: ${error}`);

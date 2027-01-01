@@ -1,6 +1,6 @@
 // The pricing telemetry additions to the funnel catalogue (2026-12-04): which
 // plan cards get attention, and the "what stopped you from buying" survey.
-// The same names are used by the website's own events (natively-api
+// The same names are used by the website's own events (mococue-api
 // lib/webCatalog.js), so they are pinned here.
 
 import { test } from 'node:test';

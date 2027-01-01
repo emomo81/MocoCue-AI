@@ -3,7 +3,7 @@
 // Live 2026-09-26 (Gemini key, Auto Answer, technical interview): the default
 // model gemini-3.8-flash thinks at 'low' before its first token (1.9-2.4 s on a
 // live-sized prompt) and the cascade allowed a flat 2.5 s, so turns went
-// Flash timeout ×2 → Pro timeout ×2 (Pro's first token is 5-6 s) → the Natively
+// Flash timeout ×2 → Pro timeout ×2 (Pro's first token is 5-6 s) → the MocoCue AI
 // key, 13 s after the question. These run the REAL cascade with stubbed model
 // streams and real timers.
 import { test } from 'node:test';

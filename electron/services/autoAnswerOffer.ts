@@ -3,7 +3,7 @@
 // The Auto Answer offer card after a purchase or the "own keys" choice
 // (Evin 2026-12-13). Two kinds:
 //
-//   paid  a Natively API key or a Pro licence was just activated: the card
+//   paid  a MocoCue API key or a Pro licence was just activated: the card
 //         turns Auto Answer on (or keeps it on, for a buyer whose trial already
 //         switched it on), with "share transcripts" ticked by default; the user
 //         can untick it before the click. Already on: the box starts unticked
@@ -30,7 +30,7 @@ import { createHash } from 'node:crypto';
 
 export type AutoAnswerOfferKind = 'paid' | 'free';
 
-export type AutoAnswerOfferEvent = 'natively_key_activated' | 'pro_licence_activated' | 'own_keys_chosen';
+export type AutoAnswerOfferEvent = 'mococue_key_activated' | 'pro_licence_activated' | 'own_keys_chosen';
 
 export function offerForEvent(event: AutoAnswerOfferEvent): AutoAnswerOfferKind {
     return event === 'own_keys_chosen' ? 'free' : 'paid';
@@ -42,7 +42,7 @@ export interface OfferStateInput {
     autoAnswerEnabled: boolean;
     access: { allowed: boolean; basis: string; uploads?: boolean };
     /**
-     * Paid for real: a Pro licence, or the Natively key in use that the server accepted. Not a
+     * Paid for real: a Pro licence, or the MocoCue AI key in use that the server accepted. Not a
      * running trial and not sharing (review 2026-12-14): the paid card goes only to a paying user.
      */
     paid: boolean;
@@ -75,7 +75,7 @@ export function acceptPlan(shown: unknown, current: AutoAnswerOfferKind | null, 
     return { ok: true, recordConsent: current === 'free' ? true : share === true, turnOn: true };
 }
 
-// ── A Natively API key counts as paid for Auto Answer (Evin 2026-12-13) ──
+// ── A MocoCue API key counts as paid for Auto Answer (Evin 2026-12-13) ──
 // Plans without Pro leave no licence behind, so each key the server accepted
 // is remembered by a fingerprint (never the key itself), and a refusal (401 or
 // 403) forgets that key's. It counts only while it is the key IN USE (review
@@ -85,7 +85,7 @@ export function acceptPlan(shown: unknown, current: AutoAnswerOfferKind | null, 
 // Older versions kept one fingerprint as a string; it still reads.
 
 export function keyFingerprint(key: string): string {
-    return createHash('sha256').update(`natively-auto-answer:${key}`).digest('hex').slice(0, 24);
+    return createHash('sha256').update(`mococue-auto-answer:${key}`).digest('hex').slice(0, 24);
 }
 
 export const ACCEPTED_KEYS_KEPT = 4;

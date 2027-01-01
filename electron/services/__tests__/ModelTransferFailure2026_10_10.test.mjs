@@ -30,7 +30,7 @@ const RAW = {
   http: 'HTTP 404 fetching https://huggingface.co/org/name/resolve/0123abcd/config.json',
   network: 'fetch failed',
   patch: 'config.json for Jina Reranker v2 could not be updated with the settings this model needs. Download it again.',
-  nodeError: "EACCES: permission denied, open '/Users/someone/Library/Application Support/natively/local-models/org/name/config.json.part'",
+  nodeError: "EACCES: permission denied, open '/Users/someone/Library/Application Support/mococue/local-models/org/name/config.json.part'",
 };
 
 test('each raw reason is recognised for what it is', () => {

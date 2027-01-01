@@ -34,7 +34,7 @@ type GuideStoreDeps = {
 
 let deps: GuideStoreDeps = {
   meetingActive: () => false,
-  factsProvider: () => ({ hasOwnAiKey: false, hasNativelyKey: false, isPremium: false, launchCount: 0 }),
+  factsProvider: () => ({ hasOwnAiKey: false, hasMocoCueKey: false, isPremium: false, launchCount: 0 }),
 };
 let launchReconciled = false;
 

@@ -15,7 +15,7 @@
  *    line of the documents with such a window that does;
  *  - days: the event the window counts back from ("before the wedding") is dated in the documents once, with a year;
  *  - hours: the question names the day (a weekday, today or tomorrow) and a clock time, and that moment is ahead.
- * NATIVELY_WINDOW_CHECK=0 turns it off. Calendar arithmetic on local dates and times: the same on macOS and Windows.
+ * MOCOCUE_WINDOW_CHECK=0 turns it off. Calendar arithmetic on local dates and times: the same on macOS and Windows.
  */
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -92,8 +92,8 @@ function hoursNote(question: string, lines: string[], now: Date): string {
   const minutes = totalMinutes % 60;
   const span = minutes ? `${whole} hours and ${minutes} minutes` : `${whole} hours`;
   // The points the bands turn on ("at least 48 hours before"): an answer added "if you had cancelled by eight tomorrow
-  // morning" for a point that was 08:00 today. NATIVELY_WINDOW_CHECK_POINTS=0 leaves them out.
-  const counts = process.env.NATIVELY_WINDOW_CHECK_POINTS === '0' ? []
+  // morning" for a point that was 08:00 today. MOCOCUE_WINDOW_CHECK_POINTS=0 leaves them out.
+  const counts = process.env.MOCOCUE_WINDOW_CHECK_POINTS === '0' ? []
     : [...new Set((windows[0].match(/\b\d{1,3}(?=\s*(?:to|-|–)?\s*\d{0,3}\s*hours?\b)/gi) ?? []).map(Number))].filter((n) => n > 0 && n <= 24 * 14).sort((x, y) => y - x);
   const points = counts.map((n) => {
     const p = new Date(at.getTime() - n * 3_600_000);
@@ -137,7 +137,7 @@ function daysNote(question: string, lines: string[], now: Date): string {
 }
 
 export function windowCheckNote(input: { question: string | undefined; heard: boolean; material?: string; now: Date | undefined }): string {
-  if (process.env.NATIVELY_WINDOW_CHECK === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_WINDOW_CHECK === '0' || !input.heard) return '';
   // The live composer is not always handed a time: the user's own clock then, as questionDateSum.ts does.
   const now = input.now instanceof Date && !Number.isNaN(input.now.getTime()) ? input.now : new Date();
   const question = String(input.question ?? '').replace(/\s*\((?:referring to|follow-up to|rephrasing request):[\s\S]*\)\s*$/, '');

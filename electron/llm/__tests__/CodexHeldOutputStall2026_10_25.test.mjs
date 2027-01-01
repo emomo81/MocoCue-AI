@@ -33,7 +33,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 // Hermetic: never pick up the developer's real `codex login`.
-process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-codex-home-'));
+process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-codex-home-'));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -52,7 +52,7 @@ const { raceStreamWithDeadline, noteStreamActivity, LIVE_HELD_OUTPUT_MAX_MS, LIV
   path.join(__dirname, '../../../dist-electron/electron/llm/liveDeadlines.js'),
 );
 
-const CRED_SLOT = '__nativelyCredentialsManagerV1__';
+const CRED_SLOT = '__mocoCueCredentialsManagerV1__';
 globalThis[CRED_SLOT] = {
   getCodexOAuthTokens: () => ({
     accessToken: 'test-access-token',

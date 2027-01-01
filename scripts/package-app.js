@@ -122,7 +122,7 @@ const pkgPath = path.join(__dirname, '..', 'package.json');
 // alias baked in. The next run sees the marker and restores the original value
 // before applying a fresh disguise. It lives in os.tmpdir() so it never pollutes
 // the repo; a reboot clearing it only costs a manual `git checkout package.json`.
-const DISGUISE_MARKER = path.join(os.tmpdir(), 'natively-package-app-disguise-marker');
+const DISGUISE_MARKER = path.join(os.tmpdir(), 'mococue-package-app-disguise-marker');
 let originalProductName = null;
 
 /** Set package.json "build" → "productName" to the target platform's alias. */

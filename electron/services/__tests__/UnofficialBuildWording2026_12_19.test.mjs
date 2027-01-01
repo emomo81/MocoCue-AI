@@ -12,21 +12,21 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 test('the bundle says whether premium/ was in it, and only "1" means an unofficial build', async () => {
-  assert.match(read('scripts/build-electron.js'), /'process\.env\.NATIVELY_CORE_ONLY_BUILD': JSON\.stringify\(CORE_ONLY \? '1' : '0'\)/);
+  assert.match(read('scripts/build-electron.js'), /'process\.env\.MOCOCUE_CORE_ONLY_BUILD': JSON\.stringify\(CORE_ONLY \? '1' : '0'\)/);
   const { isCoreOnlyBuild, UNOFFICIAL_BUILD_MESSAGE } = await import('../coreBuild.ts');
-  const before = process.env.NATIVELY_CORE_ONLY_BUILD;
+  const before = process.env.MOCOCUE_CORE_ONLY_BUILD;
   try {
-    delete process.env.NATIVELY_CORE_ONLY_BUILD;
+    delete process.env.MOCOCUE_CORE_ONLY_BUILD;
     assert.equal(isCoreOnlyBuild(), false, 'unbundled (tests) reads as a normal build');
-    process.env.NATIVELY_CORE_ONLY_BUILD = '0';
+    process.env.MOCOCUE_CORE_ONLY_BUILD = '0';
     assert.equal(isCoreOnlyBuild(), false);
-    process.env.NATIVELY_CORE_ONLY_BUILD = '1';
+    process.env.MOCOCUE_CORE_ONLY_BUILD = '1';
     assert.equal(isCoreOnlyBuild(), true);
   } finally {
-    if (before === undefined) delete process.env.NATIVELY_CORE_ONLY_BUILD; else process.env.NATIVELY_CORE_ONLY_BUILD = before;
+    if (before === undefined) delete process.env.MOCOCUE_CORE_ONLY_BUILD; else process.env.MOCOCUE_CORE_ONLY_BUILD = before;
   }
   assert.match(UNOFFICIAL_BUILD_MESSAGE, /unofficial build/);
-  assert.doesNotMatch(UNOFFICIAL_BUILD_MESSAGE, /natively/i);
+  assert.doesNotMatch(UNOFFICIAL_BUILD_MESSAGE, /mococue/i);
   assert.doesNotMatch(UNOFFICIAL_BUILD_MESSAGE, /licen[cs]e|trial|Plans & Billing|Upgrade/i);
 });
 
@@ -51,7 +51,7 @@ test('the onboarding plans card is not offered in an unofficial build', async ()
   const { DEFAULT_USER_STATE } = await import('../../../src/lib/onboarding/orchestrator.ts');
   assert.equal(DEFAULT_USER_STATE.premiumInBuild, true, 'a normal build unless App says otherwise');
   const plans = STAGES.find((s) => s.id === 'plans');
-  const official = { ...DEFAULT_USER_STATE, isPremium: false, hasNativelyKey: false };
+  const official = { ...DEFAULT_USER_STATE, isPremium: false, hasMocoCueKey: false };
   const ctx = (userState) => ({ userState });
   assert.equal(plans.customPredicate(ctx({ ...official, premiumInBuild: false })), false);
   // The same person in an official build still gets it (when the audience rules allow).

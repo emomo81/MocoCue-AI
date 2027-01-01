@@ -12,7 +12,7 @@
  * unit with one other number only. One line under the question names both and asks for the correction first. Replayed
  * 24 times at the recorded moment: 24 of 24 put it right in the first sentence, against 15 of 24 without the line.
  * Not when the user has since said the documents' figure aloud (they corrected themself already).
- * NATIVELY_OWN_SLIP_NOTE=0 turns it off.
+ * MOCOCUE_OWN_SLIP_NOTE=0 turns it off.
  */
 import { wordFigures } from '../../llm/figureCarriedByMaterial';
 
@@ -78,7 +78,7 @@ export function ownSlipConflict(input: { question: string | undefined; conversat
 }
 
 export function ownSlipNote(input: { question: string | undefined; heard: boolean; conversation?: string; material?: string }): string {
-  if (process.env.NATIVELY_OWN_SLIP_NOTE === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_OWN_SLIP_NOTE === '0' || !input.heard) return '';
   const slip = ownSlipConflict(input);
   if (!slip) return '';
   return `\n(Checked for you: the question says "${slip.said}", which the user said earlier, but the user's own record says ${slip.has}. Correct it first, in a few words, then answer.)`;

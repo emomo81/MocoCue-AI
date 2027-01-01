@@ -24,7 +24,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 // Hermetic: never pick up the developer's real `codex login`.
-process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-codex-home-'));
+process.env.CODEX_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-codex-home-'));
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -45,7 +45,7 @@ const { CodexCliService, isUnsupportedServiceTierMessage } = require(
 // Signed in through the shared CredentialsManager slot (see
 // CodexVisionPayload2026_08_05.test.mjs for why this seam and not the OAuth
 // singleton).
-const CRED_SLOT = '__nativelyCredentialsManagerV1__';
+const CRED_SLOT = '__mocoCueCredentialsManagerV1__';
 globalThis[CRED_SLOT] = {
   getCodexOAuthTokens: () => ({
     accessToken: 'test-access-token',

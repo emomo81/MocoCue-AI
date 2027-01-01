@@ -6,7 +6,7 @@
  * would return confident but wrong words rather than a gap.
  *
  * This mirrors Granola's behaviour of choosing the transcriber by the language
- * being spoken, fitted to Natively's model: the language is the one the user
+ * being spoken, fitted to MocoCue AI's model: the language is the one the user
  * picked in Settings, not an auto-detected one, so the test is objective.
  *
  * Conservative by design: a candidate is dropped ONLY when we KNOW it cannot do

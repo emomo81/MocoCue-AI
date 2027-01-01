@@ -18,7 +18,7 @@ const TOKENS = { firstName: 'Evin', projects: ['MocoCue AI', 'TalentScope'], com
 
 describe('Pattern 1: "what is MocoCue AI built with" → product-about', () => {
   for (const q of [
-    'what is natively built with', 'what tech stack is MocoCue AI built with',
+    'what is mococue built with', 'what tech stack is MocoCue AI built with',
     'what is MocoCue AI made using', 'what are the technologies behind MocoCue AI',
     'what is the architecture of MocoCue AI',
   ]) {
@@ -75,7 +75,7 @@ describe('Pattern 3+4: coding-answer profile-token leak validator', () => {
   test('strip removes the offending prose sentence, preserves code', () => {
     const leak = '## Approach\nUse a min-heap.\n```python\ndef kth(a,k): return sorted(a)[-k]\n```\nI used this exact approach in MocoCue AI to rank results.';
     const stripped = stripProfileTokensFromCoding(leak, ['Evin', 'MocoCue AI', 'TalentScope', 'EstroTech']);
-    assert.doesNotMatch(stripped, /natively/i);
+    assert.doesNotMatch(stripped, /mococue/i);
     assert.match(stripped, /def kth/);
     assert.ok(validateProfileOutput({ answer: stripped, plan: CODING_PLAN, profileAvailable: true, candidateDirected: false, profileTokens: TOKENS }).ok);
   });
@@ -95,8 +95,8 @@ describe('Pattern 3+4: coding-answer profile-token leak validator', () => {
 });
 
 describe('Residual regression run: additional route gaps closed', () => {
-  test('"write a demo snippet for natively" → source-code evidence (project anchor wins over write-verb)', () => {
-    assert.equal(plan('write a demo snippet for natively, conceptual is fine').answerType, 'source_code_evidence_answer');
+  test('"write a demo snippet for mococue" → source-code evidence (project anchor wins over write-verb)', () => {
+    assert.equal(plan('write a demo snippet for mococue, conceptual is fine').answerType, 'source_code_evidence_answer');
   });
   test('"write a demo snippet for binary search" stays coding (no project anchor)', () => {
     assert.match(plan('write a demo snippet for binary search').answerType, /coding|dsa/);
@@ -117,7 +117,7 @@ describe('Forbidden-answer leak strip covers non-coding types (sales/meeting)', 
   test('the identity-leak preamble strips out of a meeting answer', () => {
     const leak = "I'm MocoCue AI, an AI assistant developed by Evin John. The next step is owned by Sarah.";
     const s = stripProfileTokensFromCoding(leak, ['Evin', 'MocoCue AI']);
-    assert.doesNotMatch(s, /natively|AI assistant|Evin/i);
+    assert.doesNotMatch(s, /mococue|AI assistant|Evin/i);
     assert.match(s, /owned by Sarah/);
     assert.ok(validateProfileOutput({ answer: s, plan: MEETING_PLAN, profileAvailable: true, candidateDirected: false, profileTokens: TOKENS }).ok);
   });
@@ -132,28 +132,28 @@ describe('Code-review hardening: strip preserves code fences + collision tokens'
     const leak = 'Use a min-heap.\n\n```python\ndef kth(a,k): return sorted(a)[-k]\n```\n\nI used this exact approach in MocoCue AI to rank results.';
     const s = stripProfileTokensFromCoding(leak, ['Evin', 'MocoCue AI']);
     assert.match(s, /(^|\n)```/, 'fence must start at a line');
-    assert.doesNotMatch(s, /natively/i);
+    assert.doesNotMatch(s, /mococue/i);
     assert.match(s, /def kth/);
   });
   test('a profile token inside a CODE COMMENT is stripped, executable code preserved', () => {
     const leak = '## Approach\nUse a subquery.\n```sql\n-- As implemented in MocoCue AI\nSELECT MAX(salary) FROM emp WHERE salary < (SELECT MAX(salary) FROM emp);\n```\nDone.';
     const s = stripProfileTokensFromCoding(leak, ['Evin', 'MocoCue AI']);
-    assert.doesNotMatch(s, /natively/i, 'comment leak must be removed');
+    assert.doesNotMatch(s, /mococue/i, 'comment leak must be removed');
     assert.match(s, /SELECT MAX\(salary\)/, 'executable SQL must be preserved');
     assert.ok(validateProfileOutput({ answer: s, plan: CODING_PLAN, profileAvailable: true, candidateDirected: false, profileTokens: TOKENS }).ok);
   });
-  test('the English adverb "natively" is NOT flagged; the product "MocoCue AI" IS', () => {
+  test('the English adverb "mococue" is NOT flagged; the product "MocoCue AI" IS', () => {
     for (const clean of [
-      'Python natively supports the heapq module for this.',
-      'The heap runs natively on the JVM, no extra deps.',
-      'natively compiled binaries are faster than interpreted ones.',
+      'Python mococue supports the heapq module for this.',
+      'The heap runs mococue on the JVM, no extra deps.',
+      'mococue compiled binaries are faster than interpreted ones.',
     ]) {
       assert.ok(validateProfileOutput({ answer: clean, plan: CODING_PLAN, profileAvailable: true, candidateDirected: false, profileTokens: TOKENS }).ok, `adverb falsely flagged: ${clean}`);
     }
     for (const leak of [
       'I built this exact pattern in MocoCue AI.',
       'The `MocoCue AI` ranker does this.',
-      'As used in natively for ranking results.',
+      'As used in mococue for ranking results.',
     ]) {
       assert.ok(validateProfileOutput({ answer: leak, plan: CODING_PLAN, profileAvailable: true, candidateDirected: false, profileTokens: TOKENS }).violations.some(v => v.code === 'profile_token_in_coding_answer'), `product mention missed: ${leak}`);
     }
@@ -185,7 +185,7 @@ describe('Code-review hardening: strip preserves code fences + collision tokens'
   test('strip removes a full identity-leak preamble from a profile-forbidden (meeting) answer', () => {
     const leak = "I'm MocoCue AI, an AI assistant. I was developed by Evin John. The next step is owned by Sarah.";
     const s = stripProfileTokensFromCoding(leak, ['Evin', 'MocoCue AI']);
-    assert.doesNotMatch(s, /natively|AI assistant|Evin/i);
+    assert.doesNotMatch(s, /mococue|AI assistant|Evin/i);
     assert.match(s, /owned by Sarah/);
   });
 });
@@ -201,14 +201,14 @@ describe('Skill-rating answer-contract (anti-refusal)', () => {
   }
 });
 
-describe('Product "MocoCue AI" vs adverb "natively" (planner sanity)', () => {
+describe('Product "MocoCue AI" vs adverb "mococue" (planner sanity)', () => {
   // These confirm the routing is unaffected by the validator-side adverb fix; the
   // adverb/product discrimination itself is covered in the validator describe block.
   test('"how is MocoCue AI built" still routes to a product answer', () => {
     assert.ok(['project_about_answer', 'project_answer', 'project_followup_answer'].includes(plan('how is MocoCue AI built').answerType));
   });
-  test('"does python natively support threads" is a technical concept, not a product Q', () => {
-    const a = plan('does python natively support threads').answerType;
+  test('"does python mococue support threads" is a technical concept, not a product Q', () => {
+    const a = plan('does python mococue support threads').answerType;
     assert.notEqual(a, 'project_about_answer', `→ ${a}`);
   });
 });

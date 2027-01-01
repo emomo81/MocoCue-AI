@@ -353,13 +353,13 @@ export const EVIDENCE_USE_RULE = '  <evidence_use_rule>Treat the uploaded materi
 // instrumentation surgery again.
 //
 // Convention (matches electron/intelligence/intelligenceFlags.ts): read
-// process.env.NATIVELY_* defensively (never throw), default OFF. Checked once
+// process.env.MOCOCUE_* defensively (never throw), default OFF. Checked once
 // per retrieval call (not per token/chunk) — cheap enough at that cadence.
 // PRIVACY: logs the user's raw query text when enabled — this is why it is
 // OFF by default and must never be enabled in a shipped build's default config.
 export function retrievalDiagnosticsEnabled(): boolean {
   try {
-    return process.env.NATIVELY_RETRIEVAL_DIAGNOSTICS === '1';
+    return process.env.MOCOCUE_RETRIEVAL_DIAGNOSTICS === '1';
   } catch {
     return false;
   }
@@ -1016,7 +1016,7 @@ export function detectUnsupportedDocumentAnswer(params: { answer: string; retrie
   const blockEntities = extractNamedEntityClaims(params.retrievedBlock || '');
   const blockLower = (params.retrievedBlock || '').toLowerCase();
   // "Two MR-30s" where the notes say "MR-30": the plural of a name the notes hold is that name (2026-12-20).
-  const pluralOfHeld = (e: string): boolean => process.env.NATIVELY_DOC_CHECK_MONEY_NAME !== '0' && /\ds$/.test(e)
+  const pluralOfHeld = (e: string): boolean => process.env.MOCOCUE_DOC_CHECK_MONEY_NAME !== '0' && /\ds$/.test(e)
     && (blockLower.includes(e.slice(0, -1)) || questionLower.includes(e.slice(0, -1)));
   const nameShaped = [...answerEntities].filter((e) => !blockEntities.has(e) && !blockLower.includes(e)
     && !questionEntities.has(e) && !questionLower.includes(e) && !pluralOfHeld(e));
@@ -1077,7 +1077,7 @@ const SELF_REFERENTIAL_SUBJECT_RE = /^(?:this|it|that|these|those)(?:\s+(?:is|ar
 const MATERIAL_ABSENCE_RE = /\b(?:(?:is|are|was|were)\s+not|isn['’]t|aren['’]t|wasn['’]t|weren['’]t)\s+(?:directly\s+|explicitly\s+|clearly\s+)?(?:mentioned|specified|stated|provided|included|given|listed|found|covered|described|reported)\s+(?:anywhere\s+)?in\s+(?:the|your|this)\s+(?:uploaded\s+|provided\s+|retrieved\s+|reference\s+)?(?:material|materials|documents?|files?|sections?|excerpts?|paper|thesis)\b/i;
 // The same report with the MATERIAL as subject, the way the production model
 // actually words it: "The retrieved excerpts do not state a total cost",
-// "The document doesn't mention any dropouts". Measured live on the Natively
+// "The document doesn't mention any dropouts". Measured live on the MocoCue AI
 // API 2026-11-25 (12 questions x 3): every honest absent answer opened this
 // way, and each one was replaced by the app's flat refusal, dropping the
 // general-knowledge answer the evidence rule asks for.

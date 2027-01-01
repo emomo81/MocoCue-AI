@@ -37,7 +37,7 @@
 // Only a *change event* animates. First paint, the authoritative re-read from
 // main, and a hidden window all snap.
 
-export const THEME_CACHE_KEY = 'natively_resolved_theme';
+export const THEME_CACHE_KEY = 'mococue_resolved_theme';
 export const THEME_SWITCHING_ATTR = 'data-theme-switching';
 
 // Documents whose dissolve is in flight, with the theme it is heading for.

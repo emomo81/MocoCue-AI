@@ -65,7 +65,7 @@ const MAX_CONSECUTIVE_READ_FAILURES: u32 = 5;
 /// as idle. WASAPI loopback raises NO events while nothing is rendering, so a
 /// quiet meeting (waiting room, nobody talking yet) produced no frames at all:
 /// no zero keepalives reached the STT socket, and providers that rely on them
-/// (NativelyPro relay, ElevenLabs) idle-timed-out and spent the start of the
+/// (MocoCuePro relay, ElevenLabs) idle-timed-out and spent the start of the
 /// call in reconnect backoff. Each idle wait now pushes that much silence, so
 /// the stream is continuous like the macOS CoreAudio tap. (Cluely gets the
 /// same effect by rendering silence to the endpoint.) While audio plays the

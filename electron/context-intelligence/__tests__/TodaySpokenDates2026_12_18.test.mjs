@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url';
 const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { todayNotice, SPOKEN_DATE_RE } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
 
-const SWITCH = 'NATIVELY_TODAY_SPOKEN_DATES';
+const SWITCH = 'MOCOCUE_TODAY_SPOKEN_DATES';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 const NOW = new Date('2027-03-11T10:00:00');
 const TODAY = '# Today\nIt is Thursday 11 March 2027 where the user is. Read validity dates, deadlines, ages and which version is current against it.';

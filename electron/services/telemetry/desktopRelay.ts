@@ -2,7 +2,7 @@
 // rules are in desktopRelayCore.mjs (pure, tested); this file only wires them
 // to the app: where to send, which install, whether Usage statistics is on.
 //
-// ON in packaged builds (or when NATIVELY_TELEMETRY_ENDPOINT points a dev build
+// ON in packaged builds (or when MOCOCUE_TELEMETRY_ENDPOINT points a dev build
 // at a server of its own), and only while Usage statistics is on. A dev or
 // agent launch never reports to production, as with the funnel.
 //
@@ -18,8 +18,8 @@ import { catalogueEntry } from './catalogueCore.mjs';
 import { createDesktopRelay, mainErrorProps } from './desktopRelayCore.mjs';
 import eventCatalogue from './eventCatalogue.json';
 import { createDailyBudget, createJsonFile } from './relayFiles.mjs';
-import { nativelyApiBase } from '../nativelyApiBase';
-import { nativelyIdentityHeaders } from '../nativelyIdentity';
+import { mocoCueApiBase } from '../mocoCueApiBase';
+import { mocoCueIdentityHeaders } from '../mocoCueIdentity';
 import { SettingsManager } from '../SettingsManager';
 import { getAppSessionId } from '../UsageOutbox';
 
@@ -36,7 +36,7 @@ function budgetFile(): string {
 }
 
 export function desktopRelayEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return !!env.NATIVELY_TELEMETRY_ENDPOINT || (app?.isPackaged === true);
+  return !!env.MOCOCUE_TELEMETRY_ENDPOINT || (app?.isPackaged === true);
 }
 
 function usageStatisticsOn(): boolean {
@@ -47,7 +47,7 @@ function usageStatisticsOn(): boolean {
 export function startDesktopRelay(): Relay | null {
   try {
     if (relay || !desktopRelayEnabled()) return relay;
-    const endpoint = process.env.NATIVELY_TELEMETRY_ENDPOINT || `${nativelyApiBase()}/v1/telemetry/desktop`;
+    const endpoint = process.env.MOCOCUE_TELEMETRY_ENDPOINT || `${mocoCueApiBase()}/v1/telemetry/desktop`;
     const outbox = createJsonFile({ file: outboxFile(), fs });
     const { telemetryService } = require('./TelemetryService');
     relay = createDesktopRelay({
@@ -63,7 +63,7 @@ export function startDesktopRelay(): Relay | null {
       reportDropped: (properties: Record<string, unknown>) => telemetryService.track({ name: 'diagnostics_dropped', properties }),
       fetchImpl: (...args: Parameters<typeof fetch>) => fetch(...args),
       // Which device and Pro licence: not for an endpoint that is not our API.
-      headers: () => nativelyIdentityHeaders(endpoint),
+      headers: () => mocoCueIdentityHeaders(endpoint),
       getInstallId: () => {
         try { return require('../InstallPingManager').getOrCreateInstallId() || undefined; } catch { return undefined; }
       },

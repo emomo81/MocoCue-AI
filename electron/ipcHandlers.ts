@@ -22,7 +22,7 @@ import { CARDS, OUTCOMES } from '../src/lib/cards/cardPolicy.mjs';
 import { TRIAL_CAMPAIGN, TRIAL_PROMO_ID, runTrialCampaignReset } from '../src/lib/trialCampaign.mjs';
 import { autoTrialFollowUp, runAutoTrial, shouldAutoStartTrial } from '../src/lib/trial/autoTrial.mjs';
 import { shouldEndTrialForUsedAllowance, isTrialAllowanceLow } from '../src/lib/trial/trialAllowance.mjs';
-import { onNativelyPlanLimit } from './llm/nativelyPlanLimitEvents';
+import { onMocoCuePlanLimit } from './llm/mocoCuePlanLimitEvents';
 import { stripGistTrailer } from '../src/lib/displayMarkup';
 import { CardLedger } from './services/cards/CardLedger';
 import { NoticeService } from './services/notices/NoticeService';
@@ -127,7 +127,7 @@ function repairFirstUsefulMs(llmHelper: any, minMs: number = 7000, turnKey?: obj
   return repairDeadlineMs({
     hasImages: turnKey ? llmHelper?.replayedAnswerHasImages?.(turnKey) === true : false,
     isLocal: llmHelper?.isUsingOllama?.() === true || llmHelper?.isUsingCodexCli?.() === true,
-    viaServerCascade: llmHelper?.isUsingNativelyServerCascade?.() === true,
+    viaServerCascade: llmHelper?.isUsingMocoCueServerCascade?.() === true,
     isUserEndpoint,
     observedUserEndpointLatency: isUserEndpoint ? (llmHelper?.observedAnswerLatency?.() ?? null) : null,
     minMs,
@@ -217,13 +217,13 @@ import {
   type DirectAssistRequestInput,
   type DirectAssistStreamEvent,
 } from './direct-assist';
-import { nativelyApiBase } from './services/nativelyApiBase';
-import { nativelyIdentityHeaders } from './services/nativelyIdentity';
+import { mocoCueApiBase } from './services/mocoCueApiBase';
+import { mocoCueIdentityHeaders } from './services/mocoCueIdentity';
 import { startPhonePress, PHONE_LABELS, liveHelperLabel } from './services/phoneMirrorLiveAnswers';
 import { proRefusal } from './services/proGate';
 import { createIpCountryLookup, fetchCheckoutGeo } from '../src/lib/ipCountry.mjs';
 import { tellLauncherCheckoutOpened } from '../src/lib/funnel/checkoutLinks.mjs';
-import { savedKeyKinds } from './services/savedNativelyKey';
+import { savedKeyKinds } from './services/savedMocoCueKey';
 import { normalizeContactEmail } from '../src/lib/reviewContactEmail.mjs';
 // The user's own changes: setting_changed by:'user' (synchronous calls only).
 import { asUser } from './services/telemetry/settingsWindowsShortcuts';
@@ -231,9 +231,9 @@ import { rendererErrorFromIpc } from './services/telemetry/appHealth';
 import { apiKeyEntered, beginKeyEntry, checkPermissions, keyEnteredFallback, keyVerdictSince, observeKeyUsage, reportQuotaExhausted, setKeyEnteredSender, type KeyVerdict } from './services/telemetry/accountEvents';
 
 // One lookup for the app's life: a country found is kept, a failure is retried.
-// NATIVELY_IP_COUNTRY_URL points it elsewhere in a development build only (a
-// local /geo for checks); a packaged app always asks heynatively.com/geo.
-const devGeoUrl = (): string | undefined => (!app.isPackaged ? process.env.NATIVELY_IP_COUNTRY_URL : undefined);
+// MOCOCUE_IP_COUNTRY_URL points it elsewhere in a development build only (a
+// local /geo for checks); a packaged app always asks mococue-ai.vercel.app/geo.
+const devGeoUrl = (): string | undefined => (!app.isPackaged ? process.env.MOCOCUE_IP_COUNTRY_URL : undefined);
 let ipCountryLookup: (() => Promise<string | null>) | null = null;
 const lookupIpCountry = (): Promise<string | null> => {
   if (!ipCountryLookup) {
@@ -473,8 +473,8 @@ export function initializeIpcHandlers(appState: AppState): void {
   // each handler's text up to the next registration, and these helpers are
   // not part of any handler.
   // A Codex route the model router would answer through: Codex enabled and
-  // signed in, Natively's own ChatGPT sign-in OR the Codex CLI's `codex
-  // login` (which stores nothing in Natively's credentials).
+  // signed in, MocoCue AI's own ChatGPT sign-in OR the Codex CLI's `codex
+  // login` (which stores nothing in MocoCue AI's credentials).
   const codexRouteReady = (): boolean => {
     try {
       return appState.processingHelper?.getLLMHelper?.()?.getCodexCliConfig?.()?.enabled === true
@@ -520,16 +520,16 @@ export function initializeIpcHandlers(appState: AppState): void {
   const funnelSnapshot = () => {
     const { CredentialsManager } = require('./services/CredentialsManager');
     const cm = CredentialsManager.getInstance();
-    const nativelyKey = cm.getNativelyApiKey();
-    const hasApiKey = !!nativelyKey && nativelyKey !== TRIAL_SENTINEL_KEY;
+    const mocoCueKey = cm.getMocoCueApiKey();
+    const hasApiKey = !!mocoCueKey && mocoCueKey !== TRIAL_SENTINEL_KEY;
     const defaultModel = cm.getDefaultModel();
     // A selected local model is the user's own AI too (hasOwnAiKey leaves Ollama out on purpose).
     const hasOwnAi = hasOwnAiKey(cm.getAllCredentials(), { codexReady: codexRouteReady() }) || usesLocalModel(defaultModel);
     const hasPro = isLicensed();
     const trialExpiresAt = cm.getTrialExpiresAt();
-    // The answer path's own routing: a plan user whose default is another model's id is still answered by Natively.
-    let servedByNatively = false;
-    try { servedByNatively = appState.processingHelper.getLLMHelper().modelServedByNatively(defaultModel) === true; } catch { /* not ready yet */ }
+    // The answer path's own routing: a plan user whose default is another model's id is still answered by MocoCue AI.
+    let servedByMocoCue = false;
+    try { servedByMocoCue = appState.processingHelper.getLLMHelper().modelServedByMocoCue(defaultModel) === true; } catch { /* not ready yet */ }
     return {
       entitlement: resolveEntitlement({
         licensed: hasPro,
@@ -541,11 +541,11 @@ export function initializeIpcHandlers(appState: AppState): void {
       hasOwnAi,
       hasApiKey,
       hasPro,
-      meetingAi: resolveMeetingAi({ defaultModel, hasOwnAi, servedByNatively }),
+      meetingAi: resolveMeetingAi({ defaultModel, hasOwnAi, servedByMocoCue }),
     };
   };
   funnelTelemetry.setSnapshotResolver(funnelSnapshot);
-  // key_entered for a Natively API key goes out with the server's verdict on it
+  // key_entered for a MocoCue API key goes out with the server's verdict on it
   // (telemetry/accountEvents.ts decides when); the funnel's own switch applies.
   setKeyEnteredSender((verdict) => funnelTelemetry.keyEntered('api_key', verdict));
   // Who this is. The device id is the hardware id the app already sends for
@@ -568,11 +568,11 @@ export function initializeIpcHandlers(appState: AppState): void {
         if (typeof hwid === 'string' && hwid && hwid !== 'unavailable') funnelDeviceId = hwid;
       } catch { /* premium module absent: no device id */ }
     }
-    const nativelyKey = cm.getNativelyApiKey();
+    const mocoCueKey = cm.getMocoCueApiKey();
     return {
       deviceId: funnelDeviceId,
       trialToken: cm.getTrialToken() || undefined,
-      apiKey: nativelyKey && nativelyKey !== TRIAL_SENTINEL_KEY ? nativelyKey : undefined,
+      apiKey: mocoCueKey && mocoCueKey !== TRIAL_SENTINEL_KEY ? mocoCueKey : undefined,
     };
   });
   /** Where in the app something was clicked, when the renderer says; 'other' when it does not. */
@@ -663,7 +663,7 @@ export function initializeIpcHandlers(appState: AppState): void {
    * The trial sentinel stored with no trial token left behind it: what
    * clearing the token without standing the route down left (2026-12-15).
    * Speech-to-text then dialled with the sentinel and nothing to authenticate
-   * it (auth_required, refused for good) and the AI routes stayed on Natively,
+   * it (auth_required, refused for good) and the AI routes stayed on MocoCue AI,
    * on every launch, because nothing else ever clears the sentinel: one macOS
    * 3.3.1 user on their own AI keys had a 12-hour meeting with no transcript.
    * Stands the route down as an ended trial does. Cheap and idempotent.
@@ -672,7 +672,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     try {
       const { CredentialsManager } = require('./services/CredentialsManager');
       const cm = CredentialsManager.getInstance();
-      if (cm.getNativelyApiKey() !== TRIAL_SENTINEL_KEY || cm.getTrialToken()) return;
+      if (cm.getMocoCueApiKey() !== TRIAL_SENTINEL_KEY || cm.getTrialToken()) return;
       standDownTrialRouteOnce(`Orphaned trial sentinel (${reason})`, { orphan: true });
     } catch (e: any) {
       console.warn('[IPC] healOrphanedTrialSentinel failed:', e?.message || e);
@@ -682,10 +682,10 @@ export function initializeIpcHandlers(appState: AppState): void {
   /**
    * Settle an EXPIRED trial token in one place (toaster policy Phase 0,
    * src/lib/trialPolicy.mjs). Called from every path where the answer can
-   * change: the startup read, the status poll, licence activation, a Natively
+   * change: the startup read, the status poll, licence activation, a MocoCue AI
    * key save, and every credentials change.
    *
-   * - A licence, a real Natively key or an own AI key supersedes the trial:
+   * - A licence, a real MocoCue AI key or an own AI key supersedes the trial:
    *   the token is cleared (trialClaimed stays) and every window is told
    *   (`trial-ended`, choice 'superseded'), which closes an open card.
    * - Otherwise the "Trial ended" card is shown (showEndedCard).
@@ -711,14 +711,14 @@ export function initializeIpcHandlers(appState: AppState): void {
       if (!expired) return none;
 
       const trialId = cm.getTrialStartedAt() || expiresAt || 'unknown-trial';
-      const nativelyKey = cm.getNativelyApiKey();
+      const mocoCueKey = cm.getMocoCueApiKey();
       const sm = SettingsManager.getInstance();
       const licensed = isLicensed();
       const decision = resolveExpiredTrial({
         hasToken: true,
         expired: true,
         licensed,
-        hasRealNativelyKey: !!nativelyKey && nativelyKey !== TRIAL_SENTINEL_KEY,
+        hasRealMocoCueKey: !!mocoCueKey && mocoCueKey !== TRIAL_SENTINEL_KEY,
         hasOwnAiKey: hasOwnAiKey(cm.getAllCredentials(), { codexReady: codexRouteReady() }),
         wipedForThisTrial: sm.get('trialExpiryWipedFor') === trialId,
       });
@@ -760,7 +760,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         // good (healOrphanedTrialSentinel). Its synchronous part reverts the key,
         // the model and the STT provider now; it broadcasts a credentials change,
         // which settles this same trial, so stop here if that already cleared it.
-        if (cm.getNativelyApiKey() === TRIAL_SENTINEL_KEY && standDownTrialRouteOnce(`Trial superseded (${reason})`)) {
+        if (cm.getMocoCueApiKey() === TRIAL_SENTINEL_KEY && standDownTrialRouteOnce(`Trial superseded (${reason})`)) {
           if (!cm.getTrialToken()) return decision;
         }
         cm.clearTrialToken();
@@ -882,33 +882,33 @@ export function initializeIpcHandlers(appState: AppState): void {
   };
 
   /**
-   * Re-sync the runtime after the stored Natively credential changed OUTSIDE the
-   * `set-natively-api-key` handler — i.e. from the trial paths, which write the
+   * Re-sync the runtime after the stored MocoCue AI credential changed OUTSIDE the
+   * `set-mococue-api-key` handler — i.e. from the trial paths, which write the
    * sentinel key (or clear it) by calling CredentialsManager directly.
    *
-   * CredentialsManager.setNativelyApiKey() auto-promotes the default model to
-   * 'natively' (and reverts it to Gemini Flash-Lite when the key is cleared), but
+   * CredentialsManager.setMocoCueApiKey() auto-promotes the default model to
+   * 'mococue' (and reverts it to Gemini Flash-Lite when the key is cleared), but
    * it only touches the credentials FILE. Without this, two things stay stale
    * until the next launch:
    *
    *   1. LLMHelper still holds the PREVIOUS model id, so a trial's requests keep
    *      routing to gemini-3.1-flash-lite — a provider the trial user has no key
-   *      for — while the stored default says 'natively'. A routing bug, not a
+   *      for — while the stored default says 'mococue'. A routing bug, not a
    *      cosmetic one.
    *   2. The overlay's model chip and the settings panels read their state from
    *      'model-changed' / 'credentials-changed', so they keep naming the old
    *      model ("Gemini 3.1 Flash Lite") for the whole trial.
    *
-   * `set-natively-api-key` has always done exactly this (see its own call site);
+   * `set-mococue-api-key` has always done exactly this (see its own call site);
    * the trial handlers simply never did. The trial deliberately does NOT go
    * through that handler: its Pro auto-activation would send the sentinel to the
-   * server, have it refused, and call revertNativelyAutoDefaults() — undoing the
+   * server, have it refused, and call revertMocoCueAutoDefaults() — undoing the
    * promotion this exists to apply.
    */
   /**
-   * Hand the embedder the Natively credential that is stored NOW.
+   * Hand the embedder the MocoCue AI credential that is stored NOW.
    *
-   * NativelyEmbeddingProvider captures its key at construction, and nothing on
+   * MocoCueEmbeddingProvider captures its key at construction, and nothing on
    * the key paths rebuilt it — only boot, a Gemini/OpenAI key save and the
    * Ollama pull did. So a customer who upgraded mid-meeting (Pro key cancelled,
    * Ultra key pasted) kept embedding with the cancelled key: every /v1/embed
@@ -919,7 +919,7 @@ export function initializeIpcHandlers(appState: AppState): void {
    * Cheap to call: EmbeddingPipeline.initialize() re-resolves only when
    * embeddingConfigChanged() says an input moved (the key, the trial token).
    */
-  const refreshNativelyEmbeddings = (reason: string): void => {
+  const refreshMocoCueEmbeddings = (reason: string): void => {
     try {
       const ragManager = appState.getRAGManager?.();
       if (!ragManager) return;
@@ -934,8 +934,8 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   };
 
-  const syncNativelyModelRuntime = (): void => {
-    refreshNativelyEmbeddings('MocoCue AI credential change');
+  const syncMocoCueModelRuntime = (): void => {
+    refreshMocoCueEmbeddings('MocoCue AI credential change');
     try {
       const { CredentialsManager } = require('./services/CredentialsManager');
       const cm = CredentialsManager.getInstance();
@@ -948,7 +948,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       appState.sendModelChanged(defaultModel);
       broadcastCredentialsChanged();
     } catch (e: any) {
-      console.warn('[IPC] syncNativelyModelRuntime failed:', e?.message);
+      console.warn('[IPC] syncMocoCueModelRuntime failed:', e?.message);
     }
   };
 
@@ -967,7 +967,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       const codexConfig = llmHelper.getCodexCliConfig();
       let codexSignedIn = false;
       try {
-        // Natively's own ChatGPT sign-in OR the Codex CLI's `codex login`.
+        // MocoCue AI's own ChatGPT sign-in OR the Codex CLI's `codex login`.
         codexSignedIn = getCodexAuthStatus().signedIn;
       } catch { /* optional */ }
 
@@ -1003,7 +1003,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         // gated by — and billed to — the user's real vendor key, and nothing
         // about the answer looks wrong.
         if (modelId.startsWith('opencode/')) return 'opencode';
-        if (modelId === 'natively') return 'natively';
+        if (modelId === 'mococue') return 'mococue';
         if (modelId.startsWith('antigravity:')) return 'antigravity';
         if (modelId.startsWith('codex-cli')) return 'codex-cli';
         if (modelId.startsWith('litellm/')) return 'litellm';
@@ -1086,7 +1086,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         } else if (enabledForFamily.length > 0 && !enabledForFamily.includes(allowListId)) return false;
 
         if (modelId.startsWith('opencode/')) return has(cm.getOpencodeApiKey());
-        if (modelId === 'natively') return has(cm.getNativelyApiKey());
+        if (modelId === 'mococue') return has(cm.getMocoCueApiKey());
         if (modelId.startsWith('codex-cli')) return codexConfig.enabled === true && codexSignedIn;
         if (modelId.startsWith('antigravity:')) return AntigravityService.getInstance().getStatus().signedIn
           && (antigravityCatalog === null || antigravityCatalog.some(({ id }) => modelId === `antigravity:${id}`));
@@ -1197,7 +1197,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         : undefined;
       const next = defaultModel.startsWith('antigravity:') && antigravityFallback ? antigravityFallback
         : codexFallback ? codexFallback
-        : modelAvailable('natively') ? 'natively'
+        : modelAvailable('mococue') ? 'mococue'
         : geminiNext ? geminiNext
         : modelAvailable('gpt-5.4') ? 'gpt-5.4'
         : modelAvailable('claude-sonnet-4-6') ? 'claude-sonnet-4-6'
@@ -1354,7 +1354,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   /**
    * `notice: false` when the user switched Pro off themselves (deactivating
-   * the licence) and so already knows. `pack`: which provider left Natively
+   * the licence) and so already knows. `pack`: which provider left MocoCue AI
    * API and paused a Pro pack's Pro; the mode comes back with it.
    */
   const clearActiveModeOnLicenseLoss = (opts: { notice?: boolean; pack?: import('./services/proStandDownNotice').ProStandDownPackBlock } = {}): void => {
@@ -1409,7 +1409,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         if (modeNeedsPro(ModesManager.getInstance().getStoredActiveMode())) {
           const stored = ModesManager.getInstance().getStoredActiveMode();
           // A Pro pack's Pro went off because the AI or speech-to-text moved
-          // off Natively API: remember the mode, so switching back puts it
+          // off MocoCue API: remember the mode, so switching back puts it
           // back (restorePackStandDown). Used once, the next time Pro is back.
           let block: import('./services/packs/packProRule').PackProBlock = null;
           try {
@@ -1420,7 +1420,7 @@ export function initializeIpcHandlers(appState: AppState): void {
             block = stored?.id ? currentPackProBlock() : null;
             SettingsManager.getInstance().set('packProStandDownModeId', block !== null ? stored!.id : null);
           } catch { /* the mode is not put back: the user picks it again */ }
-          // The notice says the mode comes back with Natively API, not "get Pro":
+          // The notice says the mode comes back with MocoCue API, not "get Pro":
           // a pack owner already paid for it.
           clearActiveModeOnLicenseLoss({ pack: block });
           changed = true;
@@ -1434,7 +1434,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   /**
    * Pro is back: put back what standDownIfNoPro switched off, so a Pro pack
-   * owner who moved the AI or speech-to-text off Natively API and back finds
+   * owner who moved the AI or speech-to-text off MocoCue API and back finds
    * things as they left them (2026-11-16).
    *   - Profile Intelligence: its saved setting is never cleared by a stand-down,
    *     only the live switch; launch restores it from the setting when Pro is
@@ -1475,11 +1475,11 @@ export function initializeIpcHandlers(appState: AppState): void {
    *
    * The BYOK exit (`trial:end-byok`) has always done this: clear the sentinel
    * key, which makes CredentialsManager revert the default model and the STT
-   * provider off 'natively', then rebuild the pipeline. A trial that simply ran
+   * provider off 'mococue', then rebuild the pipeline. A trial that simply ran
    * out of TIME did none of it. The renderer noticed (it stops the poll and
    * shows the end-of-trial card) and main wiped the profile data, but the app
    * stayed pointed at the managed route holding a token the server now refuses —
-   * so every request failed, and the model chip still read "Natively API".
+   * so every request failed, and the model chip still read "MocoCue API".
    *
    * What it deliberately does NOT do:
    *   • clear the trial token. `trial:get-local` reports `expired` from it, and
@@ -1508,20 +1508,20 @@ export function initializeIpcHandlers(appState: AppState): void {
       // nothing here to stand down.
       if (!opts.orphan && !cm.getTrialToken()) return false;
       if (opts.orphan && cm.getTrialToken()) return false;
-      if (cm.getNativelyApiKey() !== TRIAL_SENTINEL_KEY) return false;
+      if (cm.getMocoCueApiKey() !== TRIAL_SENTINEL_KEY) return false;
 
       console.log(`[IPC] ${reason} — reverting the trial's managed-route defaults`);
-      sttNeedsRebuild = cm.getSttProvider() === 'natively';
-      cm.setNativelyApiKey('');
+      sttNeedsRebuild = cm.getSttProvider() === 'mococue';
+      cm.setMocoCueApiKey('');
       // A degraded credential store refuses the write: stop, rather than tear
       // the AI route and the active mode down around a key that is still stored.
-      if (cm.getNativelyApiKey() === TRIAL_SENTINEL_KEY) {
+      if (cm.getMocoCueApiKey() === TRIAL_SENTINEL_KEY) {
         console.warn(`[IPC] ${reason} — the key write was refused; leaving the trial route as it is`);
         return false;
       }
       const llmHelper = appState.processingHelper?.getLLMHelper?.();
-      if (llmHelper) llmHelper.setNativelyKey(null);
-      syncNativelyModelRuntime();
+      if (llmHelper) llmHelper.setMocoCueKey(null);
+      syncMocoCueModelRuntime();
 
       // An expired trial grants no Pro, so a premium mode must stop grounding
       // answers — the same clean-up the BYOK exit performs. Gated on there being
@@ -1568,7 +1568,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         code: limit.code,
         onTrial: limit.onTrial,
         hasTrialToken: !!token,
-        holdsTrialKey: cm.getNativelyApiKey() === TRIAL_SENTINEL_KEY,
+        holdsTrialKey: cm.getMocoCueApiKey() === TRIAL_SENTINEL_KEY,
         expiresAt: cm.getTrialExpiresAt() ?? null,
       })) return;
       const endedAt = new Date().toISOString();
@@ -1585,7 +1585,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       console.warn('[IPC] endTrialForUsedAllowance failed:', e?.message || e);
     }
   };
-  onNativelyPlanLimit((limit) => { void endTrialForUsedAllowance(limit); });
+  onMocoCuePlanLimit((limit) => { void endTrialForUsedAllowance(limit); });
 
   // --- NEW Test Helper ---
   safeHandle('test-release-fetch', async () => {
@@ -1641,20 +1641,20 @@ export function initializeIpcHandlers(appState: AppState): void {
     try {
       const { LicenseManager } = require('../premium/electron/services/LicenseManager');
       const lm = LicenseManager.getInstance();
-      // The Natively key whose licence this activation may replace: put back if
+      // The MocoCue AI key whose licence this activation may replace: put back if
       // the pasted pack key cannot be saved for the AI (below).
       let keyBefore: string | undefined;
       try {
         const { CredentialsManager } = require('./services/CredentialsManager');
         const cmBefore = CredentialsManager.getInstance();
-        keyBefore = cmBefore.getNativelyPackApiKey?.() || cmBefore.getMainNativelyApiKey?.();
+        keyBefore = cmBefore.getMocoCuePackApiKey?.() || cmBefore.getMainMocoCueApiKey?.();
       } catch { /* no key to put back */ }
       let result = await lm.activateLicense(key);
       funnelTelemetry.keyEntered('pro_licence', result?.success ? 'ok' : 'invalid');
       if (result?.success) {
         // A Pro pack key pasted here (2026-11-19): the licence alone left the
         // buyer paywalled, because a pack gives Pro only with the AI and
-        // speech-to-text on Natively API, and nothing saved the key for them.
+        // speech-to-text on MocoCue API, and nothing saved the key for them.
         // Saved as if pasted under AI Providers (a plan key already there keeps
         // its place and the pack is held beside it), then the pack switch runs.
         // A plan key pasted here is left as before: licence only.
@@ -1666,11 +1666,11 @@ export function initializeIpcHandlers(appState: AppState): void {
           const pasted = normalizePastedKey(key);
           const { CredentialsManager } = require('./services/CredentialsManager');
           const cm = CredentialsManager.getInstance();
-          if (pasted && pasted !== cm.getMainNativelyApiKey() && pasted !== cm.getNativelyPackApiKey()) {
-            const saveKey = registeredHandlers.get('set-natively-api-key');
+          if (pasted && pasted !== cm.getMainMocoCueApiKey() && pasted !== cm.getMocoCuePackApiKey()) {
+            const saveKey = registeredHandlers.get('set-mococue-api-key');
             const saved = saveKey
               ? await Promise.resolve(saveKey({}, pasted)).catch((e: any) => ({ success: false, error: e?.message }))
-              : { success: false, error: 'set-natively-api-key not registered' };
+              : { success: false, error: 'set-mococue-api-key not registered' };
             if (!saved?.success) {
               // Not saved (a second pack key while one is in use: one pack key
               // per customer; or the store refused). Its licence would show Pro
@@ -1687,7 +1687,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         } else {
           proWatch.check();
         }
-        // What the windows show is what holds now: a pack off Natively API, or
+        // What the windows show is what holds now: a pack off MocoCue API, or
         // a licence just put back, is not "Pro on".
         const isPremiumNow = licencePremiumForWindows();
         BrowserWindow.getAllWindows().forEach((win) => {
@@ -1711,7 +1711,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
   safeHandle('license:check-premium', async () => licencePremiumForWindows());
 
-  // A Pro pack whose AI or speech-to-text is off Natively API reads as no Pro,
+  // A Pro pack whose AI or speech-to-text is off MocoCue API reads as no Pro,
   // with `packProPaused` naming which ('ai' | 'stt' | 'both') so Settings can
   // say why. The licence itself stays stored (services/packs/packProRule.ts).
   safeHandle('license:get-details', async () => {
@@ -1753,14 +1753,14 @@ export function initializeIpcHandlers(appState: AppState): void {
       stillAllowed: isProOrTrialActive,
       onLost: async () => {
         // The plan's licence went while a pack is in use: the plan may have
-        // ended, and the pack includes Pro (services/packs/nativelyPackFallback.ts
+        // ended, and the pack includes Pro (services/packs/mocoCuePackFallback.ts
         // moves it to the pack key). The pack takes Pro over FIRST; only if Pro
         // is still gone after that is anything switched off. Switching off
         // first left Profile Intelligence and the Pro mode off for good once
         // the pack's Pro arrived (live test 2026-11-18).
         try {
-          const { currentNativelyPackFallback } = require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback');
-          const fb = currentNativelyPackFallback();
+          const { currentMocoCuePackFallback } = require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback');
+          const fb = currentMocoCuePackFallback();
           if (fb?.state().inUse) {
             packTakingOverPro = true;
             try { await fb.check('licence lost'); } finally { packTakingOverPro = false; }
@@ -1813,19 +1813,19 @@ export function initializeIpcHandlers(appState: AppState): void {
     const { setLiveAiModelReader } = require('./services/proAccess') as typeof import('./services/proAccess');
     setLiveAiModelReader(
       () => appState.processingHelper?.getLLMHelper?.()?.getCurrentModelId?.(),
-      // Fast Response can answer on the user's own provider while the main model is Natively API.
+      // Fast Response can answer on the user's own provider while the main model is MocoCue API.
       () => appState.processingHelper?.getLLMHelper?.()?.fastResponseFamilyNow?.() ?? null,
     );
   } catch { /* the saved default model is read instead */ }
-  // Fast Response on Auto stays on Natively API while the licence is a Pro
-  // pack's and the AI is on Natively API, so it cannot pause the pack's Pro by
+  // Fast Response on Auto stays on MocoCue API while the licence is a Pro
+  // pack's and the AI is on MocoCue API, so it cannot pause the pack's Pro by
   // picking the user's own Groq or Gemini key (LLMHelper.autoFastPick).
   try {
     const { licenceIsPack } = require('./services/proAccess') as typeof import('./services/proAccess');
     require('./LLMHelper').LLMHelper.setAutoFastPackCheck(() => licenceIsPack());
   } catch { /* Auto behaves as before */ }
-  // A Pro pack moves the AI and speech-to-text to Natively API once per pack
-  // key, and puts them back when the pack is gone (packs/packNativelySwitch.ts).
+  // A Pro pack moves the AI and speech-to-text to MocoCue API once per pack
+  // key, and puts them back when the pack is gone (packs/packMocoCueSwitch.ts).
   // Runs wherever Pro is re-read: launch (a pack bought on an older version),
   // every Pro watch, and right after an activation or a provider change.
   let packSwitchRun: Promise<void> | null = null;
@@ -1862,13 +1862,13 @@ export function initializeIpcHandlers(appState: AppState): void {
   const keyStateQuietUntil = new Map<string, number>();
   // When a run finishing parts left for a used-up allowance may ask again.
   // Rare on its own (15 min): a usage read that shows the allowance back
-  // clears it and runs the switch at once (get-natively-usage).
+  // clears it and runs the switch at once (get-mococue-usage).
   const leftRecheckAt = new Map<string, number>();
   // What each key had used up at its last usage read, to see an allowance come back.
   const lastUsedUpByKey = new Map<string, Set<string>>();
-  // natively_switch reports, de-duplicated per key for the whole run.
-  let switchReporter: ((r: import('./services/packs/packNativelySwitch').PackSwitchReport) => void) | null = null;
-  // An entered key (or the paywalls' "Use Natively API") waiting behind a run
+  // mococue_switch reports, de-duplicated per key for the whole run.
+  let switchReporter: ((r: import('./services/packs/packMocoCueSwitch').PackSwitchReport) => void) | null = null;
+  // An entered key (or the paywalls' "Use MocoCue API") waiting behind a run
   // already going; proOnly is kept only when every waiting ask wanted it.
   let packSwitchEnteredAgain: { proOnly: boolean } | null = null;
   const reconcilePackSwitchNow = (opts: { entered?: boolean; proOnly?: boolean } = {}): void => {
@@ -1882,7 +1882,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     const entered = !!opts.entered;
     const proOnly = entered && !!opts.proOnly;
     packSwitchRun = (async () => {
-      const { reconcilePackSwitch, createSwitchReporter } = require('./services/packs/packNativelySwitch') as typeof import('./services/packs/packNativelySwitch');
+      const { reconcilePackSwitch, createSwitchReporter } = require('./services/packs/packMocoCueSwitch') as typeof import('./services/packs/packMocoCueSwitch');
       const { isPackLicence } = require('./services/packs/packProRule') as typeof import('./services/packs/packProRule');
       const { storedLicenceFacts } = require('./services/proAccess') as typeof import('./services/proAccess');
       const { CredentialsManager } = require('./services/CredentialsManager');
@@ -1901,12 +1901,12 @@ export function initializeIpcHandlers(appState: AppState): void {
         key && key !== TRIAL_SENTINEL_KEY ? createHash('sha256').update(key).digest('hex').slice(0, 16) : null;
       const keyById = new Map<string, string>();
       const rerankerProvider = (): string | null => ((settings.get('reranker') as { provider?: string } | undefined)?.provider) ?? null;
-      const embedding = () => (settings.get('embedding') as import('./services/packs/packNativelySwitch').EmbeddingChoice | undefined) ?? null;
+      const embedding = () => (settings.get('embedding') as import('./services/packs/packMocoCueSwitch').EmbeddingChoice | undefined) ?? null;
       const result = await reconcilePackSwitch({
         facts: () => {
           // The pack's own key: the held pack key, else the saved key. Not the
           // key in use, which flips to the plan key while the licence stays the pack.
-          const key: string | undefined = cm.getNativelyPackApiKey?.() || cm.getMainNativelyApiKey?.();
+          const key: string | undefined = cm.getMocoCuePackApiKey?.() || cm.getMainMocoCueApiKey?.();
           const keyId = fingerprint(key);
           if (keyId && key) keyById.set(keyId, key);
           const helper = llm();
@@ -1917,8 +1917,8 @@ export function initializeIpcHandlers(appState: AppState): void {
             licenceProvider: licence.provider,
             licenceIsPack: isPackLicence(licence.provider, licence.plan),
             keyId,
-            mainKeyId: fingerprint(cm.getMainNativelyApiKey?.()),
-            memory: cm.getNativelyPackSwitch() ?? null,
+            mainKeyId: fingerprint(cm.getMainMocoCueApiKey?.()),
+            memory: cm.getMocoCuePackSwitch() ?? null,
             savedModel,
             liveModel: helper?.getCurrentModelId?.() ?? savedModel,
             sttProvider: cm.getSttProvider() ?? null,
@@ -1966,7 +1966,7 @@ export function initializeIpcHandlers(appState: AppState): void {
           }
           const key = keyById.get(keyId);
           if (!key) return null;
-          const { usedUp, packIsOver } = require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback');
+          const { usedUp, packIsOver } = require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback');
           const usage = await fetchKeyUsage(key);
           if (usage.ok && !usage.pack?.ended) { keyStateQuietUntil.delete(keyId); return { live: true, usedUp: usedUp(usage) ?? new Set() }; }
           // Refused or over: asked again in 6 h (a renewal, a new pack). No
@@ -1975,12 +1975,12 @@ export function initializeIpcHandlers(appState: AppState): void {
           return packIsOver(usage) ? { live: false } : null;
         },
         meetingActive: () => appState.getIsMeetingActive?.() === true,
-        write: (change, memory) => cm.applyNativelyPackSwitch(change, memory),
+        write: (change, memory) => cm.applyMocoCuePackSwitch(change, memory),
         beforeChange: () => {
           try { require('./services/packs/packClockWiring').getPackMeetingClock().countsChanged(); } catch { /* no clock: nothing to bill */ }
         },
         // The running AI, the overlay's model chip and Settings follow the saved model.
-        applyModel: () => syncNativelyModelRuntime(),
+        applyModel: () => syncMocoCueModelRuntime(),
         fastFamilyNow: () => llm()?.fastResponseFamilyNow?.() ?? null,
         fastModeOn: () => {
           const { SettingsManager } = require('./services/SettingsManager');
@@ -2003,9 +2003,9 @@ export function initializeIpcHandlers(appState: AppState): void {
           return now - packGoneSince >= 20_000; // the next 30 s watch, not the same moment
         },
         log: (m) => console.log(`[IPC] ${m}`),
-        // natively_switch (funnel catalogue): flags only, no setting value, key or id.
+        // mococue_switch (funnel catalogue): flags only, no setting value, key or id.
         report: (r) => {
-          switchReporter ??= createSwitchReporter((props) => funnelTelemetry.track('natively_switch', props));
+          switchReporter ??= createSwitchReporter((props) => funnelTelemetry.track('mococue_switch', props));
           switchReporter(r);
         },
       });
@@ -2034,9 +2034,9 @@ export function initializeIpcHandlers(appState: AppState): void {
     reconcilePackSwitchNow();
     proWatch.check();
   };
-  // The Profile Intelligence and Modes paywalls' "Use Natively API" (2026-12-08):
+  // The Profile Intelligence and Modes paywalls' "Use MocoCue API" (2026-12-08):
   // a Pro pack whose Pro is paused because the AI model, Fast Response or
-  // speech-to-text is on another provider. Moves only those back to Natively
+  // speech-to-text is on another provider. Moves only those back to MocoCue AI
   // API, with the same switch a pack runs when its key is entered (the
   // previous choices are remembered and put back when the pack ends), then
   // tells every window the licence as it now reads. The answer is re-read
@@ -2245,7 +2245,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         !overlayWin.isDestroyed() &&
         overlayWin.webContents.id === senderWebContents.id
       ) {
-        // NativelyInterface logic - Resize ONLY the overlay window using dedicated method
+        // MocoCueInterface logic - Resize ONLY the overlay window using dedicated method
         appState.getWindowHelper().setOverlayDimensions(width, height);
       } else if (
         launcherWin &&
@@ -2369,11 +2369,11 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
 
-  // Any Natively window → main: dismiss the overlay dropdowns (settings /
+  // Any MocoCue AI window → main: dismiss the overlay dropdowns (settings /
   // model selector). Fired by the click-catcher window (a click landed
-  // OUTSIDE every Natively window), the aux pill/toggle windows, and the
+  // OUTSIDE every MocoCue AI window), the aux pill/toggle windows, and the
   // overlay renderer's own mousedown handler (with per-kind guards for the
-  // toggle buttons). Sender must be a known Natively window.
+  // toggle buttons). Sender must be a known MocoCue AI window.
   safeHandle(
     'overlay-popovers:dismiss',
     async (event, opts?: { settings?: boolean; model?: boolean }) => {
@@ -2452,7 +2452,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // collapsed↔expanded centered inside the window), so every
   // 'update-content-dimensions-centered' report during it is height-only — a
   // top-anchored resize that does not move X. No sideways jump, no per-frame
-  // transparent-window re-raster. See NativelyInterface.startTransition.
+  // transparent-window re-raster. See MocoCueInterface.startTransition.
 
   safeHandle('set-window-mode', async (event, mode: 'launcher' | 'overlay', inactive?: boolean) => {
     // Mid-meeting, 'overlay' is the launcher's "Meeting ongoing": back to the
@@ -2634,7 +2634,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   safeHandle('set-donation-complete', async () => {
     const { DonationManager } = require('./DonationManager');
     DonationManager.getInstance().setHasDonated(true);
-    // A supporter never sees "Support Natively" again (toaster policy §6 row
+    // A supporter never sees "Support MocoCue AI" again (toaster policy §6 row
     // 10), whichever surface they donated from: About as well as the card.
     try {
       const cardLedger = CardLedger.getInstance();
@@ -2650,7 +2650,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     return { success: true };
   });
 
-  // Generate suggestion from transcript - Natively-style text-only reasoning
+  // Generate suggestion from transcript - MocoCue AI-style text-only reasoning
   safeHandle('generate-suggestion', async (event, context: string, lastQuestion: string) => {
     try {
       const suggestion = await appState.processingHelper
@@ -3495,7 +3495,7 @@ export function initializeIpcHandlers(appState: AppState): void {
                 ...(v3MeetingEvidence.scopeMeetingId ? { meetingId: v3MeetingEvidence.scopeMeetingId } : {}),
               },
               retrieval: port,
-              // Natively persona + typed-chat layout for the V3-owned surface
+              // MocoCue AI persona + typed-chat layout for the V3-owned surface
               // (2026-08-02). V3's own composition is governance-only (rules,
               // authority, grounding) — it never carried an identity or voice
               // contract, so manual-chat answers read like a default AI
@@ -3808,7 +3808,7 @@ export function initializeIpcHandlers(appState: AppState): void {
             // as the hotkey pass: one provider call, the answer kept as written).
             if (v3Stream.outcome.truncated !== true && finalText.trim() && !(imagePaths?.length)
                 && !manualDiagramTurn?.signals
-                && process.env.NATIVELY_CLAIM_VERIFIER !== '0') {
+                && process.env.MOCOCUE_CLAIM_VERIFIER !== '0') {
               try {
                 const cv = require('./llm/claimVerifier') as typeof import('./llm/claimVerifier');
                 const cvMode = modeInfo?.templateType ?? null;
@@ -4091,7 +4091,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         // "what is your name?", "introduce yourself") which — with a profile
         // loaded — are interview-rehearsal questions about the CANDIDATE and must
         // reach the deterministic profile fast path instead of leaking
-        // "I'm Natively, an AI assistant".
+        // "I'm MocoCue AI, an AI assistant".
         // !skillPromptBlock: a skill turn must never be hijacked by the canned
         // identity reply. This was previously incidental — the probe ran on the raw
         // "/humanize who are you", which its fully-anchored regexes could not match.
@@ -4487,7 +4487,7 @@ export function initializeIpcHandlers(appState: AppState): void {
                 const shadowResult = checkImpossibleEvidenceState(shadowPack, answerPlan.profileContextPolicy);
                 // turnId/packId (code-review finding, 2026-07-28): lets a shadow
                 // log line be joined post-hoc against the prompt-audit ring
-                // (LLMHelper.ts ~5343, NATIVELY_CONTEXT_OS_PROMPT_AUDIT=1) by
+                // (LLMHelper.ts ~5343, MOCOCUE_CONTEXT_OS_PROMPT_AUDIT=1) by
                 // turnId, so the Stage 1 promotion decision can check this
                 // shadow pack's verdict against what the REAL generation
                 // actually did — the join only resolves for turns that go
@@ -4986,7 +4986,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         // decision entirely (legacy doc-guard only); every other stage
         // (observe/soft_block/enforce) honors the resolver. Default resolves to a
         // blocking posture, so this pass stays leak-safe unless explicitly dialed
-        // to `off` via NATIVELY_SOURCE_OWNER_ENFORCEMENT_STAGE.
+        // to `off` via MOCOCUE_SOURCE_OWNER_ENFORCEMENT_STAGE.
         const _ownerEnforcementOff = getSourceOwnerEnforcementStage() === 'off';
         // CONTEXT OS (Phase 7): the TurnContextContract must ALSO grant profile
         // evidence for the fast path to run. Null contract (flag off / kernel
@@ -5400,7 +5400,7 @@ export function initializeIpcHandlers(appState: AppState): void {
           // Custom-Mode Source Isolation (2026-07-06, hardening/v2.7.0): the
           // prior-assistant-turn strip previously fired ONLY for `lecture_answer`.
           // For any other doc-grounded answer type the un-stripped rolling snapshot
-          // (which includes prior assistant turns and may carry Natively / generic
+          // (which includes prior assistant turns and may carry MocoCue AI / generic
           // content from earlier turns) was passed through to the model as
           // `priorContext` in `buildDocumentGroundedUserContent`, even though the
           // doc-grounded block labels it "for pronoun resolution only". The weak
@@ -5463,7 +5463,7 @@ export function initializeIpcHandlers(appState: AppState): void {
           'resume_jd_fit_answer', 'resume_jd_gap_answer', 'resume_jd_intro_answer',
           // Manual regression 2026-06-12: sales/lecture answers ALSO need their
           // contract — without it the model had no voice instruction and fell
-          // back to "I'm Natively, an AI assistant. I don't have a product."
+          // back to "I'm MocoCue AI, an AI assistant. I don't have a product."
           // in real sales-mode sessions. The SALES_TEMPLATE carries the
           // seller-voice rules; lecture gets the neutral template + mode prompt.
           'sales_answer', 'product_candidate_mix_answer', 'lecture_answer',
@@ -6234,9 +6234,9 @@ export function initializeIpcHandlers(appState: AppState): void {
           // model while another answered it.
           const answerLlm = llmHelper.textTurn?.(myController?.signal) ?? llmHelper;
           const usingLocalLlm = answerLlm.isUsingOllama() || answerLlm.isUsingCodexCli();
-          // F-301: on the natively-api route the server rotates providers at
+          // F-301: on the mococue-api route the server rotates providers at
           // 10s; give it room to rescue the turn instead of aborting at 7s.
-          const viaServerCascade = answerLlm.isUsingNativelyServerCascade?.() === true;
+          const viaServerCascade = answerLlm.isUsingMocoCueServerCascade?.() === true;
           // A user-supplied endpoint gets the longer ceiling; a shipped provider
           // called directly gets the shorter one. WTA and manual chat read the
           // same route table so one surface cannot inherit the other's bound.
@@ -6618,7 +6618,7 @@ export function initializeIpcHandlers(appState: AppState): void {
             }
           } else {
             // Spec §7 / §12.9: validate PROFILE answers post-generation. Detects
-            // the assistant-identity leak ("I am Natively"), false "no access" /
+            // the assistant-identity leak ("I am MocoCue AI"), false "no access" /
             // "no experience" refusals when the profile exists, wrong perspective,
             // and sensitive/salary leaks. Deterministic, no extra LLM call on the
             // hot path; logged for telemetry. A future iteration can trigger a
@@ -6661,7 +6661,7 @@ export function initializeIpcHandlers(appState: AppState): void {
               }
 
               // Phase 4/7: CRITICAL-violation REPAIR (manual path). A profile/
-              // identity answer must never answer as "Natively / an AI", falsely
+              // identity answer must never answer as "MocoCue AI / an AI", falsely
               // refuse ("I can't share that", "I don't have your resume loaded")
               // when the profile IS loaded, OR cite a specific metric/number the
               // resume never stated (audit finding, Phase 3: validateProfileEvidence
@@ -6767,12 +6767,12 @@ export function initializeIpcHandlers(appState: AppState): void {
 
           // Release 2026-06-07 (code-review hardening): ANY profile-FORBIDDEN answer
           // (coding/DSA/technical-concept/system-design/debugging/sales/lecture/
-          // meeting) must NOT name Natively, the candidate, a loaded project/company,
+          // meeting) must NOT name MocoCue AI, the candidate, a loaded project/company,
           // or reference the profile/JD/salary — flash-lite intermittently appends a
           // stray mention. Detect deterministically and STRIP the offending prose
           // sentence (code blocks preserved). Self-gated by the validator (only fires
           // for forbidden types) → zero happy-path cost on profile answers. The user
-          // can opt in ("use my Natively project"). Runs for coding AND non-coding
+          // can opt in ("use my MocoCue AI project"). Runs for coding AND non-coding
           // forbidden types (previously coding-only).
           if (answerPlan.profileContextPolicy === 'forbidden') {
             try {
@@ -6783,7 +6783,7 @@ export function initializeIpcHandlers(appState: AppState): void {
                 projects: (resumeC.projects || []).map((p: any) => (p?.name || '').split(/[–—-]/)[0].trim()).filter((s: string) => s.length >= 3),
                 companies: (resumeC.experience || []).map((e: any) => (e?.company || '').trim()).filter((s: string) => s.length >= 3),
               } : undefined;
-              const profileExplicitlyInvited = /\b(use|using|with|in|from)\s+(my|your|the)\s+((?:natively|mococue(?: ai)?)|project|portfolio)\b|\bin (?:natively|mococue(?: ai)?)\b|\b(my|your) (?:natively|mococue(?: ai)?) project\b/i.test(message);
+              const profileExplicitlyInvited = /\b(use|using|with|in|from)\s+(my|your|the)\s+((?:mococue|mococue(?: ai)?)|project|portfolio)\b|\bin (?:mococue|mococue(?: ai)?)\b|\b(my|your) (?:mococue|mococue(?: ai)?) project\b/i.test(message);
               const codeLeak = validateProfileOutput({
                 answer: fullResponse, plan: answerPlan, profileAvailable: Boolean(resumeC),
                 candidateDirected: false, profileTokens, profileExplicitlyInvited,
@@ -6806,7 +6806,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
           // Release 2026-06-07c: FINAL candidate-answer sanitizer. A candidate-facing
           // answer (identity/experience/project/skills/jd-fit/behavioral/negotiation)
-          // must NOT tail-append assistant-meta ("as an AI assistant", "I'm Natively",
+          // must NOT tail-append assistant-meta ("as an AI assistant", "I'm MocoCue AI",
           // "I can't share", "I don't have your resume"). Flash-lite occasionally adds
           // such a sentence to an otherwise-valid answer. Strip it deterministically;
           // if stripping empties the answer, fall back to the deterministic profile
@@ -6815,7 +6815,7 @@ export function initializeIpcHandlers(appState: AppState): void {
           // the existing sanitizer triggers on ANSWER TYPE. But a candidate-identity ask in
           // an interview/looking-for-work mode that gets MISCLASSIFIED to a non-candidate
           // answerType (e.g. general_meeting_answer) would skip the assistant-meta strip and
-          // could leak "I'm Natively". The mode-based guard is independent of answerType, so
+          // could leak "I'm MocoCue AI". The mode-based guard is independent of answerType, so
           // it widens the trigger to catch that gap. Flag OFF → original answerType-only trigger.
           let _perspectiveExpectsCandidate = false;
           try {
@@ -6860,7 +6860,7 @@ export function initializeIpcHandlers(appState: AppState): void {
                 // profile-grounded replacement instead of shipping an empty/broken one.
                 // Custom-Mode Source Isolation (2026-07-06, hardening/v2.7.0):
                 // for a document-grounded custom mode we MUST NOT fall back to
-                // resume/JD — that would inject Natively / project / candidate
+                // resume/JD — that would inject MocoCue AI / project / candidate
                 // facts into a session that the contract forbids. Skip both
                 // fallbacks; ship a doc-grounded honest line instead.
                 if (manualActiveMode?.documentGroundedCustomModeActive) {
@@ -6884,7 +6884,7 @@ export function initializeIpcHandlers(appState: AppState): void {
                   console.warn('[ProfileIntelligence] candidate answer was all assistant-meta; deterministic profile fallback blocked', { answerType: answerPlan.answerType });
                 }
               }
-              // Audit 2026-06-16 (H3): a PRODUCT-ABOUT question ("what is Natively built with",
+              // Audit 2026-06-16 (H3): a PRODUCT-ABOUT question ("what is MocoCue AI built with",
               // "what platforms does it support") that the model answered with the stock
               // "I can't share that information." refusal — and for which neither fallback above
               // produced a real answer — must NOT ship as a bare refusal. The honest behavior
@@ -6893,7 +6893,7 @@ export function initializeIpcHandlers(appState: AppState): void {
               // this is the post-gen backstop. Only fires when the answer IS (still) the stock
               // refusal AND the type is a product-about/project type.
               if ((answerPlan.answerType === 'project_about_answer' || answerPlan.answerType === 'project_answer')
-                  && /^\s*(?:I(?:'m| am) (?:MocoCue AI|Natively)[.,]?\s*(?:an? AI assistant[.,]?\s*)?)?I\s+(?:cannot|can\s?not|can'?t)\s+share\s+that(?:\s+information)?\s*\.?\s*$/i.test(fullResponse.trim())) {
+                  && /^\s*(?:I(?:'m| am) (?:MocoCue AI|MocoCue AI)[.,]?\s*(?:an? AI assistant[.,]?\s*)?)?I\s+(?:cannot|can\s?not|can'?t)\s+share\s+that(?:\s+information)?\s*\.?\s*$/i.test(fullResponse.trim())) {
                 const honest = "I don't have that product detail in my loaded context. I can only speak to what's in the loaded project description.";
                 fullResponse = honest;
                 finalText = honest;
@@ -6914,7 +6914,7 @@ export function initializeIpcHandlers(appState: AppState): void {
           // models (e.g. Groq llama-4-scout) over-apply the prompt's "if asked who you
           // are…" identity reply to short, context-free questions ("who owns the next
           // step", "what's the pricing model", "now optimize it") and emit the canned
-          // "I'm Natively, an AI assistant" / "I can't share that information" instead
+          // "I'm MocoCue AI, an AI assistant" / "I can't share that information" instead
           // of a real answer. Detect that misfire (conservative: only when the canned
           // line IS the whole short answer) and substitute an honest, grounded line —
           // never ship a self-identification or stock refusal as the answer.
@@ -7154,7 +7154,7 @@ export function initializeIpcHandlers(appState: AppState): void {
           // `exact_numeric_answer` / `definitional_answer` / `document_followup_answer`
           // turn could ship a greeting/incomplete/invented answer that then
           // poisoned SessionTracker and the rolling 100s snapshot for the next
-          // question (the observed "Natively" leak). We widen the gate to every
+          // question (the observed "MocoCue AI" leak). We widen the gate to every
           // doc-grounded answer shape — the validator itself (`validateDocumentGroundedAnswer`)
           // is already pure, has unit coverage, and is answer-type-aware.
           if (manualActiveMode?.documentGroundedCustomModeActive
@@ -7887,7 +7887,7 @@ export function initializeIpcHandlers(appState: AppState): void {
                   // regen output. The regen prompt itself only carries the retrieved
                   // doc excerpts + question (no persona, profile, prior-assistant, or
                   // Hindsight), but the model can still echo forbidden-source signals
-                  // ("my project", "Natively") it picked up from the retrieved block.
+                  // ("my project", "MocoCue AI") it picked up from the retrieved block.
                   // We block those before accepting the regen.
                   let regenContractHonored = true;
                   if (regenTrim && manualActiveMode?.documentGroundedCustomModeActive) {
@@ -8426,7 +8426,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       }
     };
   // Register the manual chat handler; also expose it for the E2E manual-ask
-  // harness (test-only; NATIVELY_E2E gates the caller).
+  // harness (test-only; MOCOCUE_E2E gates the caller).
   safeHandle('gemini-chat-stream', _geminiChatStreamHandler);
 
   /**
@@ -8467,8 +8467,8 @@ export function initializeIpcHandlers(appState: AppState): void {
       commitTrace(probeTrace);
     } catch { /* trace never affects the answer */ }
   }
-  if (process.env.NATIVELY_E2E === '1') {
-    (globalThis as any).__nativelyGeminiChatStream = _geminiChatStreamHandler;
+  if (process.env.MOCOCUE_E2E === '1') {
+    (globalThis as any).__mocoCueGeminiChatStream = _geminiChatStreamHandler;
   }
 
   // Renderer-driven cancellation for the sender's active chat stream.
@@ -8700,7 +8700,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   safeHandle('export-debug-logs', async () => {
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const outDir = path.join(app.getPath('documents'), `natively-debug-${stamp}`);
+      const outDir = path.join(app.getPath('documents'), `mococue-debug-${stamp}`);
       fs.mkdirSync(outDir, { recursive: true });
 
       const copied: string[] = [];
@@ -8715,8 +8715,8 @@ export function initializeIpcHandlers(appState: AppState): void {
       // 1. Main log + the rotated prior session (which is where a crash the
       //    user is chasing actually lives — see shouldTruncatePriorLog).
       const docs = app.getPath('documents');
-      copyIfPresent(path.join(docs, 'natively_debug.log'), 'natively_debug.log');
-      copyIfPresent(path.join(docs, 'natively_debug.log.prev'), 'natively_debug.log.prev');
+      copyIfPresent(path.join(docs, 'mococue_debug.log'), 'mococue_debug.log');
+      copyIfPresent(path.join(docs, 'mococue_debug.log.prev'), 'mococue_debug.log.prev');
 
       // 2. Structured per-turn JSONL records.
       try {
@@ -8819,7 +8819,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     return { success: true };
   });
 
-  // DEV/TEST ONLY — gated by NATIVELY_DEBUG_HOTKEYS=1 inside KeybindManager.
+  // DEV/TEST ONLY — gated by MOCOCUE_DEBUG_HOTKEYS=1 inside KeybindManager.
   // Simulates the OS dropping a RegisterHotKey registration so a Windows tester
   // can confirm the hook-level swallow / shortcut-guard still fire the action.
   safeHandle('debug:drop-hotkey', async (_, id: string) => {
@@ -8867,15 +8867,15 @@ export function initializeIpcHandlers(appState: AppState): void {
   // The Auto Answer model: a paid, private download for API keys and Pro
   // (premium/electron/autoAnswer/decider/deciderModelInstaller.ts), and its
   // before/after judge-call card (deciderSavings.ts, numbers only).
-  // judgeViaNatively: Natively API is the selected AI (or the judge's only
-  // route), so the card's estimate says "Natively API" instead of a model
+  // judgeViaMocoCue: MocoCue API is the selected AI (or the judge's only
+  // route), so the card's estimate says "MocoCue API" instead of a model
   // name (Evin 2026-11-14), even when another key would judge first.
   const autoAnswerModelState = () => {
     const llm = appState.processingHelper?.getLLMHelper?.();
     return {
       install: appState.deciderInstaller().status(),
       savings: appState.deciderSavings().summary(),
-      judgeViaNatively: llm?.getCurrentModelId?.() === 'natively' || llm?.judgeRunsOnNatively?.() === true,
+      judgeViaMocoCue: llm?.getCurrentModelId?.() === 'mococue' || llm?.judgeRunsOnMocoCue?.() === true,
     };
   };
   safeHandle('auto-answer-model:get-status', async () => autoAnswerModelState());
@@ -10149,7 +10149,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       // answer engine is out of scope for this switch. "Don't use Hindsight at all"
       // (hindsight:disable) turns both back off, so the sidecar-respawn trap the
       // 2026-07-09 hotfix closed still has a UI escape hatch. An env-forced value
-      // still wins at read time (readEnvOverride), so this never overrides NATIVELY_*.
+      // still wins at read time (readEnvOverride), so this never overrides MOCOCUE_*.
       const savedUrl = String(sm.get('hindsightBaseUrl') || '').trim();
       if (cfg?.enableMemory === true && savedUrl) {
         try {
@@ -10318,10 +10318,10 @@ export function initializeIpcHandlers(appState: AppState): void {
     const sm = SettingsManager.getInstance();
     // An agent instance (scripts/dev-agent.mjs) starts on a blank profile, and
     // the first-launch welcome would sit in front of every launcher check.
-    // NATIVELY_AGENT_WELCOME=1 keeps it for the agent that is testing it.
+    // MOCOCUE_AGENT_WELCOME=1 keeps it for the agent that is testing it.
     const agentSkipsWelcome = !app.isPackaged
-      && !!process.env.NATIVELY_AGENT_USER_DATA
-      && process.env.NATIVELY_AGENT_WELCOME !== '1';
+      && !!process.env.MOCOCUE_AGENT_USER_DATA
+      && process.env.MOCOCUE_AGENT_WELCOME !== '1';
     return {
       seenStartup: agentSkipsWelcome || (sm.get('seenStartup') ?? false),
       seenProfileOnboarding: sm.get('seenProfileOnboarding') ?? false,
@@ -10363,7 +10363,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // on one step; each window reports what it saw and the reducer decides. An
   // event that changes nothing (two windows seeing the same meeting stop) is
   // neither saved nor broadcast. Main supplies what a window cannot know
-  // (services/firstRunGuideStore.ts): a running trial's placeholder Natively
+  // (services/firstRunGuideStore.ts): a running trial's placeholder MocoCue AI
   // key is not a purchase, and whether and where a meeting runs comes from AppState.
   configureGuideStore({
     meetingActive: () => appState.getIsMeetingActive(),
@@ -10371,7 +10371,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       const { CredentialsManager } = require('./services/CredentialsManager');
       const cm = CredentialsManager.getInstance();
       return guideFactsFromSources({
-        nativelyKey: cm.getNativelyApiKey(),
+        mocoCueKey: cm.getMocoCueApiKey(),
         trialSentinel: TRIAL_SENTINEL_KEY,
         licensed: isLicensed(),
         hasOwnAiKey: hasOwnAiKey(cm.getAllCredentials(), { codexReady: codexRouteReady() }),
@@ -10425,7 +10425,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   safeHandle('get-log-file-path', async () => {
     try {
-      return path.join(app.getPath('documents'), 'natively_debug.log');
+      return path.join(app.getPath('documents'), 'mococue_debug.log');
     } catch {
       return null;
     }
@@ -10433,7 +10433,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   safeHandle('open-log-file', async () => {
     try {
-      const logPath = path.join(app.getPath('documents'), 'natively_debug.log');
+      const logPath = path.join(app.getPath('documents'), 'mococue_debug.log');
       // Ensure the file exists before opening
       if (!fs.existsSync(logPath)) {
         fs.writeFileSync(logPath, '');
@@ -10585,7 +10585,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // Allowlist must mirror MeetingInterfaceTheme in src/lib/meetingInterfaceTheme.ts.
   // Any string that reaches a renderer via interface-theme:changed ends up in
   // a `data-interface-theme={value}` DOM attribute on the overlay's wrapper
-  // div (NativelyInterface.tsx). Without an allowlist, a compromised or buggy
+  // div (MocoCueInterface.tsx). Without an allowlist, a compromised or buggy
   // renderer could broadcast an arbitrary string — at best CSS selector
   // mismatch (overlay falls back to default), at worst an attribute-injection
   // vector if any consumer ever switched from `setAttribute` to template
@@ -10853,7 +10853,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   // The full per-provider catalogue. Every provider is returned even when it is
   // unavailable, with the REASON — omitting one leaves the user unable to tell
-  // "Natively doesn't support this" from "you haven't added a key".
+  // "MocoCue AI doesn't support this" from "you haven't added a key".
   // Live-discovered embedding models per cloud provider. In memory only: it is a
   // cache of a remote list, and a stale one on disk would outlive a key change.
   const fetchedEmbeddingModels: Record<string, any[]> = {};
@@ -10926,7 +10926,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         ninerouterEndpoint: cm.getNinerouterBaseURL?.() || undefined,
         hasOpenaiKey: !!cm.getOpenaiApiKey(),
         hasGeminiKey: !!cm.getGeminiApiKey(),
-        hasNativelyKey: !!cm.getNativelyApiKey(),
+        hasMocoCueKey: !!cm.getMocoCueApiKey(),
         cloudBlocked: SettingsManager.getInstance().get('providerDataScopes')?.embeddings === false,
         fetchedModels: fetchedEmbeddingModels,
       }),
@@ -11042,7 +11042,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         ollamaReachable: ollamaUp,
         hasOpenaiKey: !!cmGuard.getOpenaiApiKey(),
         hasGeminiKey: !!cmGuard.getGeminiApiKey(),
-        hasNativelyKey: !!cmGuard.getNativelyApiKey(),
+        hasMocoCueKey: !!cmGuard.getMocoCueApiKey(),
         // Every provider the guard can refuse must be represented here, or it
         // refuses one that is actually configured. Voyage and OpenRouter were
         // missing, so selecting either was ALWAYS rejected as "no key" — for a
@@ -11411,7 +11411,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       openrouterModel: stored.openrouterModel ?? null,
       jinaModel: stored.jinaModel ?? null,
       voyageModel: stored.voyageModel ?? null,
-      nativelyModel: stored.nativelyModel ?? null,
+      mocoCueModel: stored.mocoCueModel ?? null,
       hostedModel,
       candidateCount: stored.candidateCount ?? null,
       // The pool an untouched install actually reranks. Reported rather than
@@ -11436,11 +11436,11 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   safeHandle('reranker:set-config', async (_evt, next: {
-    provider?: 'local' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom';
+    provider?: 'local' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom';
     openrouterModel?: string;
     jinaModel?: string;
     voyageModel?: string;
-    nativelyModel?: string;
+    mocoCueModel?: string;
     customModel?: string;
     candidateCount?: number;
     fallbackToLocal?: boolean;
@@ -11450,13 +11450,13 @@ export function initializeIpcHandlers(appState: AppState): void {
     const current = (settings.get('reranker') as any) || {};
 
     const merged: any = { ...current };
-    if (next.provider === 'local' || next.provider === 'natively' || next.provider === 'openrouter' || next.provider === 'jina' || next.provider === 'voyage' || next.provider === 'custom') {
+    if (next.provider === 'local' || next.provider === 'mococue' || next.provider === 'openrouter' || next.provider === 'jina' || next.provider === 'voyage' || next.provider === 'custom') {
       merged.provider = next.provider;
     }
     if (typeof next.openrouterModel === 'string') merged.openrouterModel = next.openrouterModel.trim() || undefined;
     if (typeof next.jinaModel === 'string') merged.jinaModel = next.jinaModel.trim() || undefined;
     if (typeof next.voyageModel === 'string') merged.voyageModel = next.voyageModel.trim() || undefined;
-    if (typeof next.nativelyModel === 'string') merged.nativelyModel = next.nativelyModel.trim() || undefined;
+    if (typeof next.mocoCueModel === 'string') merged.mocoCueModel = next.mocoCueModel.trim() || undefined;
     if (typeof next.customModel === 'string') {
       merged.customModel = next.customModel.trim() || undefined;
       settings.set('customRerankerModel', merged.customModel);
@@ -11477,12 +11477,12 @@ export function initializeIpcHandlers(appState: AppState): void {
   safeHandle('reranker:set-hosted-key', async (_evt, provider: string, key: string) => {
     const { CredentialsManager } = require('./services/CredentialsManager');
     const cm = CredentialsManager.getInstance();
-    // Natively is not bring-your-own-key: it runs on the API key the user
+    // MocoCue AI is not bring-your-own-key: it runs on the API key the user
     // already configured for the app. Falling through here would have written
     // that key into the OPENROUTER credential slot — silently replacing a real
     // OpenRouter key with one that cannot authenticate to OpenRouter, and
     // breaking BYOK reranking, embeddings and generation together.
-    if (provider === 'natively') {
+    if (provider === 'mococue') {
       return {
         success: false,
         error: 'not_byok',
@@ -11596,7 +11596,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     const stored = (settings.get('reranker') as any) || {};
     const { readHostedApiKey, readHostedModel } = require('./services/reranking/rerankerConfig');
     const { hostedRerankProvider } = require('./rag/hostedRerankProviders');
-    const provider = ['custom', 'jina', 'voyage', 'natively'].includes(stored.provider) ? stored.provider : 'openrouter';
+    const provider = ['custom', 'jina', 'voyage', 'mococue'].includes(stored.provider) ? stored.provider : 'openrouter';
     const descriptor = provider === 'custom' ? null : hostedRerankProvider(provider);
     const model = (choice?.model || readHostedModel(stored) || '').trim();
 
@@ -12611,7 +12611,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   // Every renderer consumer of this handler is a model PICKER, so it answers
   // with generation-capable models only — an embedding model such as the
-  // nomic-embed-text Natively pulls for retrieval is not something you can chat
+  // nomic-embed-text MocoCue AI pulls for retrieval is not something you can chat
   // with, and offering it produced a failure at generation time far from the
   // setting that caused it. Liveness is a different question and has its own
   // handler ('is-ollama-reachable'); do not re-derive it from this list.
@@ -13709,13 +13709,13 @@ export function initializeIpcHandlers(appState: AppState): void {
   // ── Usage cache (60-second TTL, keyed by API key) ──────────────────────────
   const _usageCache = new Map<string, { data: any; ts: number }>();
   const USAGE_CACHE_TTL_MS = 60_000;
-  // The Natively API host. LLMHelper has honoured NATIVELY_API_URL since the
+  // The MocoCue API host. LLMHelper has honoured MOCOCUE_API_URL since the
   // chat endpoint was added; these seven call sites each hardcoded the
   // production host instead, so the billing and trial surface was the one part
   // of the app that could not be pointed at a local server. That is exactly the
   // surface where "does the UI show what the server enforces?" needs answering
   // before a release, not after.
-  const NATIVELY_API_BASE = nativelyApiBase();
+  const MOCOCUE_API_BASE = mocoCueApiBase();
   // The plan catalog. Unauthenticated and identical for every user, so it is
   // cached per PROCESS rather than per key, and for far longer than usage —
   // allowances change on a deploy, not on a request.
@@ -13723,17 +13723,17 @@ export function initializeIpcHandlers(appState: AppState): void {
   const PLANS_CACHE_TTL_MS = 15 * 60_000;
 
   /**
-   * One app, two Natively keys (2026-11-17). A pack key pasted while a live
+   * One app, two MocoCue AI keys (2026-11-17). A pack key pasted while a live
    * monthly/yearly key is saved is HELD beside it, not saved over it; a
    * monthly/yearly key pasted over a live pack saves normally and holds the
    * pack. The held key takes over when the plan is used up
-   * (services/packs/nativelyPackFallback.ts). Removing the saved key while a
+   * (services/packs/mocoCuePackFallback.ts). Removing the saved key while a
    * pack is held saves the pack key in its place.
    *
    * Answers `done` when the save is finished here (the key was held), else the
    * key the normal save below should store.
    */
-  const routePastedNativelyKey = async (cm: any, apiKey: string): Promise<{ done?: { success: boolean; error?: string; storedAs?: 'pack' }; apiKey: string }> => {
+  const routePastedMocoCueKey = async (cm: any, apiKey: string): Promise<{ done?: { success: boolean; error?: string; storedAs?: 'pack' }; apiKey: string }> => {
     const pastedKey = typeof apiKey === 'string' ? apiKey.trim() : '';
     if (pastedKey) {
       // key_entered carries the server's verdict (2026-12-17): slotForSave asks
@@ -13743,43 +13743,43 @@ export function initializeIpcHandlers(appState: AppState): void {
       if (slot === 'same') return { done: { success: true, storedAs: 'pack' }, apiKey };
       if (slot === 'pack_taken') {
         // One pack key per customer: every pack lands on it (Evin, 2026-11-17).
-        console.log('[IPC] set-natively-api-key: refused a second pack key while a live one is here');
-        const { PACK_TAKEN_MESSAGE } = require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback');
+        console.log('[IPC] set-mococue-api-key: refused a second pack key while a live one is here');
+        const { PACK_TAKEN_MESSAGE } = require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback');
         return { done: { success: false, error: PACK_TAKEN_MESSAGE }, apiKey };
       }
       if (slot === 'pack') {
-        const wasInUse = cm.isNativelyPackInUse();
-        if (!cm.setNativelyPackApiKey(pastedKey)) return { done: { success: false, error: 'credentials_unavailable' }, apiKey };
-        if (wasInUse) await resyncNativelyKeyInUse('held pack key replaced');
+        const wasInUse = cm.isMocoCuePackInUse();
+        if (!cm.setMocoCuePackApiKey(pastedKey)) return { done: { success: false, error: 'credentials_unavailable' }, apiKey };
+        if (wasInUse) await resyncMocoCueKeyInUse('held pack key replaced');
         _usageCache.clear();
         broadcastCredentialsChanged();
         // The pack is used first: it goes in use now.
         void packFallback.check('pack key held');
         BrowserWindow.getAllWindows().forEach((win) => {
-          if (!win.isDestroyed()) win.webContents.send('natively-pack-fallback-changed', packFallback.state());
+          if (!win.isDestroyed()) win.webContents.send('mococue-pack-fallback-changed', packFallback.state());
         });
         // 'pack' needs the pasted key's own /v1/usage answer to be a 2xx, so this is
         // 'ok'; a key that was not checked sends nothing until a check gives a verdict.
         apiKeyEntered(pastedKey, keyVerdictSince(pastedKey, checkedSince));
-        console.log('[IPC] set-natively-api-key: pack key held beside the saved plan key');
+        console.log('[IPC] set-mococue-api-key: pack key held beside the saved plan key');
         return { done: { success: true, storedAs: 'pack' }, apiKey };
       }
       if (slot === 'swap') {
-        cm.setNativelyPackApiKey(cm.getMainNativelyApiKey() ?? null);
-        console.log('[IPC] set-natively-api-key: plan key saved; the live pack key it replaces is held beside it');
+        cm.setMocoCuePackApiKey(cm.getMainMocoCueApiKey() ?? null);
+        console.log('[IPC] set-mococue-api-key: plan key saved; the live pack key it replaces is held beside it');
       }
       return { apiKey };
     }
-    const held: string | undefined = cm.getNativelyPackApiKey();
+    const held: string | undefined = cm.getMocoCuePackApiKey();
     if (held) {
-      cm.setNativelyPackApiKey(null);
-      console.log('[IPC] set-natively-api-key: saved key removed — the held pack key becomes the saved key');
+      cm.setMocoCuePackApiKey(null);
+      console.log('[IPC] set-mococue-api-key: saved key removed — the held pack key becomes the saved key');
       return { apiKey: held };
     }
     return { apiKey };
   };
 
-  safeHandle('set-natively-api-key', async (_, apiKey: string) => {
+  safeHandle('set-mococue-api-key', async (_, apiKey: string) => {
     // Set when the server REFUSES the key, so the handler can report the real
     // reason instead of the unconditional { success: true } it used to return
     // even for a key that authenticates nowhere.
@@ -13804,7 +13804,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
       // A key pasted with a quote, a "> " or a zero-width character in front of
       // it is stored as the key itself, not as that text.
-      if (typeof apiKey === 'string' && /natively_sk_/i.test(apiKey)) {
+      if (typeof apiKey === 'string' && /mococue_sk_/i.test(apiKey)) {
         const { normalizePastedKey } = require('../premium/electron/services/licenseVerifyPolicy') as LicenseVerifyPolicyModule;
         apiKey = normalizePastedKey(apiKey);
       }
@@ -13812,7 +13812,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       // hand the held pack key in as the key to save, and re-activating that
       // is the app's doing, not a new activation by the person.
       const pastedKey = typeof apiKey === 'string' ? apiKey.trim() : '';
-      const routed = await routePastedNativelyKey(cm, apiKey); // a pack key may be held
+      const routed = await routePastedMocoCueKey(cm, apiKey); // a pack key may be held
       if (routed.done) return routed.done;
       apiKey = routed.apiKey;
       if (apiKey) keyCheckSince = beginKeyEntry(apiKey);
@@ -13823,17 +13823,17 @@ export function initializeIpcHandlers(appState: AppState): void {
       // key must give it back.
       const trialExpiresAt = cm.getTrialExpiresAt();
       const liveTrialUnderneath =
-        cm.getNativelyApiKey() === TRIAL_SENTINEL_KEY &&
+        cm.getMocoCueApiKey() === TRIAL_SENTINEL_KEY &&
         !!cm.getTrialToken() &&
         !!trialExpiresAt &&
         !trialTimeIsUp();
-      cm.setNativelyApiKey(apiKey);
+      cm.setMocoCueApiKey(apiKey);
 
       // Update LLMHelper immediately (same pattern as other provider keys).
       // The key IN USE, not the one just saved: a held pack in use stays in use
-      // when a plan key is saved beside it (services/packs/nativelyPackFallback.ts).
+      // when a plan key is saved beside it (services/packs/mocoCuePackFallback.ts).
       const llmHelper = appState.processingHelper.getLLMHelper();
-      llmHelper.setNativelyKey(cm.getNativelyApiKey() || null);
+      llmHelper.setMocoCueKey(cm.getMocoCueApiKey() || null);
 
       // Sync the model into LLMHelper and notify the UI whenever the effective default changed
       const defaultModel = cm.getDefaultModel();
@@ -13841,19 +13841,19 @@ export function initializeIpcHandlers(appState: AppState): void {
       llmHelper.setModel(defaultModel, providers);
       appState.sendModelChanged(defaultModel);
 
-      // If setNativelyApiKey auto-promoted the STT provider to 'natively', reconfigure
+      // If setMocoCueApiKey auto-promoted the STT provider to 'mococue', reconfigure
       // the audio pipeline immediately — without this, the in-memory pipeline still uses
       // the old STT provider (e.g. Google) until the app restarts.
       const newSttProvider = cm.getSttProvider();
       if (newSttProvider !== prevSttProvider) {
         console.log(
-          `[IPC] set-natively-api-key: STT provider changed ${prevSttProvider} → ${newSttProvider}, reconfiguring pipeline`,
+          `[IPC] set-mococue-api-key: STT provider changed ${prevSttProvider} → ${newSttProvider}, reconfiguring pipeline`,
         );
         await appState.reconfigureSttProvider();
       }
 
-      // Refresh any open settings UI. The Natively-key flow mutates the STT
-      // provider and default model server-side (CredentialsManager.setNativelyApiKey
+      // Refresh any open settings UI. The MocoCue AI-key flow mutates the STT
+      // provider and default model server-side (CredentialsManager.setMocoCueApiKey
       // auto-promotes/reverts both). The SettingsOverlay STT dropdown re-reads
       // credentials only on the 'credentials-changed' event, so without this
       // broadcast the dropdown shows a stale provider after a key save/clear.
@@ -13862,7 +13862,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       // race — so the broadcast now has to happen here, at the source of truth.)
       broadcastCredentialsChanged();
 
-      // Auto-activate Natively Pro for pro/max/ultra API plans.
+      // Auto-activate MocoCue Pro for pro/max/ultra API plans.
       // Skips silently if the user already has a Gumroad/Dodo lifetime license.
       //
       // This is awaited inline — NOT detached. The await is what serializes a
@@ -13888,14 +13888,14 @@ export function initializeIpcHandlers(appState: AppState): void {
             'entry',
             pastedKey && apiKey.trim() === pastedKey ? 'user' : 'app',
           );
-          keyAuthenticated = !!result.success || (!result.keyRejected && /does not include (?:MocoCue AI|Natively) Pro/i.test(result.error || ''));
+          keyAuthenticated = !!result.success || (!result.keyRejected && /does not include (?:MocoCue AI|MocoCue AI) Pro/i.test(result.error || ''));
           // The check activateWithApiKey made (its key_check); a build whose premium code
           // does not report it falls back to reading the answer. Skipped: never asked.
           keyVerdict = keyVerdictSince(apiKey, keyCheckSince) ?? keyEnteredFallback(result);
           if (result.success) {
-            console.log('[IPC] set-natively-api-key: Pro auto-activated via API plan.');
+            console.log('[IPC] set-mococue-api-key: Pro auto-activated via API plan.');
             // Notify all windows so the license UI refreshes immediately. A Pro
-            // pack whose AI or speech-to-text is off Natively API shows no Pro.
+            // pack whose AI or speech-to-text is off MocoCue API shows no Pro.
             const isPremium = licencePremiumForWindows();
             BrowserWindow.getAllWindows().forEach((win) => {
               if (!win.isDestroyed())
@@ -13906,7 +13906,7 @@ export function initializeIpcHandlers(appState: AppState): void {
             // Benign skip: the stored perpetual license is verified and already
             // granting Pro, so there is nothing to tell the user.
             console.log(
-              '[IPC] set-natively-api-key: existing Gumroad/Dodo license preserved — Pro not overwritten.',
+              '[IPC] set-mococue-api-key: existing Gumroad/Dodo license preserved — Pro not overwritten.',
             );
           } else if (result.skipped) {
             // Skip WITH an error: the perpetual license could not be verified
@@ -13918,14 +13918,14 @@ export function initializeIpcHandlers(appState: AppState): void {
             // has no channel for a reason string. Users hitting this via the
             // license box DO see it (activateLicense returns result.error).
             console.warn(
-              '[IPC] set-natively-api-key: Pro inactive —',
+              '[IPC] set-mococue-api-key: Pro inactive —',
               result.error,
             );
           } else if (result.keyRejected) {
             // The server REFUSED the key (4xx): it authenticates nowhere,
             // /v1/chat included (both go through validateKey). By this point
-            // CredentialsManager.setNativelyApiKey has ALREADY auto-promoted the
-            // default model — and possibly the STT provider — to 'natively' and
+            // CredentialsManager.setMocoCueApiKey has ALREADY auto-promoted the
+            // default model — and possibly the STT provider — to 'mococue' and
             // saved, so leaving it here parks the user on an endpoint that
             // rejects every request, with nothing but a console line to say why.
             // Undo the promotion and hand the server's own reason to the settings
@@ -13936,11 +13936,11 @@ export function initializeIpcHandlers(appState: AppState): void {
             // /v1/pro/verify on PRO_PLANS — and a 5xx/network verdict says
             // nothing about the key, so neither may tear down working state.
             console.warn(
-              '[IPC] set-natively-api-key: key REFUSED by server —',
+              '[IPC] set-mococue-api-key: key REFUSED by server —',
               result.code,
               result.error,
             );
-            const reverted = cm.revertNativelyAutoDefaults('MocoCue AI key refused by server');
+            const reverted = cm.revertMocoCueAutoDefaults('MocoCue AI key refused by server');
             if (reverted.defaultModel) {
               const revertedProviders = [
                 ...(cm.getCurlProviders() || []),
@@ -13964,14 +13964,14 @@ export function initializeIpcHandlers(appState: AppState): void {
             // Re-storing the sentinel re-promotes the model through the same
             // auto-default path that set it during trial:start.
             if (liveTrialUnderneath) {
-              console.log('[IPC] set-natively-api-key: key refused — restoring the running free trial');
-              cm.setNativelyApiKey(TRIAL_SENTINEL_KEY);
-              llmHelper.setNativelyKey(TRIAL_SENTINEL_KEY);
-              syncNativelyModelRuntime();
+              console.log('[IPC] set-mococue-api-key: key refused — restoring the running free trial');
+              cm.setMocoCueApiKey(TRIAL_SENTINEL_KEY);
+              llmHelper.setMocoCueKey(TRIAL_SENTINEL_KEY);
+              syncMocoCueModelRuntime();
               if (cm.getSttProvider() !== prevSttProvider) await appState.reconfigureSttProvider();
             }
           } else {
-            console.log('[IPC] set-natively-api-key: Pro not activated —', result.error);
+            console.log('[IPC] set-mococue-api-key: Pro not activated —', result.error);
             // This used to be the end of it: the key was saved, the UI said so, and
             // a transient verify failure left Pro off for good. Hand it to the
             // reconciler, which decides from the plan whether there is anything to
@@ -13981,7 +13981,7 @@ export function initializeIpcHandlers(appState: AppState): void {
               const outcome = await getProEntitlementReconciler().run('key-saved');
               if (outcome === 'retrying') proPending = { error: result.error };
             } catch (e: any) {
-              console.warn('[IPC] set-natively-api-key: Pro reconcile unavailable:', e?.message);
+              console.warn('[IPC] set-mococue-api-key: Pro reconcile unavailable:', e?.message);
             }
           }
         } catch (e: any) {
@@ -13989,12 +13989,12 @@ export function initializeIpcHandlers(appState: AppState): void {
           // before failing still counts; otherwise nothing was asked: no verdict.
           keyVerdict = keyVerdictSince(apiKey, keyCheckSince);
           console.warn(
-            '[IPC] set-natively-api-key: LicenseManager unavailable for Pro auto-activation:',
+            '[IPC] set-mococue-api-key: LicenseManager unavailable for Pro auto-activation:',
             e?.message,
           );
         }
       } else {
-        // API key was cleared — deactivate any natively_api Pro license so premium is revoked.
+        // API key was cleared — deactivate any mococue_api Pro license so premium is revoked.
         // …and cancel any pending Pro retry: it would be retrying a key that is gone.
         try {
           require('./services/proEntitlementWiring').getProEntitlementReconciler().stop();
@@ -14002,13 +14002,13 @@ export function initializeIpcHandlers(appState: AppState): void {
         try {
           const { LicenseManager } = require('../premium/electron/services/LicenseManager');
           const lm = LicenseManager.getInstance();
-          // Only deactivate if the stored license is from a natively_api subscription.
+          // Only deactivate if the stored license is from a mococue_api subscription.
           // Never touch Gumroad/Dodo lifetime licenses here.
           const details = lm.getLicenseDetails();
-          if (details.isPremium && details.provider === 'natively_api') {
+          if (details.isPremium && details.provider === 'mococue_api') {
             await lm.deactivate();
             console.log(
-              '[IPC] set-natively-api-key: key cleared — natively_api Pro license deactivated.',
+              '[IPC] set-mococue-api-key: key cleared — mococue_api Pro license deactivated.',
             );
             clearActiveModeOnLicenseLoss();
             BrowserWindow.getAllWindows().forEach((win) => {
@@ -14018,14 +14018,14 @@ export function initializeIpcHandlers(appState: AppState): void {
           }
         } catch (e: any) {
           console.warn(
-            '[IPC] set-natively-api-key: LicenseManager unavailable for Pro deactivation on key clear:',
+            '[IPC] set-mococue-api-key: LicenseManager unavailable for Pro deactivation on key clear:',
             e?.message,
           );
         }
       }
 
       // Buying is one of the two deliberate ways a trial ends (the other is
-      // BYOK). Storing a real Natively key supersedes the trial's managed
+      // BYOK). Storing a real MocoCue AI key supersedes the trial's managed
       // access, so the trial token goes and every window is told — otherwise
       // "Free trial active", its countdown and its usage card kept rendering
       // next to the key the user had just paid for, until the clock ran out.
@@ -14042,7 +14042,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       }
       if (apiKey && liveTrialUnderneath && !keyRejection) {
         cm.clearTrialToken();
-        console.log('[IPC] set-natively-api-key: real key stored — free trial ended (purchased)');
+        console.log('[IPC] set-mococue-api-key: real key stored — free trial ended (purchased)');
         BrowserWindow.getAllWindows().forEach((win) => {
           if (!win.isDestroyed()) win.webContents.send('trial-ended', { choice: 'purchased' });
         });
@@ -14050,16 +14050,16 @@ export function initializeIpcHandlers(appState: AppState): void {
 
       // Last, once the stored key (and trial token) are final for this save:
       // a refused key may have restored the trial above, a purchase cleared it.
-      refreshNativelyEmbeddings('MocoCue AI key saved');
+      refreshMocoCueEmbeddings('MocoCue AI key saved');
 
       // Speech-to-text, likewise once the key is final. The rebuilds above run
       // only when the speech PROVIDER changed, and trial → bought key keeps it
-      // on 'natively': the live providers kept the trial sentinel, the purchase
+      // on 'mococue': the live providers kept the trial sentinel, the purchase
       // cleared the trial token, and every connection then went out with no key
       // (auth_required) until a restart. A refused key restoring the trial is
       // the same case in reverse. Rebuild whenever they hold other credentials.
       try { await appState.rebuildSttIfCredentialsChanged('MocoCue AI key saved'); }
-      catch (e: any) { console.warn('[IPC] set-natively-api-key: STT rebuild failed:', e?.message ?? e); }
+      catch (e: any) { console.warn('[IPC] set-mococue-api-key: STT rebuild failed:', e?.message ?? e); }
 
       // A cleared key is not a key entered; the trial sentinel never comes
       // through this handler (trial:start writes it directly).
@@ -14075,19 +14075,19 @@ export function initializeIpcHandlers(appState: AppState): void {
       // A plan key saved beside a held pack (the swap, or a new plan key): the
       // pack is used first, so it goes (back) in use. Last, so the Pro set-up
       // above for the plan's key is already done.
-      if (apiKey && !keyRejection && cm.getNativelyPackApiKey()) void packFallback.check('plan key saved beside a pack');
+      if (apiKey && !keyRejection && cm.getMocoCuePackApiKey()) void packFallback.check('plan key saved beside a pack');
 
       // A key entered and accepted: the AI, speech-to-text, the reranker and
-      // embeddings move to Natively API now, even for a key switched before
-      // (services/packs/packNativelySwitch.ts).
+      // embeddings move to MocoCue API now, even for a key switched before
+      // (services/packs/packMocoCueSwitch.ts).
       if (apiKey && !keyRejection) reconcilePackSwitchNow({ entered: true });
 
-      // A Natively API key accepted: the Auto Answer offer card (Evin 2026-12-13, services/autoAnswerOffer.ts).
+      // A MocoCue API key accepted: the Auto Answer offer card (Evin 2026-12-13, services/autoAnswerOffer.ts).
       if (apiKey && !keyRejection && apiKey !== TRIAL_SENTINEL_KEY) {
         // Never a blocker for the key save.
         try {
-          if (keyAuthenticated) appState.rememberAcceptedNativelyKey?.(apiKey);
-          appState.noteAutoAnswerOffer?.('natively_key_activated');
+          if (keyAuthenticated) appState.rememberAcceptedMocoCueKey?.(apiKey);
+          appState.noteAutoAnswerOffer?.('mococue_key_activated');
         } catch { /* no offer card */ }
       }
 
@@ -14132,12 +14132,12 @@ export function initializeIpcHandlers(appState: AppState): void {
     return sendCurrentDiagnosticReport();
   });
 
-  safeHandle('get-natively-plans', async () => {
+  safeHandle('get-mococue-plans', async () => {
     try {
       const cached = _plansCache.get('plans');
       if (cached && Date.now() - cached.ts < PLANS_CACHE_TTL_MS) return cached.data;
 
-      const res = await fetch(`${NATIVELY_API_BASE}/v1/plans`, {
+      const res = await fetch(`${MOCOCUE_API_BASE}/v1/plans`, {
         signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) {
@@ -14163,11 +14163,11 @@ export function initializeIpcHandlers(appState: AppState): void {
   // the key to the address on file and never returns it, answering the same
   // whether or not a key exists; it allows 5 tries per network per hour. No key
   // required: the person asking is exactly the one who has no key yet.
-  safeHandle('resend-natively-key', async (_event, email: unknown) => {
+  safeHandle('resend-mococue-key', async (_event, email: unknown) => {
     const address = typeof email === 'string' ? email.trim() : '';
     if (!address || address.length > 254 || !address.includes('@')) return { ok: false, error: 'invalid_email' };
     try {
-      const res = await fetch(`${NATIVELY_API_BASE}/keys/resend`, {
+      const res = await fetch(`${MOCOCUE_API_BASE}/keys/resend`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: address }),
@@ -14182,7 +14182,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   });
 
-  safeHandle('get-natively-usage', async (_event, opts?: { force?: boolean; which?: 'active' | 'main' | 'pack' }) => {
+  safeHandle('get-mococue-usage', async (_event, opts?: { force?: boolean; which?: 'active' | 'main' | 'pack' }) => {
     // Hoisted out of try so the catch block's stale-cache lookup can reach it.
     let key: string | undefined;
     try {
@@ -14191,9 +14191,9 @@ export function initializeIpcHandlers(appState: AppState): void {
       // 'active' (default): the key in use, which is what the quota banners
       // describe. Plans & Billing asks for the saved key ('main') and for the
       // pack key held beside it ('pack') separately.
-      key = opts?.which === 'main' ? cmUsage.getMainNativelyApiKey()
-        : opts?.which === 'pack' ? cmUsage.getNativelyPackApiKey()
-        : cmUsage.getNativelyApiKey();
+      key = opts?.which === 'main' ? cmUsage.getMainMocoCueApiKey()
+        : opts?.which === 'pack' ? cmUsage.getMocoCuePackApiKey()
+        : cmUsage.getMocoCueApiKey();
       if (!key) return { ok: false, error: 'no_key' };
 
       // Return cached value if it's still fresh — skipped when the caller
@@ -14205,8 +14205,8 @@ export function initializeIpcHandlers(appState: AppState): void {
         return cached.data;
       }
 
-      const res = await fetch(`${NATIVELY_API_BASE}/v1/usage`, {
-        headers: { ...nativelyIdentityHeaders(), 'x-natively-key': key },
+      const res = await fetch(`${MOCOCUE_API_BASE}/v1/usage`, {
+        headers: { ...mocoCueIdentityHeaders(), 'x-mococue-key': key },
         signal: AbortSignal.timeout(8000),
       });
       // The server's verdict on this key, for key_entered (telemetry/accountEvents.ts):
@@ -14235,7 +14235,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         if (res.status === 401 || res.status === 403) {
           _usageCache.delete(key);
           // No longer paid for Auto Answer (services/autoAnswerOffer.ts). Never a blocker.
-          try { appState.forgetAcceptedNativelyKey?.(key); } catch { /* settings degraded */ }
+          try { appState.forgetAcceptedMocoCueKey?.(key); } catch { /* settings degraded */ }
         }
         // A finished pack is refused like any switched-off key, and the server
         // says which (reason 'pack_ended', its pack block, why it ended) so the
@@ -14254,21 +14254,21 @@ export function initializeIpcHandlers(appState: AppState): void {
       // AI allowance left on this key (an upgrade, a new pack, a monthly reset):
       // answers resume now. LLMHelper held them back after the last refusal, and
       // an upgrade keeps the same key, so nothing else tells it (2026-12-16,
-      // llm/nativelyQuotaBlock.ts). LLMHelper ignores a key it does not send.
+      // llm/mocoCueQuotaBlock.ts). LLMHelper ignores a key it does not send.
       try {
-        const { usageShowsAiAllowance } = require('./llm/nativelyQuotaBlock') as typeof import('./llm/nativelyQuotaBlock');
-        if (usageShowsAiAllowance(data)) appState.processingHelper?.getLLMHelper?.()?.noteNativelyAllowanceAvailable(key);
+        const { usageShowsAiAllowance } = require('./llm/mocoCueQuotaBlock') as typeof import('./llm/mocoCueQuotaBlock');
+        if (usageShowsAiAllowance(data)) appState.processingHelper?.getLLMHelper?.()?.noteMocoCueAllowanceAvailable(key);
       } catch { /* never let this change the usage answer */ }
       // The server answered for this key: any plan counts as paid for Auto Answer (Evin 2026-12-13),
       // so keys saved before this update, or whose first check failed, count from here. Never a blocker.
-      try { appState.rememberAcceptedNativelyKey?.(key); } catch { /* settings degraded */ }
+      try { appState.rememberAcceptedMocoCueKey?.(key); } catch { /* settings degraded */ }
       const result = { ok: true, ...data };
       // A held pack that was over is live again: a new pack landed on its key.
       // It is used first, so look now rather than at the slow watch.
       if (opts?.which === 'pack' && data?.pack && !data.pack.ended) {
         try {
-          const { currentNativelyPackFallback } = require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback');
-          const fb = currentNativelyPackFallback();
+          const { currentMocoCuePackFallback } = require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback');
+          const fb = currentMocoCuePackFallback();
           const st = fb?.state();
           if (fb && st?.held && !st.inUse && !st.stoppedEarly) void fb.check('held pack live again');
         } catch { /* not wired */ }
@@ -14278,7 +14278,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       // available now (2026-12-16). Only then, so an ordinary read costs nothing.
       if (opts?.which !== 'pack') {
         try {
-          const { currentNativelyPackFallback, usedUp } = require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback');
+          const { currentMocoCuePackFallback, usedUp } = require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback');
           const out: Set<string> = usedUp(result) ?? new Set();
           const prev = lastUsedUpByKey.get(key);
           lastUsedUpByKey.set(key, new Set(out));
@@ -14287,12 +14287,12 @@ export function initializeIpcHandlers(appState: AppState): void {
           // what the pack has used up, instead of at the next refusal or the
           // 30-minute watch. First read of the plan this run counts too (the
           // app may have started with the pack already in use).
-          const fb = currentNativelyPackFallback();
+          const fb = currentMocoCuePackFallback();
           if (opts?.which === 'main' && fb?.state()?.inUse && (cameBack || (!prev && !(out.has('ai') && out.has('voice'))))) {
             void fb.check('plan allowance back');
           }
           // Settings an earlier switch left on the user's own provider for a
-          // used-up allowance move now (packNativelySwitch.ts PackSwitchLeft).
+          // used-up allowance move now (packMocoCueSwitch.ts PackSwitchLeft).
           if (cameBack) { leftRecheckAt.clear(); reconcilePackSwitchNow(); }
         } catch { /* not wired */ }
       }
@@ -14320,22 +14320,22 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   });
 
-  // The signed upgrade token for the saved key (natively-api /v1/upgrade-link,
+  // The signed upgrade token for the saved key (mococue-api /v1/upgrade-link,
   // 2026-11-17). The Plans tab adds it to a checkout link so the purchase lands
   // on THIS key even when the customer pays with another email. Any failure
   // answers ok:false and the link opens untouched (the server then matches by
   // email). The key itself never leaves the main process.
-  safeHandle('get-natively-upgrade-link', async (_event, family?: unknown) => {
+  safeHandle('get-mococue-upgrade-link', async (_event, family?: unknown) => {
     try {
       const { CredentialsManager } = require('./services/CredentialsManager');
       const cm = CredentialsManager.getInstance();
       // A plan purchase carries the plan's (saved) key; a pack purchase carries
       // the held pack key, so the new pack stacks on the customer's ONE pack key
       // even when they pay with another email.
-      const key: string | undefined = (family === 'pack' ? cm.getNativelyPackApiKey() : undefined) ?? cm.getMainNativelyApiKey();
+      const key: string | undefined = (family === 'pack' ? cm.getMocoCuePackApiKey() : undefined) ?? cm.getMainMocoCueApiKey();
       if (!key) return { ok: false, error: 'no_key' };
-      const res = await fetch(`${NATIVELY_API_BASE}/v1/upgrade-link`, {
-        headers: { ...nativelyIdentityHeaders(), 'x-natively-key': key },
+      const res = await fetch(`${MOCOCUE_API_BASE}/v1/upgrade-link`, {
+        headers: { ...mocoCueIdentityHeaders(), 'x-mococue-key': key },
         signal: AbortSignal.timeout(2500),
       });
       noteNoticesVersion(res);
@@ -14352,20 +14352,20 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // A live yearly plan moving up a yearly tier on its own Dodo subscription
-  // (natively-api POST /v1/yearly-upgrade, 2026-11-17). Without expectedAmount it
+  // (mococue-api POST /v1/yearly-upgrade, 2026-11-17). Without expectedAmount it
   // only asks what would be charged; with it, Dodo charges that amount (the
   // server refuses if the amount moved). The saved plan key, never a held pack.
-  safeHandle('natively-yearly-upgrade', async (_e, plan: unknown, expectedAmount?: unknown) => {
+  safeHandle('mococue-yearly-upgrade', async (_e, plan: unknown, expectedAmount?: unknown) => {
     try {
       if (typeof plan !== 'string' || !/^(standard|pro|max|ultra)$/.test(plan)) return { ok: false, error: 'bad_plan' };
       const { CredentialsManager } = require('./services/CredentialsManager');
-      const key: string | undefined = CredentialsManager.getInstance().getMainNativelyApiKey();
+      const key: string | undefined = CredentialsManager.getInstance().getMainMocoCueApiKey();
       if (!key) return { ok: false, error: 'no_key' };
       const body: Record<string, unknown> = { plan };
       if (typeof expectedAmount === 'number' && Number.isFinite(expectedAmount)) body.expected_amount = expectedAmount;
-      const res = await fetch(`${NATIVELY_API_BASE}/v1/yearly-upgrade`, {
+      const res = await fetch(`${MOCOCUE_API_BASE}/v1/yearly-upgrade`, {
         method: 'POST',
-        headers: { ...nativelyIdentityHeaders(), 'x-natively-key': key, 'content-type': 'application/json' },
+        headers: { ...mocoCueIdentityHeaders(), 'x-mococue-key': key, 'content-type': 'application/json' },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(20_000),
       });
@@ -14383,18 +14383,18 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // Allow other handlers to force-invalidate the usage cache (e.g. after key change)
-  safeHandle('invalidate-natively-usage-cache', () => {
+  safeHandle('invalidate-mococue-usage-cache', () => {
     _usageCache.clear();
     return { ok: true };
   });
 
-  // ── One app, two Natively keys (2026-11-17) ──────────────────────────────────
+  // ── One app, two MocoCue AI keys (2026-11-17) ──────────────────────────────────
   // A pack key held beside a monthly/yearly key takes over while the plan's
-  // allowance is used up (services/packs/nativelyPackFallback.ts).
-  const fetchKeyUsage = async (key: string): Promise<import('./services/packs/nativelyPackFallback').KeyUsage> => {
+  // allowance is used up (services/packs/mocoCuePackFallback.ts).
+  const fetchKeyUsage = async (key: string): Promise<import('./services/packs/mocoCuePackFallback').KeyUsage> => {
     try {
-      const res = await fetch(`${NATIVELY_API_BASE}/v1/usage`, {
-        headers: { ...nativelyIdentityHeaders(), 'x-natively-key': key },
+      const res = await fetch(`${MOCOCUE_API_BASE}/v1/usage`, {
+        headers: { ...mocoCueIdentityHeaders(), 'x-mococue-key': key },
         signal: AbortSignal.timeout(8000),
       });
       // Server notices: the server's notice set changed since the last check.
@@ -14410,18 +14410,18 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   };
 
-  /** Re-point everything that holds a Natively key at the key in use now. */
-  const resyncNativelyKeyInUse = async (reason: string): Promise<void> => {
+  /** Re-point everything that holds a MocoCue AI key at the key in use now. */
+  const resyncMocoCueKeyInUse = async (reason: string): Promise<void> => {
     const { CredentialsManager } = require('./services/CredentialsManager');
     const cm = CredentialsManager.getInstance();
-    const active: string | undefined = cm.getNativelyApiKey();
+    const active: string | undefined = cm.getMocoCueApiKey();
     _usageCache.clear();
-    try { appState.processingHelper?.getLLMHelper?.()?.setNativelyKey(active || null); } catch (e: any) {
+    try { appState.processingHelper?.getLLMHelper?.()?.setMocoCueKey(active || null); } catch (e: any) {
       console.warn('[PackFallback] LLM key update failed:', e?.message);
     }
-    syncNativelyModelRuntime(); // retrieval, the model chip, the settings panels
+    syncMocoCueModelRuntime(); // retrieval, the model chip, the settings panels
     // The voice pipeline holds its key: rebuild it (mid-meeting too) on the key in use.
-    if (cm.getSttProvider() === 'natively') {
+    if (cm.getSttProvider() === 'mococue') {
       try { await appState.reconfigureSttProvider(); } catch (e: any) { console.warn('[PackFallback] voice rebuild failed:', e?.message); }
     }
     try {
@@ -14429,7 +14429,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       packMeetingClockIfStarted()?.keyChanged();
     } catch { /* clock not running */ }
     // Pro follows the key in use, and moves only when it has to (review
-    // 2026-11-17). A pack includes Natively Pro on Natively API.
+    // 2026-11-17). A pack includes MocoCue Pro on MocoCue API.
     //   - Pack in use: Pro is activated with the pack key only when Pro is not
     //     on already (a Standard plan) or the plan itself has ended. A Pro, Max
     //     or Ultra plan's licence stays on the plan's key, so the pack ending
@@ -14442,7 +14442,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     try {
       const { LicenseManager } = require('../premium/electron/services/LicenseManager');
       const lm = LicenseManager.getInstance();
-      const onPack = !!active && active === cm.getNativelyPackApiKey();
+      const onPack = !!active && active === cm.getMocoCuePackApiKey();
       let changed = false;
       if (onPack) {
         if (!licencePremiumForWindows() || reason.startsWith('plan ended')) {
@@ -14453,7 +14453,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         const result = active && active !== TRIAL_SENTINEL_KEY ? await lm.activateWithApiKey(active, 'periodic') : null;
         changed = !!result?.success;
         const definiteNo = !result
-          || (!result.success && !result.skipped && (result.keyRejected || /does not include (?:MocoCue AI|Natively) Pro/i.test(result.error || '')));
+          || (!result.success && !result.skipped && (result.keyRejected || /does not include (?:MocoCue AI|MocoCue AI) Pro/i.test(result.error || '')));
         if (definiteNo) {
           const { recheckProNow } = require('./services/packs/packClockWiring') as typeof import('./services/packs/packClockWiring');
           await recheckProNow();
@@ -14474,36 +14474,36 @@ export function initializeIpcHandlers(appState: AppState): void {
     console.log(`[PackFallback] key in use re-synced (${reason})`);
   };
 
-  const { createNativelyPackFallback, setNativelyPackFallback } =
-    require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback');
-  const packFallback = createNativelyPackFallback({
-    getMainKey: () => require('./services/CredentialsManager').CredentialsManager.getInstance().getMainNativelyApiKey(),
-    getPackKey: () => require('./services/CredentialsManager').CredentialsManager.getInstance().getNativelyPackApiKey(),
-    getInUseUntil: () => require('./services/CredentialsManager').CredentialsManager.getInstance().getNativelyPackInUseUntil(),
-    setInUseUntil: (iso) => { require('./services/CredentialsManager').CredentialsManager.getInstance().setNativelyPackInUseUntil(iso); },
+  const { createMocoCuePackFallback, setMocoCuePackFallback } =
+    require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback');
+  const packFallback = createMocoCuePackFallback({
+    getMainKey: () => require('./services/CredentialsManager').CredentialsManager.getInstance().getMainMocoCueApiKey(),
+    getPackKey: () => require('./services/CredentialsManager').CredentialsManager.getInstance().getMocoCuePackApiKey(),
+    getInUseUntil: () => require('./services/CredentialsManager').CredentialsManager.getInstance().getMocoCuePackInUseUntil(),
+    setInUseUntil: (iso) => { require('./services/CredentialsManager').CredentialsManager.getInstance().setMocoCuePackInUseUntil(iso); },
     fetchUsage: fetchKeyUsage,
-    resync: resyncNativelyKeyInUse,
+    resync: resyncMocoCueKeyInUse,
     notify: (state) => {
       BrowserWindow.getAllWindows().forEach((win) => {
-        if (!win.isDestroyed()) win.webContents.send('natively-pack-fallback-changed', state);
+        if (!win.isDestroyed()) win.webContents.send('mococue-pack-fallback-changed', state);
       });
     },
     isPlaceholderKey: (key) => key === TRIAL_SENTINEL_KEY,
   });
-  setNativelyPackFallback(packFallback);
+  setMocoCuePackFallback(packFallback);
   // quota_exhausted (2026-12-17): at most once per resource per hour (telemetry/accountEvents.ts).
-  onNativelyPlanLimit((limit) => { reportQuotaExhausted(limit.code, limit.onTrial); void packFallback.onPlanLimit(limit); });
+  onMocoCuePlanLimit((limit) => { reportQuotaExhausted(limit.code, limit.onTrial); void packFallback.onPlanLimit(limit); });
   void packFallback.start().catch((e: any) => console.warn('[PackFallback] start failed:', e?.message));
 
   // Which kinds of key are saved: a purchase of another kind brings a key to
   // paste (src/components/KeyArrivalPrompt.tsx). Never the keys.
   safeHandle('saved-key-kinds', async () => {
     const { CredentialsManager } = require('./services/CredentialsManager') as typeof import('./services/CredentialsManager');
-    const { familyOf } = require('./services/packs/nativelyPackFallback') as typeof import('./services/packs/nativelyPackFallback');
+    const { familyOf } = require('./services/packs/mocoCuePackFallback') as typeof import('./services/packs/mocoCuePackFallback');
     const cm = CredentialsManager.getInstance();
     return savedKeyKinds({
-      mainKey: cm.getMainNativelyApiKey(),
-      packKey: cm.getNativelyPackApiKey(),
+      mainKey: cm.getMainMocoCueApiKey(),
+      packKey: cm.getMocoCuePackApiKey(),
       isPlaceholderKey: (key) => key === TRIAL_SENTINEL_KEY,
       fetchUsage: fetchKeyUsage,
       familyOf,
@@ -14512,10 +14512,10 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   /** The pack key held beside the saved key, for the Plans & Billing row. Never the key itself. */
-  safeHandle('get-natively-pack-key', () => {
+  safeHandle('get-mococue-pack-key', () => {
     const { CredentialsManager } = require('./services/CredentialsManager');
     const cm = CredentialsManager.getInstance();
-    const pack: string | undefined = cm.getNativelyPackApiKey();
+    const pack: string | undefined = cm.getMocoCuePackApiKey();
     const state = packFallback.state();
     return {
       ok: true,
@@ -14541,7 +14541,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       if (!licenceIsPack()) return;
       const { LicenseManager } = require('../premium/electron/services/LicenseManager');
       const lm = LicenseManager.getInstance();
-      const left: string | undefined = cm.getNativelyApiKey();
+      const left: string | undefined = cm.getMocoCueApiKey();
       const moved = left && left !== TRIAL_SENTINEL_KEY
         ? !!(await lm.activateWithApiKey(left).catch(() => null))?.success
         : false;
@@ -14560,17 +14560,17 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   };
 
-  safeHandle('remove-natively-pack-key', async () => {
+  safeHandle('remove-mococue-pack-key', async () => {
     const { CredentialsManager } = require('./services/CredentialsManager');
     const cm = CredentialsManager.getInstance();
-    const wasInUse = cm.isNativelyPackInUse();
-    if (!cm.setNativelyPackApiKey(null)) return { ok: false, error: 'credentials_unavailable' };
-    if (wasInUse) await resyncNativelyKeyInUse('pack key removed');
+    const wasInUse = cm.isMocoCuePackInUse();
+    if (!cm.setMocoCuePackApiKey(null)) return { ok: false, error: 'credentials_unavailable' };
+    if (wasInUse) await resyncMocoCueKeyInUse('pack key removed');
     await dropRemovedPackPro(cm);
     _usageCache.clear();
     broadcastCredentialsChanged();
     BrowserWindow.getAllWindows().forEach((win) => {
-      if (!win.isDestroyed()) win.webContents.send('natively-pack-fallback-changed', packFallback.state());
+      if (!win.isDestroyed()) win.webContents.send('mococue-pack-fallback-changed', packFallback.state());
     });
     return { ok: true };
   });
@@ -14638,7 +14638,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       }
 
       // install_id / app_version / platform let the server tie this trial to
-      // the install that started it (natively-api lib/funnel.js). They are sent
+      // the install that started it (mococue-api lib/funnel.js). They are sent
       // only while telemetry is on; the server starts the trial the same either way.
       const analytics: Record<string, string> = {};
       if (funnelTelemetry.isEnabled()) {
@@ -14650,7 +14650,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         analytics.platform = process.platform;
       }
 
-      const res = await fetch(`${NATIVELY_API_BASE}/v1/trial/start`, {
+      const res = await fetch(`${MOCOCUE_API_BASE}/v1/trial/start`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hwid, ...analytics }),
@@ -14674,14 +14674,14 @@ export function initializeIpcHandlers(appState: AppState): void {
         // rather than the trial simply not appearing.
         persisted = cm.setTrialToken(data.trial_token, data.expires_at, data.started_at).persisted;
 
-        // Auto-configure natively as the model + STT provider during trial
+        // Auto-configure mococue as the model + STT provider during trial
         const prevSttProvider = cm.getSttProvider();
         let sttProviderChanged = false;
         // Defence in depth: the sentinel must never clobber a real key. The UI
         // does not offer a trial to someone who already has one stored, but the
         // write is unconditional and the cost of being wrong is a paid key
         // replaced by '__trial__'.
-        const storedKey = cm.getNativelyApiKey();
+        const storedKey = cm.getMocoCueApiKey();
         if (storedKey && storedKey !== TRIAL_SENTINEL_KEY) {
           // The UI does not offer a trial to someone who already has a key
           // stored, but this write is unconditional and the cost of being wrong
@@ -14689,18 +14689,18 @@ export function initializeIpcHandlers(appState: AppState): void {
           // live and still reported below; it simply does not seize the route.
           console.warn('[IPC] trial:start: a real MocoCue AI key is stored — leaving it in place, not promoting the trial sentinel');
         } else {
-          cm.setNativelyApiKey(TRIAL_SENTINEL_KEY); // sentinel — activates natively model routing
+          cm.setMocoCueApiKey(TRIAL_SENTINEL_KEY); // sentinel — activates mococue model routing
           // Transcription is rebuilt LAST, below: that waits for the meeting's
           // audio start-up, and the model route and the announcement must not.
           sttProviderChanged = cm.getSttProvider() !== prevSttProvider;
           const llmHelper = appState.processingHelper?.getLLMHelper?.();
-          if (llmHelper) llmHelper.setNativelyKey(TRIAL_SENTINEL_KEY);
+          if (llmHelper) llmHelper.setMocoCueKey(TRIAL_SENTINEL_KEY);
 
-          // setNativelyKey() carries the CREDENTIAL, not the model: LLMHelper kept
+          // setMocoCueKey() carries the CREDENTIAL, not the model: LLMHelper kept
           // routing to whatever it was on (gemini-3.1-flash-lite for a fresh
-          // install) while credentials now said 'natively', and the overlay chip
+          // install) while credentials now said 'mococue', and the overlay chip
           // kept naming that model for the whole trial. Sync both.
-          syncNativelyModelRuntime();
+          syncMocoCueModelRuntime();
         }
 
         // Tell every window the trial is live. Without this the launcher only
@@ -14728,7 +14728,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         // automatic one, before it tells the overlay it has settled) gets
         // working transcription with it.
         if (sttProviderChanged) await appState.reconfigureSttProvider();
-        // The provider can already be 'natively' with no key (pre-warmed, or a
+        // The provider can already be 'mococue' with no key (pre-warmed, or a
         // key cleared): it then stays keyless unless rebuilt for the trial.
         else {
           try { await appState.rebuildSttIfCredentialsChanged('Free trial started'); }
@@ -14738,7 +14738,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
       // The server says this device's trial has already run out. Remember it:
       // the Home card used to record that answer, and with the card gone this
-      // flag is what lets the Natively API card take the trial's place.
+      // flag is what lets the MocoCue API card take the trial's place.
       if (data.ok && data.expired && cm.markTrialClaimed().changed) broadcastCredentialsChanged();
 
       // Reported here, after the token is stored, so the event carries the
@@ -14785,8 +14785,8 @@ export function initializeIpcHandlers(appState: AppState): void {
         return { ok: true, expired: true, showEndedCard: settled.showEndedCard };
       }
 
-      const res = await fetch(`${NATIVELY_API_BASE}/v1/trial/status`, {
-        headers: { ...nativelyIdentityHeaders(), 'x-trial-token': token },
+      const res = await fetch(`${MOCOCUE_API_BASE}/v1/trial/status`, {
+        headers: { ...mocoCueIdentityHeaders(), 'x-trial-token': token },
         signal: AbortSignal.timeout(8_000),
       });
 
@@ -14819,7 +14819,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       // window hears it on each poll while it stays so, the overlay included,
       // which says "Free trial is almost over" before the answers stop. Sent
       // again each poll so an overlay opened since still hears it.
-      if (cm.getNativelyApiKey() === TRIAL_SENTINEL_KEY
+      if (cm.getMocoCueApiKey() === TRIAL_SENTINEL_KEY
         && isTrialAllowanceLow({ used: data?.usage?.ai_tokens, limit: data?.limits?.ai_tokens })) {
         BrowserWindow.getAllWindows().forEach((win) => {
           if (!win.isDestroyed()) win.webContents.send('trial-allowance-low', { expiresAt: cm.getTrialExpiresAt() ?? null });
@@ -14851,12 +14851,12 @@ export function initializeIpcHandlers(appState: AppState): void {
         const sm = SettingsManager.getInstance();
         if (sm.get('trialCampaignReset') === TRIAL_CAMPAIGN) return;
 
-        // Only someone with no licence, no real Natively key and no AI key of their own
+        // Only someone with no licence, no real MocoCue AI key and no AI key of their own
         // (the same three tests settleExpiredTrial applies). Everyone else is left exactly
         // as they are, and the normal expiry flow below still settles their old trial.
-        const nativelyKey = cm.getNativelyApiKey();
+        const mocoCueKey = cm.getMocoCueApiKey();
         const eligible = !isLicensed()
-          && !(!!nativelyKey && nativelyKey !== TRIAL_SENTINEL_KEY)
+          && !(!!mocoCueKey && mocoCueKey !== TRIAL_SENTINEL_KEY)
           && !hasOwnAiKey(cm.getAllCredentials(), { codexReady: codexRouteReady() });
 
         // An expired trial owes its once-only profile wipe, which clearing the token below
@@ -14877,7 +14877,7 @@ export function initializeIpcHandlers(appState: AppState): void {
             startedAtMs: ms(cm.getTrialStartedAt()),
           },
           eligible,
-          sentinelActive: cm.getNativelyApiKey() === TRIAL_SENTINEL_KEY,
+          sentinelActive: cm.getMocoCueApiKey() === TRIAL_SENTINEL_KEY,
           endExpiredRuntime: () => endExpiredTrialRuntime('Trial campaign reset'),
           resetClaim: () => cm.resetTrialClaim(),
           reopenPromo: () => {
@@ -14974,7 +14974,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       const sessionLocalModel = !!appState.processingHelper?.getLLMHelper?.()?.isUsingOllama?.();
       const eligible = shouldAutoStartTrial({
         meetingAi: sessionLocalModel ? 'own' : snap.meetingAi,
-        hasRealNativelyKey: snap.hasApiKey,
+        hasRealMocoCueKey: snap.hasApiKey,
         licensed: snap.hasPro,
         trialClaimed: cm.getTrialClaimed(),
         hasTrialToken: !!cm.getTrialToken(),
@@ -15030,9 +15030,9 @@ export function initializeIpcHandlers(appState: AppState): void {
       }
       if (!token) return { ok: true }; // no token to report
 
-      await fetch(`${NATIVELY_API_BASE}/v1/trial/convert`, {
+      await fetch(`${MOCOCUE_API_BASE}/v1/trial/convert`, {
         method: 'POST',
-        headers: { ...nativelyIdentityHeaders(), 'Content-Type': 'application/json', 'x-trial-token': token },
+        headers: { ...mocoCueIdentityHeaders(), 'Content-Type': 'application/json', 'x-trial-token': token },
         body: JSON.stringify({ choice }),
         signal: AbortSignal.timeout(5_000),
       }).catch(() => {}); // fire-and-forget — don't block local cleanup on network failure
@@ -15043,7 +15043,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   });
 
-  // End trial via BYOK path: wipe Pro-ingested data, clear trial token + natively key.
+  // End trial via BYOK path: wipe Pro-ingested data, clear trial token + mococue key.
   safeHandle('review:get-prompt-state', async () => {
     try {
       const { ReviewService, getReviewApiKey, getReviewHardwareId } = require('./services/ReviewService');
@@ -15147,7 +15147,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // Whether the review card asks for an optional email: only for a person with
-  // neither a Natively API key nor a Pro licence. null when this cannot be read
+  // neither a MocoCue API key nor a Pro licence. null when this cannot be read
   // (the card then shows no field).
   safeHandle('review:get-identity-kind', async () => {
     try {
@@ -15244,7 +15244,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     }
   });
 
-  // End trial via BYOK path: wipe Pro-ingested data, clear trial token + natively key.
+  // End trial via BYOK path: wipe Pro-ingested data, clear trial token + mococue key.
   safeHandle('trial:end-byok', async (_event, opts?: { force?: boolean }) => {
     try {
       const { CredentialsManager } = require('./services/CredentialsManager');
@@ -15279,20 +15279,20 @@ export function initializeIpcHandlers(appState: AppState): void {
 
       const token = cm.getTrialToken();
       if (token) {
-        fetch(`${NATIVELY_API_BASE}/v1/trial/convert`, {
+        fetch(`${MOCOCUE_API_BASE}/v1/trial/convert`, {
           method: 'POST',
-          headers: { ...nativelyIdentityHeaders(), 'Content-Type': 'application/json', 'x-trial-token': token },
+          headers: { ...mocoCueIdentityHeaders(), 'Content-Type': 'application/json', 'x-trial-token': token },
           body: JSON.stringify({ choice: 'byok' }),
           signal: AbortSignal.timeout(4_000),
         }).catch(() => {});
       }
 
       await step('clear trial token', () => cm.clearTrialToken());
-      await step('clear MocoCue AI key', () => cm.setNativelyApiKey(''));
+      await step('clear MocoCue AI key', () => cm.setMocoCueApiKey(''));
       await step('LLM runtime', () => {
         const llmHelper = appState.processingHelper?.getLLMHelper?.();
-        if (llmHelper) llmHelper.setNativelyKey(null);
-        syncNativelyModelRuntime();
+        if (llmHelper) llmHelper.setMocoCueKey(null);
+        syncMocoCueModelRuntime();
       });
       await step('speech provider', () => appState.reconfigureSttProvider());
       await step('licence', async () => {
@@ -15700,7 +15700,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         ninerouterMaxTokens: creds.ninerouterMaxTokens || null,
         ninerouterThinking: creds.ninerouterThinking || null,
         ninerouterModelMeta: creds.ninerouterModelMeta || {},
-        hasNativelyKey: hasKey(creds.nativelyApiKey),
+        hasMocoCueKey: hasKey(creds.mocoCueApiKey),
         // Any AI route of the user's own, by the same rule the Trial ended card
         // uses (custom and cURL providers count), so the card scheduler and
         // main never disagree about who is "key-less".
@@ -15790,7 +15790,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         ninerouterMaxTokens: null,
         ninerouterThinking: null,
         ninerouterModelMeta: {},
-        hasNativelyKey: false,
+        hasMocoCueKey: false,
         googleServiceAccountPath: null,
         sttProvider: 'none',
         groqSttModel: 'whisper-large-v3-turbo',
@@ -15949,7 +15949,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         | 'soniox'
         | 'qwen'
         | 'nvidia_nim'
-        | 'natively'
+        | 'mococue'
         | 'local-whisper'
         | 'apple-speech',
     ) => {
@@ -16440,7 +16440,7 @@ export function initializeIpcHandlers(appState: AppState): void {
               try {
                 const event = JSON.parse(data.toString());
                 if (event.type === 'session.created') {
-                  ws.send(JSON.stringify({ event_id: `natively_qwen_test_${Date.now()}`, type: 'session.finish' }));
+                  ws.send(JSON.stringify({ event_id: `mococue_qwen_test_${Date.now()}`, type: 'session.finish' }));
                 } else if (event.type === 'session.finished') {
                   done({ success: true });
                 } else if (event.type === 'error') {
@@ -17412,7 +17412,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // Codex model catalogue for the pickers: live backend fetch when signed in,
   // falling back to the local CLI models_cache.json, or 'unavailable' for presets.
   // The `codex login` session is sent only once the user has enabled Codex here;
-  // Natively's own ChatGPT sign-in is consent enough on its own.
+  // MocoCue AI's own ChatGPT sign-in is consent enough on its own.
   safeHandle('codex-cli:models', async () => {
     const { discoverCodexModelCatalog } = require('./services/CodexModelCatalog') as typeof import('./services/CodexModelCatalog');
     let codexEnabled = false;
@@ -17591,7 +17591,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   safeHandle('codex:login-status', () => {
     try {
-      // Unified status — Natively's own sign-in or the Codex CLI's login.
+      // Unified status — MocoCue AI's own sign-in or the Codex CLI's login.
       // getCodexAuthStatus() never carries a token.
       return { success: true, ...getCodexAuthStatus() };
     } catch (error: any) {
@@ -17879,7 +17879,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // nothing to persist. This handler injects transcript segments for test runs
   // ONLY, under two independent gates that must BOTH hold:
   //
-  //   1. env NATIVELY_TEST_TRANSCRIPT_INJECTION=1 — an explicit, per-run opt-in;
+  //   1. env MOCOCUE_TEST_TRANSCRIPT_INJECTION=1 — an explicit, per-run opt-in;
   //   2. !app.isPackaged — structurally unreachable in any shipped build.
   //
   // Injected segments are stamped origin 'test', NEVER 'stt' — provenance must
@@ -17899,7 +17899,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // above cover this call too).
   safeHandle('debug-inject-transcript', async (_event, segments: unknown) => {
     const { app } = require('electron');
-    if (process.env.NATIVELY_TEST_TRANSCRIPT_INJECTION !== '1' || app.isPackaged) {
+    if (process.env.MOCOCUE_TEST_TRANSCRIPT_INJECTION !== '1' || app.isPackaged) {
       return { success: false, error: 'injection_disabled' };
     }
     if (!Array.isArray(segments) || segments.length === 0 || segments.length > 500) {
@@ -18284,7 +18284,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   //
   // Runs `tccutil reset Microphone <bundleId>` AND
   // `tccutil reset ScreenCapture <bundleId>` to clear stale macOS TCC entries
-  // for Natively. This is the user-facing self-service recovery for the
+  // for MocoCue AI. This is the user-facing self-service recovery for the
   // dominant "permissions appear granted in System Settings but capture is
   // silently zero-filled" failure mode — which is caused by TCC binding the
   // grant to a binary's cdhash, and the cdhash changing on every rebuild
@@ -18372,7 +18372,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   // The country of this computer's internet address, for offering the one-time
   // WeChat Pay / Alipay plans in mainland China (src/lib/ipCountry.mjs). Asked
-  // of heynatively.com/geo from here because the renderer's content security
+  // of mococue-ai.vercel.app/geo from here because the renderer's content security
   // policy does not allow that host. Same on macOS and Windows.
   safeHandle('ip-country', async (): Promise<string | null> => lookupIpCountry());
   // The same, asked afresh, as a checkout opens: is this buyer somewhere the
@@ -18403,7 +18403,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       if (allowedWebUrl || allowedSystemSettingsUrl) {
         // A checkout link leaves with the install id, the surface and the
         // product on it, so a purchase can be tied back to where it started,
-        // and goes by way of heynatively.com/checkout, which credits the
+        // and goes by way of mococue-ai.vercel.app/checkout, which credits the
         // affiliate who referred this person (src/lib/funnel/checkoutLinks.mjs).
         // Every other link is untouched.
         const tagged = allowedWebUrl
@@ -18502,7 +18502,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // which routes them through the vision provider fallback chain.
   // LEGACY OCR PATH DISABLED: the previous build called ScreenContextService.captureScreenFromPath
   // here to run Tesseract OCR before answering. That path is now removed from the runtime —
-  // Natively answers from the image directly via a vision-capable provider. Do not re-introduce
+  // MocoCue AI answers from the image directly via a vision-capable provider. Do not re-introduce
   // OCR here unless a future explicit OCR-only mode is reintroduced.
   safeHandle(
     'generate-what-to-say',
@@ -18688,14 +18688,14 @@ export function initializeIpcHandlers(appState: AppState): void {
         // editor) accompanied the capture, format it into a BROWSER_CONTEXT_KIND
         // header and PREPEND it to the legacy domContext string. This rides the
         // SAME proven domContext seam (no new prompt path / no WTA signature
-        // change). Flag-gated via NATIVELY_BROWSER_ENVELOPE_PROMPT (default ON);
+        // change). Flag-gated via MOCOCUE_BROWSER_ENVELOPE_PROMPT (default ON);
         // set to 'off' to fall back to the plain-string behaviour. When there is
         // no envelope, domContext is byte-identical to before.
         let effectiveDomContext =
           typeof options?.domContext === 'string'
             ? options.domContext.substring(0, DOM_CONTEXT_MAX_CHARS)
             : undefined;
-        if (options?.domContextEnvelope && process.env.NATIVELY_BROWSER_ENVELOPE_PROMPT !== 'off') {
+        if (options?.domContextEnvelope && process.env.MOCOCUE_BROWSER_ENVELOPE_PROMPT !== 'off') {
           try {
             const envelope = sanitizeContextEnvelope(options.domContextEnvelope);
             // Its formula markers too: an image that did not fit in this request (#645).
@@ -18766,13 +18766,13 @@ export function initializeIpcHandlers(appState: AppState): void {
         // ONE retry with the capture cropped to the browser's page area — the
         // tab strip and address bar gone, the page exactly as it is. Nothing
         // is cropped until a refusal happened, and the original image is
-        // never modified. Set NATIVELY_ASSESSMENT_RETRY=off to leave
+        // never modified. Set MOCOCUE_ASSESSMENT_RETRY=off to leave
         // refusals unretried.
         let refusalRetry: { cropped: boolean; improved: boolean } | undefined;
         if (
           answer
           && validatedImagePaths?.length
-          && process.env.NATIVELY_ASSESSMENT_RETRY !== 'off'
+          && process.env.MOCOCUE_ASSESSMENT_RETRY !== 'off'
         ) {
           const { isAssessmentRefusal } = require('./llm/AnswerValidator') as typeof import('./llm/AnswerValidator');
           if (isAssessmentRefusal(answer)) {
@@ -19596,7 +19596,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     return CalendarManager.getInstance().getSyncedCalendars();
   });
 
-  // Meeting detection (Settings › Calendar): offer to start Natively when a call
+  // Meeting detection (Settings › Calendar): offer to start MocoCue AI when a call
   // begins, and read which meeting tab the user is in. Unset = on.
   safeHandle('get-meeting-detection-enabled', async () => SettingsManager.getInstance().get('meetingDetectionEnabled') ?? true);
   safeHandle('set-meeting-detection-enabled', async (_, on: boolean) => {
@@ -19607,7 +19607,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // Start automatically (Settings › Calendar, under Detect meetings): a detected
-  // call starts Natively after a 10 s countdown unless Not now. Unset = off.
+  // call starts MocoCue AI after a 10 s countdown unless Not now. Unset = off.
   // Read when each offer is made.
   safeHandle('get-meeting-auto-start-enabled', async () => SettingsManager.getInstance().get('meetingAutoStartEnabled') === true);
   safeHandle('set-meeting-auto-start-enabled', async (_, on: boolean) => {
@@ -20241,7 +20241,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   // class (same meetingId, or live, or global) starting while a PRIOR one of
   // that class is still streaming previously had no backend-side supersession
   // at all — only the renderer finalized its own stale message bubble
-  // (forceFinalizeStaleRagStream in NativelyInterface.tsx), while the old
+  // (forceFinalizeStaleRagStream in MocoCueInterface.tsx), while the old
   // backend generator kept running and kept emitting rag:stream-chunk events.
   // Those late chunks then got appended into whatever text buffer was current
   // by the time they arrived — corrupting the NEW answer with leftover tokens
@@ -20964,7 +20964,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   // ── GitHub repositories (#781, services/repoBrief) ──────────────────────
   // Up to five public repositories, offered from the résumé's project links or
-  // pasted. The Natively API reads each one and writes an interview brief; the
+  // pasted. The MocoCue API reads each one and writes an interview brief; the
   // brief is kept on this device and read by answers about that code.
   const repoBriefs = () => {
     const mod = require('./services/repoBrief') as typeof import('./services/repoBrief');
@@ -21180,7 +21180,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       const fsp = require('node:fs/promises');
       const nodePath = require('node:path');
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const baseDir = nodePath.join(app.getPath('downloads'), `natively-profile-bundle-${stamp}`);
+      const baseDir = nodePath.join(app.getPath('downloads'), `mococue-profile-bundle-${stamp}`);
       for (const file of files) {
         const full = nodePath.join(baseDir, file.path);
         await fsp.mkdir(nodePath.dirname(full), { recursive: true });
@@ -21263,7 +21263,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       }
       const engine = orchestrator.getCompanyResearchEngine();
 
-      // Wire search provider: Tavily (user key) → Natively API (fallback) → none (LLM-only).
+      // Wire search provider: Tavily (user key) → MocoCue API (fallback) → none (LLM-only).
       // Shared cascade with the AOT pipeline (see resolveCompanySearchProvider) so the
       // manual and automatic paths cannot drift. Null clears any stale provider left
       // from a session where keys were since removed.
@@ -21640,7 +21640,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
       const os = require('os');
       const fsp = require('fs/promises');
-      tempPath = path.join(os.tmpdir(), `natively-jd-${Date.now()}.txt`);
+      tempPath = path.join(os.tmpdir(), `mococue-jd-${Date.now()}.txt`);
       await fsp.writeFile(tempPath, text, 'utf8');
       registerSelectedProfilePath(tempPath);
 
@@ -21705,7 +21705,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
       const os = require('os');
       const fsp = require('fs/promises');
-      tempPath = path.join(os.tmpdir(), `natively-jd-${Date.now()}.txt`);
+      tempPath = path.join(os.tmpdir(), `mococue-jd-${Date.now()}.txt`);
       await fsp.writeFile(tempPath, resolvedJd.text, 'utf8');
       registerSelectedProfilePath(tempPath);
       const staged = consumeSelectedProfilePath(tempPath);
@@ -21943,7 +21943,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
         // Injected LLM entry: raw system-prompt override, no active-mode injection,
         // no knowledge-mode intercept — a clean generation call that routes through
-        // the backend cascade (MiniMax when NATIVELY_FORCE_PRIMARY_GEN=minimax).
+        // the backend cascade (MiniMax when MOCOCUE_FORCE_PRIMARY_GEN=minimax).
         const complete = async (system: string, user: string): Promise<string> => {
           return await llmHelper.chat(user, undefined, undefined, system, true /* skipModeInjection */);
         };
@@ -22084,7 +22084,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         enabled: isContextIntelligenceV3Enabled(),
         persisted: readPersistedSetting(),
         default: DEFAULT_ENABLED,
-        envOverride: process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 ?? null,
+        envOverride: process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 ?? null,
       };
     } catch (e: any) {
       return { ok: false, error: e.message };
@@ -22894,7 +22894,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // Captured DOM from the companion extension is only meaningful when an active
-  // session/overlay exists (the overlay window mounts NativelyInterface, which
+  // session/overlay exists (the overlay window mounts MocoCueInterface, which
   // owns window.lastCapturedDOM). Point the service at the overlay so /dom
   // delivers there — and returns 409 no_active_session when no overlay is live.
   PhoneMirrorService.getInstance().setOverlayResolver(() => {
@@ -23062,7 +23062,7 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // One-shot stale-stage cleanup. If the app crashed mid-install last
-  // session, remove any leftover `natively-skill-upload-*` dirs in
+  // session, remove any leftover `mococue-skill-upload-*` dirs in
   // os.tmpdir(). `app.whenReady()` has already fired by the time this
   // initializeIpcHandlers() runs (see main.ts), so we don't need to
   // re-wrap in .then(). Best-effort; never blocks startup.
@@ -23164,7 +23164,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   // Open the 60s one-click pairing window for the companion browser extension.
   // The user clicks "Connect browser extension" in Settings → this arms the
-  // /pair endpoint → the extension's "Connect to Natively" button fetches the
+  // /pair endpoint → the extension's "Connect to MocoCue AI" button fetches the
   // token. Requires Phone Mirror to be running (the /pair route lives on its
   // HTTP server).
   safeHandle('phone-mirror:arm-extension', async () => {
@@ -23700,7 +23700,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         // CR-05: this passed NEITHER route flag, so it always took the 7s cloud
         // cap. Both defaults are wrong here for the same reasons the manual-chat
         // site documents, and the rationale is surface-agnostic:
-        //   • viaServerCascade — the natively-api server cuts over to the next
+        //   • viaServerCascade — the mococue-api server cuts over to the next
         //     provider at AI_TTFT_BUDGET_MS (10s). Aborting at 7s tore the HTTP
         //     request down 3s BEFORE the rescue, producing exactly the "did not
         //     produce an answer in time" outcome F-301 exists to eliminate.
@@ -23716,7 +23716,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         // the desktop's screenshot questions (see the manual-chat site).
         const phoneHasImages = phoneImagePaths.length > 0;
         const phoneUsingLocalLlm = phoneLlm.isUsingOllama() || phoneLlm.isUsingCodexCli();
-        const phoneViaServerCascade = phoneLlm.isUsingNativelyServerCascade?.() === true;
+        const phoneViaServerCascade = phoneLlm.isUsingMocoCueServerCascade?.() === true;
         const phoneUsingUserEndpoint = phoneLlm.isUsingUserEndpoint?.() === true;
         const phoneObservedLatency = phoneUsingUserEndpoint
           ? (phoneLlm.observedAnswerLatency?.() ?? null)
@@ -23862,18 +23862,18 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // ============================================================
-  // E2E TEST HARNESS IPC (gated behind NATIVELY_E2E=1) ─────────
+  // E2E TEST HARNESS IPC (gated behind MOCOCUE_E2E=1) ─────────
   // ============================================================
   // These handlers exist ONLY to let the Modes-Manager E2E harness drive the
   // REAL pipeline without native side-channels that can't run headlessly:
   //   - reference-file ingestion normally needs a native file dialog
   //   - transcript normally arrives from the STT audio stack
   //   - question detection + answering normally needs a live meeting
-  // They are registered ONLY when NATIVELY_E2E=1, so they never exist in a
+  // They are registered ONLY when MOCOCUE_E2E=1, so they never exist in a
   // shipped app. Each still routes through the REAL ModesManager / real WTA
   // pipeline (no stubbing of retrieval or generation).
-  if (process.env.NATIVELY_E2E === '1') {
-    console.warn('[E2E] NATIVELY_E2E=1 — registering test-only IPC handlers (must never ship enabled).');
+  if (process.env.MOCOCUE_E2E === '1') {
+    console.warn('[E2E] MOCOCUE_E2E=1 — registering test-only IPC handlers (must never ship enabled).');
 
     // Parser-faithful benchmark ingress. Unlike the older content-based helper
     // below, this runs the exact production PDF/DOCX/text parsing use case. The
@@ -23884,7 +23884,7 @@ export function initializeIpcHandlers(appState: AppState): void {
       params: { modeId: string; filePath: string },
     ) => {
       try {
-        const fixtureRoot = process.env.NATIVELY_E2E_REFERENCE_ROOT;
+        const fixtureRoot = process.env.MOCOCUE_E2E_REFERENCE_ROOT;
         if (!fixtureRoot || !params?.modeId || !params?.filePath) {
           return { success: false, error: 'benchmark_fixture_root_required' };
         }
@@ -24125,8 +24125,8 @@ export function initializeIpcHandlers(appState: AppState): void {
     // EXACTLY (same orchestrator.ingestDocument path, same knowledge-mode enable),
     // but bypasses the OS file-dialog select-file security gate (untestable
     // headlessly). Everything downstream — StructuredExtractor (MiniMax via the
-    // Natively backend), DocumentChunker, embeddings, context_nodes, AOT pipeline,
-    // OKF profile pack — is the REAL pipeline. Never registered outside NATIVELY_E2E.
+    // MocoCue AI backend), DocumentChunker, embeddings, context_nodes, AOT pipeline,
+    // OKF profile pack — is the REAL pipeline. Never registered outside MOCOCUE_E2E.
     safeHandle('__e2e__:ingest-profile-doc', async (
       _,
       params: { filePath: string; docType: 'resume' | 'jd' },
@@ -24428,7 +24428,7 @@ export function initializeIpcHandlers(appState: AppState): void {
     });
 
     // CONTEXT OS H1: read the redacted prompt-audit ring (set when
-    // NATIVELY_CONTEXT_OS_PROMPT_AUDIT=1). Returns block-presence + hashes only,
+    // MOCOCUE_CONTEXT_OS_PROMPT_AUDIT=1). Returns block-presence + hashes only,
     // never content. The E2E harness asserts the typed pack governs.
     safeHandle('__e2e__:context-os-prompt-audit', async () => {
       const g = globalThis as any;
@@ -24458,7 +24458,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
     // Fail the next N live-index embedding batches (LiveRAGIndexer fault injection).
     safeHandle('__e2e__:fail-live-embeds', async (_event, n: number) => {
-      (globalThis as any).__nativelyE2eFailLiveEmbeds = Math.max(0, Number(n) || 0);
+      (globalThis as any).__mocoCueE2eFailLiveEmbeds = Math.max(0, Number(n) || 0);
       return { success: true };
     });
 
@@ -24477,7 +24477,7 @@ export function initializeIpcHandlers(appState: AppState): void {
 
     safeHandle('__e2e__:memory-probe', async (_event, params?: { prompts?: number; clear?: boolean; transcriptTail?: number }) => {
       const g = globalThis as any;
-      const store: Map<string, any> | undefined = g.__nativelyV3ConversationStateV1__;
+      const store: Map<string, any> | undefined = g.__mocoCueV3ConversationStateV1__;
       const states = store
         ? [...store.entries()].map(([key, s]) => ({
             key,
@@ -24486,16 +24486,16 @@ export function initializeIpcHandlers(appState: AppState): void {
             turns: (s?.turns ?? []).map((t: any) => ({ q: t.q, a: t.a, screen: t.screen ? t.screen.length : 0 })),
           }))
         : [];
-      const ring: any[] = Array.isArray(g.__nativelyE2eV3Prompts) ? g.__nativelyE2eV3Prompts : [];
+      const ring: any[] = Array.isArray(g.__mocoCueE2eV3Prompts) ? g.__mocoCueE2eV3Prompts : [];
       const prompts = ring.slice(-(params?.prompts ?? 1));
-      if (params?.clear) g.__nativelyE2eV3Prompts = [];
+      if (params?.clear) g.__mocoCueE2eV3Prompts = [];
       let conversationSessionId: string | null = null;
       try { conversationSessionId = appState.getIntelligenceManager?.()?.conversationSessionId?.() ?? null; } catch { /* no engine */ }
       let liveMeetingId: string | null = null;
       try { liveMeetingId = appState.getRAGManager?.()?.getLiveMeetingId?.() ?? null; } catch { /* no rag */ }
-      const outboundRing: any[] = Array.isArray(g.__nativelyE2eOutbound) ? g.__nativelyE2eOutbound : [];
+      const outboundRing: any[] = Array.isArray(g.__mocoCueE2eOutbound) ? g.__mocoCueE2eOutbound : [];
       const outbound = outboundRing.slice(-(params?.prompts ?? 1));
-      if (params?.clear) g.__nativelyE2eOutbound = [];
+      if (params?.clear) g.__mocoCueE2eOutbound = [];
       let liveIndex: unknown = null;
       try { liveIndex = appState.getRAGManager?.()?.getLiveIndexStats?.() ?? null; } catch { /* no rag */ }
       let transcript: unknown = null;
@@ -24536,7 +24536,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         };
         const synthEvent: any = { sender };
         const timer = setTimeout(() => { if (!done) { done = true; resolve({ success: false, timedOut: true, streamedTokens: tokens }); } }, timeoutMs);
-        const handler = (globalThis as any).__nativelyGeminiChatStream;
+        const handler = (globalThis as any).__mocoCueGeminiChatStream;
         Promise.resolve()
           .then(() => handler ? handler(synthEvent, params.question, params.imagePaths, undefined, { surface: (params as any).surface ?? 'live' }) : Promise.reject(new Error('gemini-chat-stream handler not captured')))
           .catch((e: any) => { if (!done) { done = true; resolve({ success: false, error: e?.message, streamedTokens: tokens }); } })
@@ -24545,8 +24545,8 @@ export function initializeIpcHandlers(appState: AppState): void {
     });
 
     // E2E-only: expose LLMHelper.getLastProviderModel() — the server-chosen
-    // model reported by the Natively SSE stream's inline `model` field (see
-    // LLMHelper.ts streamNativelyApi parsing). Lets the harness confirm which
+    // model reported by the MocoCue AI SSE stream's inline `model` field (see
+    // LLMHelper.ts streamMocoCueApi parsing). Lets the harness confirm which
     // real provider/model actually served each request instead of assuming
     // the configured cascade default.
     safeHandle('__e2e__:last-provider-model', async () => {

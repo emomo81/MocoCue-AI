@@ -5,7 +5,7 @@
 // answerable question + the answer type it should inherit from the prior turn.
 //
 // The transcript extractor already resolves demonstrative follow-ups that name a
-// topic ("how is IT developed?" → project "Natively"). This resolver covers the
+// topic ("how is IT developed?" → project "MocoCue AI"). This resolver covers the
 // HARDER bare fragments that carry almost no signal on their own and MUST inherit
 // the prior question's subject/answer-type to route correctly — otherwise they
 // fall through to general_meeting/unknown and (worse) can pull the wrong context.
@@ -130,7 +130,7 @@ const refersPrior = (q: string): boolean => PRIOR_PRONOUN_RE.test(q.replace(NEW_
  *     "... of <something>" ("the short version of my notes", "more examples of Python projects"), or an object that
  *     is not a word for the answer itself ("the study", "my projects", "three questions", "a shorter name").
  * "Give me a shorter version", "give me more examples", "summarise in two sentences", "list them as bullets", "make
- * the intro punchier" stay edits of the previous answer. NATIVELY_REFINEMENT_OWN_OBJECT=0 turns this off.
+ * the intro punchier" stay edits of the previous answer. MOCOCUE_REFINEMENT_OWN_OBJECT=0 turns this off.
  * This is the wide reading, used by the live resolver. isRefinementFollowUp uses refinementNamesItsObject below.
  */
 const ANSWER_WORD_RE = /^(?:answer|response|reply|intro|introduction|version|wording|phrasing|tone|claim|sentences?|paragraphs?|opening|closing|ending|lines?|part|bit|pitch|summary|bullets?|list|story|hook|points?|ones?|take|variant|option|draft|examples?|details?|one-liner|above|rest|same|more|less|shorter|longer|simpler|clearer|briefer|better|another|again|differently|please)$/i;
@@ -146,13 +146,13 @@ const PEOPLE_THEM_RE = /\b(?:ask|tell|to|for|with|send|email|give|show)\s+them\b
  * again instead of the rules.
  * The pointer stands when the answer word ends the request or is followed by an edit word: a preposition, a pronoun,
  * a comparative ("punchier"), an adverb ("again", "simply"). Only a plain following word makes a compound.
- * NATIVELY_PRIOR_NOUN_COMPOUND=0 turns this off.
+ * MOCOCUE_PRIOR_NOUN_COMPOUND=0 turns this off.
  */
 const PRIOR_NOUN_G_RE = new RegExp(PRIOR_NOUN_RE.source, 'gi');
 const AFTER_ANSWER_WORD_KEEPS_POINTER_RE = /^(?:a|an|the|bit|little|lot|more|less|much|too|so|as|in|into|to|with|for|about|on|of|from|at|by|like|than|over|under|after|before|without|and|but|or|if|when|please|pls|again|now|out|up|down|is|was|are|be|sound|sounds|feel|feels|read|reads|first|last|instead|here|there|though|thanks|i|you|he|she|we|they|it|that|this|those|them|which|who|one|two|three|four|five|\d+)$/;
 const ER_NOUN_RE = /^(?:number|order|offer|owner|paper|letter|header|footer|counter|user|server|customer|manager|folder|filter|tracker|timer|partner|buyer|driver|cover|provider|supplier|carrier|member)s?$/;
 export function pointsAtAnswerNoun(q: string): boolean {
-  if (process.env.NATIVELY_PRIOR_NOUN_COMPOUND === '0') return PRIOR_NOUN_RE.test(q);
+  if (process.env.MOCOCUE_PRIOR_NOUN_COMPOUND === '0') return PRIOR_NOUN_RE.test(q);
   for (const m of q.matchAll(PRIOR_NOUN_G_RE)) {
     const next = q.slice((m.index ?? 0) + m[0].length).trim().split(/\s+/)[0] ?? '';
     if (!next || AFTER_ANSWER_WORD_KEEPS_POINTER_RE.test(next)) return true;
@@ -162,7 +162,7 @@ export function pointsAtAnswerNoun(q: string): boolean {
   return false;
 }
 export function requestNamesItsObject(question: string): boolean {
-  if (process.env.NATIVELY_REFINEMENT_OWN_OBJECT === '0') return false;
+  if (process.env.MOCOCUE_REFINEMENT_OWN_OBJECT === '0') return false;
   const q = lc(question).replace(/[?.!,]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!q) return false;
   // A pointer back wins: the request is about the previous answer whatever else it names.
@@ -202,7 +202,7 @@ export function refinementNamesItsObject(question: string): boolean {
  * points back, and only when the word after the comparative is a thing: not a manner ("more concise", "more
  * simply") and not a word for the answer itself ("more detail", "a shorter version", "a simpler way").
  * "Can you be more specific?", "Could you be more concise?", "Shorter please", "More examples please" and "Can you
- * say that more simply?" are not matched. NATIVELY_COMPARATIVE_THING=0 turns this off.
+ * say that more simply?" are not matched. MOCOCUE_COMPARATIVE_THING=0 turns this off.
  *
  * Used ONLY by the live resolver, and there only for a question HEARD from the other side (resolveReference,
  * opts.heard). isRefinementFollowUp does not read it: the manual chat window sends the previous answer only for a
@@ -212,7 +212,7 @@ const QUESTION_FRAME_RE = /^(?:(?:ok(?:ay)?|so|and|but|now|also|sorry)\s+)*(?:(?
 const MANNER_OR_ANSWER_WORD = '(?:confident|concise|formal|casual|detailed|specific|concrete|natural|polished|direct|positive|professional|technical|friendly|assertive|humble|energetic|enthusiastic|polite|simple|clear|brief|precise|punchy|human|conversational|structured|persuasive|neutral|serious|relaxed|warm|firm|diplomatic|general|generic|specifically|simply|briefly|clearly|formally|casually|politely|concisely|slowly|detail|details|examples?|context|info|information|background|depth|like|of|or|and|than|but|please|then|now|version|answer|response|reply|one|ones|summary|wording|phrasing|tone|words|terms|language|english|sentences?|way|ways|explanation|take|option|options)';
 const COMPARATIVE_THING_RE = new RegExp(`\\b(?:more|less|fewer|shorter|longer|briefer|tighter|punchier|simpler|clearer)\\s+(?!${MANNER_OR_ANSWER_WORD}\\b)[a-z][a-z'’-]*`);
 export function comparativeNamesAThing(question: string): boolean {
-  if (process.env.NATIVELY_COMPARATIVE_THING === '0') return false;
+  if (process.env.MOCOCUE_COMPARATIVE_THING === '0') return false;
   const q = lc(question).replace(/[?.!,]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!q || !QUESTION_FRAME_RE.test(q)) return false;
   if (PRIOR_PRONOUN_RE.test(q.replace(NEW_SUBJECT_DEMONSTRATIVE_RE, ' ')) || PRIOR_NOUN_RE.test(q)) return false;
@@ -255,7 +255,7 @@ export function isSameSessionFollowUp(question: string): boolean {
 
 /**
  * A safe, mode-appropriate clarification for a bare follow-up with NO resolvable
- * prior context. NEVER says "I'm Natively / an AI assistant", never dumps profile,
+ * prior context. NEVER says "I'm MocoCue AI / an AI assistant", never dumps profile,
  * never refuses — it asks for the missing topic. Deterministic; no LLM.
  */
 export function buildContextFreeClarification(surface?: FollowUpSurface): string {
@@ -341,7 +341,7 @@ function prevWasCoding(ctx: FollowUpContext): boolean {
 }
 function prevWasProject(ctx: FollowUpContext): boolean {
   return ctx.previousAnswerType === 'project_answer' || ctx.previousAnswerType === 'project_followup_answer'
-    || !!ctx.lastEntity || /\bproject|built|developed|(?:natively|mococue(?: ai)?)\b/.test(lc(ctx.previousQuestion));
+    || !!ctx.lastEntity || /\bproject|built|developed|(?:mococue|mococue(?: ai)?)\b/.test(lc(ctx.previousQuestion));
 }
 function prevWasJdFit(ctx: FollowUpContext): boolean {
   return ctx.previousAnswerType === 'jd_fit_answer' || /\bfit|hire|role|why (?:this|you)|data analyst\b/.test(lc(ctx.previousQuestion));

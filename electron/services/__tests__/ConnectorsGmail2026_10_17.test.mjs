@@ -9,7 +9,7 @@
 // 'win32' below.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ const res = (status, body) => ({ ok: status >= 200 && status < 300, status, head
 const idToken = (claims) => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`;
 
 function userData() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-gmail-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-gmail-'));
     const safeStorage = {
         isEncryptionAvailable: () => true,
         encryptString: (s) => Buffer.from(s, 'utf8'),

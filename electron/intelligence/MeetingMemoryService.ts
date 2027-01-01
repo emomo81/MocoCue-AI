@@ -84,7 +84,7 @@ export function isMemoryEligibleSegment(
     // dev-only test harness carry origin 'test' and count as meeting evidence
     // ONLY under the same explicit env opt-in that enables injection at all.
     // Without the env, 'test' stays ineligible — production behavior unchanged.
-    if (seg.origin === 'test' && process.env.NATIVELY_TEST_TRANSCRIPT_INJECTION === '1') return true;
+    if (seg.origin === 'test' && process.env.MOCOCUE_TEST_TRANSCRIPT_INJECTION === '1') return true;
     return false;
   }
   const speaker = String(seg.speaker || '').trim().toLowerCase();

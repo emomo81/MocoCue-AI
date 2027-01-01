@@ -69,7 +69,7 @@ function putRuntime(unpacked, name) {
 
 /** A fake package that satisfies every requirement, for `platform`. */
 function completePackage(t, platform) {
-  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-package-gate-'));
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-package-gate-'));
   t.after(() => fs.rmSync(top, { recursive: true, force: true }));
   const app = platform === 'darwin' ? path.join(top, 'X.app') : path.join(top, 'win-unpacked');
   const resources = platform === 'darwin' ? path.join(app, 'Contents', 'Resources') : path.join(app, 'resources');
@@ -267,7 +267,7 @@ test('the gate still runs when the checkout is reached through a link', (t) => {
   // nothing and exit 0, which is the one failure a gate may not have. Node
   // resolves the entry script's real path but leaves argv[1] as typed, so a
   // linked checkout is where the two disagree.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-package-gate-link-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-package-gate-link-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const link = path.join(dir, 'checkout');
   try {

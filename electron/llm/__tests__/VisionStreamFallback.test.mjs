@@ -361,7 +361,7 @@ describe('runStreamingVisionFallback — commit point + fallback', () => {
     // Provider takes ~80ms to first token. cfg default is 40ms (would abort),
     // but the provider declares its own 5000ms budget → must commit, not fail over.
     const slowButAllowed = okProvider('gemini_pro', ['pro-answer'], { firstDelayMs: 80, ttftTimeoutMs: 5_000 });
-    const backup = okProvider('natively', ['backup']);
+    const backup = okProvider('mococue', ['backup']);
     const cfg = { ...CFG, maxAttempts: 1, ttftTimeoutMs: 40 };
     // real timers so the 80ms delay actually elapses against the 5000ms budget
     const out = await collect(runStreamingVisionFallback([slowButAllowed, backup], cfg, new Map(),

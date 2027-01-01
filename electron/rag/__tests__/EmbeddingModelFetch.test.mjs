@@ -121,8 +121,8 @@ describe('failure', () => {
   });
 
   test('a provider with no discovery API yields an empty list', async () => {
-    // Natively pins its model server-side; Ollama and custom have their own
+    // MocoCue AI pins its model server-side; Ollama and custom have their own
     // discovery paths.
-    assert.deepEqual(await fetchEmbeddingModels('natively', 'k', { baseUrl: origin }), []);
+    assert.deepEqual(await fetchEmbeddingModels('mococue', 'k', { baseUrl: origin }), []);
   });
 });

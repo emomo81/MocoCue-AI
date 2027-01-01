@@ -40,7 +40,7 @@ const serviceBundle = process.env.PHONE_MIRROR_SERVICE_BUNDLE
   : path.resolve(repoRoot, 'dist-electron/electron/services/PhoneMirrorService.js');
 const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8').replace(/\r\n/g, '\n');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-desk-q-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-desk-q-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {

@@ -24,7 +24,7 @@ test('no flag store falls back to the local mirrors', () => {
 });
 
 test('an install whose legacy perms key was swept still counts as onboarded', () => {
-  // persistence.mjs removes natively_perms_shown_v1 once anything is completed;
+  // persistence.mjs removes mococue_perms_shown_v1 once anything is completed;
   // the completed map it leaves behind is the surviving local record.
   const swept = { ...fresh, onboarded: hasOnboardingHistory(JSON.stringify({ completed: { permissions: 1 } })) };
   assert.equal(shouldShowWelcome({ seenStartup: false, permsShown: false }, swept), false);

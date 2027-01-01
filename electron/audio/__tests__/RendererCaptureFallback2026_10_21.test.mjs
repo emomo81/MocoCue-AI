@@ -146,7 +146,7 @@ test('the mic and system wrappers share one tracker and one host, though bundled
   // Same Symbol.for key from two separately loaded copies gives one object.
   assert.equal(sharedFallbackTracker(), sharedFallbackTracker());
   for (const rel of ['electron/audio/fallback/captureHost.ts', 'electron/audio/fallback/channelTracker.ts']) {
-    assert.match(read(rel), /Symbol\.for\('natively\.audioFallback\./, `${rel} keeps its singleton on globalThis`);
+    assert.match(read(rel), /Symbol\.for\('mococue\.audioFallback\./, `${rel} keeps its singleton on globalThis`);
   }
 });
 

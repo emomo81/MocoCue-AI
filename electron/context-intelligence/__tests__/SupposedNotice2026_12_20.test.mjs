@@ -3,7 +3,7 @@
 // The question supplies the notice length itself, so the answer is a sum. It was answered with two options ("If three
 // months is workable: Yes ... If three months is too long: No") in 16 of 16 replays. With the sum done in code under
 // the question and the two-option section off that turn: yes, with June, in 16 of 16.
-// NATIVELY_SUPPOSED_NOTICE=0 turns it off.
+// MOCOCUE_SUPPOSED_NOTICE=0 turns it off.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ const { decide } = await load('context-intelligence/orchestration/orchestrator.j
 const NOW = new Date(2027, 2, 11, 10, 0);
 const Q = 'If it turned out to be three months, could you still start on Monday the second of August?';
 const note = (question, now = NOW) => supposedNoticeNote({ question, heard: true, now });
-const off = (fn) => { process.env.NATIVELY_SUPPOSED_NOTICE = '0'; try { return fn(); } finally { delete process.env.NATIVELY_SUPPOSED_NOTICE; } };
+const off = (fn) => { process.env.MOCOCUE_SUPPOSED_NOTICE = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_SUPPOSED_NOTICE; } };
 
 describe('the shape', () => {
   test('a supposed length, a start and a date', () => {

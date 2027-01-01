@@ -172,7 +172,7 @@ test('cleanup before a resumed download never touches the old working copy', () 
 test('Whisper and Distil-Whisper get the multi-thread encoder default; other models keep one thread', () => {
   const expected = getBoundedOnnxSessionOptions('whisper-encode').intraOpNumThreads;
   const cores = os.cpus().length;
-  if (!process.env.NATIVELY_ONNX_INTRA_OP_THREADS) {
+  if (!process.env.MOCOCUE_ONNX_INTRA_OP_THREADS) {
     assert.equal(expected, Math.max(1, Math.min(4, Math.floor(cores / 2))));
   }
   for (const id of [SMALL, 'Xenova/whisper-tiny.en', 'distil-whisper/distil-small.en', 'distil-whisper/distil-large-v3', TURBO]) {
@@ -181,7 +181,7 @@ test('Whisper and Distil-Whisper get the multi-thread encoder default; other mod
   for (const id of ['onnx-community/moonshine-base-ONNX', 'istupakov/parakeet-tdt-0.6b-v3-onnx', 'onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4']) {
     assert.equal(buildWorkerInitMessage(id).intraOpThreads, undefined, id);
   }
-  assert.equal(getBoundedOnnxSessionOptions().intraOpNumThreads, process.env.NATIVELY_ONNX_INTRA_OP_THREADS ? Number(process.env.NATIVELY_ONNX_INTRA_OP_THREADS) : 1);
+  assert.equal(getBoundedOnnxSessionOptions().intraOpNumThreads, process.env.MOCOCUE_ONNX_INTRA_OP_THREADS ? Number(process.env.MOCOCUE_ONNX_INTRA_OP_THREADS) : 1);
 });
 
 test('an older copy offers an update; the download targets the current copy while the older one keeps loading', () => {

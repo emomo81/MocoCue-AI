@@ -64,7 +64,7 @@ function largeFlowchart(nodes, extraEdges) {
 app.disableHardwareAcceleration();
 
 app.whenReady().then(async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'natively-diagram-check-'));
+  const dir = mkdtempSync(join(tmpdir(), 'mococue-diagram-check-'));
   let win;
   try {
     const entry = join(dir, 'entry.mjs');
@@ -155,8 +155,8 @@ app.whenReady().then(async () => {
         img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
       });
       const payloads = [];
-      for (const ex of d.DIAGRAM_EXAMPLES.filter((e) => e.fence === 'natively-chart' || e.fence === 'natively-diagram')) {
-        const compiled = d.compileVisualSource(ex.fence === 'natively-chart' ? 'chart' : 'notation', ex.body, colors);
+      for (const ex of d.DIAGRAM_EXAMPLES.filter((e) => e.fence === 'mococue-chart' || e.fence === 'mococue-diagram')) {
+        const compiled = d.compileVisualSource(ex.fence === 'mococue-chart' ? 'chart' : 'notation', ex.body, colors);
         let ok = compiled.ok;
         let viaMermaid = false;
         let svg = compiled.ok && compiled.renderer === 'svg' ? compiled.svg : '';
@@ -632,7 +632,7 @@ app.whenReady().then(async () => {
         themeDiffers: a1.svg !== aLight.svg && aLight.svg.toLowerCase().includes(light.text) && a1.svg.toLowerCase().includes(dark.text),
         darkStillCached: aDarkAgain === a1,
         peek: d.peekDiagramRender(a, dark) === a1,
-        leftovers: document.querySelectorAll('[id^="natively-diagram-"], [id^="dnatively-diagram-"]').length,
+        leftovers: document.querySelectorAll('[id^="mococue-diagram-"], [id^="dmococue-diagram-"]').length,
       };
     }, DARK, LIGHT);
     check('concurrent requests all resolve', conc.allOk);

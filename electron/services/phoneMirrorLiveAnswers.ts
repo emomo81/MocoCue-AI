@@ -104,7 +104,7 @@ export interface LiveAnswerMirror {
   dispose(): void;
   /**
    * A Direct Assist request started. The overlay retires every legacy What
-   * to Answer / Code Hint / Brainstorm answer in flight (NativelyInterface
+   * to Answer / Code Hint / Brainstorm answer in flight (MocoCueInterface
    * beginDirectAssist tombstone); the phone drops them the same way.
    */
   supersedeLegacyAnswers(): void;

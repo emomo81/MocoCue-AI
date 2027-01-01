@@ -109,8 +109,8 @@ test('countdown stops at zero', () => {
 // ─── Buttons ──────────────────────────────────────────────────────
 
 test('button actions route to a link, a Settings tab or the update card', () => {
-  assert.deepEqual(noticeActionRoute({ type: 'open_url', url: 'https://heynatively.com/sale' }),
-    { kind: 'url', url: 'https://heynatively.com/sale' });
+  assert.deepEqual(noticeActionRoute({ type: 'open_url', url: 'https://mococue-ai.vercel.app/sale' }),
+    { kind: 'url', url: 'https://mococue-ai.vercel.app/sale' });
   assert.deepEqual(noticeActionRoute({ type: 'open_app', target: 'plans' }), { kind: 'settings', tab: 'plans' });
   assert.deepEqual(noticeActionRoute({ type: 'open_app', target: 'settings:audio' }), { kind: 'settings', tab: 'audio' });
   assert.deepEqual(noticeActionRoute({ type: 'open_app', target: 'update' }), { kind: 'update' });

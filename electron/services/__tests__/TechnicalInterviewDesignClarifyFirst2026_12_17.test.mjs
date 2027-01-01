@@ -1,7 +1,7 @@
 // electron/services/__tests__/TechnicalInterviewDesignClarifyFirst2026_12_17.test.mjs
 //
 // Technical Interview, an open design question (2026-12-17). The owner's decision of 2026-12-16 for an unclear ask:
-// Natively shows the questions to ask, the user reads them aloud, and the full answer follows the interviewer's reply.
+// MocoCue AI shows the questions to ask, the user reads them aloud, and the full answer follows the interviewer's reply.
 // For "Okay. Now design a rate limiter." that did not happen (0 of 6 recorded answers asked anything), because the
 // diagram contract of a design turn requires a drawing and says not to stop and ask.
 //
@@ -10,7 +10,7 @@
 //   turn 2  the interviewer's reply is tied back to the prompt, gets the diagram contract, and the design comes.
 // The reply is what the interviewer says after the questions (as in the coding flow reviewed 2026-12-17): a second
 // press with nothing said since is not one. Technical Interview only, heard turns only (a press, Auto Answer),
-// NATIVELY_DESIGN_CLARIFY_FIRST=0 off.
+// MOCOCUE_DESIGN_CLARIFY_FIRST=0 off.
 //
 // Real SessionTracker + real IntelligenceEngine, the same harness as TechnicalInterviewClarifyThenAnswer2026_12_16:
 // only the provider call is stubbed.
@@ -30,14 +30,14 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 const require = createRequire(import.meta.url);
-if (!process.env.NATIVELY_TEST_USERDATA) {
-  process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'ti-design-clarify-first-'));
+if (!process.env.MOCOCUE_TEST_USERDATA) {
+  process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'ti-design-clarify-first-'));
 }
 const { SessionTracker } = require(path.resolve(repoRoot, 'dist-electron/electron/SessionTracker.js'));
 const { IntelligenceEngine } = require(path.resolve(repoRoot, 'dist-electron/electron/IntelligenceEngine.js'));
 const dcf = require(path.resolve(repoRoot, 'dist-electron/electron/llm/designClarifyFirst.js'));
 
-const SWITCH = 'NATIVELY_DESIGN_CLARIFY_FIRST';
+const SWITCH = 'MOCOCUE_DESIGN_CLARIFY_FIRST';
 afterEach(() => { delete process.env[SWITCH]; });
 
 const QUESTIONS = 'Before I sketch it, two things decide the design: is the limit per user or per API key, and does it have to hold across several servers or is one instance enough?';

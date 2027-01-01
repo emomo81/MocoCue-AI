@@ -11,7 +11,7 @@
 // No platform branch: a function pointer and a string, the same on macOS and Windows.
 
 type NameReader = () => string | null | undefined;
-const KEY = Symbol.for('natively.userNameSource');
+const KEY = Symbol.for('mococue.userNameSource');
 const holder = globalThis as unknown as Record<symbol, NameReader | null | undefined>;
 
 /** Called once by the app shell. Passing null removes the reader (tests). */

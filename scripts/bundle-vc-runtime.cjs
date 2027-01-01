@@ -22,7 +22,7 @@
  * WHERE THE DLLS COME FROM
  * ------------------------
  * In this order:
- *   1. NATIVELY_VC_RUNTIME_DIR, if set — any folder holding the four DLLs.
+ *   1. MOCOCUE_VC_RUNTIME_DIR, if set — any folder holding the four DLLs.
  *      This is also how a non-Windows build host can supply them.
  *   2. Visual Studio's redistributable folder (%VCToolsRedistDir%\<arch>\
  *      Microsoft.VC14x.CRT), present inside a VS developer shell.
@@ -36,7 +36,7 @@
  * --------------------------------------
  * On a Windows host that is a broken build, and it fails. On macOS or Linux
  * cross-building a Windows target there is nowhere to copy them from unless
- * NATIVELY_VC_RUNTIME_DIR is set: the build continues with a loud warning, and
+ * MOCOCUE_VC_RUNTIME_DIR is set: the build continues with a loud warning, and
  * the app reports the missing runtime to the user at load time (see
  * electron/audio/whisper/loadFailure.ts) instead of a bare module error.
  *
@@ -87,7 +87,7 @@ function readPeMachine(file, fsImpl = fs) {
 
 function candidateSourceDirs({ env, arch, pathImpl }) {
   const dirs = [];
-  if (env.NATIVELY_VC_RUNTIME_DIR) dirs.push(env.NATIVELY_VC_RUNTIME_DIR);
+  if (env.MOCOCUE_VC_RUNTIME_DIR) dirs.push(env.MOCOCUE_VC_RUNTIME_DIR);
   if (env.VCToolsRedistDir) {
     for (const crt of ['Microsoft.VC143.CRT', 'Microsoft.VC142.CRT', 'Microsoft.VC141.CRT']) {
       dirs.push(pathImpl.join(env.VCToolsRedistDir, arch, crt));
@@ -208,7 +208,7 @@ async function bundleVcRuntimeForAfterPack(
     const detail =
       `Visual C++ runtime DLLs not found for ${arch}: ${missing.join(', ')}. ` +
       `Searched: ${searched.length ? searched.join('; ') : '(nowhere — no source directory is known on this host)'}. ` +
-      'Set NATIVELY_VC_RUNTIME_DIR to a folder containing them.';
+      'Set MOCOCUE_VC_RUNTIME_DIR to a folder containing them.';
     if (hostPlatform === 'win32') {
       throw new Error(`[bundle-vc-runtime] ${detail}`);
     }

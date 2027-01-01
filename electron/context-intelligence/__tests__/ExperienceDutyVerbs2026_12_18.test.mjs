@@ -11,7 +11,7 @@
 // And the two options for hours worked each state the one fact and stop: without that line both options ended on a
 // promise about the new job ("and I'm happy to keep that up here") in 13 of 18 replays, with it 0 of 18.
 // A day written in the plural ("Have you worked Sundays?") was read as a tool called Sundays; it is a day.
-// Switches, =0 to turn off: NATIVELY_EXPERIENCE_DUTY_VERBS, NATIVELY_HOURS_OPTION_PAST, NATIVELY_CALENDAR_PLURAL_NOT_TOOL.
+// Switches, =0 to turn off: MOCOCUE_EXPERIENCE_DUTY_VERBS, MOCOCUE_HOURS_OPTION_PAST, MOCOCUE_CALENDAR_PLURAL_NOT_TOOL.
 // Text only: the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/ExperienceDutyVerbs2026_12_18.test.mjs
@@ -30,7 +30,7 @@ const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/o
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 
 const without = (name, fn) => { const before = process.env[name]; process.env[name] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[name]; else process.env[name] = before; } };
-const DUTY = 'NATIVELY_EXPERIENCE_DUTY_VERBS';
+const DUTY = 'MOCOCUE_EXPERIENCE_DUTY_VERBS';
 const NEW = /\(This asks whether the user has done something\. [^)]*the answer is (?:short and then it stops\. First: that they have not|one sentence and then it stops: that they have not)/;
 const notice = (q, mode = 'looking-for-work', wholeRecord = true) => composer.personalCommitmentNotice(q, mode, true, false, true, true, '', wholeRecord);
 
@@ -113,16 +113,16 @@ describe('the two options for hours worked state the fact and stop', () => {
     assert.equal(own.ownAnswerDecidedNote([]), '');
   });
   test('with the switch off the note is as it was', () => {
-    assert.doesNotMatch(own.ownAnswerDecidedNote([HOURS], { NATIVELY_HOURS_OPTION_PAST: '0' }), LINE);
-    assert.equal(own.ownAnswerDecidedNote(['pay']), own.ownAnswerDecidedNote(['pay'], { NATIVELY_HOURS_OPTION_PAST: '0' }));
+    assert.doesNotMatch(own.ownAnswerDecidedNote([HOURS], { MOCOCUE_HOURS_OPTION_PAST: '0' }), LINE);
+    assert.equal(own.ownAnswerDecidedNote(['pay']), own.ownAnswerDecidedNote(['pay'], { MOCOCUE_HOURS_OPTION_PAST: '0' }));
   });
   test('a day in the plural or a holiday is not a tool', () => {
     for (const q of ['Have you worked Sundays?', 'Have you worked Saturdays before?', 'Have you done Saturdays?', 'Have you worked Christmas?', 'Have you worked Bank Holidays?', 'Have you worked Fridays?']) {
       assert.equal(experience.asksAboutNamedTool(q), false, q);
       assert.equal(experience.toolRecordVerdict(q, '# Leona Marsh\n- 2020 to now: Assistant Store Manager, Tolland Garden Centres.'), null, q);
     }
-    for (const q of ['Have you used Docker?', 'Have you worked with Kafka?', 'Have you used Monday?']) assert.equal(experience.asksAboutNamedTool(q), without('NATIVELY_CALENDAR_PLURAL_NOT_TOOL', () => experience.asksAboutNamedTool(q)), q);
-    assert.equal(without('NATIVELY_CALENDAR_PLURAL_NOT_TOOL', () => experience.asksAboutNamedTool('Have you worked Sundays?')), true);
+    for (const q of ['Have you used Docker?', 'Have you worked with Kafka?', 'Have you used Monday?']) assert.equal(experience.asksAboutNamedTool(q), without('MOCOCUE_CALENDAR_PLURAL_NOT_TOOL', () => experience.asksAboutNamedTool(q)), q);
+    assert.equal(without('MOCOCUE_CALENDAR_PLURAL_NOT_TOOL', () => experience.asksAboutNamedTool('Have you worked Sundays?')), true);
   });
   test('every weekday and the holidays are hours', () => {
     for (const q of ['Have you worked Sundays?', 'Have you worked Saturdays before?', 'Did you work Sundays at Tolland?', 'Have you worked Fridays?', 'Have you worked Christmas?', 'Have you worked Easter?', 'Have you worked holidays?']) assert.equal(own.asksHoursWorked(q), true, q);
@@ -136,6 +136,6 @@ describe('the two options for hours worked state the fact and stop', () => {
       return composer.composePrompt({ decision: d, policy: MODE_POLICIES['looking-for-work'], evidence, attachedSourceCount: 2, profileSourceCount: 0, heardQuestion: true, typedByUser: false }).user; };
     assert.match(compose('Have you done much overtime?'), LINE);
     assert.doesNotMatch(compose('Why Bristol?'), LINE);
-    assert.doesNotMatch(without('NATIVELY_HOURS_OPTION_PAST', () => compose('Have you done much overtime?')), LINE);
+    assert.doesNotMatch(without('MOCOCUE_HOURS_OPTION_PAST', () => compose('Have you done much overtime?')), LINE);
   });
 });

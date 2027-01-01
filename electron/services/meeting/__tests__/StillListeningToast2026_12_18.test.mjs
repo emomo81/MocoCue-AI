@@ -158,7 +158,7 @@ function wiring({ minutes = 15, undetectable = false, platform = 'darwin' } = {}
     const notices = [];
     const auto = createMeetingAutoStop({
         platform,
-        self: platform === 'win32' ? { pid: 1, execPath: 'C:\\Natively\\Natively.exe' } : { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' },
+        self: platform === 'win32' ? { pid: 1, execPath: 'C:\\MocoCue AI\\MocoCue AI.exe' } : { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' },
         native: { getMicUsers: () => [] },
         live: { list: () => [], keys: () => [], on() {}, off() {} },
         metadata: () => null,

@@ -2,13 +2,13 @@
  * State the connection check shares across the app's bundles (2026-11-18, #759).
  *
  * scripts/build-electron.js runs esbuild with bundle:true over every .ts as its
- * own entry point, so main.js, ipcHandlers.js and audio/NativelyProSTT.js each
+ * own entry point, so main.js, ipcHandlers.js and audio/MocoCueProSTT.js each
  * inline their own copy of connectivityWiring. A module-local `let` would give
  * each its own watcher (no shared 30-minute throttle), and the diagnostic report,
  * built in ipcHandlers, would never see the check main.js ran. Anchored on
  * globalThis, as redactForLog.ts does for its level.
  */
-const KEY = '__nativelyConnectivityV1__';
+const KEY = '__mocoCueConnectivityV1__';
 
 export interface ConnectivityState {
   watcher: unknown | null;

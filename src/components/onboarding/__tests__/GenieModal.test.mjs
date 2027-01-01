@@ -291,7 +291,7 @@ const POPUPS = {
   'components/ReviewModal.tsx': 'Review',
   'components/SupportToaster.tsx': 'Support',
   'components/trial/FreeTrialModal.tsx': 'Trial ended',
-  'components/NativelyQuotaBanner.tsx': 'Quota notice',
+  'components/MocoCueQuotaBanner.tsx': 'Quota notice',
   'components/HindsightStatusBanner.tsx': 'Long-term memory notice',
   // ProviderChangeNotice left the genie on 2026-09-25 by request: it slides in
   // from the window's right edge like a macOS notification banner instead
@@ -307,7 +307,7 @@ for (const [file, name] of Object.entries(POPUPS)) {
 
 // Premium is an optional submodule; its popups are checked when it is present.
 const PREMIUM = ['ProfileFeatureToaster', 'JDAwarenessToaster',
-  'MaxUltraUpgradeToaster', 'NativelyApiPromoToaster'];
+  'MaxUltraUpgradeToaster', 'MocoCueApiPromoToaster'];
 for (const name of PREMIUM) {
   const rel = `../premium/src/${name}.tsx`;
   test(`${name} (premium) opens and closes with the genie`, { skip: !existsSync(resolve(SRC, rel)) && 'premium not checked out' }, () => {
@@ -498,7 +498,7 @@ test('GenieModal: a notice has no dim, so the app stays usable around it', () =>
 });
 
 test('the corner notices go through GenieModal as notices, and stay mounted so the close can play', () => {
-  const quota = code('components/NativelyQuotaBanner.tsx');
+  const quota = code('components/MocoCueQuotaBanner.tsx');
   assert.ok(!/if \(!visible\) return null;/.test(quota), 'no early return before the genie');
   const hind = code('components/HindsightStatusBanner.tsx');
   const floating = hind.slice(hind.indexOf("if (variant === 'floating-card') {"));
@@ -523,7 +523,7 @@ test('pictures: a card whose content is new each time keeps none', () => {
   assert.ok(modal.includes('keepOnCloseRef.current = card && keepRef.current &&'), 'none kept at the close');
   assert.ok(modal.includes('if (!open || !shown || !keepPictures || pictureless) return;'), 'none taken while open (nor with no genie: Settings or reduced motion)');
   assert.ok(modal.includes('if (keepRef.current && last && !changedSinceShotRef.current'), 'the close never reuses a picture from before they were turned off');
-  assert.ok(code('components/NativelyQuotaBanner.tsx').includes('keepPictures={false}'), 'quota readings');
+  assert.ok(code('components/MocoCueQuotaBanner.tsx').includes('keepPictures={false}'), 'quota readings');
   // A see-through (Liquid Glass) card keeps none either: a picture bakes in the
   // backdrop from when it was taken, so the next open would pour out a stale one.
   assert.ok(code('components/HindsightStatusBanner.tsx').includes('keepPictures={false}'), 'long-term memory notice (glass)');
@@ -543,10 +543,10 @@ test('pictures: a card that opens reset keeps only its untouched picture', () =>
   assert.ok(code('components/ReviewModal.tsx').includes('keepPictures={step === "review" && rating === DEFAULT_RATING && hoverRating === 0 && !text}'));
 });
 
-test('pictures (premium): the MocoCue AI API card has one picture per variant', { skip: !existsSync(resolve(SRC, '../premium/src/NativelyApiPromoToaster.tsx')) && 'premium not checked out' }, () => {
+test('pictures (premium): the MocoCue AI API card has one picture per variant', { skip: !existsSync(resolve(SRC, '../premium/src/MocoCueApiPromoToaster.tsx')) && 'premium not checked out' }, () => {
   // 'new' (no provider keys) and 'existing' share one layout and one size, so
   // without the variant in the key, adding a first key poured out the other copy.
-  const nap = code('../premium/src/NativelyApiPromoToaster.tsx');
+  const nap = code('../premium/src/MocoCueApiPromoToaster.tsx');
   assert.ok(nap.includes('openingView={variant ?? undefined}'));
   assert.ok(nap.includes("'data-genie-view': variant ?? undefined,"));
   // (`&& !closing`: the card closes itself before it reports, final review #5.)
@@ -979,7 +979,7 @@ test('corner slide: a bottom-right card slides whatever the genie setting says; 
   // The travel is measured on the wrap, which is never transformed.
   assert.ok(/const slideTravel = \(\) => \{\s*const wrap = wrapRef\.current;\s*return wrap \? window\.innerWidth - wrap\.getBoundingClientRect\(\)\.left : 0;\s*\};/.test(hook));
   // Which cards: the three that sit in the corner through GenieModal.
-  for (const f of ['components/NativelyQuotaBanner.tsx', 'components/HindsightStatusBanner.tsx', 'components/UpdateModal.tsx']) {
+  for (const f of ['components/MocoCueQuotaBanner.tsx', 'components/HindsightStatusBanner.tsx', 'components/UpdateModal.tsx']) {
     assert.ok(code(f).includes('placement="bottom-right"'), f);
   }
 });

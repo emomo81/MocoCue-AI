@@ -35,7 +35,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(), isReady: () => true,
     },
@@ -73,7 +73,7 @@ before(() => {
   const appState = {
     processingHelper: { getLLMHelper: () => ({
       setModel: (id) => llmCalls.push(['setModel', id]),
-      setNativelyKey: (k) => llmCalls.push(['setNativelyKey', k]),
+      setMocoCueKey: (k) => llmCalls.push(['setMocoCueKey', k]),
     }) },
     sendModelChanged: noop,
     reconfigureSttProvider: async () => {},
@@ -98,12 +98,12 @@ test('the harness reached the handler (else every assertion below points the wro
 
 test('a past user with an expired trial, the sentinel still set, and a retired promo is reopened', async () => {
   // The state an upgrading user really has: trial long over, claim never cleared,
-  // sentinel + `natively` route still stored (they never reopened the app since).
+  // sentinel + `mococue` route still stored (they never reopened the app since).
   // Dated from the cutoff, never from today: "five days ago" stopped being an
   // old trial on 2026-10-04, when it began to land after the server reset and
   // the handler (correctly) answered `newer-trial`.
-  cm.setTrialToken('natively_trial_OLD', iso(CUTOFF - 5 * DAY + 1_800_000), iso(CUTOFF - 5 * DAY));
-  cm.setNativelyApiKey(SENTINEL);
+  cm.setTrialToken('mococue_trial_OLD', iso(CUTOFF - 5 * DAY + 1_800_000), iso(CUTOFF - 5 * DAY));
+  cm.setMocoCueApiKey(SENTINEL);
   ledger.record('trial_promo', 'never');
   assert.equal(promoRetired(), true, 'precondition');
   assert.equal(cm.getTrialClaimed(), true, 'precondition');
@@ -115,7 +115,7 @@ test('a past user with an expired trial, the sentinel still set, and a retired p
   assert.equal(res.hasToken, false);
   assert.equal(cm.getTrialClaimed(), false, 'the claimed flag is gone from credentials');
   assert.equal(cm.getTrialToken(), undefined, 'and the expired token');
-  assert.notEqual(cm.getNativelyApiKey(), SENTINEL, 'the trial routing was stood down BEFORE the token went');
+  assert.notEqual(cm.getMocoCueApiKey(), SENTINEL, 'the trial routing was stood down BEFORE the token went');
   assert.equal(promoRetired(), false, 'the trial promo card is back');
   assert.equal(sm.get('trialCampaignReset'), CAMPAIGN, 'the marker is written last');
   assert.ok(sends.some((s) => s.channel === 'cards:changed'), 'open windows learn the ledger changed');
@@ -131,7 +131,7 @@ test('it runs ONCE: a promo dismissed after the campaign stays dismissed', async
 });
 
 test('a trial claimed AFTER the campaign is respected', async () => {
-  cm.setTrialToken('natively_trial_NEW', iso(Date.now() + 20 * 60_000), iso(Date.now() - 10 * 60_000));
+  cm.setTrialToken('mococue_trial_NEW', iso(Date.now() + 20 * 60_000), iso(Date.now() - 10 * 60_000));
   const res = await getLocal();
   assert.equal(res.hasToken, true);
   assert.equal(res.trialClaimed, true);
@@ -148,17 +148,17 @@ test('a LIVE trial is never touched and leaves no marker, so the next launch re-
   assert.equal(sm.get('trialCampaignReset'), undefined, 'no marker while a trial is live');
 });
 
-// WHO IS RESET. Only a user with no licence, no real Natively key and no AI key of their
+// WHO IS RESET. Only a user with no licence, no real MocoCue AI key and no AI key of their
 // own. Everyone else keeps their claim, their retired promo and their (absent) marker; the
 // normal expiry flow still settles their old trial and reverts the trial's route.
 const oldExpiredTrial = () =>
-  cm.setTrialToken('natively_trial_OLD2', iso(CUTOFF - 3 * DAY + 1_800_000), iso(CUTOFF - 3 * DAY));
+  cm.setTrialToken('mococue_trial_OLD2', iso(CUTOFF - 3 * DAY + 1_800_000), iso(CUTOFF - 3 * DAY));
 async function assertLeftAlone(res) {
   assert.equal(sm.get('trialCampaignReset'), undefined, 'no marker');
   assert.equal(cm.getTrialClaimed(), true, 'the claim is untouched');
   assert.equal(promoRetired(), true, 'the promo stays retired');
   assert.equal(res.trialClaimed, true);
-  assert.notEqual(cm.getNativelyApiKey(), SENTINEL, 'the normal expiry flow still reverted the trial route');
+  assert.notEqual(cm.getMocoCueApiKey(), SENTINEL, 'the normal expiry flow still reverted the trial route');
 }
 
 test('a user with their OWN AI key is left alone (BYOK)', async () => {
@@ -166,7 +166,7 @@ test('a user with their OWN AI key is left alone (BYOK)', async () => {
   cm.setGeminiApiKey('AIza-own-key-test');
   ledger.record('trial_promo', 'never');
   oldExpiredTrial();
-  cm.setNativelyApiKey(SENTINEL);
+  cm.setMocoCueApiKey(SENTINEL);
   await assertLeftAlone(await getLocal());
   assert.equal(cm.getGeminiApiKey(), 'AIza-own-key-test', 'and their key is untouched');
 });
@@ -182,16 +182,16 @@ test('...and once they drop that key they are a no-key user and ARE reset, on a 
 
 test('a user with a real MocoCue AI key (a plan) is left alone', async () => {
   sm.set('trialCampaignReset', undefined);
-  cm.setNativelyApiKey('natively_real_key_test');
-  cm.setTrialToken('natively_trial_OLD3', iso(CUTOFF - 3 * DAY + 1_800_000), iso(CUTOFF - 3 * DAY));
+  cm.setMocoCueApiKey('mococue_real_key_test');
+  cm.setTrialToken('mococue_trial_OLD3', iso(CUTOFF - 3 * DAY + 1_800_000), iso(CUTOFF - 3 * DAY));
   ledger.record('trial_promo', 'never');
   const res = await getLocal();
   assert.equal(sm.get('trialCampaignReset'), undefined);
   assert.equal(cm.getTrialClaimed(), true);
   assert.equal(promoRetired(), true);
-  assert.equal(cm.getNativelyApiKey(), 'natively_real_key_test', 'a real key is never mistaken for the sentinel');
+  assert.equal(cm.getMocoCueApiKey(), 'mococue_real_key_test', 'a real key is never mistaken for the sentinel');
   assert.equal(res.trialClaimed, true);
-  cm.setNativelyApiKey('');
+  cm.setMocoCueApiKey('');
 });
 
 test('a licensed user is left alone', async () => {
@@ -200,7 +200,7 @@ test('a licensed user is left alone', async () => {
   try {
     sm.set('trialCampaignReset', undefined);
     oldExpiredTrial();
-    cm.setNativelyApiKey(SENTINEL);
+    cm.setMocoCueApiKey(SENTINEL);
     ledger.record('trial_promo', 'never');
     await assertLeftAlone(await getLocal());
   } finally {
@@ -215,8 +215,8 @@ test('a trial that STARTED after the server reset is the new campaign: no third 
   { skip: Date.now() < CUTOFF + 31 * 60_000 && 'clock is before the cutoff + one trial length' },
   async () => {
     sm.set('trialCampaignReset', undefined);
-    cm.setNativelyApiKey('');
-    cm.setTrialToken('natively_trial_SECOND', iso(CUTOFF + 31 * 60_000), iso(CUTOFF + 60_000));
+    cm.setMocoCueApiKey('');
+    cm.setTrialToken('mococue_trial_SECOND', iso(CUTOFF + 31 * 60_000), iso(CUTOFF + 60_000));
     assert.equal(cm.getTrialClaimed(), true, 'precondition');
     await getLocal();
     assert.equal(cm.getTrialClaimed(), true, 'the claim is kept');

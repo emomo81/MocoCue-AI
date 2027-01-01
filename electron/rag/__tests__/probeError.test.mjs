@@ -25,7 +25,7 @@ const secret = (prefix, body = 'Zq8Lm2Xw9Kp4') => `${prefix}${body}`;
 
 describe('maskCredentials — prefixed API keys', () => {
   test('masks every known provider key prefix and keeps the prefix for diagnosis', () => {
-    const prefixes = ['sk-', 'sk-or-', 'sk-ant-', 'sk-proj-', 'natively_sk_', 'pa-', 'AIza', 'gsk_', 'xai-', 'jina_', 'hf_', 'nvapi-', 'r8_', 'pplx-'];
+    const prefixes = ['sk-', 'sk-or-', 'sk-ant-', 'sk-proj-', 'mococue_sk_', 'pa-', 'AIza', 'gsk_', 'xai-', 'jina_', 'hf_', 'nvapi-', 'r8_', 'pplx-'];
     for (const prefix of prefixes) {
       const key = secret(prefix);
       const out = maskCredentials(`Incorrect API key provided: ${key}. Check your key.`);

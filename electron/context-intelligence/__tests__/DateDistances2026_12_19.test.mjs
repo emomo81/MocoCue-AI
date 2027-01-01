@@ -9,7 +9,7 @@
 //
 // Past dates only: counting the days to dates ahead fixed nothing and made answers hang plans on those dates (judge:
 // 34 minor remarks against 22 in 24 recordings). Only dates with a year; the nearest six within a year.
-// NATIVELY_DATE_DISTANCES=0 turns it off. Calendar arithmetic on local dates: no platform branch, the same on macOS and Windows.
+// MOCOCUE_DATE_DISTANCES=0 turns it off. Calendar arithmetic on local dates: no platform branch, the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/DateDistances2026_12_19.test.mjs
 import { test, describe } from 'node:test';
@@ -29,7 +29,7 @@ const withEnv = (vars, fn) => {
   for (const [k, v] of Object.entries(vars)) { before[k] = process.env[k]; if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   try { return fn(); } finally { for (const [k, v] of Object.entries(before)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
 };
-const ON = { NATIVELY_DATE_DISTANCES: undefined };
+const ON = { MOCOCUE_DATE_DISTANCES: undefined };
 const NOW = new Date(2027, 2, 11, 10, 0, 0); // Thursday 11 March 2027, local time
 const note = (text, now = NOW) => withEnv(ON, () => dateDistancesNote(now, text));
 
@@ -85,7 +85,7 @@ describe('what is left out', () => {
   test('nothing to read, and the switch', () => {
     assert.equal(note(''), '');
     assert.equal(note(undefined), '');
-    assert.equal(withEnv({ NATIVELY_DATE_DISTANCES: '0' }, () => dateDistancesNote(NOW, 'dated 12 February 2027')), '');
+    assert.equal(withEnv({ MOCOCUE_DATE_DISTANCES: '0' }, () => dateDistancesNote(NOW, 'dated 12 February 2027')), '');
   });
 });
 
@@ -100,7 +100,7 @@ describe('in the composed prompt', () => {
     let carried = 0;
     for (const mode of Object.keys(MODE_POLICIES)) {
       const on = compose(mode, 'Is now a good time to go over the kitchen?');
-      const off = withEnv({ NATIVELY_DATE_DISTANCES: '0' }, () => compose(mode, 'Is now a good time to go over the kitchen?'));
+      const off = withEnv({ MOCOCUE_DATE_DISTANCES: '0' }, () => compose(mode, 'Is now a good time to go over the kitchen?'));
       if (!off.user.includes('# Today')) { assert.equal(on.user, off.user, `${mode}: no Today section, so no count`); continue; }
       assert.ok(on.user.includes('Read validity dates, deadlines, ages and which version is current against it. (Worked out in code: 12 February 2027 was 27 days ago.)'), mode);
       assert.equal(on.user.split('Worked out in code').length, 2, mode);
@@ -118,7 +118,7 @@ describe('in the composed prompt', () => {
   test('documents without a full date: the prompt is byte for byte what it is with the switch off', () => withEnv(ON, () => {
     const ev = { evidence: [doc('# Release\n- Code freeze 17 March. Release 25 March.')] };
     const a = compose('team-meet', 'When is code freeze?', ev);
-    const b = withEnv({ NATIVELY_DATE_DISTANCES: '0' }, () => compose('team-meet', 'When is code freeze?', ev));
+    const b = withEnv({ MOCOCUE_DATE_DISTANCES: '0' }, () => compose('team-meet', 'When is code freeze?', ev));
     assert.equal(a.user, b.user);
     assert.ok(a.user.includes('# Today'));
   }));
@@ -134,7 +134,7 @@ describe('in the composed prompt', () => {
 describe('the source', () => {
   test('one switch, one call site, no control character', () => {
     const src = fs.readFileSync(path.resolve(process.cwd(), 'electron/context-intelligence/generation/prompt-composer.ts'), 'utf8');
-    assert.equal(src.split("process.env.NATIVELY_DATE_DISTANCES === '0'").length, 2);
+    assert.equal(src.split("process.env.MOCOCUE_DATE_DISTANCES === '0'").length, 2);
     assert.equal(src.split('dateDistancesNote(input.now ?? new Date(), [packed.evidenceBlock, input.modeNotes').length, 2);
     assert.ok(!/\x08/.test(src));
   });

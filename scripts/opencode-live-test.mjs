@@ -124,7 +124,7 @@ async function makeVisionFixture() {
   const file = path.join(dir, 'vision-fixture.png');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="360">
     <rect width="100%" height="100%" fill="#ffffff"/>
-    <text x="40" y="190" font-family="sans-serif" font-size="120" font-weight="700" fill="#111111">NATIVELY-4271</text>
+    <text x="40" y="190" font-family="sans-serif" font-size="120" font-weight="700" fill="#111111">MOCOCUE-4271</text>
     <circle cx="1290" cy="285" r="46" fill="#e11d48"/>
   </svg>`;
   await sharp(Buffer.from(svg)).png().toFile(file);
@@ -218,7 +218,7 @@ async function makeVisionFixture() {
     ok('a vision-capable model is available', false);
   } else {
     const fixture = await makeVisionFixture();
-    console.log(`   fixture: ${fixture} (1400x360, text "NATIVELY-4271", red circle)`);
+    console.log(`   fixture: ${fixture} (1400x360, text "MOCOCUE-4271", red circle)`);
     ok('the vision gate seats deepseek-v4.1-flash', helper.opencodeModelSupportsVision('opencode/deepseek-v4.1-flash') === true);
     const textOnly = ids.find((id) => meta[id].vision === false);
     if (textOnly) {
@@ -241,7 +241,7 @@ async function makeVisionFixture() {
         ));
         console.log(`   ttft=${r.ttftMs ?? '-'}ms total=${r.totalMs}ms`);
         console.log(`   answer: ${JSON.stringify(r.text.trim().slice(0, 200))}`);
-        ok(`${model} read the fixture text`, /NATIVELY[\s\-_:]*4271/i.test(r.text), r.text.slice(0, 200));
+        ok(`${model} read the fixture text`, /MOCOCUE[\s\-_:]*4271/i.test(r.text), r.text.slice(0, 200));
       } catch (e) {
         console.error(`   ERROR: ${e?.message}`);
         ok(`${model} vision request completes`, false, e?.message);

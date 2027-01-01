@@ -1,9 +1,9 @@
 // Guards the company-research search-provider wiring (2026-07-31 fix).
 //
-// Bug: the Tavily → Natively → none provider cascade lived ONLY in the manual
+// Bug: the Tavily → MocoCue AI → none provider cascade lived ONLY in the manual
 // profile:research-company IPC handler, so the automatic AOT pipeline (JD
 // upload) always ran with searchProvider=null and silently degraded every
-// dossier to LLM-only guesswork — even with a Natively key configured. The
+// dossier to LLM-only guesswork — even with a MocoCue AI key configured. The
 // degraded dossier was then cached for 24h and consumed by the whole
 // negotiation/gap-analysis/mock-question chain.
 //
@@ -148,11 +148,11 @@ test('manual research-company handler uses the SAME shared resolver (no drift)',
 });
 
 test('shared resolver: a plan or pack key searches on MocoCue AI first, Tavily the fallback; trial-sentinel handled', () => {
-    // 2026-11-19 (Evin): with a Natively key everything runs on Natively API.
+    // 2026-11-19 (Evin): with a MocoCue AI key everything runs on MocoCue API.
     // Without one (or on the trial) the user's Tavily key still comes first.
     const src = read('electron/services/resolveCompanySearchProvider.ts');
     assert.match(src, /if \(tavilyApiKey && \(!savedKey \|\| savedKey === TRIAL_SENTINEL_KEY\)\) return tavily\(\);/);
-    // Research run out on Natively: Tavily answers the query.
+    // Research run out on MocoCue AI: Tavily answers the query.
     assert.match(src, /if \(provider\.quotaExhausted\) \{[\s\S]{0,500}const fallback = tavily\(\);\s*\n\s*if \(fallback\) return \(fallback\.search as [^\n]*\)\(\.\.\.args\);/);
     assert.ok(
         src.includes('TRIAL_SENTINEL_KEY') && src.includes('getTrialToken()'),

@@ -42,7 +42,7 @@ function fail(code, message) {
 }
 
 /**
- * @param {object} spec parsed `natively-diagram` payload with kind "automaton"
+ * @param {object} spec parsed `mococue-diagram` payload with kind "automaton"
  * @returns {{ ok: true, model: object } | { ok: false, code: string, message: string }}
  */
 export function validateAutomaton(spec) {

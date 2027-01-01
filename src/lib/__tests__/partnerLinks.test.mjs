@@ -24,14 +24,14 @@ describe('FLUXION_REFERRAL_URL', () => {
   test('is the tracked sign-up link Evin gave (2026-11-30), character for character', () => {
     assert.equal(
       FLUXION_REFERRAL_URL,
-      'https://global.sidrune.ai/register?aff=4X9XFNNLNDWJ&promo=NATIVELY_COMMUNITY',
+      'https://global.sidrune.ai/register?aff=4X9XFNNLNDWJ&promo=MOCOCUE_COMMUNITY',
     );
   });
 
   test("carries MocoCue AI's affiliate code and promo, once each", () => {
     assert.deepEqual(Object.fromEntries(u.searchParams), {
       aff: '4X9XFNNLNDWJ',
-      promo: 'NATIVELY_COMMUNITY',
+      promo: 'MOCOCUE_COMMUNITY',
     });
     for (const key of ['aff', 'promo']) {
       assert.equal(u.searchParams.getAll(key).length, 1, key);

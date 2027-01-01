@@ -60,7 +60,7 @@ const originalLoad = Module._load;
 Module._load = function patched(request) {
   if (request === 'electron') {
     return {
-      app: { isPackaged: true, getAppPath: () => path.resolve('/natively-test-app') },
+      app: { isPackaged: true, getAppPath: () => path.resolve('/mococue-test-app') },
       BrowserWindow: function BrowserWindow() {
         const w = fakeWindow();
         created.push(w);

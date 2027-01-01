@@ -25,15 +25,15 @@
 // around it, pouring into a slot straight below itself. No kept picture
 // unless `&keep=1` (the Hindsight card keeps one).
 //
-// `?notices=1` mounts the REAL corner notices (NativelyQuotaBanner,
+// `?notices=1` mounts the REAL corner notices (MocoCueQuotaBanner,
 // HindsightStatusBanner's floating card, ProviderChangeNotice) over whatever
 // backdrop the probe sets, fed by stand-ins for the IPC they listen to, and
 // driven by window.__notices: quota(), hindsight(state, reason?),
 // provider(), progress(done, total), clearProgress(), degraded(kind?),
 // clearDegraded().
 //
-// `?cards=1` mounts the REAL Natively API card (premium; nothing without it),
-// driven by window.__cards: nap(open) and setKey(hasKey) for which Natively
+// `?cards=1` mounts the REAL MocoCue API card (premium; nothing without it),
+// driven by window.__cards: nap(open) and setKey(hasKey) for which MocoCue AI
 // API variant the next open picks.
 //
 //   window.__genie.open() / .close()   drive it
@@ -44,7 +44,7 @@ import { createRoot } from 'react-dom/client';
 import { motion } from 'framer-motion';
 import '../index.css';
 import { GenieModal } from '../components/ui/GenieModal';
-import { NativelyQuotaBanner } from '../components/NativelyQuotaBanner';
+import { MocoCueQuotaBanner } from '../components/MocoCueQuotaBanner';
 import { HindsightStatusBanner } from '../components/HindsightStatusBanner';
 import { ProviderChangeNotice, type ProviderChangeWarning, type ReindexProgress, type EmbeddingDegradedNotice } from '../components/ProviderChangeNotice';
 
@@ -80,7 +80,7 @@ if (NOTICES) {
   (window as any).electronAPI = {
     ...(window as any).electronAPI,
     // `&pack=1`: the key is a Light pack (the banner offers more hours, not Settings).
-    getNativelyUsage: async () => ({
+    getMocoCueUsage: async () => ({
       ok: true,
       ...(new URLSearchParams(location.search).get('pack') === '1'
         ? { plan: 'pack_light', billing_period: 'pack' }
@@ -108,7 +108,7 @@ function NoticesStage() {
       // A fresh quota banner: it checks usage 3 s after it mounts, as at start-up.
       quota: () => setQuotaKey(k => k + 1),
       hindsight: (state: string, reason?: string) =>
-        pushHindsight?.({ state, reason, logPath: state === 'spawning' || state === 'ready' ? undefined : '~/Library/Logs/Natively/hindsight-server.log' }),
+        pushHindsight?.({ state, reason, logPath: state === 'spawning' || state === 'ready' ? undefined : '~/Library/Logs/MocoCue AI/hindsight-server.log' }),
       provider: () => setWarning({ count: 12, oldProvider: 'OpenAI', newProvider: 'Gemini' }),
       progress: (done: number, total: number) => setProgress({ done, total }),
       clearProgress: () => setProgress(null),
@@ -118,7 +118,7 @@ function NoticesStage() {
   }, []);
   return (
     <>
-      {quotaKey > 0 && <NativelyQuotaBanner key={quotaKey} />}
+      {quotaKey > 0 && <MocoCueQuotaBanner key={quotaKey} />}
       <HindsightStatusBanner variant="floating-card" />
       <ProviderChangeNotice
         open={!!warning || !!progress || !!degraded}

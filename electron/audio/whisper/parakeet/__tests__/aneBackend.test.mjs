@@ -29,7 +29,7 @@ const { MODEL_CATALOG } = await import(pathToFileURL(path.join(dist, 'modelManag
 
 const V2 = 'istupakov/parakeet-tdt-0.6b-v2-onnx';
 const V3 = 'istupakov/parakeet-tdt-0.6b-v3-onnx';
-const HELPER = '/Apps/Natively.app/Contents/Resources/parakeet-ane/Natively-parakeet';
+const HELPER = '/Apps/MocoCue AI.app/Contents/Resources/parakeet-ane/MocoCue AI-parakeet';
 const MAC_14 = () => '23.0.0';
 const yes = () => true;
 

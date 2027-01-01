@@ -7,7 +7,7 @@ const nativeModulePath = path.join(__dirname, '..', 'native-module');
 // Suffix marking a moved-aside artifact the developer still needs. The stale
 // sweep skips these; everything else matching '.node.stale-' is swept freely.
 const RESCUE_MARKER = '.rescue-last-good';
-const buildAllMacTargets = process.env.NATIVELY_BUILD_ALL_MAC_ARCHES === '1';
+const buildAllMacTargets = process.env.MOCOCUE_BUILD_ALL_MAC_ARCHES === '1';
 const { resolveNativeFeatures, napiFeatureArgs } = require(path.join(__dirname, 'lib', 'native-features.cjs'));
 const nativeFeatures = resolveNativeFeatures(process.env);
 const featureArgs = napiFeatureArgs(nativeFeatures);
@@ -239,7 +239,7 @@ if (os.platform() === 'darwin') {
 
   // Windows only: unblock the artifact copy when the app is running.
   //
-  // Windows locks a loaded DLL against being written or deleted, so if Natively
+  // Windows locks a loaded DLL against being written or deleted, so if MocoCue AI
   // (or an electron dev instance) has the .node loaded, `napi build` dies at the
   // very end with an opaque "Internal Error: Failed to copy artifact" — after a
   // successful compile, which makes it look like a Rust failure. It is not; it
@@ -284,7 +284,7 @@ if (os.platform() === 'darwin') {
       } catch (err) {
         console.warn(
           `Warning: could not move the previous ${artifact} aside (${err.code || err.message}).\n` +
-            '         If the build fails with "Failed to copy artifact", close Natively and retry.'
+            '         If the build fails with "Failed to copy artifact", close MocoCue AI and retry.'
         );
         continue;
       }
@@ -327,7 +327,7 @@ if (os.platform() === 'darwin') {
         console.warn(`Build failed; restored the previous ${artifact}.`);
       } catch (restoreErr) {
         // The rename back failed (usually: the DLL is mapped by a running
-        // Natively). Mark the copy as a rescue file so the sweep at the top of
+        // MocoCue AI). Mark the copy as a rescue file so the sweep at the top of
         // the NEXT run leaves it alone — otherwise this message would point the
         // developer at a path that the next build deletes before they get to it.
         // Keep the '.node.stale-' segment so the file still looks like what it
@@ -347,7 +347,7 @@ if (os.platform() === 'darwin') {
           `Build failed AND the previous ${artifact} could not be restored ` +
             `(${restoreErr.code || restoreErr.message}).\n` +
             `         The last-good binary is at:\n           ${rescuePath}\n` +
-            `         Close Natively and rename it back to ${artifact} to recover.`
+            `         Close MocoCue AI and rename it back to ${artifact} to recover.`
         );
       }
     }
@@ -356,14 +356,14 @@ if (os.platform() === 'darwin') {
 
   // Build succeeded AND the expected artifact was verified present, so the
   // copies are now genuinely stale. An unlink that fails here means the DLL is
-  // still mapped by a running Natively; it is out of the way, gitignored, and
+  // still mapped by a running MocoCue AI; it is out of the way, gitignored, and
   // swept by the next build.
   for (const { artifact, stalePath } of movedAside) {
     try {
       fs.unlinkSync(stalePath);
     } catch {
       console.log(
-        `Note: ${artifact} is in use (Natively is running); moved it aside so the build can proceed.`
+        `Note: ${artifact} is in use (MocoCue AI is running); moved it aside so the build can proceed.`
       );
     }
   }

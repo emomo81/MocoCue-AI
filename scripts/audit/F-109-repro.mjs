@@ -19,7 +19,7 @@ const app = await electron.launch({
   env: {
     ...process.env,
     NODE_ENV: 'production',
-    NATIVELY_DEV_BYPASS_SCREEN_TCC: '1',
+    MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1',
   },
   timeout: 60_000,
 });

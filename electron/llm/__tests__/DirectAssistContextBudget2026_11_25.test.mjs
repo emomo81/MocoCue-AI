@@ -1,7 +1,7 @@
 // #795: Direct Assist sized every prompt against a fixed 64 000-character
 // budget whatever the model, so a mode with several reference files arrived
 // truncated even on a long-context model. The budget is now the window the
-// prompt really goes into: the model's own, the num_ctx Natively asks Ollama
+// prompt really goes into: the model's own, the num_ctx MocoCue AI asks Ollama
 // for, or a smaller ceiling a gateway reported.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -85,7 +85,7 @@ test('an explicit maxContextChars still bounds the prompt', async () => {
 test('Ollama is sized to the num_ctx MocoCue AI requests, not the model\'s native window', async () => {
   const { buildDirectAssistRequest, prepareDirectAssistPrompt } = await load();
   const { getModelCapabilities, ollamaRequestContext } = await loadCaps();
-  // llama3.1 is 128k natively but runs at 16 384: a prompt sized to 128k would
+  // llama3.1 is 128k mococue but runs at 16 384: a prompt sized to 128k would
   // be cut by the Ollama adapter from the oldest line, mid reference block.
   const model = 'llama3.1:8b';
   const caps = getModelCapabilities(model, true);
@@ -144,19 +144,19 @@ test('the IPC handler passes the gateway window into the Direct Assist request',
   assert.match(request.slice(0, request.indexOf('});')), /\bcontextWindowTokens,/);
 });
 
-// ── The Natively API keeps only the first 100 000 chars of a message ─────────
+// ── The MocoCue API keeps only the first 100 000 chars of a message ─────────
 // Measured live on the fix's first version: a ~190 000-char prompt on the
-// Natively API answered "the request itself didn't come through", because the
+// MocoCue API answered "the request itself didn't come through", because the
 // server cut the CURRENT REQUEST off the end of the message.
 
 test('#795 live: on the MocoCue AI API the prompt fits one message, with the question still in it', async () => {
-  const { buildDirectAssistRequest, prepareDirectAssistPrompt, NATIVELY_API_MESSAGE_CHAR_CAP } = await load();
-  const selection = { provider: 'natively', model: 'natively' };
-  assert.equal(buildDirectAssistRequest(input({ selection })).maxContextChars, NATIVELY_API_MESSAGE_CHAR_CAP);
+  const { buildDirectAssistRequest, prepareDirectAssistPrompt, MOCOCUE_API_MESSAGE_CHAR_CAP } = await load();
+  const selection = { provider: 'mococue', model: 'mococue' };
+  assert.equal(buildDirectAssistRequest(input({ selection })).maxContextChars, MOCOCUE_API_MESSAGE_CHAR_CAP);
   const prepared = prepareDirectAssistPrompt(input({ selection, referenceFiles: reportersFiles() }));
-  assert.ok(prepared.userPrompt.length <= NATIVELY_API_MESSAGE_CHAR_CAP, `prompt was ${prepared.userPrompt.length}`);
+  assert.ok(prepared.userPrompt.length <= MOCOCUE_API_MESSAGE_CHAR_CAP, `prompt was ${prepared.userPrompt.length}`);
   assert.match(
-    prepared.userPrompt.slice(0, NATIVELY_API_MESSAGE_CHAR_CAP),
+    prepared.userPrompt.slice(0, MOCOCUE_API_MESSAGE_CHAR_CAP),
     /How many reference files can you see\?/,
     'what the server keeps must still hold the question',
   );
@@ -165,15 +165,15 @@ test('#795 live: on the MocoCue AI API the prompt fits one message, with the que
 });
 
 test('the client cap matches the MocoCue AI API server default', async (t) => {
-  const serverFile = path.resolve(root, 'natively-api/lib/deepseekProvider.js');
+  const serverFile = path.resolve(root, 'mococue-api/lib/deepseekProvider.js');
   if (!fs.existsSync(serverFile)) {
-    t.skip('natively-api submodule not checked out');
+    t.skip('mococue-api submodule not checked out');
     return;
   }
-  const { NATIVELY_API_MESSAGE_CHAR_CAP } = await load();
+  const { MOCOCUE_API_MESSAGE_CHAR_CAP } = await load();
   const match = fs.readFileSync(serverFile, 'utf8').match(/DEEPSEEK_MSG_CHAR_CAP\s*=\s*Number\(process\.env\.PROVIDER_MSG_CHAR_CAP\)\s*\|\|\s*([\d_]+)/);
   assert.ok(match, 'server cap declaration not found');
-  assert.equal(Number(match[1].replace(/_/g, '')), NATIVELY_API_MESSAGE_CHAR_CAP);
+  assert.equal(Number(match[1].replace(/_/g, '')), MOCOCUE_API_MESSAGE_CHAR_CAP);
 });
 
 function ladder(overrides = {}) {
@@ -182,46 +182,46 @@ function ladder(overrides = {}) {
   Object.assign(self, {
     isLocalOnlyMode: false,
     _client: {}, _groqClient: {}, _openaiClient: {}, _claudeClient: {},
-    hasNatively: () => true,
+    hasMocoCue: () => true,
     isProviderDisabled: () => false,
     ...overrides,
   });
   return (request) => LLMHelper.prototype.listDirectAssistRungs.call(self, request).map((r) => r.provider);
 }
 test('a prompt sized for a bigger model does not fall back to the MocoCue AI API', async () => {
-  const { NATIVELY_API_MESSAGE_CHAR_CAP } = await load();
+  const { MOCOCUE_API_MESSAGE_CHAR_CAP } = await load();
   const request = (userPrompt) => ({
     requestId: 'r795',
     selection: { provider: 'claude', model: 'claude-opus-5-5' },
     systemPrompt: 's', userPrompt, imagePaths: [], historyImagePaths: [],
   });
-  const fits = ladder()(request('u'.repeat(NATIVELY_API_MESSAGE_CHAR_CAP)));
+  const fits = ladder()(request('u'.repeat(MOCOCUE_API_MESSAGE_CHAR_CAP)));
   assert.equal(fits[0], 'claude');
-  assert.ok(fits.includes('natively'), 'a prompt that fits keeps the MocoCue AI fallback');
-  const tooBig = ladder()(request('u'.repeat(NATIVELY_API_MESSAGE_CHAR_CAP + 1)));
+  assert.ok(fits.includes('mococue'), 'a prompt that fits keeps the MocoCue AI fallback');
+  const tooBig = ladder()(request('u'.repeat(MOCOCUE_API_MESSAGE_CHAR_CAP + 1)));
   assert.equal(tooBig[0], 'claude');
-  assert.ok(!tooBig.includes('natively'), `ladder was ${tooBig.join(', ')}`);
+  assert.ok(!tooBig.includes('mococue'), `ladder was ${tooBig.join(', ')}`);
 });
 
 test('the MocoCue AI dispatch refuses a prompt the server would cut, and sends one that fits', async () => {
-  const { NATIVELY_API_MESSAGE_CHAR_CAP } = await load();
+  const { MOCOCUE_API_MESSAGE_CHAR_CAP } = await load();
   const { LLMHelper } = require(path.resolve(root, 'dist-electron/electron/LLMHelper.js'));
   const sent = [];
   const self = Object.create(LLMHelper.prototype);
   Object.assign(self, {
     isLocalOnlyMode: false,
-    streamWithNatively: async function* (userContent) { sent.push(userContent.length); yield 'ok'; },
+    streamWithMocoCue: async function* (userContent) { sent.push(userContent.length); yield 'ok'; },
   });
   const stream = (userPrompt) => LLMHelper.prototype.streamDirectAssist.call(self, {
     requestId: 'r795',
-    selection: { provider: 'natively', model: 'natively' },
+    selection: { provider: 'mococue', model: 'mococue' },
     systemPrompt: 's', userPrompt, imagePaths: [], historyImagePaths: [],
   });
   const drain = async (gen) => { for await (const _ of gen) { /* drain */ } };
 
-  await drain(stream('u'.repeat(NATIVELY_API_MESSAGE_CHAR_CAP)));
-  assert.deepEqual(sent, [NATIVELY_API_MESSAGE_CHAR_CAP]);
-  await assert.rejects(drain(stream('u'.repeat(NATIVELY_API_MESSAGE_CHAR_CAP + 1))), { code: 'CONTEXT_TOO_LARGE' });
+  await drain(stream('u'.repeat(MOCOCUE_API_MESSAGE_CHAR_CAP)));
+  assert.deepEqual(sent, [MOCOCUE_API_MESSAGE_CHAR_CAP]);
+  await assert.rejects(drain(stream('u'.repeat(MOCOCUE_API_MESSAGE_CHAR_CAP + 1))), { code: 'CONTEXT_TOO_LARGE' });
   assert.equal(sent.length, 1, 'the oversized prompt must never be sent');
 });
 
@@ -235,7 +235,7 @@ test('only the unknown-model fallback is tagged as an assumed window', async () 
   assert.equal(hasAssumedContextWindow(getModelCapabilities('my-lmstudio-endpoint', false)), true);
   assert.equal(hasAssumedContextWindow(getModelCapabilities('openrouter/mistralai/mistral-small-3', false)), true);
   assert.equal(hasAssumedContextWindow(getModelCapabilities('claude-opus-5-5', false)), false);
-  assert.equal(hasAssumedContextWindow(getModelCapabilities('natively', false)), false);
+  assert.equal(hasAssumedContextWindow(getModelCapabilities('mococue', false)), false);
   assert.equal(hasAssumedContextWindow(getModelCapabilities('openrouter/anthropic/claude-sonnet-5', false)), false);
   assert.equal(hasAssumedContextWindow(getModelCapabilities('llama3.1:8b', true)), false);
   assert.equal(hasAssumedContextWindow({ ...getModelCapabilities('my-lmstudio-endpoint', false) }), false, 'a copy is not tagged');

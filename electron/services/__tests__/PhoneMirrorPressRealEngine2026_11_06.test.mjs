@@ -23,14 +23,14 @@ const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(__dirname, '../../..');
 const dist = (p) => path.join(repoRoot, 'dist-electron/electron', p);
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-phone-press-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-phone-press-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
 {
   const electronPath = require.resolve('electron');
   require.cache[electronPath] = {
     id: electronPath, filename: electronPath, loaded: true,
     exports: {
-      app: { getPath: () => userData, getName: () => 'natively-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
+      app: { getPath: () => userData, getName: () => 'mococue-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
       safeStorage: { isEncryptionAvailable: () => false, encryptString: (x) => Buffer.from(String(x)), decryptString: (b) => b.toString() },
       ipcMain: { handle() {}, on() {}, removeHandler() {} }, BrowserWindow: { getAllWindows: () => [] },
       shell: {}, dialog: {}, screen: {}, nativeTheme: { on() {} }, powerMonitor: { on() {} }, systemPreferences: {},

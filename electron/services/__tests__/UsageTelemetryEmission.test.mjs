@@ -32,9 +32,9 @@ const INSTR = path.join(REPO, 'dist-electron/electron/services/usageInstrumentat
 let TDIR; let TDB;
 before(() => {
     if (!HAVE_BUILD) return;
-    TDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-turntel-test-'));
-    process.env.NATIVELY_TEST_USERDATA = TDIR;
-    delete process.env.NATIVELY_USAGE_OUTBOX_ENABLED;
+    TDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-turntel-test-'));
+    process.env.MOCOCUE_TEST_USERDATA = TDIR;
+    delete process.env.MOCOCUE_USAGE_OUTBOX_ENABLED;
     const { DatabaseManager } = require(DBM_PATH);
     DatabaseManager.instance = null;
     TDB = DatabaseManager.getInstance();
@@ -215,7 +215,7 @@ describe('turn telemetry emission', { skip: HAVE_BUILD ? false : 'run `npm run b
 // "the server accepts" have to be asserted together, against the real schema
 // module — not a copy of what it was believed to do.
 describe('emitted telemetry survives the real server allowlist', { skip: HAVE_BUILD ? false : 'run `npm run build:electron` first' }, () => {
-    const SCHEMA = path.join(REPO, 'natively-api/lib/usageAuditSchema.js');
+    const SCHEMA = path.join(REPO, 'mococue-api/lib/usageAuditSchema.js');
     let validateAuditBatch;
 
     before(async () => {
@@ -223,7 +223,7 @@ describe('emitted telemetry survives the real server allowlist', { skip: HAVE_BU
     });
 
     test('every event the emitter produces is ACCEPTED, never rejected', (t) => {
-        if (!validateAuditBatch) return t.skip('natively-api not checked out beside this repo');
+        if (!validateAuditBatch) return t.skip('mococue-api not checked out beside this repo');
         const { recordTurnTelemetry } = require(INSTR);
 
         // One trace per shape the pipeline actually produces, including the
@@ -290,10 +290,10 @@ describe('application lifecycle events', { skip: HAVE_BUILD ? false : 'run `npm 
     });
 
     test('the lifecycle pair is accepted by the server allowlist too', async (t) => {
-        const SCHEMA = path.join(REPO, 'natively-api/lib/usageAuditSchema.js');
+        const SCHEMA = path.join(REPO, 'mococue-api/lib/usageAuditSchema.js');
         // t.skip, not a bare return: a bare return leaves a PASSING test that
         // asserted nothing, which is indistinguishable from a real pass in CI.
-        if (!fs.existsSync(SCHEMA)) return t.skip('natively-api not checked out beside this repo');
+        if (!fs.existsSync(SCHEMA)) return t.skip('mococue-api not checked out beside this repo');
         const { validateAuditBatch } = await import(`file://${SCHEMA}`);
         emitted();
         const { recordAppStarted, recordAppShutdown } = require(INSTR);

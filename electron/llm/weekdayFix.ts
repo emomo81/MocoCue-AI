@@ -19,7 +19,7 @@
  *
  * IN THE STREAM. The text is corrected before the first paint, never after: the filter holds back at most the few
  * words from a weekday name to the end of its date, and nothing when no weekday name is in sight.
- * NATIVELY_WEEKDAY_FIX=0 turns it off. String and calendar work only: the same on macOS and Windows.
+ * MOCOCUE_WEEKDAY_FIX=0 turns it off. String and calendar work only: the same on macOS and Windows.
  */
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -71,7 +71,7 @@ export interface WeekdayFixContext {
 
 /** Reads the date and the material from the prompt the model was given. No "# Today" line: no context, nothing is corrected. */
 export function weekdayFixContext(...material: Array<string | undefined>): WeekdayFixContext | null {
-  if (process.env.NATIVELY_WEEKDAY_FIX === '0') return null;
+  if (process.env.MOCOCUE_WEEKDAY_FIX === '0') return null;
   const text = material.filter((m): m is string => typeof m === 'string' && m.length > 0).join('\n');
   const t = TODAY_RE.exec(text);
   if (!t) return null;

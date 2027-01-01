@@ -14,7 +14,7 @@ import { checkFunnelProps } from '../../../src/lib/funnel/funnelCatalog.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INSTALL = '0f8fad5b-d9cb-469f-a165-70867728950e';
 // The real credential masker, as the app injects it; a stand-in that masks the one shape these tests use.
-const maskCredentials = (t) => t.replace(/natively_sk_[A-Za-z0-9_-]{6,}/g, 'natively_sk_…');
+const maskCredentials = (t) => t.replace(/mococue_sk_[A-Za-z0-9_-]{6,}/g, 'mococue_sk_…');
 
 describe('tailLog', () => {
   test('keeps the newest lines, never half a line', () => {
@@ -39,11 +39,11 @@ describe('tailLog', () => {
 describe('maskLog: a second pass over a log that was already redacted', () => {
   const mask = (s) => maskLog(s, maskCredentials);
   test('keys, e-mail addresses, ids and addresses', () => {
-    const out = mask('key natively_sk_abcdef123456 mail jo.doe+x@example.co.uk id 0f8fad5b-d9cb-469f-a165-70867728950e ip 203.0.113.9 v6 2001:db8:85a3::8a2e:370:7334 Bearer abcdefghijklmnop');
+    const out = mask('key mococue_sk_abcdef123456 mail jo.doe+x@example.co.uk id 0f8fad5b-d9cb-469f-a165-70867728950e ip 203.0.113.9 v6 2001:db8:85a3::8a2e:370:7334 Bearer abcdefghijklmnop');
     for (const leak of ['abcdef123456', 'jo.doe', 'example.co.uk', '0f8fad5b', '203.0.113.9', '2001:db8', 'abcdefghijklmnop']) assert.ok(!out.includes(leak), leak);
   });
   test('the person\'s name in a home folder, on either OS', () => {
-    const out = mask('at /Users/evin/Library/Logs/x.log and C:\\Users\\Eugene Lopin\\AppData\\Roaming\\Natively\\y and /home/sam/.config/z');
+    const out = mask('at /Users/evin/Library/Logs/x.log and C:\\Users\\Eugene Lopin\\AppData\\Roaming\\MocoCue AI\\y and /home/sam/.config/z');
     assert.ok(!/evin|Eugene|Lopin|sam\b/.test(out), out);
     assert.match(out, /\/Users\/<user>\/Library/);
     assert.match(out, /C:\\Users\\<user>\\AppData/);
@@ -60,7 +60,7 @@ describe('maskLog: a second pass over a log that was already redacted', () => {
     for (const [input, leak] of Object.entries(cases)) assert.ok(!mask(input).includes(leak), `${input} -> ${mask(input)}`);
   });
   test('what support needs survives: codes, hosts, versions, our own words', () => {
-    const line = '[ProReconciler] plan lookup failed: fetch failed (CERT_HAS_EXPIRED) api.natively.software v3.2.1 ETIMEDOUT retrying in 30s';
+    const line = '[ProReconciler] plan lookup failed: fetch failed (CERT_HAS_EXPIRED) api.mococue-ai.vercel.app v3.2.1 ETIMEDOUT retrying in 30s';
     assert.equal(mask(line), line);
   });
   test('masking twice is the same as once', () => {
@@ -71,7 +71,7 @@ describe('maskLog: a second pass over a log that was already redacted', () => {
 
 describe('buildDiagnosticReport', () => {
   const diag = { reason: 'pro_check', verdict: 'stale_store', report: { reason: 'pro_check', verdict: 'stale_store', tls_builtin: 'ok', tls_merged: 'cert_has_expired', certs_merged: 22, healed: false } };
-  const build = (over = {}) => buildDiagnosticReport({ logText: 'one\ntwo natively_sk_abcdef123456\nthree', installId: INSTALL, appVersion: '3.2.1', platform: 'win32', diagnosis: diag, mask: maskCredentials, ...over });
+  const build = (over = {}) => buildDiagnosticReport({ logText: 'one\ntwo mococue_sk_abcdef123456\nthree', installId: INSTALL, appVersion: '3.2.1', platform: 'win32', diagnosis: diag, mask: maskCredentials, ...over });
 
   test('the payload says it was sent by the person, and masks the log', () => {
     const { payload } = build();
@@ -109,8 +109,8 @@ describe('buildDiagnosticReport', () => {
   });
 
   // The server's own validator accepts what the app builds (skipped when the API checkout is absent).
-  const serverFile = [path.resolve(HERE, '../../../natively-api/diagnosticReports.js'), '/Users/evin/natively-cluely-ai-assistant/natively-api/diagnosticReports.js'].find((p) => fs.existsSync(p));
-  test('the server validator accepts it', { skip: serverFile ? false : 'natively-api/diagnosticReports.js not present' }, async () => {
+  const serverFile = [path.resolve(HERE, '../../../mococue-api/diagnosticReports.js'), '/Users/evin/mococue-cluely-ai-assistant/mococue-api/diagnosticReports.js'].find((p) => fs.existsSync(p));
+  test('the server validator accepts it', { skip: serverFile ? false : 'mococue-api/diagnosticReports.js not present' }, async () => {
     const server = await import(pathToFileURL(serverFile).href);
     for (const d of [diag, undefined]) {
       const { payload } = build({ diagnosis: d });

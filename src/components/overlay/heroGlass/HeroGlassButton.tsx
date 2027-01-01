@@ -6,9 +6,9 @@ export type HeroGlassVariant =
     | 'green'
     | 'action'
     | 'sky'
-    /** Natively primary — lavender light material. See the theme block in the CSS. */
+    /** MocoCue AI primary — lavender light material. See the theme block in the CSS. */
     | 'lavender'
-    /** Natively secondary — the page's own white glass. */
+    /** MocoCue AI secondary — the page's own white glass. */
     | 'paper';
 
 export interface HeroGlassButtonProps

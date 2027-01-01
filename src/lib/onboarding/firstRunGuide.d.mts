@@ -25,7 +25,7 @@ export declare function guideStopLockLeft(state: GuideState | null | undefined, 
 
 export interface GuideFacts {
   hasOwnAiKey: boolean;
-  hasNativelyKey: boolean;
+  hasMocoCueKey: boolean;
   isPremium: boolean;
   launchCount: number;
   /** A meeting of the user's own is saved (not the seeded demo): not a new user. Main's to say. */
@@ -70,7 +70,7 @@ export function isGuideEligible(facts: GuideFacts): boolean;
 export function reduceGuide(state: GuideState, event: GuideEvent, now: number): GuideState;
 export function windowForStep(step: GuideStepId): GuideWindow;
 export function guideFactsFromSources(sources: {
-  nativelyKey?: string | null;
+  mocoCueKey?: string | null;
   trialSentinel: string;
   licensed?: boolean;
   hasOwnAiKey?: boolean;
@@ -80,4 +80,4 @@ export function guideFactsFromSources(sources: {
 export function reconcileGuide(state: GuideState, ctx: { meetingActive: boolean; atLaunch: boolean; surface?: 'overlay' | 'notepad' }, now: number): GuideState;
 export function planStepTitle(input: { variant: GuideVariant; remainingMs: number | null; expired: boolean }): string;
 export function trialEventFromLocal(local: { hasToken?: boolean; trialClaimed?: boolean; expired?: boolean } | null | undefined): 'trial_out' | 'trial_unavailable' | null;
-export function startCoverage(input?: { trial?: { hasToken?: boolean; expired?: boolean; trialClaimed?: boolean } | null; hasNativelyKey?: boolean }): 'trial' | 'plan';
+export function startCoverage(input?: { trial?: { hasToken?: boolean; expired?: boolean; trialClaimed?: boolean } | null; hasMocoCueKey?: boolean }): 'trial' | 'plan';

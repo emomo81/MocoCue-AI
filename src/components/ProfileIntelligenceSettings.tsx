@@ -1855,15 +1855,15 @@ export const PI_GATE_CSS = `
     }
 `;
 
-function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onPackResumed, coreBuild = false }: {
-    onOpenNativelyAPI?: () => void;
+function ProfileIntelligenceProGate({ onOpenMocoCueAPI, onClose, packPause, onPackResumed, coreBuild = false }: {
+    onOpenMocoCueAPI?: () => void;
     onClose?: () => void;
     /** A build without premium/: no plans and no license (neither can unlock code
-     *  that is not in the build), the official build on heynatively.com instead. */
+     *  that is not in the build), the official build on mococue-ai.vercel.app instead. */
     coreBuild?: boolean;
     /** A Pro pack whose Pro is paused (usePackProPause): the gate says why and offers the switch instead of the plans. */
     packPause?: PackProPause | null;
-    /** Pro came back after "Use Natively API". */
+    /** Pro came back after "Use MocoCue API". */
     onPackResumed?: () => void;
 }) {
     const theme = useResolvedTheme();
@@ -1880,7 +1880,7 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
         (window as any).electronAPI?.funnelTrack?.('paywall_hit', { feature: 'profile_intelligence' })?.catch?.(() => {});
     }, [coreBuild]);
     const activatePro = () => {
-        if (onOpenNativelyAPI) onOpenNativelyAPI();
+        if (onOpenMocoCueAPI) onOpenMocoCueAPI();
         else void window.electronAPI?.openSettingsTab?.('plans');
     };
 
@@ -2043,8 +2043,8 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
                 flexShrink: 0,
             }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
-                    {onOpenNativelyAPI && !paused && !coreBuild && (
-                        <button className="pig-text-btn" onClick={onOpenNativelyAPI}>
+                    {onOpenMocoCueAPI && !paused && !coreBuild && (
+                        <button className="pig-text-btn" onClick={onOpenMocoCueAPI}>
                             Add an existing key <ChevronRight size={12} />
                         </button>
                     )}
@@ -2100,7 +2100,7 @@ function ProfileIntelligenceProGate({ onOpenNativelyAPI, onClose, packPause, onP
 export function ProfileIntelligenceSettings({
     onClose,
     isTrialActive = false,
-    onOpenNativelyAPI,
+    onOpenMocoCueAPI,
 }: {
     onClose: () => void;
     /** An unexpired free trial grants the same access a Pro licence does. Owned by
@@ -2109,7 +2109,7 @@ export function ProfileIntelligenceSettings({
      *  shown the Unlock-Pro gate on every Profile Intelligence surface even though
      *  main's own `isProOrTrialActive()` would have served every one of them. */
     isTrialActive?: boolean;
-    onOpenNativelyAPI?: () => void;
+    onOpenMocoCueAPI?: () => void;
 }) {
     const cachedPremium = readPremiumCache();
     // In-window confirms only: see ConfirmDialog.tsx for why never confirm().
@@ -2122,7 +2122,7 @@ export function ProfileIntelligenceSettings({
     // Upgrading, entering a licence key and managing Pro all live in Settings →
     // Plans & Billing. The manager hands over to it (App's openSettingsExclusive
     // closes this panel), and the licence is read again on the next mount.
-    const openPlans = () => onOpenNativelyAPI?.();
+    const openPlans = () => onOpenMocoCueAPI?.();
     const [licenseLoaded, setLicenseLoaded] = useState(false);
     const hasProfileAccess = isPremium || isTrialActive;
     // A Pro pack whose Pro is paused: the gate below names why (2026-12-08).
@@ -3938,7 +3938,7 @@ export function ProfileIntelligenceSettings({
         if (!licenseLoaded) return <div aria-busy="true" style={{ height: '100%' }} />;
         return (
             <ProfileIntelligenceProGate
-                onOpenNativelyAPI={onOpenNativelyAPI}
+                onOpenMocoCueAPI={onOpenMocoCueAPI}
                 onClose={onClose}
                 packPause={packPause}
                 onPackResumed={() => {

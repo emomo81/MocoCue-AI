@@ -18,7 +18,7 @@
 // holds them, or on their own with no overlay) and the overlay is told so it
 // can clear its tray.
 //
-// The renderer half (NativelyInterface reporting its tray) is React state and
+// The renderer half (MocoCueInterface reporting its tray) is React state and
 // is not executed here; it is pinned at the end by its call sites.
 //
 // Ports: same 4123-4134 guard as the other PhoneMirror tests. Platform-agnostic
@@ -44,7 +44,7 @@ const PRELOAD_BUNDLE = process.env.PHONE_MIRROR_PRELOAD_BUNDLE
 const WS = createRequire(path.join(ROOT, 'package.json'))('ws').WebSocket;
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
 
-const userData = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-tray-wiring-')));
+const userData = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-tray-wiring-')));
 const shotDir = path.join(userData, 'screenshots');
 const extraDir = path.join(userData, 'extra_screenshots');
 fs.mkdirSync(shotDir, { recursive: true });
@@ -80,7 +80,7 @@ const noop = () => {};
 const fakeElectron = {
   app: {
     getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-    getVersion: () => '0.0.0-test', getName: () => 'natively',
+    getVersion: () => '0.0.0-test', getName: () => 'mococue',
     on: noop, once: noop, off: noop, removeAllListeners: noop,
     whenReady: () => Promise.resolve(),
   },
@@ -208,7 +208,7 @@ describe('overlay → phone, executed', () => {
     await settle(40);
     assert.equal(lastTray()?.length, 1);
     assert.equal(lastTray()[0].thumb, thumb(1));
-    for (const frame of phone.raw) assert.doesNotMatch(frame, /capture-1|natively-pm-tray-wiring/);
+    for (const frame of phone.raw) assert.doesNotMatch(frame, /capture-1|mococue-pm-tray-wiring/);
   });
 
   test('another window cannot write the tray', async () => {
@@ -331,7 +331,7 @@ describe('overlay → phone, executed', () => {
 });
 
 describe('the overlay reports its tray (renderer call sites)', () => {
-  const src = read('src/components/NativelyInterface.tsx');
+  const src = read('src/components/MocoCueInterface.tsx');
   // The effect around a call, and the dependency list that closes it.
   const effectAround = (call, dep) => {
     const at = src.indexOf(call);

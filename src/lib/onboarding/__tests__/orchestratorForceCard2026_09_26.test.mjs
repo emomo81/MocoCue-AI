@@ -45,7 +45,7 @@ function fresh(user = {}) {
   orch.start(STAGES);
   orch.emit({ type: 'launcher:mounted' });
   orch.emit({ type: 'foreground:change', isForeground: true });
-  orch.setUserState({ permsShown: true, extensionSupported: true, hasNativelyKey: true, ...user });
+  orch.setUserState({ permsShown: true, extensionSupported: true, hasMocoCueKey: true, ...user });
   return orch;
 }
 
@@ -89,7 +89,7 @@ test('forcedCardFromQuery: ?forceCard, and the older ?forceAd / ?review / ?extTo
   assert.equal(forcedCardFromQuery('?window=launcher&forceCard=support'), 'support');
   assert.equal(forcedCardFromQuery('?forceAd=profile'), 'profile_ad');
   assert.equal(forcedCardFromQuery('?forceAd=jd'), 'jd_ad');
-  assert.equal(forcedCardFromQuery('?forceAd=natively_api'), 'natively_api_existing');
+  assert.equal(forcedCardFromQuery('?forceAd=mococue_api'), 'mococue_api_existing');
   assert.equal(forcedCardFromQuery('?forceAd=max_ultra_upgrade'), 'max_ultra');
   assert.equal(forcedCardFromQuery('?review=force'), 'review_prompt');
   assert.equal(forcedCardFromQuery('?extToaster=force'), 'browser_extension');
@@ -101,7 +101,7 @@ test('forcedCardFromQuery: ?forceCard, and the older ?forceAd / ?review / ?extTo
 // nothing on screen can ever close it, so forcing one held the card slot for
 // the whole session (no card at all). The ads are not forced then.
 test('forcedCardFromQuery: no ad is forced when the premium module is absent', () => {
-  for (const q of ['?forceAd=profile', '?forceCard=jd_ad', '?forceAd=natively_api', '?forceCard=natively_api_new', '?forceAd=max_ultra_upgrade']) {
+  for (const q of ['?forceAd=profile', '?forceCard=jd_ad', '?forceAd=mococue_api', '?forceCard=mococue_api_new', '?forceAd=max_ultra_upgrade']) {
     assert.equal(forcedCardFromQuery(q, { adsAvailable: false }), null, q);
   }
   assert.equal(forcedCardFromQuery('?forceCard=support', { adsAvailable: false }), 'support', 'cards in this repo are unaffected');

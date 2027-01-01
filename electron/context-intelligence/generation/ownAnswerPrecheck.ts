@@ -5,14 +5,14 @@
  * answering model from a conditional in a prompt of twelve thousand tokens, and on unusual wordings it still answers
  * for the user: 6 of 24 on a fresh set in the app ("would you be in the room for those or mostly dialing in?" →
  * "I'd be in the room"). Reading the question ALONE, the same model gets it right: 78 of 78 such questions labelled
- * with their topic and 0 of 54 look-alike and ordinary questions (three earlier question sets, Natively API), and about
+ * with their topic and 0 of 54 look-alike and ordinary questions (three earlier question sets, MocoCue API), and about
  * 1 debatable label in 150 ordinary interview questions. Told in code that the turn is this case (the same line a
  * question form read by `asked` gets), the six missed prompts came back as two options in 24 of 24 replays.
  *
  * Why it is off. It is a second request, and the answer cannot be composed until it returns: measured alone it takes
  * 0.8 to 0.9 s (p90 1.1 s), on every heard question addressed to the candidate in the two job modes. The owner's
  * standing decision for those modes is one pass, nothing added before the first word (claimVerifier.ts), so this ships
- * behind NATIVELY_OWN_ANSWER_PRECHECK=1 for a judged comparison and is theirs to turn on.
+ * behind MOCOCUE_OWN_ANSWER_PRECHECK=1 for a judged comparison and is theirs to turn on.
  *
  * It never decides against the user's own material: a label whose topic their notes or their own words already
  * speak to is dropped (ownAnswerShape decidedForTurn), and a timeout, an error or an unreadable reply leaves the turn
@@ -36,7 +36,7 @@ export const OWN_PRECHECK_TIMEOUT_MS = 1200;
 const QUESTION_MAX_CHARS = 600;
 
 export function ownPrecheckEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env.NATIVELY_OWN_ANSWER_PRECHECK === '1' && env.NATIVELY_OWN_ANSWER_SHAPE !== '0';
+  return env.MOCOCUE_OWN_ANSWER_PRECHECK === '1' && env.MOCOCUE_OWN_ANSWER_SHAPE !== '0';
 }
 
 export function ownPrecheckPrompt(question: string): string {
@@ -74,7 +74,7 @@ interface FastLabelModel { generateQueryRewrite(prompt: string, opts?: { timeout
 /**
  * Bound to the app's small fast call (the one the low-confidence query rewrite uses: the user's Fast Response model,
  * then the provider ladder). Undefined when the flag is off or there is no model to ask, so nothing is started.
- * Measured on the Natively API only; other fast models are unmeasured.
+ * Measured on the MocoCue API only; other fast models are unmeasured.
  */
 export function bindOwnAnswerPrecheck(
   llm: FastLabelModel | null | undefined,

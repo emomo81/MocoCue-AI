@@ -22,7 +22,7 @@ const composer = require(path.join(DIST, 'context-intelligence/generation/prompt
 const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 
-const SWITCH = 'NATIVELY_MODE_RESUME_WHOLE';
+const SWITCH = 'MOCOCUE_MODE_RESUME_WHOLE';
 const off = (fn) => { const before = process.env[SWITCH]; process.env[SWITCH] = '0'; try { return fn(); } finally { if (before === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = before; } };
 // A made-up person and employer.
 const RESUME = '# Jonas Weber\n- Planning analyst, Nordhafen Logistik, 2022 to now. Built the weekly capacity forecast in Excel and Power BI.\n- Tools: Excel, Power BI, SQL (basic).';

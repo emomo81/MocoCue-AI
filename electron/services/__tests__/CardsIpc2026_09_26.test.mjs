@@ -31,7 +31,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -61,7 +61,7 @@ before(() => {
   globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: 'not_stubbed' }) });
   const mod = require(path.join(ROOT, 'dist-electron/electron/ipcHandlers.js'));
   const appState = {
-    processingHelper: { getLLMHelper: () => ({ setModel: noop, setNativelyKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
+    processingHelper: { getLLMHelper: () => ({ setModel: noop, setMocoCueKey: noop, getCodexCliConfig: () => ({ enabled: false }) }) },
     sendModelChanged: noop, reconfigureSttProvider: async () => {}, getKnowledgeOrchestrator: () => null,
   };
   try { mod.initializeIpcHandlers(appState); } catch { /* lifecycle wiring only */ }
@@ -146,7 +146,7 @@ describe('cards:import-legacy while the ledger is unreadable', () => {
     const { CardLedger } = require(path.join(ROOT, 'dist-electron/electron/services/cards/CardLedger.js'));
     const locked = path.join(userData, 'locked-ledger');
     fs.mkdirSync(locked, { recursive: true }); // a directory at the file path cannot be read as a file
-    const KEY = '__nativelyCardLedger';
+    const KEY = '__mocoCueCardLedger';
     const real = globalThis[KEY];
     globalThis[KEY] = new CardLedger(locked);
     try {
@@ -161,7 +161,7 @@ describe('cards:import-legacy while the ledger is unreadable', () => {
   });
 });
 
-// Final review #4: "Support Natively" must never reach someone who already
+// Final review #4: "Support MocoCue AI" must never reach someone who already
 // supported (spec §6 row 10). The support card is not the only way to donate
 // (About → Support), and the ledger import runs once, so the donation itself
 // retires the card, whichever surface it came from.

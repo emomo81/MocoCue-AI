@@ -1,5 +1,5 @@
 /**
- * Auto Answer — live technical-interview run, 2026-09-26 (Natively API, real
+ * Auto Answer — live technical-interview run, 2026-09-26 (MocoCue API, real
  * capture + real STT, tests/auto-answer-live). Three engine-side defects, each
  * seen in the session log:
  *

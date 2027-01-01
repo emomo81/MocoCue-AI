@@ -12,7 +12,7 @@ Drives the REAL app pipeline and scores what the overlay would show. Built for t
 Setup (never your real profile):
 
 ```sh
-NATIVELY_E2E=1 npm run dev:agent          # isolated instance, writes ./agent-browser.json
+MOCOCUE_E2E=1 npm run dev:agent          # isolated instance, writes ./agent-browser.json
 node tests/live-answer/run.mjs <label> bench --surfaces=hotkey,typed --n=2 \
      --models=gemini-3.1-flash-lite,deepseek-flash
 node tests/live-answer/context.mjs <label>             # résumé / transcript scenarios

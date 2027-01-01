@@ -56,7 +56,7 @@ const PROVENANCE_PATH = path.join(app.getPath('userData'), 'credentials.provenan
  * key it used, and a later session that cannot decrypt it back is provably
  * holding a different key.
  */
-const KEY_CANARY_PLAINTEXT = 'natively.safe-storage.key-canary.v1';
+const KEY_CANARY_PLAINTEXT = 'mococue.safe-storage.key-canary.v1';
 const DECRYPT_FAIL_PERMANENT_THRESHOLD = 3;
 
 export interface CustomProvider {
@@ -141,24 +141,24 @@ export interface StoredCredentials {
     defaultModel?: string;
     /** Model for cheap internal calls (Auto Answer judge, query rewrite, classification). */
     fastModel?: string;
-    nativelyApiKey?: string;
+    mocoCueApiKey?: string;
     /**
-     * A PACK key held beside a monthly/yearly key in nativelyApiKey (2026-11-17).
+     * A PACK key held beside a monthly/yearly key in mocoCueApiKey (2026-11-17).
      * The server keeps packs and subscriptions on separate keys; the app holds
      * both and uses this one FIRST: from when it is held until the pack's own
      * time is over, or it runs out of something the plan still has
-     * (nativelyPackInUseUntil; services/packs/nativelyPackFallback.ts). Never
-     * set alone: a lone pack key lives in nativelyApiKey like any key.
+     * (mocoCuePackInUseUntil; services/packs/mocoCuePackFallback.ts). Never
+     * set alone: a lone pack key lives in mocoCueApiKey like any key.
      */
-    nativelyPackApiKey?: string;
+    mocoCuePackApiKey?: string;
     /** ISO time until which the pack key is the one in use: the pack's use-by date, or a shorter hold when the server did not name it. */
-    nativelyPackInUseUntil?: string;
+    mocoCuePackInUseUntil?: string;
     /**
-     * The pack moved the AI / speech-to-text / Fast Response to Natively API
+     * The pack moved the AI / speech-to-text / Fast Response to MocoCue API
      * for this key (fingerprint) and what they were before
-     * (services/packs/packNativelySwitch.ts, 2026-11-19).
+     * (services/packs/packMocoCueSwitch.ts, 2026-11-19).
      */
-    nativelyPackSwitch?: NativelySwitchMemory;
+    mocoCuePackSwitch?: MocoCueSwitchMemory;
     /**
      * Optional bearer token for a user-hosted OpenAI-compatible embedding
      * endpoint. Lives here rather than in settings.json because that file is
@@ -256,7 +256,7 @@ export interface StoredCredentials {
     /** Voyage AI key, used for EMBEDDINGS (Voyage is embeddings-only here). */
     voyageApiKey?: string;
     // STT Provider settings
-    sttProvider?: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech';
+    sttProvider?: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'mococue' | 'local-whisper' | 'apple-speech';
     nvidiaNimSttModel?: string;
     /** Model per provider where the model is only a value on the app's own
         endpoint (sttModelCatalog.ts). Absent = the provider's default. */
@@ -371,7 +371,7 @@ export interface StoredCredentials {
     /** When each provider's catalog was last fetched (epoch ms), for staleness. */
     cloudFetchedAt?: Record<string, number>;
     // Free trial state
-    trialToken?: string;   // server-issued signed token (natively_trial_…)
+    trialToken?: string;   // server-issued signed token (mococue_trial_…)
     trialExpiresAt?: string;   // ISO timestamp — local copy for startup check
     trialStartedAt?: string;   // ISO timestamp
     trialClaimed?: boolean;  // set true on first claim, never cleared — hides start card permanently
@@ -431,11 +431,11 @@ export interface StoredCredentials {
 }
 
 /**
- * What the Natively switch remembers (services/packs/packNativelySwitch.ts
+ * What the MocoCue AI switch remembers (services/packs/packMocoCueSwitch.ts
  * PackSwitchMemory): the key it ran for, by fingerprint, and the settings it
  * moved. Mirrored here so this file needs no import from there.
  */
-type NativelySwitchMemory = {
+type MocoCueSwitchMemory = {
     keyId: string;
     prev: {
         defaultModel?: string;
@@ -446,7 +446,7 @@ type NativelySwitchMemory = {
     };
     pack?: boolean;
     ended?: boolean;
-    /** Parts left for a used-up allowance, with the setting each had (packNativelySwitch.ts PackSwitchLeft). */
+    /** Parts left for a used-up allowance, with the setting each had (packMocoCueSwitch.ts PackSwitchLeft). */
     left?: {
         ai?: string;
         stt?: string;
@@ -551,11 +551,11 @@ export class CredentialsManager {
         // instances, a revoked key kept being served from a stale copy's
         // decrypted snapshot until restart. One process, one credential truth.
         const g = globalThis as unknown as Record<string, CredentialsManager | undefined>;
-        if (!g.__nativelyCredentialsManagerV1__) {
-            g.__nativelyCredentialsManagerV1__ = CredentialsManager.instance ?? new CredentialsManager();
+        if (!g.__mocoCueCredentialsManagerV1__) {
+            g.__mocoCueCredentialsManagerV1__ = CredentialsManager.instance ?? new CredentialsManager();
         }
-        CredentialsManager.instance = g.__nativelyCredentialsManagerV1__;
-        return g.__nativelyCredentialsManagerV1__;
+        CredentialsManager.instance = g.__mocoCueCredentialsManagerV1__;
+        return g.__mocoCueCredentialsManagerV1__;
     }
 
     /**
@@ -989,7 +989,7 @@ export class CredentialsManager {
         //     stayed active and invisible — Settings cannot show or remove it.
         //   * On Windows, user-level environment variables are inherited by
         //     GUI-launched apps, so an OPENAI_API_KEY set for any other tool would
-        //     silently become an active Natively credential.
+        //     silently become an active MocoCue AI credential.
         //
         // A packaged install configures keys in Settings, where CredentialsManager
         // is already the source of truth, so nothing there needs this.
@@ -1153,26 +1153,26 @@ export class CredentialsManager {
         return this.credentials.customProviders || [];
     }
 
-    public getSttProvider(): 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech' {
+    public getSttProvider(): 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'mococue' | 'local-whisper' | 'apple-speech' {
         const provider = this.credentials.sttProvider || 'none';
-        // Self-heal: if provider is 'none' but a Natively key exists, the user is in a
+        // Self-heal: if provider is 'none' but a MocoCue AI key exists, the user is in a
         // broken state (key cleared then re-entered via a path that skipped auto-promote,
-        // or credentials restored from backup). Silently restore to 'natively' so STT works.
-        if (provider === 'none' && this.credentials.nativelyApiKey) {
+        // or credentials restored from backup). Silently restore to 'mococue' so STT works.
+        if (provider === 'none' && this.credentials.mocoCueApiKey) {
             // The in-memory heal is safe and useful even when the store is
             // degraded (STT works this session), so it is NOT gated. Only the
             // PERSIST is skipped — writing would either be refused anyway or,
             // worse, log a success the disk never saw. Deliberately not routed
             // through refuseWriteWhileDegraded(): this is a derived value, not
             // a user edit, so there is nothing to report and nothing lost.
-            this.credentials.sttProvider = 'natively';
+            this.credentials.sttProvider = 'mococue';
             if (this.keyringUnreadable) {
                 console.log('[CredentialsManager] Self-healed sttProvider in memory only (credential store is degraded)');
             } else {
                 this.saveCredentials();
-                console.log('[CredentialsManager] Self-healed sttProvider: none→natively (MocoCue AI key present)');
+                console.log('[CredentialsManager] Self-healed sttProvider: none→mococue (MocoCue AI key present)');
             }
-            return 'natively';
+            return 'mococue';
         }
         return provider;
     }
@@ -1288,7 +1288,7 @@ export class CredentialsManager {
     /**
      * Turn a saved (or cleared) hosted key into the retrieval settings it implies.
      *
-     * setNativelyApiKey has done this for its own key since 2026-09-08; every
+     * setMocoCueApiKey has done this for its own key since 2026-09-08; every
      * other hosted key was written here and then ignored, so pasting one
      * activated nothing and there was no symptom — a rerank that never runs just
      * leaves the cosine order, and an embedding candidate the resolver declines
@@ -1445,71 +1445,71 @@ export class CredentialsManager {
     }
 
     /**
-     * The Natively key IN USE: the saved key, or the pack key held beside it
-     * while it is in use: a live pack is used first (see nativelyPackFallback.ts).
+     * The MocoCue AI key IN USE: the saved key, or the pack key held beside it
+     * while it is in use: a live pack is used first (see mocoCuePackFallback.ts).
      * Every request, the voice pipeline, retrieval and the pack clock read this.
      */
-    public getNativelyApiKey(now: number = Date.now()): string | undefined {
-        return this.isNativelyPackInUse(now) ? this.credentials.nativelyPackApiKey : this.credentials.nativelyApiKey;
+    public getMocoCueApiKey(now: number = Date.now()): string | undefined {
+        return this.isMocoCuePackInUse(now) ? this.credentials.mocoCuePackApiKey : this.credentials.mocoCueApiKey;
     }
 
-    /** The saved (main) Natively key, whatever is in use right now. */
-    public getMainNativelyApiKey(): string | undefined {
-        return this.credentials.nativelyApiKey;
+    /** The saved (main) MocoCue AI key, whatever is in use right now. */
+    public getMainMocoCueApiKey(): string | undefined {
+        return this.credentials.mocoCueApiKey;
     }
 
-    public getNativelyPackApiKey(): string | undefined {
-        return this.credentials.nativelyPackApiKey;
+    public getMocoCuePackApiKey(): string | undefined {
+        return this.credentials.mocoCuePackApiKey;
     }
 
-    public getNativelyPackInUseUntil(): string | undefined {
-        return this.credentials.nativelyPackInUseUntil;
+    public getMocoCuePackInUseUntil(): string | undefined {
+        return this.credentials.mocoCuePackInUseUntil;
     }
 
-    public isNativelyPackInUse(now: number = Date.now()): boolean {
-        const until = Date.parse(this.credentials.nativelyPackInUseUntil || '');
-        return !!this.credentials.nativelyPackApiKey && Number.isFinite(until) && until > now;
+    public isMocoCuePackInUse(now: number = Date.now()): boolean {
+        const until = Date.parse(this.credentials.mocoCuePackInUseUntil || '');
+        return !!this.credentials.mocoCuePackApiKey && Number.isFinite(until) && until > now;
     }
 
-    public getNativelyPackSwitch(): NativelySwitchMemory | undefined {
-        return this.credentials.nativelyPackSwitch;
+    public getMocoCuePackSwitch(): MocoCueSwitchMemory | undefined {
+        return this.credentials.mocoCuePackSwitch;
     }
 
     /**
-     * The pack switch to or from Natively API (services/packs/packNativelySwitch.ts):
+     * The pack switch to or from MocoCue API (services/packs/packMocoCueSwitch.ts):
      * the settings named and what to remember, in ONE save, so a refused or
      * failed write never leaves the settings moved with nothing to put them back
      * from. False: nothing was saved.
      */
-    public applyNativelyPackSwitch(
+    public applyMocoCuePackSwitch(
         change: { defaultModel?: string; sttProvider?: string },
-        memory: NativelySwitchMemory | null,
+        memory: MocoCueSwitchMemory | null,
     ): boolean {
-        if (this.refuseWriteWhileDegraded('natively pack switch')) return false;
+        if (this.refuseWriteWhileDegraded('mococue pack switch')) return false;
         const before = { ...this.credentials };
         if (change.defaultModel !== undefined) this.credentials.defaultModel = change.defaultModel;
         if (change.sttProvider !== undefined) this.credentials.sttProvider = change.sttProvider as StoredCredentials['sttProvider'];
-        this.credentials.nativelyPackSwitch = memory ?? undefined;
+        this.credentials.mocoCuePackSwitch = memory ?? undefined;
         if (this.saveCredentials()) return true;
         this.credentials = before;
         return false;
     }
 
     /** Hold (or drop, with null) a pack key beside the saved key. Dropping or replacing it ends its use. */
-    public setNativelyPackApiKey(key: string | null): boolean {
-        if (this.refuseWriteWhileDegraded('set natively pack key')) return false;
+    public setMocoCuePackApiKey(key: string | null): boolean {
+        if (this.refuseWriteWhileDegraded('set mococue pack key')) return false;
         const trimmed = (key || '').trim();
         // Another key never inherits the old one's in-use time.
-        if ((trimmed || undefined) !== this.credentials.nativelyPackApiKey) this.credentials.nativelyPackInUseUntil = undefined;
-        this.credentials.nativelyPackApiKey = trimmed || undefined;
+        if ((trimmed || undefined) !== this.credentials.mocoCuePackApiKey) this.credentials.mocoCuePackInUseUntil = undefined;
+        this.credentials.mocoCuePackApiKey = trimmed || undefined;
         this.saveCredentials();
         return true;
     }
 
     /** Use the pack key until `iso` (the pack's use-by date, or a hold), or stop using it with null. */
-    public setNativelyPackInUseUntil(iso: string | null): boolean {
-        if (this.refuseWriteWhileDegraded('set natively pack in use')) return false;
-        this.credentials.nativelyPackInUseUntil = iso && this.credentials.nativelyPackApiKey ? iso : undefined;
+    public setMocoCuePackInUseUntil(iso: string | null): boolean {
+        if (this.refuseWriteWhileDegraded('set mococue pack in use')) return false;
+        this.credentials.mocoCuePackInUseUntil = iso && this.credentials.mocoCuePackApiKey ? iso : undefined;
         this.saveCredentials();
         return true;
     }
@@ -1681,7 +1681,7 @@ export class CredentialsManager {
      * Used by ScreenUnderstandingService to gate vision_only / decide fallback.
      */
     public anyVisionProviderConfigured(): boolean {
-        if (this.getNativelyApiKey()) return true;              // Natively API supports vision
+        if (this.getMocoCueApiKey()) return true;              // MocoCue API supports vision
         if (this.getOpenaiApiKey()) return true;                 // gpt-4o / gpt-5 vision
         if (this.getClaudeApiKey()) return true;                 // Claude vision
         if (this.getGeminiApiKey()) return true;                 // Gemini vision
@@ -1903,7 +1903,7 @@ export class CredentialsManager {
         return persisted;
     }
 
-    public setSttProvider(provider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech'): boolean {
+    public setSttProvider(provider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'mococue' | 'local-whisper' | 'apple-speech'): boolean {
         if (this.refuseWriteWhileDegraded('set stt provider')) return false;
         this.credentials.sttProvider = provider;
         const persisted = this.saveCredentials();
@@ -1917,7 +1917,7 @@ export class CredentialsManager {
     //
     // Empty/whitespace input is normalized to `undefined` (not `''`) so the canonical
     // `hasKey = (k?: string) => !!(k && k.trim().length > 0)` check returns false on
-    // reload — matching `setNativelyApiKey` / `setDeepseekApiKey`. The Remove button
+    // reload — matching `setMocoCueApiKey` / `setDeepseekApiKey`. The Remove button
     // (which calls these with `''`) still correctly clears the stored key.
     public setDeepgramApiKey(key: string): boolean {
         if (this.refuseWriteWhileDegraded('set deepgram api key')) return false;
@@ -2087,12 +2087,12 @@ export class CredentialsManager {
     }
 
     /**
-     * The settings a pack moved to Natively API (services/packs/packNativelySwitch.ts)
-     * go back to what they were, where they are still on Natively API. Mutates
+     * The settings a pack moved to MocoCue API (services/packs/packMocoCueSwitch.ts)
+     * go back to what they were, where they are still on MocoCue API. Mutates
      * only; the caller saves.
      */
     private packFastModeListener: ((on: boolean) => void) | null = null;
-    private packEmbeddingListener: ((choice: NonNullable<NativelySwitchMemory['prev']['embedding']>) => void) | null = null;
+    private packEmbeddingListener: ((choice: NonNullable<MocoCueSwitchMemory['prev']['embedding']>) => void) | null = null;
 
     /** Applies a Fast Response Mode the pack put-back turned on again to the running AI and the windows. */
     public setPackFastModeListener(fn: ((on: boolean) => void) | null): void {
@@ -2100,20 +2100,20 @@ export class CredentialsManager {
     }
 
     /** Puts back the embedding choice the switch replaced (re-indexing runs there, after this save). */
-    public setPackEmbeddingListener(fn: ((choice: NonNullable<NativelySwitchMemory['prev']['embedding']>) => void) | null): void {
+    public setPackEmbeddingListener(fn: ((choice: NonNullable<MocoCueSwitchMemory['prev']['embedding']>) => void) | null): void {
         this.packEmbeddingListener = fn;
     }
 
     private putBackPackSwitch(reason: string, changed: { defaultModel?: string; sttProvider?: string; rerankerProvider?: string }): void {
-        const packSwitch = this.credentials.nativelyPackSwitch;
+        const packSwitch = this.credentials.mocoCuePackSwitch;
         if (!packSwitch) return;
-        this.credentials.nativelyPackSwitch = undefined;
+        this.credentials.mocoCuePackSwitch = undefined;
         const prev = packSwitch.prev || {};
-        if (prev.defaultModel && this.credentials.defaultModel === 'natively') {
+        if (prev.defaultModel && this.credentials.defaultModel === 'mococue') {
             this.credentials.defaultModel = prev.defaultModel;
             changed.defaultModel = prev.defaultModel;
         }
-        if (prev.sttProvider && this.credentials.sttProvider === 'natively') {
+        if (prev.sttProvider && this.credentials.sttProvider === 'mococue') {
             this.credentials.sttProvider = prev.sttProvider as StoredCredentials['sttProvider'];
             changed.sttProvider = prev.sttProvider;
         }
@@ -2130,14 +2130,14 @@ export class CredentialsManager {
                 }
             } catch { /* the user turns it on again */ }
         }
-        // The reranker, back to the user's own while it is still on Natively API.
+        // The reranker, back to the user's own while it is still on MocoCue API.
         if (prev.rerankerProvider) {
             try {
                 // eslint-disable-next-line @typescript-eslint/no-var-requires
                 const { SettingsManager } = require('./SettingsManager');
                 const settings = SettingsManager.getInstance();
                 const current = (settings.get('reranker') as { provider?: string } | undefined) ?? {};
-                if (current.provider === 'natively' && settings.set('reranker', { ...current, provider: prev.rerankerProvider })) {
+                if (current.provider === 'mococue' && settings.set('reranker', { ...current, provider: prev.rerankerProvider })) {
                     changed.rerankerProvider = prev.rerankerProvider;
                 }
             } catch { /* the reranker revert below still lands on local */ }
@@ -2151,23 +2151,23 @@ export class CredentialsManager {
     }
 
     /**
-     * Undo the auto-promotions setNativelyApiKey() performs when a key is stored.
+     * Undo the auto-promotions setMocoCueApiKey() performs when a key is stored.
      * Mutates only; the caller saves.
      *
      * Returns what actually changed so a caller can re-sync the runtime (LLMHelper
      * model, STT pipeline) instead of guessing.
      */
-    private applyNativelyAutoDefaultRevert(reason: string): { defaultModel?: string; sttProvider?: string; rerankerProvider?: string } {
+    private applyMocoCueAutoDefaultRevert(reason: string): { defaultModel?: string; sttProvider?: string; rerankerProvider?: string } {
         const changed: { defaultModel?: string; sttProvider?: string; rerankerProvider?: string } = {};
-        // A pack moved these to Natively API: what was there before goes back
+        // A pack moved these to MocoCue API: what was there before goes back
         // first, not the fallbacks below.
         this.putBackPackSwitch(reason, changed);
-        if (this.credentials.defaultModel === 'natively') {
+        if (this.credentials.defaultModel === 'mococue') {
             this.credentials.defaultModel = 'gemini-3.1-flash-lite';
             changed.defaultModel = this.credentials.defaultModel;
             console.log(`[CredentialsManager] ${reason} — reset default model to Gemini Flash-Lite`);
         }
-        if (this.credentials.sttProvider === 'natively') {
+        if (this.credentials.sttProvider === 'mococue') {
             this.credentials.sttProvider = 'none';
             changed.sttProvider = 'none';
             console.log(`[CredentialsManager] ${reason} — reset STT provider to none`);
@@ -2185,21 +2185,21 @@ export class CredentialsManager {
     }
 
     /**
-     * Move the reranker between 'local' and 'natively', and ONLY between those.
+     * Move the reranker between 'local' and 'mococue', and ONLY between those.
      *
      * Returns whether anything changed. Never throws: a settings store that
      * cannot be read must not take down key storage, and the reranker falling
      * back to 'local' is already the safe outcome.
      *
-     * `to: 'natively'` promotes only from an auto-default ('local' or unset).
-     * `to: 'local'` reverts only from 'natively'.
+     * `to: 'mococue'` promotes only from an auto-default ('local' or unset).
+     * `to: 'local'` reverts only from 'mococue'.
      *
      * An explicit 'openrouter' or 'jina' is a DELIBERATE CHOICE and is never
      * touched. See AUTO_ASSIGNED_MODEL_IDS below for the same bug being fixed
      * once already on the model side — a user's explicit pick was silently
      * replaced the moment they added a key.
      */
-    private setRerankerProviderIfManaged(to: 'natively' | 'local', reason: string): boolean {
+    private setRerankerProviderIfManaged(to: 'mococue' | 'local', reason: string): boolean {
         try {
             // eslint-disable-next-line @typescript-eslint/no-var-requires
             const { SettingsManager } = require('./SettingsManager');
@@ -2207,7 +2207,7 @@ export class CredentialsManager {
             const current = (settings.get('reranker') as { provider?: string } | undefined) ?? {};
             const provider = current.provider;
 
-            if (to === 'natively') {
+            if (to === 'mococue') {
                 const isAutoDefault = !provider || provider === 'local';
                 if (!isAutoDefault) return false;
                 // A hosted reranker sends RETRIEVED DOCUMENT TEXT off this
@@ -2226,7 +2226,7 @@ export class CredentialsManager {
                     console.log(`[CredentialsManager] ${reason} — reranker NOT promoted: reference-file content may not leave this device`);
                     return false;
                 }
-            } else if (provider !== 'natively') {
+            } else if (provider !== 'mococue') {
                 return false;
             }
 
@@ -2242,22 +2242,22 @@ export class CredentialsManager {
     /**
      * Public revert, for when a stored key turns out NOT to authenticate.
      *
-     * setNativelyApiKey() promotes the default model (and STT) to 'natively' and
+     * setMocoCueApiKey() promotes the default model (and STT) to 'mococue' and
      * saves BEFORE anything has checked that the key works. When the server then
      * refuses the key, the user is left routed at an endpoint that rejects them —
      * silently, because the failure branch only logged. This is how that caller
      * undoes the promotion.
      *
-     * Deliberately keyed on the CURRENT value being 'natively' rather than on a
+     * Deliberately keyed on the CURRENT value being 'mococue' rather than on a
      * pre-call snapshot: re-saving a key that was already stored leaves the
-     * snapshot reading 'natively' too, so restoring it would restore the broken
+     * snapshot reading 'mococue' too, so restoring it would restore the broken
      * state. Falling back to the same safe defaults the key-cleared path uses
      * always lands somewhere that can actually serve a request.
      */
-    public revertNativelyAutoDefaults(reason: string): { defaultModel?: string; sttProvider?: string; rerankerProvider?: string } {
-        if (this.refuseWriteWhileDegraded('revert natively auto defaults')) return {};
-        const hadPackSwitch = !!this.credentials.nativelyPackSwitch;
-        const changed = this.applyNativelyAutoDefaultRevert(reason);
+    public revertMocoCueAutoDefaults(reason: string): { defaultModel?: string; sttProvider?: string; rerankerProvider?: string } {
+        if (this.refuseWriteWhileDegraded('revert mococue auto defaults')) return {};
+        const hadPackSwitch = !!this.credentials.mocoCuePackSwitch;
+        const changed = this.applyMocoCueAutoDefaultRevert(reason);
         // rerankerProvider is deliberately NOT part of this condition: it lives
         // in SettingsManager and has already persisted itself. Adding it here
         // would write the credentials file for a change that is not in it.
@@ -2265,22 +2265,22 @@ export class CredentialsManager {
         return changed;
     }
 
-    public setNativelyApiKey(key: string): void {
-        if (this.refuseWriteWhileDegraded('set natively api key')) return;
+    public setMocoCueApiKey(key: string): void {
+        if (this.refuseWriteWhileDegraded('set mococue api key')) return;
         const trimmed = key.trim();
         // A different saved key starts fresh: whatever ran the old one out does
         // not apply to it, so the held pack key goes back to standing by.
-        if ((trimmed || undefined) !== this.credentials.nativelyApiKey) this.credentials.nativelyPackInUseUntil = undefined;
-        this.credentials.nativelyApiKey = trimmed || undefined;
+        if ((trimmed || undefined) !== this.credentials.mocoCueApiKey) this.credentials.mocoCuePackInUseUntil = undefined;
+        this.credentials.mocoCueApiKey = trimmed || undefined;
 
         if (trimmed) {
-            // Auto-promote natively to default model unless user already chose a non-Gemini/Groq model
+            // Auto-promote mococue to default model unless user already chose a non-Gemini/Groq model
             const current = this.credentials.defaultModel || '';
             // Only ids the APP itself ever auto-assigns count as auto-defaults
             // (code-review 2026-08-23): the prefix list had grown to include
             // 'openai/gpt-oss-' and 'groq/', which the auto paths NEVER set —
             // they are deliberately pickable in the model selector — so a
-            // user's explicit choice was silently replaced with 'natively' the
+            // user's explicit choice was silently replaced with 'mococue' the
             // moment they added a key, contradicting groqModels.ts's "we do
             // not silently reroute a model the user picked deliberately".
             // Auto-assigned ids, past and present: the gemini defaults, the
@@ -2299,26 +2299,26 @@ export class CredentialsManager {
                 || current.startsWith('gemini-')
                 || AUTO_ASSIGNED_MODEL_IDS.has(current);
             if (isAutoDefault) {
-                this.credentials.defaultModel = 'natively';
-                console.log('[CredentialsManager] Auto-set default model to natively');
+                this.credentials.defaultModel = 'mococue';
+                console.log('[CredentialsManager] Auto-set default model to mococue');
             }
 
-            // Auto-promote natively STT if still on 'none' or the default Google STT
+            // Auto-promote mococue STT if still on 'none' or the default Google STT
             if (!this.credentials.sttProvider || this.credentials.sttProvider === 'none' || this.credentials.sttProvider === 'google') {
-                this.credentials.sttProvider = 'natively';
-                console.log('[CredentialsManager] Auto-set STT provider to natively');
+                this.credentials.sttProvider = 'mococue';
+                console.log('[CredentialsManager] Auto-set STT provider to mococue');
             }
 
             // Same promotion for the managed reranker, so a pasted key makes
-            // Natively the active provider for generation, speech, embeddings
+            // MocoCue AI the active provider for generation, speech, embeddings
             // and reranking alike. (Embeddings need nothing here — the resolver
-            // already probes Natively FIRST whenever a key exists, and pinning
-            // embeddingMode:'manual' would replace that preference with "Natively
+            // already probes MocoCue AI FIRST whenever a key exists, and pinning
+            // embeddingMode:'manual' would replace that preference with "MocoCue AI
             // or nothing", deleting the fallback chain.)
-            this.setRerankerProviderIfManaged('natively', 'MocoCue AI key stored');
+            this.setRerankerProviderIfManaged('mococue', 'MocoCue AI key stored');
         } else {
-            // Key cleared — revert natively-auto-set defaults back to safe fallbacks
-            this.applyNativelyAutoDefaultRevert('MocoCue AI key cleared');
+            // Key cleared — revert mococue-auto-set defaults back to safe fallbacks
+            this.applyMocoCueAutoDefaultRevert('MocoCue AI key cleared');
         }
 
         this.saveCredentials();
@@ -2550,7 +2550,7 @@ export class CredentialsManager {
      * The automatic start (src/lib/trial/autoTrial.mjs) calls this when the
      * server says the trial is already used: with no card left to record that
      * answer, this flag is what stops the next meeting asking again and lets
-     * the Natively API card take the trial's place.
+     * the MocoCue API card take the trial's place.
      *
      * Memory always, disk only on a healthy store, as setTrialToken does: a
      * degraded session then still stops asking, and the next healthy launch
@@ -2692,7 +2692,7 @@ export class CredentialsManager {
      * Derive (once) and memoize the AES key for the app-managed fallback.
      *
      * Key-material composition:
-     *   - Stable domain/version tag (`'natively-credential-fallback-v1'`) so a
+     *   - Stable domain/version tag (`'mococue-credential-fallback-v1'`) so a
      *     future KDF migration can rotate without colliding with old keys.
      *   - The per-install RANDOM 32-byte salt from SALT_PATH — this is the SOLE
      *     machine/install binding. It never leaves this box and differs per
@@ -2714,7 +2714,7 @@ export class CredentialsManager {
         if (this.fallbackKey) return this.fallbackKey;
         const salt = this.getOrCreateDeviceSalt();
         const materialParts = [
-            'natively-credential-fallback-v1', // stable domain/version tag
+            'mococue-credential-fallback-v1', // stable domain/version tag
         ];
         this.fallbackKey = deriveFallbackKey(materialParts, salt);
         return this.fallbackKey;

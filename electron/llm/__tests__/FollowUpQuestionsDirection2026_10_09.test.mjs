@@ -65,7 +65,7 @@ const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(__dirname, '../../..');
 const dist = (p) => path.join(repoRoot, 'dist-electron/electron', p);
 
-const FLAG = 'NATIVELY_PROMPT_SYSTEM_V2';
+const FLAG = 'MOCOCUE_PROMPT_SYSTEM_V2';
 const withFlag = (value) => {
   let saved;
   before(() => { saved = process.env[FLAG]; process.env[FLAG] = value; });

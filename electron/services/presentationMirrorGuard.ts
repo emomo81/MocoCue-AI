@@ -1,4 +1,4 @@
-// Hides Natively while the screen is mirrored to a projector or another display
+// Hides MocoCue AI while the screen is mirrored to a projector or another display
 // in Undetectable mode (GitHub #630).
 //
 // Undetectable keeps the windows out of screen CAPTURE. A mirror is not a
@@ -18,7 +18,7 @@
 //     choice wins. What the guard hid comes back at once (the restore token is
 //     spent), and nothing is hidden again until mirroring stops and starts
 //     again. The first such press tells the user, in the window, that it is
-//     on the mirrored screen too: without it Natively just vanished and came
+//     on the mirrored screen too: without it MocoCue AI just vanished and came
 //     back, with no word on why.
 //   - Mirroring stops, or Undetectable turns off: the windows hidden by the
 //     guard come back, without focus.
@@ -43,7 +43,7 @@ export interface PresentationMirrorGuardDeps<Token> {
   /** The native check; null when the native module or the export is missing. */
   readMirrorState: () => DisplayMirrorState | null;
   isUndetectable: () => boolean;
-  /** Whether any Natively window the guard can hide is on screen. */
+  /** Whether any MocoCue AI window the guard can hide is on screen. */
   anyWindowVisible: () => boolean;
   /** Another path (a screenshot) is hiding and restoring the windows itself. */
   isBusy: () => boolean;
@@ -169,7 +169,7 @@ export function createPresentationMirrorGuard<Token>(deps: PresentationMirrorGua
 
     /**
      * The user pressed Toggle Visibility (or a tray Show). While mirrored that
-     * is a deliberate choice to show Natively on the shared screen, so stop
+     * is a deliberate choice to show MocoCue AI on the shared screen, so stop
      * hiding until the mirror ends. Whatever the guard hid comes back now,
      * through the same restore a screenshot uses, so the notepad or Settings
      * return along with the main window rather than being lost.

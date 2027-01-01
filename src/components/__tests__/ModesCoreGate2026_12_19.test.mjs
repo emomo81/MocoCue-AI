@@ -1,5 +1,5 @@
 // A build without premium/ shows the Modes paywall pointing to the official
-// build on heynatively.com, instead of an empty Modes Manager panel.
+// build on mococue-ai.vercel.app, instead of an empty Modes Manager panel.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ test('the core gate sends people to Settings, Assistant, never to plans or a lic
   assert.match(gate, /openAssistantSettings\(\)/);
   assert.match(gate, /MocoCue's own Modes are in Settings › Assistant\./);
   // A license or plan cannot unlock code that is not in this build.
-  assert.doesNotMatch(gate, /<UnlockProPlans|onOpenNativelyAPI|className="pig-text-btn"/);
+  assert.doesNotMatch(gate, /<UnlockProPlans|onOpenMocoCueAPI|className="pig-text-btn"/);
   // Public code only: nothing from the private submodule.
   assert.doesNotMatch(gate, /from ['"][^'"]*premium/);
 });
@@ -41,7 +41,7 @@ test('Profile Intelligence shows its gate with Settings, Assistant, not plans, w
   assert.match(pi, /MocoCue's own Profile is in Settings › Assistant\./);
   assert.match(pi, /openAssistantSettings\(\)/);
   // The license link is hidden in the core variant.
-  assert.match(pi, /onOpenNativelyAPI && !paused && !coreBuild &&/);
+  assert.match(pi, /onOpenMocoCueAPI && !paused && !coreBuild &&/);
 });
 
 test('Plans & Billing and Connectors say an unofficial build cannot activate Pro', () => {

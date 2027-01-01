@@ -4,7 +4,7 @@
 // Thursday 19 August; one of two recordings said "around Friday the twentieth of August". "If you handed in your
 // notice today, when could you start?" with "Notice period: 30 days" came back as "about a month from now". The date
 // comes from the question and the period from the notes, so the earlier date sums did not apply. Code now does the
-// sum and one line under the question states it. NATIVELY_QUESTION_DATE_SUM=0 turns it off.
+// sum and one line under the question states it. MOCOCUE_QUESTION_DATE_SUM=0 turns it off.
 // Text and calendar only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,8 +95,8 @@ describe('left alone', () => {
 
 describe('switch, typed, and the composed prompt', () => {
   test('off, and never for a typed question', () => {
-    process.env.NATIVELY_QUESTION_DATE_SUM = '0';
-    try { assert.equal(note(FERMENT, BOKASHI), ''); } finally { delete process.env.NATIVELY_QUESTION_DATE_SUM; }
+    process.env.MOCOCUE_QUESTION_DATE_SUM = '0';
+    try { assert.equal(note(FERMENT, BOKASHI), ''); } finally { delete process.env.MOCOCUE_QUESTION_DATE_SUM; }
     assert.equal(questionDateSumNote({ question: FERMENT, heard: false, material: BOKASHI, now: NOW }), '');
   });
   test('under the question', () => {
@@ -126,7 +126,7 @@ describe('a rate per day and a number of things', () => {
     assert.equal(note(Q, SHEET, `${TALK}\n[INTERVIEWER]: Or maybe twenty pumps.`), '');
     assert.equal(note(Q, SHEET, '[INTERVIEWER]: Hello.'), '');
     assert.equal(note('If we order on Thursday 22 April, when do the pumps arrive?'), '');
-    process.env.NATIVELY_QUESTION_DATE_RATE = '0';
-    try { assert.equal(note(Q), ''); } finally { delete process.env.NATIVELY_QUESTION_DATE_RATE; }
+    process.env.MOCOCUE_QUESTION_DATE_RATE = '0';
+    try { assert.equal(note(Q), ''); } finally { delete process.env.MOCOCUE_QUESTION_DATE_RATE; }
   });
 });

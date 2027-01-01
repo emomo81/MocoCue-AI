@@ -22,9 +22,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
-delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
+delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = (p) => pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/', p)).href;
@@ -41,7 +41,7 @@ const turn = (question, extra = {}) => dps.resolveDiagramTurn({ question, userIn
 
 beforeEach(() => {
   dps.registerActiveDesignProvider(null);
-  delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
+  delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
 });
 
 describe('the contract in the composed system prompt', () => {
@@ -146,15 +146,15 @@ describe('resolveDiagramTurn (the main-process resolver)', () => {
   });
 
   test('the example knob: 0 and 2', () => {
-    process.env.NATIVELY_DIAGRAM_EXAMPLES = '0';
+    process.env.MOCOCUE_DIAGRAM_EXAMPLES = '0';
     assert.deepEqual(turn('Design a URL shortener', { answerType: 'system_design_answer' }).signals.exampleIds, []);
-    process.env.NATIVELY_DIAGRAM_EXAMPLES = '2';
+    process.env.MOCOCUE_DIAGRAM_EXAMPLES = '2';
     assert.equal(turn('Design a URL shortener', { answerType: 'system_design_answer' }).signals.exampleIds.length, 2);
-    delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+    delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
   });
 
   test('the feature switch turns the whole decision off', () => {
-    process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS = '0';
+    process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS = '0';
     const t = turn('Design a URL shortener', { answerType: 'system_design_answer', activeDesign: DESIGN });
     assert.equal(t.signals, null);
     assert.equal(t.turnBlock, '');
@@ -250,9 +250,9 @@ describe('AnswerPlanner', () => {
 
   test('the switch off: no re-routing', () => {
     dps.registerActiveDesignProvider(() => DESIGN);
-    process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS = '0';
+    process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS = '0';
     const off = plan('Why do we need the queue?').answerType;
-    delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
+    delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
     dps.registerActiveDesignProvider(null);
     assert.equal(off, plan('Why do we need the queue?').answerType);
   });
@@ -262,7 +262,7 @@ describe('AnswerPlanner', () => {
     const on = planner.formatAnswerPlanForPrompt(p);
     assert.match(on, /Follow the diagram contract in the system prompt/);
     assert.doesNotMatch(on, /Clarify Requirements:/);
-    process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS = '0';
+    process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS = '0';
     const off = planner.formatAnswerPlanForPrompt(p);
     assert.match(off, /Clarify Requirements:/);
     assert.match(off, /Follow-up Points:/);
@@ -325,7 +325,7 @@ describe('Direct Assist (its own prompt, the same contract)', () => {
   });
 
   test('the switch off: untouched', () => {
-    process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS = '0';
+    process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS = '0';
     assert.equal(prep({ currentRequest: 'Design a notification service with retries' }).systemPrompt, DIRECT_ASSIST_SYSTEM_PROMPT);
   });
 });

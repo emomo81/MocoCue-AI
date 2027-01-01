@@ -23,15 +23,15 @@ const repoRoot = path.resolve(__dirname, '../../..');
 const dist = (p) => path.join(repoRoot, 'dist-electron/electron', p);
 const read = (rel) => fs.readFileSync(path.join(repoRoot, rel), 'utf8');
 
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-custom-buttons-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
-process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-custom-buttons-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
+process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
 {
   const electronPath = require.resolve('electron');
   require.cache[electronPath] = {
     id: electronPath, filename: electronPath, loaded: true,
     exports: {
-      app: { getPath: () => userData, getName: () => 'natively-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
+      app: { getPath: () => userData, getName: () => 'mococue-test', getVersion: () => '0.0.0-test', isPackaged: false, isReady: () => true, on() {}, once() {}, whenReady: () => Promise.resolve(), getAppPath: () => repoRoot },
       safeStorage: { isEncryptionAvailable: () => false, encryptString: (x) => Buffer.from(String(x)), decryptString: (b) => b.toString() },
       ipcMain: { handle() {}, on() {}, removeHandler() {} }, BrowserWindow: { getAllWindows: () => [] },
       shell: {}, dialog: {}, screen: {}, nativeTheme: { on() {} }, powerMonitor: { on() {} }, systemPreferences: {},
@@ -252,7 +252,7 @@ describe('the press: the contract is the action, the mode and core rules around 
   });
 
   test('with the v2 prompt system off, the legacy prompt carries the contract and the turn names the button', () => {
-    process.env.NATIVELY_PROMPT_SYSTEM_V2 = '0';
+    process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '0';
     try {
       const { systemPrompt, message } = new cb.CustomButtonLLM(helper()).buildRequest(BUTTON, TRANSCRIPT);
       assert.doesNotMatch(systemPrompt, /<active_action/);
@@ -261,7 +261,7 @@ describe('the press: the contract is the action, the mode and core rules around 
       assert.ok(message.startsWith(TRANSCRIPT));
       assert.match(message, /Task: do what my "Rephrase" button asks\.$/);
     } finally {
-      process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
+      process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
     }
   });
 });
@@ -287,7 +287,7 @@ describe('the save: a model rewrites the lines into the built-in style', () => {
     const seen = [];
     await cb.compileCustomButtonInstruction('Rephrase', DESCRIPTION, async (system, user) => { seen.push({ system, user }); return 'Rewrite what the user just said so it sounds sharper, in two sentences.'; });
     assert.equal(seen.length, 1);
-    assert.match(seen[0].system, /You write the instruction for one button in (?:MocoCue AI|Natively)/);
+    assert.match(seen[0].system, /You write the instruction for one button in (?:MocoCue AI|MocoCue AI)/);
     assert.match(seen[0].user, /What it does: rewrite what I just said/);
   });
 

@@ -1,8 +1,8 @@
 name: Homebrew cask sync
 
-# Re-renders packaging/homebrew/Casks/natively.rb from a published release and
-# pushes it to Natively-AI-assistant/homebrew-tap, so `brew install --cask
-# natively` tracks the latest DMGs. The cask pins a sha256 per architecture, so
+# Re-renders packaging/homebrew/Casks/mococue.rb from a published release and
+# pushes it to mococue-ai-assistant/homebrew-tap, so `brew install --cask
+# mococue` tracks the latest DMGs. The cask pins a sha256 per architecture, so
 # it MUST be regenerated per release — a stale hash is a checksum failure for
 # every user. See docs/homebrew-cask.md.
 #
@@ -47,7 +47,7 @@ jobs:
           else
             node scripts/render-homebrew-cask.mjs
           fi
-          cat packaging/homebrew/Casks/natively.rb
+          cat packaging/homebrew/Casks/mococue.rb
 
       - name: Push to the tap
         env:
@@ -58,18 +58,18 @@ jobs:
             echo "::notice::HOMEBREW_TAP_TOKEN is not set — cask rendered but not published. See docs/homebrew-cask.md."
             exit 0
           fi
-          VERSION=$(sed -n 's/^  version "\(.*\)"$/\1/p' packaging/homebrew/Casks/natively.rb)
+          VERSION=$(sed -n 's/^  version "\(.*\)"$/\1/p' packaging/homebrew/Casks/mococue.rb)
           git clone --depth 1 \
             "https://x-access-token:${TAP_TOKEN}@github.com/Natively-AI-assistant/homebrew-tap.git" tap
           mkdir -p tap/Casks
-          cp packaging/homebrew/Casks/natively.rb tap/Casks/natively.rb
+          cp packaging/homebrew/Casks/mococue.rb tap/Casks/mococue.rb
           cd tap
-          if git diff --quiet -- Casks/natively.rb; then
-            echo "::notice::Tap already carries natively ${VERSION} — nothing to push."
+          if git diff --quiet -- Casks/mococue.rb; then
+            echo "::notice::Tap already carries mococue ${VERSION} — nothing to push."
             exit 0
           fi
-          git -c user.name='natively-release-bot' -c user.email='noreply@natively.software' \
-              commit -am "natively ${VERSION}"
+          git -c user.name='mococue-release-bot' -c user.email='emmanuelmomo81@gmail.com' \
+              commit -am "mococue ${VERSION}"
           git push
 
       - name: Upload the rendered cask
@@ -77,5 +77,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: homebrew-cask
-          path: packaging/homebrew/Casks/natively.rb
+          path: packaging/homebrew/Casks/mococue.rb
           if-no-files-found: warn

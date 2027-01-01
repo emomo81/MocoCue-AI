@@ -2,7 +2,7 @@
  * People sharing the user's microphone (a meeting room, a laptop on the table)
  * told apart at save time, from the transcription provider's own voice ids.
  *
- * Natively's two channels are "the mic is me, the system audio is them". That
+ * MocoCue AI's two channels are "the mic is me, the system audio is them". That
  * holds for a headset, not for a room: everyone around the laptop lands on
  * the mic channel and the notes credit all of it to "Me". With the room
  * setting on, the mic channel is transcribed with provider diarization

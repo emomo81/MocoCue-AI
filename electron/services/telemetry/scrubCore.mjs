@@ -8,13 +8,13 @@
 // text to 300 characters. The server scrubs the same text again on arrival.
 //
 // MIRROR, NOT A COPY TO EDIT: the block between the two "server rules" lines
-// below is natively-api lib/serverErrorReport.js (KEYISH, boundForScrub,
+// below is mococue-api lib/serverErrorReport.js (KEYISH, boundForScrub,
 // scrubMessage, the path/address/email/query patterns and scrubDiagnosticText)
-// as it stands at natively-api commit 70fb98b (the file last changed in
-// cfbec8f), copied line for line. The app must not import the natively-api
+// as it stands at mococue-api commit 70fb98b (the file last changed in
+// cfbec8f), copied line for line. The app must not import the mococue-api
 // checkout at runtime, so the rules live here too; the test file runs the
 // server's own test vectors against this copy, and against the server's
-// function when NATIVELY_API_DIR points at a checkout. Change both together.
+// function when MOCOCUE_API_DIR points at a checkout. Change both together.
 //
 // errorFields (below the mirror) is app-only: it turns a thrown value into the
 // event fields every error event carries.
@@ -22,9 +22,9 @@
 // Pure: no electron, no fs, no platform branch. Windows and macOS paths are
 // both handled by the same patterns, whatever machine runs this.
 
-// ── server rules: natively-api lib/serverErrorReport.js @ 70fb98b ────────────
+// ── server rules: mococue-api lib/serverErrorReport.js @ 70fb98b ────────────
 const KEYISH = [
-  /natively_sk_[A-Za-z0-9._-]+/g,
+  /mococue_sk_[A-Za-z0-9._-]+/g,
   /Bearer\s+[A-Za-z0-9._~+/=:-]{12,}/gi,
   /\b(sk|gsk|tvly|dg|xai)[-_][A-Za-z0-9_-]{16,}/g,
   /[A-Za-z0-9_-]{24,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{20,}/g,

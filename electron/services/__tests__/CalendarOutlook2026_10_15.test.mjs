@@ -32,7 +32,7 @@ const TOKEN_URL = 'https://login.microsoftonline.com/common/oauth2/v2.0/token';
 
 test('client ID: from the build or env, validated; tenant defaults to common', () => {
     // With no env, the ID the BUILD baked in (scripts/build-electron.js reads
-    // .env): none on CI, Natively's own on a machine whose .env has one.
+    // .env): none on CI, MocoCue AI's own on a machine whose .env has one.
     const baked = graph.microsoftClientConfig({});
     assert.equal(baked.tenant, 'common');
     assert.ok(baked.clientId === '' || /^[A-Za-z0-9-]{8,64}$/.test(baked.clientId), `baked ID: ${baked.clientId}`);
@@ -180,7 +180,7 @@ test('calendarView request: the window, paging size, fields, soonest first', () 
 // ─── The provider ───────────────────────────────────────────────────────────
 
 function makeDeps(fetchImpl, { now = Date.parse('2026-11-01T00:00:00Z') } = {}) {
-    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-test-outlook-'));
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-test-outlook-'));
     tempDirs.push(userDataDir);
     const clock = { now };
     const opened = [];

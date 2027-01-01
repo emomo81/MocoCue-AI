@@ -31,7 +31,7 @@ const DEFAULT_STALE_MS = VISION_TEST_FRESH_MS;
 const MAX_REPLY_CHARS = 4000;
 
 export interface VisionProbeDeps {
-  /** Ask the model through Natively's own adapter. Throws on any refusal or failure. */
+  /** Ask the model through MocoCue AI's own adapter. Throws on any refusal or failure. */
   ask: (selection: VisionQuery, imagePath: string, signal: AbortSignal) => AsyncIterable<string>;
   writeImage: (png: Buffer) => string;
   removeImage: (imagePath: string) => void;

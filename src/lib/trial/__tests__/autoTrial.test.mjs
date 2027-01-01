@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { shouldAutoStartTrial, classifyAutoTrial, runAutoTrial, autoTrialFollowUp, AUTO_TRIAL_QUIET_MS } from '../autoTrial.mjs';
 import { TRIAL_RETRY_DELAY_MS, startTrialWithRetry } from '../trialStart.mjs';
 
-const eligible = { meetingAi: 'none', hasRealNativelyKey: false, licensed: false, trialClaimed: false, hasTrialToken: false, credentialsReadable: true };
+const eligible = { meetingAi: 'none', hasRealMocoCueKey: false, licensed: false, trialClaimed: false, hasTrialToken: false, credentialsReadable: true };
 
 test('a meeting with no AI, on a device that never had a trial, starts one', () => {
   assert.equal(shouldAutoStartTrial(eligible), true);
@@ -12,8 +12,8 @@ test('a meeting with no AI, on a device that never had a trial, starts one', () 
 
 for (const [why, change] of [
   ['the user\'s own AI answers the meeting', { meetingAi: 'own' }],
-  ['MocoCue AI already answers the meeting', { meetingAi: 'natively' }],
-  ['a real MocoCue AI key is stored', { hasRealNativelyKey: true }],
+  ['MocoCue AI already answers the meeting', { meetingAi: 'mococue' }],
+  ['a real MocoCue AI key is stored', { hasRealMocoCueKey: true }],
   ['a licence is active', { licensed: true }],
   ['the trial was already claimed', { trialClaimed: true }],
   ['a trial token is already held', { hasTrialToken: true }],
@@ -84,7 +84,7 @@ for (const reply of [
 
 test('what main does next for each outcome', () => {
   assert.deepEqual(autoTrialFollowUp('started'), { markClaimed: false, notify: null, quietMs: 0 });
-  // The device has had its trial: remember it, so the Natively API card can take over.
+  // The device has had its trial: remember it, so the MocoCue API card can take over.
   assert.deepEqual(autoTrialFollowUp('unavailable'), { markClaimed: true, notify: null, quietMs: 0 });
   assert.deepEqual(autoTrialFollowUp('unsupported'), { markClaimed: false, notify: null, quietMs: 0 });
   // Too many trials from this network, or the server's ceiling for the day: not

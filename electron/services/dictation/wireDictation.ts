@@ -52,13 +52,13 @@ function localOnlyOf(w: DictationWiring): boolean {
 function createLiveInstance(w: DictationWiring): ReplayableStt | null {
     const id = sttProvider();
     if (id === 'none') return null;
-    if (id === 'natively') {
+    if (id === 'mococue') {
         const { CredentialsManager } = require('../CredentialsManager');
-        const key = CredentialsManager.getInstance().getNativelyApiKey?.();
+        const key = CredentialsManager.getInstance().getMocoCueApiKey?.();
         if (!key) return null;
-        const { NativelyProSTT } = require('../../audio/NativelyProSTT');
+        const { MocoCueProSTT } = require('../../audio/MocoCueProSTT');
         const platform = w.platform === 'darwin' ? 'mac' : w.platform === 'win32' ? 'windows' : 'linux';
-        const stt = new NativelyProSTT(key, 'mic', { appVersion: w.appVersion, platform });
+        const stt = new MocoCueProSTT(key, 'mic', { appVersion: w.appVersion, platform });
         try { stt.setRecognitionLanguage?.(CredentialsManager.getInstance().getSttLanguage?.()); } catch { /* default language */ }
         return stt as ReplayableStt;
     }

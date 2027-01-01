@@ -1,11 +1,11 @@
-// Brazilian Portuguese (pt-BR) translations for the Natively renderer.
+// Brazilian Portuguese (pt-BR) translations for the MocoCue AI renderer.
 // Each entry: English source string → Portuguese translation.
 // Falls back to English if a key is not present, so missing entries degrade
-// gracefully. Covers SettingsOverlay, HelpSettings, NativelyInterface,
+// gracefully. Covers SettingsOverlay, HelpSettings, MocoCueInterface,
 // MeetingDetails, ProfileIntelligenceSettings, Launcher, AboutSection, etc.
 //
 // Style notes:
-//  - "Natively" stays as-is (brand name, no translation)
+//  - "MocoCue AI" stays as-is (brand name, no translation)
 //  - Abbreviations like API, STT, RAG, URL, JSON, etc. are kept as-is; "AI" is "IA"
 //  - Brazilian Portuguese (pt-BR), addressing the user as "você"
 //  - Direct, friendly interface tone; the same term for the same concept everywhere
@@ -1758,7 +1758,7 @@ export const PT_GENERATED: Record<string, string> = {
     "Show all guides": "Mostrar todos os guias",
     "Context Debug Logging": "Log de depuração de contexto",
     "Local logs. Verbose adds document text.": "Logs locais. O modo detalhado inclui o texto dos documentos.",
-    "Set by NATIVELY_CONTEXT_DEBUG — the environment variable overrides this setting.": "Definido por NATIVELY_CONTEXT_DEBUG — a variável de ambiente substitui esta configuração.",
+    "Set by MOCOCUE_CONTEXT_DEBUG — the environment variable overrides this setting.": "Definido por MOCOCUE_CONTEXT_DEBUG — a variável de ambiente substitui esta configuração.",
     "Full local evidence logging is enabled (development build). Logs may contain sensitive personal data.": "O registro local completo de evidências está ativado (build de desenvolvimento). Os logs podem conter dados pessoais sensíveis.",
     "Log:": "Log:",
     "Clear context debug logs?": "Limpar os logs de depuração de contexto?",

@@ -148,13 +148,13 @@ describe('the screen record through the service', () => {
     const has = (k) => (keys.includes(k) ? `key-${k}` : undefined);
     globalThis[CRED_SLOT] = {
       getDisabledProviders: () => [], anyVisionProviderConfigured: () => true, anyLocalVisionProviderConfigured: () => false,
-      getNativelyApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => has('gemini'), getClaudeApiKey: () => undefined,
+      getMocoCueApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => has('gemini'), getClaudeApiKey: () => undefined,
       getGroqApiKey: () => undefined, getDeepseekApiKey: () => undefined, getOpenrouterApiKey: () => undefined, getNvidiaNimApiKey: () => undefined,
       getFluxionApiKey: () => undefined, getAgentRouterApiKey: () => undefined, getLitellmBaseURL: () => undefined, getNinerouterBaseURL: () => undefined,
       getNinerouterVisionModels: () => [], getAllCredentials: () => ({}),
     };
   };
-  const use = (helperInstance) => { h = helperInstance; globalThis.__nativelyGetLLMHelper = () => h; };
+  const use = (helperInstance) => { h = helperInstance; globalThis.__mocoCueGetLLMHelper = () => h; };
   const understand = (userAction, mode = 'vision_first') => {
     const shot = path.join(userData, `selected-record-${++n}.png`);
     fs.writeFileSync(shot, renderDigitsPng(String(3000 + n)));          // a new image each time: no cache hit
@@ -171,7 +171,7 @@ describe('the screen record through the service', () => {
     return asked;
   };
   beforeEach(() => { cloudKeys([]); svc.rungHealth.clear(); });
-  afterEach(() => { delete globalThis.__nativelyGetLLMHelper; });
+  afterEach(() => { delete globalThis.__mocoCueGetLLMHelper; });
 
   test('Codex is the only provider: Codex writes the record (issue #647)', async () => {
     use(selectedHelper());

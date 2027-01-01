@@ -10,7 +10,7 @@
  * This module is the single source of truth for turning the machine reasons
  * that flow back over the capture channel (PhoneMirrorService.requestDomCapture
  * and the extension's capture-ack `error` field — see
- * natively-browser/src/service-worker.ts handleCaptureDom) into one
+ * mococue-browser/src/service-worker.ts handleCaptureDom) into one
  * user-actionable notice, delivered to the overlay on
  * PAGE_CAPTURE_FALLBACK_CHANNEL. Pure and Electron-free so it is testable and
  * shared verbatim by main (sender) and preload (listener) on both platforms.
@@ -112,13 +112,13 @@ export function describePageCaptureFallback(rawReason: unknown): PageCaptureFall
 /**
  * What the browser extension writes in the page text in place of a formula
  * that has no text on the page. Same string as UNREADABLE_FORMULA in
- * natively-browser/src/math-text.ts (a separate package, so not importable).
+ * mococue-browser/src/math-text.ts (a separate package, so not importable).
  */
 export const UNREADABLE_FORMULA_MARKER = '[formula not captured]';
 
 /**
  * Marks formula N of the image the extension drew for the formulas with no
- * text. Same as FORMULA_IN_IMAGE_RE in natively-browser/src/math-text.ts.
+ * text. Same as FORMULA_IN_IMAGE_RE in mococue-browser/src/math-text.ts.
  */
 export const FORMULA_IN_IMAGE_RE = /\[formula (\d+), see image\]/;
 

@@ -32,13 +32,13 @@ import { copyText } from '../../lib/copyText';
 // pane used to be one heading per setting, with a "Smart features" master switch over the
 // two meeting-notes flags and every other switch hidden in a "Customize" disclosure). Now
 // every switch is visible under one of four categories, each rendered explicitly below:
-//   • 'memory'   → what Natively remembers across chats and meetings (with Hindsight)
+//   • 'memory'   → what MocoCue AI remembers across chats and meetings (with Hindsight)
 //   • 'notes'    → how meeting notes are written and live answers are checked
 //   • 'provider' → handed to <ProviderPerformanceSettings> and listed above its read-out
 //   • 'dev'      → user-meaningful diagnostics only, inside the Developer options
 //                  disclosure. Shadow/observe-only experiments do NOT belong here — a
 //                  switch whose best outcome is "no effect" is noise; leave those to their
-//                  NATIVELY_* env vars.
+//                  MOCOCUE_* env vars.
 // The Hindsight long-term-memory flags are NOT in this map — they live in the Hindsight
 // row's own setup (privacy + external server), not the flag list.
 //
@@ -60,7 +60,7 @@ const FLAG_META: Record<string, { label: string; desc: string; group: FlagGroup 
   // V3's early return in the answer path, so on the default path neither switch did
   // anything. The registry entries and their reads on the V3-off fallback path are
   // untouched (changing them would change the answer engine); they stay settable via
-  // NATIVELY_* env vars. To restore a switch, uncomment its line here, its FLAG_ICON
+  // MOCOCUE_* env vars. To restore a switch, uncomment its line here, its FLAG_ICON
   // line, and its icon in the lucide-react import — ideally alongside a V3-path read.
   // conversationMemoryV2: { label: 'Conversation follow-ups', desc: 'Typed chat also understands follow-ups like “make that shorter”.', group: 'memory' },
   // ── Notes & answers ──────────────────────────────────────────────────────────────────
@@ -104,7 +104,7 @@ const FLAG_META: Record<string, { label: string; desc: string; group: FlagGroup 
   // promptAssemblerV2 / intelligenceOsEnabled / durableMemoryWindow) was removed
   // 2026-08-05: they are shadow-only, reserved, or no longer gate anything, so their best
   // case for a user was "no effect" and their worst case was a misleading promise. They
-  // remain flippable via their NATIVELY_* env vars for internal testing.
+  // remain flippable via their MOCOCUE_* env vars for internal testing.
   trace: { label: 'Diagnostics trace', desc: 'Logs how each answer was routed, without transcript text. For support.', group: 'dev' },
 };
 
@@ -315,7 +315,7 @@ const ContextDebugSection: React.FC = () => {
           shoving the rows under them (Verbose turns the second one on). */}
       <Collapse open={!!envForced}>
         <SettingsNotice tone={tones.warn} icon={<ShieldAlert size={14} />}>
-          {t('Set by NATIVELY_CONTEXT_DEBUG — the environment variable overrides this setting.')}
+          {t('Set by MOCOCUE_CONTEXT_DEBUG — the environment variable overrides this setting.')}
         </SettingsNotice>
       </Collapse>
 
@@ -702,7 +702,7 @@ export const IntelligenceSettings: React.FC<{ autoAnswer?: React.ReactNode; auto
       // them, including load-bearing default-ON safety gates (docGroundedStrictIsolation,
       // contextOsEnabled, promptSystemV2). Iterating FLAG_META rather than the registry
       // payload keeps that true by construction; internal flags stay settable via their
-      // NATIVELY_* env vars. A FLAG_META key the registry doesn't report is skipped.
+      // MOCOCUE_* env vars. A FLAG_META key the registry doesn't report is skipped.
       const row = byKey.get(key);
       if (row) groups[meta.group].push(row);
     }
@@ -744,7 +744,7 @@ export const IntelligenceSettings: React.FC<{ autoAnswer?: React.ReactNode; auto
     try { window.electronAPI.openExternal?.(url); } catch { /* noop */ }
   }, []);
 
-  // A flag is forced by env when a NATIVELY_* env var is set — we can't tell the raw env
+  // A flag is forced by env when a MOCOCUE_* env var is set — we can't tell the raw env
   // value from the renderer, but the get payload's `setting` is the SettingsManager key;
   // when present we allow toggling. (Env-forced detection is best-effort: if a future
   // payload exposes an `envForced` field, honor it; for now toggles are always enabled.)
@@ -1127,7 +1127,7 @@ export const IntelligenceSettings: React.FC<{ autoAnswer?: React.ReactNode; auto
         {flagRows('memory')}
       </section>
 
-      {/* What Natively has learned about each provider's speed, and what it does
+      {/* What MocoCue AI has learned about each provider's speed, and what it does
           with it. Lives here rather than in AI Providers because it is mostly a
           DIAGNOSTIC read-out; its three switches are listed above the read-out. */}
       <section>

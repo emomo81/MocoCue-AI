@@ -19,7 +19,7 @@
 //   - Still needed: the other side has said the user's name; the opening name is not the user's; the user has not
 //     answered to it.
 //   - Only the notes count, never what was said: "we track it in Jira" proves nothing about Jira.
-//   - NATIVELY_NAME_NOTED_OWNER=0 turns it off.
+//   - MOCOCUE_NAME_NOTED_OWNER=0 turns it off.
 //
 // String work only, no platform branch: the same on macOS and Windows.
 //
@@ -32,20 +32,20 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'noted-owner-name-'));
+process.env.MOCOCUE_TEST_USERDATA = fs.mkdtempSync(path.join(os.tmpdir(), 'noted-owner-name-'));
 const require = createRequire(import.meta.url);
 const dist = (p) => path.join(process.cwd(), 'dist-electron/electron', p);
 const electronPath = require.resolve('electron');
 require.cache[electronPath] = {
   id: electronPath, filename: electronPath, loaded: true,
-  exports: { app: { isReady: () => true, getPath: () => process.env.NATIVELY_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
+  exports: { app: { isReady: () => true, getPath: () => process.env.MOCOCUE_TEST_USERDATA, getVersion: () => '0.0.0-test' }, safeStorage: { isEncryptionAvailable: () => false },
     BrowserWindow: { getAllWindows: () => [] } },
 };
 const { namedAddresseeNote, notedAsOwner, notesUseTheName, ownRepliesAfterQuestionsTo, addresseeEvidence, LEAVE_IT_WITH_THEM, LEAVE_IT_WITH_THEM_BEFORE } = await import(pathToFileURL(dist('context-intelligence/generation/prompt-composer.js')).href);
 
-const SWITCH = 'NATIVELY_NAME_NOTED_OWNER';
-const CHIP_IN = 'NATIVELY_NAME_OWNER_OVER_CHIP_IN';
-const BEFORE_SAID = 'NATIVELY_NAME_OWNER_BEFORE_NAME_SAID';
+const SWITCH = 'MOCOCUE_NAME_NOTED_OWNER';
+const CHIP_IN = 'MOCOCUE_NAME_OWNER_OVER_CHIP_IN';
+const BEFORE_SAID = 'MOCOCUE_NAME_OWNER_BEFORE_NAME_SAID';
 afterEach(() => { delete process.env[SWITCH]; delete process.env[CHIP_IN]; delete process.env[BEFORE_SAID]; });
 
 const talk = (...lines) => lines.join('\n');
@@ -133,14 +133,14 @@ describe('how the note ends', () => {
     assert.match(LEAVE_IT_WITH_THEM, /one short sentence/);
     assert.match(LEAVE_IT_WITH_THEM, /no question to them/);
   });
-  test('NATIVELY_NAMED_ADDRESSEE_ONE_SENTENCE=0 brings the earlier ending back', () => {
-    process.env.NATIVELY_NAMED_ADDRESSEE_ONE_SENTENCE = '0';
-    try { assert.ok(note('Lucia, are you on track with that?', NOTES).endsWith(LEAVE_IT_WITH_THEM_BEFORE + ')')); } finally { delete process.env.NATIVELY_NAMED_ADDRESSEE_ONE_SENTENCE; }
+  test('MOCOCUE_NAMED_ADDRESSEE_ONE_SENTENCE=0 brings the earlier ending back', () => {
+    process.env.MOCOCUE_NAMED_ADDRESSEE_ONE_SENTENCE = '0';
+    try { assert.ok(note('Lucia, are you on track with that?', NOTES).endsWith(LEAVE_IT_WITH_THEM_BEFORE + ')')); } finally { delete process.env.MOCOCUE_NAMED_ADDRESSEE_ONE_SENTENCE; }
   });
   test('the rest of the note is the same either way', () => {
     const now = note('Lucia, are you on track with that?', NOTES);
-    process.env.NATIVELY_NAMED_ADDRESSEE_ONE_SENTENCE = '0';
-    try { assert.equal(now.replace(LEAVE_IT_WITH_THEM, LEAVE_IT_WITH_THEM_BEFORE), note('Lucia, are you on track with that?', NOTES)); } finally { delete process.env.NATIVELY_NAMED_ADDRESSEE_ONE_SENTENCE; }
+    process.env.MOCOCUE_NAMED_ADDRESSEE_ONE_SENTENCE = '0';
+    try { assert.equal(now.replace(LEAVE_IT_WITH_THEM, LEAVE_IT_WITH_THEM_BEFORE), note('Lucia, are you on track with that?', NOTES)); } finally { delete process.env.MOCOCUE_NAMED_ADDRESSEE_ONE_SENTENCE; }
   });
   test('no quoted sentence for the model to repeat', () => assert.ok(!/["“”]/.test(LEAVE_IT_WITH_THEM)));
 });

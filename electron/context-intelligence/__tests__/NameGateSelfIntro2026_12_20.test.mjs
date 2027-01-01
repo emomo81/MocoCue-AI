@@ -7,7 +7,7 @@
 // questions), and this call has neither. A third sign: the person now asked has said who they are on the other
 // side's channel. The user's own speech never arrives there.
 //
-// NATIVELY_NAME_GATE_SELF_INTRO=0 switches the sign off. String work only: the same on macOS and Windows.
+// MOCOCUE_NAME_GATE_SELF_INTRO=0 switches the sign off. String work only: the same on macOS and Windows.
 // Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,8 +19,8 @@ const dist = path.resolve(process.cwd(), 'dist-electron/electron');
 const { namedAddresseeNote, introducesThemself } = await import(pathToFileURL(path.join(dist, 'context-intelligence/generation/prompt-composer.js')).href);
 
 const withEnv = (env, fn) => { const before = {}; for (const k of Object.keys(env)) { before[k] = process.env[k]; if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } try { return fn(); } finally { for (const k of Object.keys(env)) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; } } };
-const ON = { NATIVELY_NAME_GATE_SELF_INTRO: undefined };
-const OFF = { NATIVELY_NAME_GATE_SELF_INTRO: '0' };
+const ON = { MOCOCUE_NAME_GATE_SELF_INTRO: undefined };
+const OFF = { MOCOCUE_NAME_GATE_SELF_INTRO: '0' };
 const NOTES = '# Kitchen renovation, my notes\n- Budget: Piotr and I agreed at most PLN 60,000 for everything.\n- Start: Monday 10 May 2027.';
 const KNOWN = { userName: 'Agnieszka Wróbel', modeId: 'general' };
 const Q = 'Piotr, could you be there at eight on the first morning to let my team in?';
@@ -74,7 +74,7 @@ describe('the person asked has said who they are', () => {
 describe('the source', () => {
   const src = fs.readFileSync(path.resolve(process.cwd(), 'electron/context-intelligence/generation/prompt-composer.ts'), 'utf8');
   test('one switch, read in the gate', () => {
-    assert.equal(src.split("process.env.NATIVELY_NAME_GATE_SELF_INTRO !== '0'").length, 2);
+    assert.equal(src.split("process.env.MOCOCUE_NAME_GATE_SELF_INTRO !== '0'").length, 2);
     assert.equal(src.split('introducesThemself(line.text, name)').length, 2);
     assert.ok(!src.includes('\x08'));
   });

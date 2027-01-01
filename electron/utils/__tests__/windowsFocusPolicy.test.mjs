@@ -290,7 +290,7 @@ test('typing without focus is wired to the native stealth hook on BOTH desktop p
 // input, so it must reproduce all three through the stealth session.
 
 test('Windows: Enter submits WITHOUT ending the session (macOS keeps the caret)', () => {
-  const src = read('src/components/NativelyInterface.tsx');
+  const src = read('src/components/MocoCueInterface.tsx');
   const enterCase = src.slice(
     src.indexOf('case 36: // Return'),
     src.indexOf('case 51: // Backspace'),
@@ -325,7 +325,7 @@ test('Windows: the idle window is a long backstop, not the 10s macOS tap-mode ti
 });
 
 test('Windows: the engaged input shows the aurora glow, not the green tap-mode ring', () => {
-  const src = read('src/components/NativelyInterface.tsx');
+  const src = read('src/components/MocoCueInterface.tsx');
   assert.match(
     src,
     /stealthTapActive && isWindows \? 'aurora-focus-active' : ''/,
@@ -451,7 +451,7 @@ test('the Windows native hook stops stealth on a click outside MocoCue AI (outsi
 test('the Windows native hook stops stealth on Alt+Tab / any app switch (no click involved)', () => {
   // Alt+Tab is PASSED THROUGH by the keyboard hook's system-modifier filter, so
   // the user can leave without ever clicking. Without a foreground watcher the
-  // hook would keep swallowing keys and their typing would land in Natively's
+  // hook would keep swallowing keys and their typing would land in MocoCue AI's
   // chatbox instead of the app they switched to. macOS gets this free (the
   // panel resigns key when another app activates).
   const rust = read('native-module/src/keyboard_hook_windows.rs');

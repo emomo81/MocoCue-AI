@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { OVERLAY_BANNER_CAP, OVERLAY_BANNER_PRIORITY, audioBannerId, pickOverlayBanners } from '../overlayBannerSlots.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const overlay = fs.readFileSync(path.resolve(here, '../../NativelyInterface.tsx'), 'utf8');
+const overlay = fs.readFileSync(path.resolve(here, '../../MocoCueInterface.tsx'), 'utf8');
 
 test('two at most, the most important first', () => {
   assert.equal(OVERLAY_BANNER_CAP, 2);

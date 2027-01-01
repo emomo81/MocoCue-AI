@@ -88,7 +88,7 @@ const read = (rel) => fs.readFileSync(path.resolve(here, '..', '..', rel), 'utf8
 const participants = [
   ['components/MeetingOfferToast.tsx', "useCornerSlot('meeting_offer', !!offer)", /open=\{corner\.show\}/],
   ['components/UpdateBanner.tsx', "useCornerSlot('update', isVisible && minimized)", /isOpen=\{corner\.show\}/],
-  ['components/NativelyQuotaBanner.tsx', "useCornerSlot('quota', visible)", /open=\{corner\.show\}/],
+  ['components/MocoCueQuotaBanner.tsx', "useCornerSlot('quota', visible)", /open=\{corner\.show\}/],
   ['components/trial/TrialMeterToaster.tsx', "useCornerSlot('trial_meter', wantsOpen)", /const open = corner\.show;/],
   ['components/HindsightStatusBanner.tsx', "useCornerSlot('hindsight', wantsCorner)", /const open = corner\.show;/],
   ['components/ProviderChangeNotice.tsx', "useCornerSlot('provider_notice', props.open)", /const \{ show: open, displaced \} = useCornerSlot\('provider_notice', props\.open\);/],

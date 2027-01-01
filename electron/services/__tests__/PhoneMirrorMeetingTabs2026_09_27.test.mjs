@@ -20,7 +20,7 @@ const repoRoot = path.resolve(__dirname, '../../../');
 const require = createRequire(path.join(repoRoot, 'package.json'));
 const WS = require('ws').WebSocket;
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-meetingtabs-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-meetingtabs-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class { static getFocusedWindow() { return null; } static getAllWindows() { return []; } },

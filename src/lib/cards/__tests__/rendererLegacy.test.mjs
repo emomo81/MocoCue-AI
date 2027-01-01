@@ -15,7 +15,7 @@ test('empty storage gives an empty history', () => {
 
 test('orchestrator stages become one known showing each, at their last show time', () => {
   const legacy = collectRendererLegacy(storageOf({
-    natively_onboarding_state_v1: JSON.stringify({
+    mococue_onboarding_state_v1: JSON.stringify({
       startupCount: 12,
       completed: { permissions: T0 - 40 * D, browser_extension: T0 - 30 * D, support: T0 - 5 * D },
       lastShownTimes: { browser_extension: T0 - 31 * D, support: T0 - 6 * D, review_prompt: T0 - 2 * D },
@@ -32,30 +32,30 @@ test('orchestrator stages become one known showing each, at their last show time
 
 test('ad showings map to their cards; MocoCue AI API covers both variants', () => {
   const legacy = collectRendererLegacy(storageOf({
-    last_shown_time_natively_api: String(T0 - 3 * D),
+    last_shown_time_mococue_api: String(T0 - 3 * D),
     last_shown_time_profile: String(T0 - 9 * D),
     last_shown_time_max_ultra_upgrade: 'soon',
   }));
   assert.deepEqual(legacy.stageShows, {
-    natively_api_new: { count: 1, lastShownAt: T0 - 3 * D },
-    natively_api_existing: { count: 1, lastShownAt: T0 - 3 * D },
+    mococue_api_new: { count: 1, lastShownAt: T0 - 3 * D },
+    mococue_api_existing: { count: 1, lastShownAt: T0 - 3 * D },
     profile_ad: { count: 1, lastShownAt: T0 - 9 * D },
   });
 });
 
 test('dismissed campaigns and the trial claim carry over', () => {
   const legacy = collectRendererLegacy(storageOf({
-    natively_dismissed_campaigns: JSON.stringify(['natively_api', 42, 'jd']),
-    natively_trial_claimed: 'true',
+    mococue_dismissed_campaigns: JSON.stringify(['mococue_api', 42, 'jd']),
+    mococue_trial_claimed: 'true',
   }));
-  assert.deepEqual(legacy.dismissedAds, ['natively_api', 'jd']);
+  assert.deepEqual(legacy.dismissedAds, ['mococue_api', 'jd']);
   assert.equal(legacy.trialClaimed, true);
 });
 
 test('garbage values are ignored, the rest is kept', () => {
   const legacy = collectRendererLegacy(storageOf({
-    natively_onboarding_state_v1: '{not json',
-    natively_dismissed_campaigns: '"profile"',
+    mococue_onboarding_state_v1: '{not json',
+    mococue_dismissed_campaigns: '"profile"',
     last_shown_time_jd: String(T0),
   }));
   assert.equal(legacy.dismissedAds, undefined);

@@ -8,7 +8,7 @@
  * reproduced the nonsense only with PCM sent at a rate other than the one
  * declared (48 kHz audio declared as 16 kHz → "Ага.", tagged Macedonian). The
  * native module printed its rates only to stdout, which never reaches
- * natively_debug.log, so the log could not say whether that happened.
+ * mococue_debug.log, so the log could not say whether that happened.
  *
  * Pure: no electron or native imports, so it runs under plain `node --test`.
  */

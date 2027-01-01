@@ -96,7 +96,7 @@ function alignMachOStringTableFile(modulePath, run = execFileSync) {
   const file = fs.realpathSync(modulePath);
   removeLeftoverSwaps(file);
   if (!alignStringTable.isMisaligned(fs.readFileSync(file))) return 0;
-  const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-macho-align-'));
+  const stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-macho-align-'));
   // Same file name: the ad-hoc signature's identifier is taken from it.
   const staged = path.join(stagingDir, path.basename(file));
   // Next to the module, so the rename below stays on one volume and swaps the

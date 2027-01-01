@@ -9,16 +9,16 @@
  * WHO IT REPORTS FOR. Every install, with or without a key — that is the point
  * (see funnelClient.mjs) — and, since 2026-10-01, the PERSON behind it: events
  * carry the device id (the hardware id the app already sends for trials and
- * licences), and requests carry the trial token and Natively key the app
+ * licences), and requests carry the trial token and MocoCue AI key the app
  * holds, from which the server works out the trial and the account.
  *
  * WHEN IT IS OFF
  *   - The user turned telemetry off (settings `telemetryEnabled: false`).
  *   - The build is not packaged. A development or agent launch must never
  *     report to production: `dev:agent` starts on fresh user data every time,
- *     and each launch would read as a new install. Set NATIVELY_FUNNEL_ENDPOINT
+ *     and each launch would read as a new install. Set MOCOCUE_FUNNEL_ENDPOINT
  *     to exercise the pipeline in development against a server of your own.
- *   - NATIVELY_FUNNEL_ENABLED=0 (development and terminal launches only; a
+ *   - MOCOCUE_FUNNEL_ENABLED=0 (development and terminal launches only; a
  *     packaged app inherits no environment — the server's FUNNEL_EVENTS_ENABLED
  *     is the switch that reaches a shipped fleet, and this queue holds through it).
  *
@@ -45,14 +45,14 @@ import { AutoAnswerMeeting } from '../../src/lib/funnel/autoAnswerMeeting.mjs';
 import { createInstallRegistrar, INSTALL_MEETING_REST_MS, type InstallRegistrar } from '../../src/lib/funnel/funnelInstall.mjs';
 import { getAppSessionId, usageFlagEnabled } from './UsageOutbox';
 import { SettingsManager } from './SettingsManager';
-import { nativelyApiBase } from './nativelyApiBase';
-import { nativelyIdentityHeaders } from './nativelyIdentity';
+import { mocoCueApiBase } from './mocoCueApiBase';
+import { mocoCueIdentityHeaders } from './mocoCueIdentity';
 import { normalizeMeetingSurface, type MeetingSurface } from '../utils/meetingSurface';
 import { NOTEPAD_ACTIONS, NOTE_RECIPE_IDS } from '../../src/lib/funnel/funnelCatalog.mjs';
 import { summarizeRunEnd, processGoneProps } from '../../src/lib/funnel/runEnd.mjs';
 import { LifecycleTracker, type ProcessGoneInfo } from '../utils/lifecycleTracker';
 
-const NATIVELY_API_URL = nativelyApiBase();
+const MOCOCUE_API_URL = mocoCueApiBase();
 const DISPATCH_INTERVAL_MS = 30_000;
 // Nothing leaves, and the registration puzzle does not start, until the app
 // has been up this long: launch belongs to the user.
@@ -66,7 +66,7 @@ export interface FunnelIdentity {
     /** The hardware id; undefined when the machine has none. */
     deviceId?: string;
     trialToken?: string;
-    /** The Natively API key. Never the trial sentinel. */
+    /** The MocoCue API key. Never the trial sentinel. */
     apiKey?: string;
 }
 
@@ -76,7 +76,7 @@ export interface FunnelSnapshot {
     hasOwnAi: boolean;
     hasApiKey: boolean;
     hasPro: boolean;
-    meetingAi: 'natively' | 'own' | 'none';
+    meetingAi: 'mococue' | 'own' | 'none';
 }
 
 interface StoredState extends FunnelState {
@@ -152,13 +152,13 @@ export class FunnelTelemetry {
     // ── Switches ─────────────────────────────────────────────────────────────
 
     private devEndpoint(): string | undefined {
-        const v = process.env.NATIVELY_FUNNEL_ENDPOINT;
+        const v = process.env.MOCOCUE_FUNNEL_ENDPOINT;
         return v && /^https?:\/\//.test(v) ? v : undefined;
     }
 
     public isEnabled(): boolean {
         try {
-            if (!usageFlagEnabled(process.env.NATIVELY_FUNNEL_ENABLED)) return false;
+            if (!usageFlagEnabled(process.env.MOCOCUE_FUNNEL_ENABLED)) return false;
             if (SettingsManager.getInstance().get('telemetryEnabled') === false) return false;
             return app.isPackaged || !!this.devEndpoint();
         } catch {
@@ -254,7 +254,7 @@ export class FunnelTelemetry {
     /** Where a funnel endpoint's siblings live: `…/funnel` → `…/challenge`, `…/register`. */
     private endpoint(name: 'funnel' | 'challenge' | 'register'): string {
         const dev = this.devEndpoint();
-        if (!dev) return `${NATIVELY_API_URL}/v1/telemetry/${name}`;
+        if (!dev) return `${MOCOCUE_API_URL}/v1/telemetry/${name}`;
         return name === 'funnel' ? dev : new URL(name, dev).toString();
     }
 
@@ -337,7 +337,7 @@ export class FunnelTelemetry {
                     const who = this.identity?.();
                     return who ? { trialToken: who.trialToken, apiKey: who.apiKey } : undefined;
                 },
-                identityHeaders: () => nativelyIdentityHeaders(this.endpoint('funnel')),
+                identityHeaders: () => mocoCueIdentityHeaders(this.endpoint('funnel')),
                 log: console,
             });
         }
@@ -813,7 +813,7 @@ export class FunnelTelemetry {
      * Live transcription stopped. Reported at most once per cause per local day,
      * like answerFailed (and sharing its once-a-day list, under "stt:" keys, so
      * the two never collide). The caller passes the provider id and channel;
-     * only the route (natively / own / local) leaves.
+     * only the route (mococue / own / local) leaves.
      */
     public speechFailed(cause: string, provider: string, channel: 'system' | 'mic'): FunnelTrackResult {
         try {
@@ -863,7 +863,7 @@ export class FunnelTelemetry {
      * Attribution for a link that is about to leave the app. Returns the URL to
      * open: unchanged unless it is a checkout link. Then it is tagged with the
      * install id and the surface and goes to Dodo by way of
-     * heynatively.com/checkout, which adds the affiliate who referred this
+     * mococue-ai.vercel.app/checkout, which adds the affiliate who referred this
      * person, if any (checkoutLinks.mjs viaWebsiteCheckout).
      *
      * Whatever Usage statistics says (Evin, 2026-12-20): the install id on a

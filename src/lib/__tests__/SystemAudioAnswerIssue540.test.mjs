@@ -31,7 +31,7 @@ const rollingTranscriptSource = fs.readFileSync(
   'utf8',
 );
 const interfaceSource = fs.readFileSync(
-  path.resolve(root, 'src/components/NativelyInterface.tsx'),
+  path.resolve(root, 'src/components/MocoCueInterface.tsx'),
   'utf8',
 );
 const mainSource = fs.readFileSync(

@@ -25,7 +25,7 @@ const { RERANKER_MODEL_CATALOG, findCatalogModel } =
 const { statusOf, listCatalogStatus, installCatalogModel, removeCatalogModel, modelDirectory } =
   require(path.join(repoRoot, 'dist-electron/electron/services/reranking/localModelInstaller.js'));
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'natively-cat-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-cat-'));
 
 // ── the claims must be well-formed ────────────────────────────────────────
 
@@ -207,7 +207,7 @@ test('a non-commercial model is flagged and requires acknowledgement', () => {
 // ── install refusals ──────────────────────────────────────────────────────
 
 test('an unsupported model may still be DOWNLOADED — that is the user\'s call', () => {
-  // `supported` answers "can Natively score this yet", which is not the same
+  // `supported` answers "can MocoCue AI score this yet", which is not the same
   // question as "may the user have the file". Downloading is an explicit act,
   // the card says plainly that the model is not usable, and activation still
   // refuses it. Refusing the download as well was substituting a judgement

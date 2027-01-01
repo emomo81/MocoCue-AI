@@ -3,10 +3,10 @@
 // The user typed "what do i say if he asks to cancel" during a support call; the customer never raised cancelling.
 // "write a three bullet case note for this call" then put the cancellation in the note in 10 of 12 replays. With the
 // typed questions named under the request: 0 of 12, and the note still covered what was said aloud.
-// NATIVELY_TYPED_PRIVATELY_NOTE=0 turns it off.
+// MOCOCUE_TYPED_PRIVATELY_NOTE=0 turns it off.
 // A typed "did I tell him what the pause costs" is about the meeting itself and is NOT listed: listed, its answer was
 // dropped and the note gave the pause cost as told (7 of 16 replays; 4 of 32 left off, 2 of 32 with no line).
-// NATIVELY_TYPED_PRIVATELY_LIST_RECALL=1 lists such questions again.
+// MOCOCUE_TYPED_PRIVATELY_LIST_RECALL=1 lists such questions again.
 // Text only: the same on macOS and Windows. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ const composer = require(path.join(DIST, 'context-intelligence/generation/prompt
 const { decide } = require(path.join(DIST, 'context-intelligence/orchestration/orchestrator.js'));
 const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies/mode-policy-registry.js'));
 
-const off = (fn) => { process.env.NATIVELY_TYPED_PRIVATELY_NOTE = '0'; try { return fn(); } finally { delete process.env.NATIVELY_TYPED_PRIVATELY_NOTE; } };
+const off = (fn) => { process.env.MOCOCUE_TYPED_PRIVATELY_NOTE = '0'; try { return fn(); } finally { delete process.env.MOCOCUE_TYPED_PRIVATELY_NOTE; } };
 const CONV = ['Question heard in the meeting: Could I pause it for May and June instead?', 'Assistant: Yes, you can pause for up to two months a year.', '',
   'User: what do i say if he asks to cancel', 'Assistant: Of course, you can cancel on 15 days\' notice.', '', '[ME]: You can pause for May and June.'].join('\n');
 const Q = 'write a three bullet case note for this call';
@@ -77,7 +77,7 @@ describe('a typed question about what was said aloud is not private to the note'
   test('left off the list; the others stay', () => {
     assert.equal(note(Q, { conversation: RECALL, aboutTheMeeting: about }), LINE);
     assert.match(note(Q, { conversation: RECALL }), /"did i tell him what the pause costs"; "what do i say if he asks to cancel"/);
-    assert.match(note(Q, { conversation: RECALL, aboutTheMeeting: about, env: { NATIVELY_TYPED_PRIVATELY_LIST_RECALL: '1' } }), /"did i tell him what the pause costs"; "what do i say/);
+    assert.match(note(Q, { conversation: RECALL, aboutTheMeeting: about, env: { MOCOCUE_TYPED_PRIVATELY_LIST_RECALL: '1' } }), /"did i tell him what the pause costs"; "what do i say/);
   });
   test('only such questions were typed: no line', () => {
     assert.equal(note(Q, { conversation: 'User: did i tell him what the pause costs\nAssistant: No.', aboutTheMeeting: about }), '');

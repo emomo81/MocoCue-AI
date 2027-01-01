@@ -45,8 +45,8 @@ const START = Date.parse('2026-09-28T10:00:00.000Z');
 
 describe('a meeting keeps its calendar event', () => {
     before(async () => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-callink-'));
-        process.env.NATIVELY_TEST_USERDATA = tmpDir;
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-callink-'));
+        process.env.MOCOCUE_TEST_USERDATA = tmpDir;
         const mod = await import(pathToFileURL(path.join(REPO, 'dist-electron/electron/db/DatabaseManager.js')).href);
         const DatabaseManager = mod.DatabaseManager ?? mod.default?.DatabaseManager;
         db = DatabaseManager.getInstance();

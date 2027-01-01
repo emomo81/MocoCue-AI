@@ -2,21 +2,21 @@
 //
 // DEVELOPMENT-ONLY prompt debug recorder (2026-09-29).
 //
-// Why this exists: Natively has several prompt layers (legacy prompts.ts,
+// Why this exists: MocoCue AI has several prompt layers (legacy prompts.ts,
 // Prompt System v2, the Context Intelligence V3 composer, LLMHelper's own
 // additions) and the question "what did the model actually receive?" kept
 // being answered from file names. The composer-side captures
-// (__nativelyE2eV3Prompts, providerPayloadCapture) record intent, and the
+// (__mocoCueE2eV3Prompts, providerPayloadCapture) record intent, and the
 // adapter capture misses whole providers (DeepSeek, OpenRouter, NVIDIA NIM).
 // This records the request body on the wire, for every provider whose SDK
 // goes through the global fetch (openai, @anthropic-ai/sdk, @google/genai and
 // every raw fetch call), plus the raw response text.
 //
-// Off unless NATIVELY_PROMPT_DEBUG=1, and never in a packaged build. It never
+// Off unless MOCOCUE_PROMPT_DEBUG=1, and never in a packaged build. It never
 // records request headers (credentials live there) or URL query strings
 // (Gemini REST can carry ?key=), and it scrubs base64 image bytes.
 //
-// NATIVELY_PROMPT_DEBUG_BLOCK_HOSTS=api.openai.com,api.anthropic.com records
+// MOCOCUE_PROMPT_DEBUG_BLOCK_HOSTS=api.openai.com,api.anthropic.com records
 // the request and answers it locally with a 401 instead of sending it, so a
 // provider without a key can be shown to receive a prompt without shipping the
 // test content to that provider.
@@ -67,12 +67,12 @@ let noteSeq = 0;
 
 function state(): { records: WireRecord[]; notes: Array<PromptCompositionNote & { seq: number; ts: number }> } {
     const g = globalThis as any;
-    return (g.__nativelyPromptDebug ||= { records: [], notes: [] });
+    return (g.__mocoCuePromptDebug ||= { records: [], notes: [] });
 }
 
 /** True when the recorder is armed for this process. */
 export function isPromptDebugEnabled(): boolean {
-    if (process.env.NATIVELY_PROMPT_DEBUG !== '1') return false;
+    if (process.env.MOCOCUE_PROMPT_DEBUG !== '1') return false;
     try {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const { app } = require('electron');
@@ -98,7 +98,7 @@ function providerFor(host: string): string {
     if (host.includes('openrouter.ai')) return 'openrouter';
     if (host.includes('groq.com')) return 'groq';
     if (host.includes('nvidia.com')) return 'nvidia_nim';
-    if (host.includes('natively.software')) return 'natively_gateway';
+    if (host.includes('mococue-ai.vercel.app')) return 'mococue_gateway';
     if (host.startsWith('127.0.0.1') || host.startsWith('localhost')) return 'local';
     return host;
 }
@@ -165,7 +165,7 @@ function persist(line: unknown): void {
         const fs = require('fs');
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const path = require('path');
-        let file = process.env.NATIVELY_PROMPT_DEBUG_FILE;
+        let file = process.env.MOCOCUE_PROMPT_DEBUG_FILE;
         if (!file) {
             try {
                 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -245,7 +245,7 @@ export function installPromptDebug(): void {
     if (installed || !isPromptDebugEnabled() || typeof globalThis.fetch !== 'function') return;
     installed = true;
     const original = globalThis.fetch.bind(globalThis);
-    const blocked = new Set((process.env.NATIVELY_PROMPT_DEBUG_BLOCK_HOSTS || '')
+    const blocked = new Set((process.env.MOCOCUE_PROMPT_DEBUG_BLOCK_HOSTS || '')
         .split(',').map((h) => h.trim().toLowerCase()).filter(Boolean));
 
     globalThis.fetch = async function promptDebugFetch(input: any, init?: any): Promise<Response> {

@@ -17,7 +17,7 @@
 // Loads the REAL compiled service (or PHONE_MIRROR_SERVICE_BUNDLE) with the
 // electron stub and the 4123-4134 port guard from
 // PhoneMirrorExtensionConnectLatency2026_09_25.test.mjs, so it can never bind
-// or talk to a real Natively's port.
+// or talk to a real MocoCue AI's port.
 //
 // Platform-agnostic (loopback HTTP + ws); runs the same on macOS and Windows.
 
@@ -40,7 +40,7 @@ const bundlePath = process.env.PHONE_MIRROR_SERVICE_BUNDLE
   ? path.resolve(process.env.PHONE_MIRROR_SERVICE_BUNDLE)
   : path.resolve(repoRoot, 'dist-electron/electron/services/PhoneMirrorService.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-transcript-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-transcript-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {

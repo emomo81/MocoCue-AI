@@ -4,16 +4,16 @@
 // exactly as spoken, because they are the point.
 import fs from 'node:fs'; import path from 'node:path';
 const API='http://127.0.0.1:8788';
-const KEY=fs.readFileSync('../../.env','utf8').split('\n').find(l=>l.startsWith('NATIVELY_API_KEY=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g,'');
+const KEY=fs.readFileSync('../../.env','utf8').split('\n').find(l=>l.startsWith('MOCOCUE_API_KEY=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g,'');
 
-// Who the OTHER party is, per mode. Natively's asymmetry: in recruiting the
+// Who the OTHER party is, per mode. MocoCue AI's asymmetry: in recruiting the
 // user is the interviewer, so the system channel is the candidate.
 const OTHER={'technical-interview':'INTERVIEWER','looking-for-work':'INTERVIEWER','sales':'PROSPECT',
   'recruiting':'CANDIDATE','team-meet':'COLLEAGUE','lecture':'PROFESSOR','seminar':'AUDIENCE',
   'call-center':'CUSTOMER','general':'OTHER'};
 
 async function chat(content){
-  const r=await fetch(`${API}/v1/chat`,{method:'POST',headers:{'Content-Type':'application/json','x-natively-key':KEY},
+  const r=await fetch(`${API}/v1/chat`,{method:'POST',headers:{'Content-Type':'application/json','x-mococue-key':KEY},
     body:JSON.stringify({messages:[{role:'user',content}]})});
   return (await r.json()).content ?? '';
 }

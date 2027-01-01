@@ -56,7 +56,7 @@ describe('IdentityGuard — TINY_CORE carries the name-claim guard', () => {
       'TINY_CORE must call out the literal "I\'m Evin John" anti-pattern',
     );
     assert.ok(
-      /I'm (?:MocoCue AI|Natively)/i.test(tiny.TINY_CORE),
+      /I'm (?:MocoCue AI|MocoCue AI)/i.test(tiny.TINY_CORE),
       'TINY_CORE must call out the literal "I\'m MocoCue AI" anti-pattern',
     );
   });
@@ -78,7 +78,7 @@ describe('IdentityGuard — every first-person tiny prompt inherits the guard', 
 describe('IdentityGuard — full-tier prompts.ts retains the rule', () => {
   test('UNIVERSAL_WHAT_TO_ANSWER_PROMPT contains the name-confusion rule', () => {
     assert.ok(
-      /names "(?:MocoCue AI|Natively)" and "Evin John" describe ONLY this assistant/.test(
+      /names "(?:MocoCue AI|MocoCue AI)" and "Evin John" describe ONLY this assistant/.test(
         full.UNIVERSAL_WHAT_TO_ANSWER_PROMPT,
       ),
       'full-tier prompt must retain explicit name-confusion rule',

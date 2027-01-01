@@ -55,7 +55,7 @@ test('what must not be translated is kept: the variable name, the model name and
   const table = await import(pathToFileURL(path.join(SRC, 'i18n.cohereSpeech.ts')).href);
   for (const lang of ['RU', 'ZH', 'JA', 'ES', 'PT']) {
     const column = table[`COHERE_SPEECH_${lang}`];
-    assert.match(column['Set by the NATIVELY_COHERE_SHARED_WORKER environment variable'], /NATIVELY_COHERE_SHARED_WORKER/, lang);
+    assert.match(column['Set by the MOCOCUE_COHERE_SHARED_WORKER environment variable'], /MOCOCUE_COHERE_SHARED_WORKER/, lang);
     const description = Object.entries(column).find(([en]) => en.startsWith('Microphone and system audio share'))[1];
     assert.match(description, /Nano/, `${lang}: the model name`);
     assert.match(description, /0[.,]5/, `${lang}: 0.5 GB`);

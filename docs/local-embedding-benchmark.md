@@ -184,7 +184,7 @@ upstream license (MIT) governs; the mirror is a re-export.
 ### Per-file hashes
 
 Recorded in `manifest.json` beside each model, under
-`~/Library/Application Support/natively/embedding-experiments/<key>/`, with
+`~/Library/Application Support/mococue/embedding-experiments/<key>/`, with
 sha256 and byte count for every file. Reproduce with
 `node scripts/download-embedding-experiments.mjs`.
 
@@ -779,7 +779,7 @@ identified, each confirmed from source:
    lifts it. `__e2e__:inspect-retrieval` cannot pass `meetingActive`, so it
    arrives `undefined` and the conservative branch holds. **Harness limitation,
    not a product defect.** Worked around with
-   `NATIVELY_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=0`.
+   `MOCOCUE_KEYLESS_LEXICAL_MANUAL_RETRIEVAL=0`.
 
 3. **The re-index path skipped embedding when the provider was not yet loaded,
    and never forced the load.** — **FIXED 2026-09-21, live-verified. See §9b.** `LocalEmbeddingProvider.isLoaded()` deliberately
@@ -953,7 +953,7 @@ run) and by recording CDP errors explicitly so a lost call can never again be
 read as an empty result. The pre-fix sweeps are kept under
 `results/live-session-early-read/` as evidence.
 
-The harness also now **backs up and restores `~/Documents/natively_debug.log`**
+The harness also now **backs up and restores `~/Documents/mococue_debug.log`**
 around every run. Earlier runs truncated it, which is what failed
 `AdversarialNewInstall` (§9b).
 
@@ -1835,7 +1835,7 @@ bge-large must not ship).
 ### R&D-only (inert in production)
 
 `electron/rag/embeddingExperiments.ts` and the `scripts/embedding-*.mjs`
-harnesses. The seam is inert unless `NATIVELY_EMBEDDING_EXPERIMENT` names a
+harnesses. The seam is inert unless `MOCOCUE_EMBEDDING_EXPERIMENT` names a
 registered key. An unknown key throws. Executed, not asserted:
 
 ```
@@ -1893,21 +1893,21 @@ ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-experiment-inert-check.mjs
 ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-corpus-prepare.mjs
 
 # retrieval sweep, once per model
-SKIP_RERANK=1 NATIVELY_EMBEDDING_EXPERIMENT=<key> \
+SKIP_RERANK=1 MOCOCUE_EMBEDDING_EXPERIMENT=<key> \
   ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-retrieval-bench.mjs
 # nomic-v1.5 additionally needed EMBED_BATCH=4 (SIGTRAP at 16)
 
 # batch-size control
-EMBED_BATCH=4 NATIVELY_EMBEDDING_EXPERIMENT=e5-small-v2 ... embedding-retrieval-bench.mjs
+EMBED_BATCH=4 MOCOCUE_EMBEDDING_EXPERIMENT=e5-small-v2 ... embedding-retrieval-bench.mjs
 
 # cross-file and reranker tracks, once per model
-NATIVELY_EMBEDDING_EXPERIMENT=<key> ... scripts/embedding-crossfile-bench.mjs
-RERANK_QUERIES=60 RERANK_POOL=30 NATIVELY_EMBEDDING_EXPERIMENT=<key> ... scripts/embedding-rerank-bench.mjs
+MOCOCUE_EMBEDDING_EXPERIMENT=<key> ... scripts/embedding-crossfile-bench.mjs
+RERANK_QUERIES=60 RERANK_POOL=30 MOCOCUE_EMBEDDING_EXPERIMENT=<key> ... scripts/embedding-rerank-bench.mjs
 
 node scripts/embedding-analyse.mjs
 
 # live session (real Electron app, isolated userData)
-CDP_PORT=9437 NATIVELY_EMBEDDING_EXPERIMENT=minilm-baseline node scripts/embedding-live-session.mjs
+CDP_PORT=9437 MOCOCUE_EMBEDDING_EXPERIMENT=minilm-baseline node scripts/embedding-live-session.mjs
 ```
 
 **Not run:** `npm test`, `npm run test:ci`, any Windows command, any packaging
@@ -1927,11 +1927,11 @@ ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-corpus-prepare.mjs
 
 for k in minilm-baseline arctic-xs arctic-s arctic-m bge-small-en \
          e5-small-v2 gte-small nomic-v1.5 multilingual-e5-small; do
-  SKIP_RERANK=1 NATIVELY_EMBEDDING_EXPERIMENT=$k \
+  SKIP_RERANK=1 MOCOCUE_EMBEDDING_EXPERIMENT=$k \
     ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-retrieval-bench.mjs
-  NATIVELY_EMBEDDING_EXPERIMENT=$k \
+  MOCOCUE_EMBEDDING_EXPERIMENT=$k \
     ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-crossfile-bench.mjs
-  RERANK_QUERIES=60 RERANK_POOL=30 NATIVELY_EMBEDDING_EXPERIMENT=$k \
+  RERANK_QUERIES=60 RERANK_POOL=30 MOCOCUE_EMBEDDING_EXPERIMENT=$k \
     ELECTRON_RUN_AS_NODE=1 npx electron scripts/embedding-rerank-bench.mjs
 done
 
@@ -1953,7 +1953,7 @@ results/raw-retrieval/<model>.json         per-query records
 results/crossfile/<model>.json             required-file recall
 results/rerank/<model>.json                reranker gain + unrecoverable rate
 results/live-session/<model>.json          live app evidence
-results/indexes/natively_refs__<model>__<dim>d__v1.sqlite
+results/indexes/mococue_refs__<model>__<dim>d__v1.sqlite
 results/batch-size-control-e5-small-v2-batch4.json
 results/comparison-round1-vs-round2.json   per-family small-vs-wide deltas
 ```
@@ -1975,11 +1975,11 @@ negative control fails 2/4.
 An unsigned `--mac dir --arm64` build through the project's own
 `scripts/package-app.js`, with the afterPack hook ad-hoc signing the bundle.
 
-- `verify-packaged-local-assets.mjs --app Natively.app` passes.
+- `verify-packaged-local-assets.mjs --app MocoCue AI.app` passes.
 - The bundle ships `models/Xenova/` = `ms-marco-MiniLM-L-6-v2` (23 MB) and
   `multilingual-e5-small` (129 MB). **No MiniLM.** All 5 e5-small files match the
   pinned manifest's sha256.
-- **The packaged binary ran the full live-corpus track** (`APP_BINARY=…/Natively`,
+- **The packaged binary ran the full live-corpus track** (`APP_BINARY=…/MocoCue AI`,
   503 questions). The model resolved from `Contents/Resources`, the worker ran
   from `app.asar.unpacked`, and the numbers are identical to the dev tree to four
   decimals: hit@1 0.1491, hit@3 0.2286, answer-anywhere 0.4195, MRR 0.2179,

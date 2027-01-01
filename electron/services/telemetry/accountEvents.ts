@@ -60,7 +60,7 @@ interface Holder {
   quota: { take(resource: string): boolean };
 }
 
-const SLOT = Symbol.for('natively.accountEvents');
+const SLOT = Symbol.for('mococue.accountEvents');
 const g = globalThis as unknown as Record<symbol, Holder | undefined>;
 
 function fresh(): Holder {
@@ -123,7 +123,7 @@ export function beginKeyEntry(apiKey: string): number {
 }
 
 /**
- * One real check of a Natively key (/v1/pro/verify): `key_check`, and the
+ * One real check of a MocoCue AI key (/v1/pro/verify): `key_check`, and the
  * verdict for the funnel. `reply.status` 0: no reply came. Called by the premium
  * LicenseManager once per request it makes, never per AI request.
  */
@@ -154,7 +154,7 @@ export function apiKeyEntered(apiKey: string, verdict: KeyVerdict | null): void 
 
 /**
  * One licence check (Dodo or Gumroad, or no licence found): `licence_check`.
- * Nothing when the note is empty (no check ran: an empty key, a Natively key
+ * Nothing when the note is empty (no check ran: an empty key, a MocoCue AI key
  * handed to the key check, an activation already running).
  */
 export function reportLicenceCheck(note: LicenceNote, at: CheckAt, pro: boolean): void {

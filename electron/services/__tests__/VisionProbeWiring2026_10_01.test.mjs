@@ -49,11 +49,11 @@ function withAdapters(h, reply) {
   };
   for (const name of ['streamWithFluxion', 'streamWithAgentRouter', 'streamWithOpenRouter', 'streamWithLiteLLM', 'streamWithNvidiaNim', 'streamWithNinerouter']) h[name] = adapter(name);
   // Every OTHER adapter a test could reach is recorded too (test audit,
-  // 2026-10-01): a probe wrongly sent to DeepSeek, Groq, Natively, Gemini or
+  // 2026-10-01): a probe wrongly sent to DeepSeek, Groq, MocoCue AI, Gemini or
   // Claude used to hit an unstubbed adapter, throw inside the probe's own
   // catch, and leave `seen` empty — so "no test" tests could not fail.
   const record = (name) => async function* () { seen.push({ name, imagePaths: [], existed: true }); yield 'x'; };
-  for (const name of ['streamWithDeepseek', 'streamWithGroqMultimodal', 'streamWithGroq', 'streamWithNatively', 'streamWithGeminiModel', 'streamWithClaudeMultimodal', 'streamWithClaude', 'streamWithOpenai']) {
+  for (const name of ['streamWithDeepseek', 'streamWithGroqMultimodal', 'streamWithGroq', 'streamWithMocoCue', 'streamWithGeminiModel', 'streamWithClaudeMultimodal', 'streamWithClaude', 'streamWithOpenai']) {
     if (!Object.prototype.hasOwnProperty.call(h, name)) h[name] = record(name);
   }
   h.streamWithOpenaiMultimodal = async function* (_prompt, imagePaths) { seen.push({ name: 'streamWithOpenaiMultimodal', imagePaths: [...imagePaths], existed: imagePaths.every((p) => fs.existsSync(p)) }); const r = typeof reply === 'function' ? reply('openai') : reply; if (r instanceof Error) throw r; yield r; };
@@ -83,7 +83,7 @@ describe('setModel starts a test only when it should', () => {
     ['a model the name list already knows', 'fluxion/claude-opus-5'],
     ['a direct DeepSeek Flash model (the name list knows it)', 'deepseek-v4-flash'],
     ['a Groq model (its own table decides)', 'llama-3.3-70b-versatile'],
-    ['MocoCue AI', 'natively'],
+    ['MocoCue AI', 'mococue'],
   ]) {
     test(`${label}: no test`, async () => {
       const h = helper(); h.enableVisionProbing(); const seen = withAdapters(h, 'x');
@@ -180,7 +180,7 @@ describe('a saved test result decides the seat (phase 3)', () => {
     const h = helper({
       currentModelId: model, client: {}, openaiClient: null, claudeClient: null, groqClient: null,
       litellmClient: {}, nvidiaNimClient: {}, hasFluxionCredential: () => true, hasAgentRouterCredential: () => true,
-      codexCliConfig: { enabled: false }, isCodexAvailable: () => false, antigravityFallbackModel: () => null, hasNatively: () => false,
+      codexCliConfig: { enabled: false }, isCodexAvailable: () => false, antigravityFallbackModel: () => null, hasMocoCue: () => false,
       streamWithLiteLLM: stub('litellm'), streamWithNvidiaNim: stub('nvidia_nim'), streamWithFluxion: stub('fluxion'),
       streamWithAgentRouter: stub('agentrouter'), streamWithGeminiModel: stub('gemini'), ...extra,
     });
@@ -282,7 +282,7 @@ describe('nothing else can read the screenshot: the selected model is tested on 
     const opened = []; const inline = [];
     const h = helper({
       currentModelId: UNKNOWN, client: null, openaiClient: null, claudeClient: null, groqClient: null, deepseekClient: {},
-      deepseekPermanentlyDead: false, hasNatively: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
+      deepseekPermanentlyDead: false, hasMocoCue: () => false, hasFluxionCredential: () => false, hasAgentRouterCredential: () => false,
       codexCliConfig: { enabled: false }, isCodexAvailable: () => false, antigravityFallbackModel: () => null,
       visionInlineTestBudgetMs: 80, ...state,
     });

@@ -374,7 +374,7 @@ export const EMBEDDING_MODEL_CATALOG: LocalEmbeddingModel[] = [
     maxBatchSize: 4,
   },
 
-  // High-end tier (2026-09-22): the three below are larger than the built-in model and slower to index; measured in the Natively benchmark (docs/local-embedding-benchmark.md §18.13).
+  // High-end tier (2026-09-22): the three below are larger than the built-in model and slower to index; measured in the MocoCue AI benchmark (docs/local-embedding-benchmark.md §18.13).
   {
     id: 'snowflake-arctic-embed-l-v2.0',
     name: 'Snowflake Arctic Embed L v2.0',

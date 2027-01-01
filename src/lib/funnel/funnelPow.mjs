@@ -2,7 +2,7 @@
 //
 // The install-registration puzzle: the part the app and the server must agree on.
 //
-// THIS FILE HAS A TWIN: natively-api/lib/funnelPow.js. Everything below this
+// THIS FILE HAS A TWIN: mococue-api/lib/funnelPow.js. Everything below this
 // header is the same text in both, and funnelCatalogParity.test.mjs compares
 // them. The app solves the puzzle and the server checks it; if they disagree
 // about what is hashed or how zero bits are counted, no install can register.

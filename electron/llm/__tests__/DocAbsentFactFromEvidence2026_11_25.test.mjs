@@ -142,7 +142,7 @@ describe('an answer that reports the material lacks the fact stands when the evi
     'The vendor is not mentioned in the uploaded material.',
     "The vendor isn't stated in the document.",
     "It isn't mentioned in the paper.",
-    // How the production model words it (live, Natively API, 2026-11-25).
+    // How the production model words it (live, MocoCue API, 2026-11-25).
     'The retrieved excerpts do not state a total cost. From general knowledge, a rig like this usually costs more.',
     "The retrieved excerpts don't mention any dropouts or attrition.",
     'The document does not name a vendor for the robot arm.',

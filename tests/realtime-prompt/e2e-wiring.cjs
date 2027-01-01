@@ -11,9 +11,9 @@ const os = require('node:os');
 const root = path.resolve(__dirname, '..', '..');
 // `--v3=0` drives the legacy / promptSystemV2 fallback path; default is the V3 path.
 const V3 = (process.argv.find(a => a.startsWith('--v3=')) || '--v3=1').slice(5);
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-e2e-wiring-'));
-process.env.NATIVELY_TEST_USERDATA = userData;
-process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = V3;
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-e2e-wiring-'));
+process.env.MOCOCUE_TEST_USERDATA = userData;
+process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = V3;
 const d = (p) => path.join(root, 'dist-electron/electron', p);
 
 const realLog = console.log.bind(console);

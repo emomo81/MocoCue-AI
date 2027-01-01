@@ -4,7 +4,7 @@
 // Local first: the notes live only on this computer, so a receiver cannot fetch
 // them from us. The payload carries the note itself, and the transcript only
 // when the endpoint asked for it. Deliveries go out from the app, so they only
-// run while Natively is open; a failed one is tried again twice (after 30 s and
+// run while MocoCue AI is open; a failed one is tried again twice (after 30 s and
 // after 2 min) and then given up, with a plain sentence on the row.
 //
 // Signed per the Standard Webhooks spec (standardwebhooks.com): `webhook-id`,

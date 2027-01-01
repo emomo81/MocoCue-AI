@@ -86,8 +86,8 @@ export function fakeOllama(models, { reply = 'local model reply', holdChat = fal
 
 // ── A helper pointed at it ───────────────────────────────────────────────────
 
-const SETTINGS_SLOT = '__nativelySettingsManagerV1__';
-export const CRED_SLOT = '__nativelyCredentialsManagerV1__';
+const SETTINGS_SLOT = '__mocoCueSettingsManagerV1__';
+export const CRED_SLOT = '__mocoCueCredentialsManagerV1__';
 /** Call once per test file: saves and restores the two global singletons around every test. */
 export function isolateSingletons() {
   let slots;

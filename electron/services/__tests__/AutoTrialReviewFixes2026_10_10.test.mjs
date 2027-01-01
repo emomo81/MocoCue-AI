@@ -52,7 +52,7 @@ test('transcription is not rebuilt under an audio start-up that is still running
 test('second review: a local model chosen for this session is the user\'s own AI', () => {
   // The overlay's model picker is session-only, so the STORED default still
   // said "nothing". A keyless user working on Ollama for the session would
-  // have had the next meeting moved to Natively's servers by itself.
+  // have had the next meeting moved to MocoCue AI's servers by itself.
   const hook = ipc.slice(ipc.indexOf('const autoStartTrialForMeeting = async'), ipc.indexOf('appState.autoStartTrialForMeeting ='));
   assert.ok(hook.includes('appState.processingHelper?.getLLMHelper?.()?.isUsingOllama?.()'));
   assert.ok(hook.includes("meetingAi: sessionLocalModel ? 'own' : snap.meetingAi,"));
@@ -65,8 +65,8 @@ test('second review: the trial is live before transcription is rebuilt', () => {
   const flow = ipc.slice(ipc.indexOf('async function startTrialFlow('), ipc.indexOf("safeHandle('trial:status'"));
   const rebuild = flow.indexOf('await appState.reconfigureSttProvider()');
   assert.ok(rebuild !== -1);
-  assert.ok(flow.indexOf('llmHelper.setNativelyKey(TRIAL_SENTINEL_KEY)') < rebuild, 'the model route first');
-  assert.ok(flow.indexOf('syncNativelyModelRuntime()') < rebuild);
+  assert.ok(flow.indexOf('llmHelper.setMocoCueKey(TRIAL_SENTINEL_KEY)') < rebuild, 'the model route first');
+  assert.ok(flow.indexOf('syncMocoCueModelRuntime()') < rebuild);
   assert.ok(flow.indexOf("win.webContents.send('trial-started'") < rebuild, 'and every window told');
   // Still awaited, so the automatic start's "settled" follows working transcription.
   assert.match(flow, /if \(sttProviderChanged\) await appState\.reconfigureSttProvider\(\);/);

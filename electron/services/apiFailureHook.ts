@@ -1,5 +1,5 @@
 /**
- * Any failed call to the Natively API starts the connection check (2026-11-18, #759).
+ * Any failed call to the MocoCue API starts the connection check (2026-11-18, #759).
  *
  * Only the Pro check could before: a Standard-plan key, a trial, chat, usage or
  * embeddings that could not reach us started nothing, and the person was left
@@ -18,7 +18,7 @@
  */
 
 export interface ApiFailureHookOptions {
-  /** e.g. https://api.natively.software */
+  /** e.g. https://api.mococue-ai.vercel.app */
   apiOrigin: string;
   onFailure(reason: 'api_call', description: string): void;
   describe(error: unknown): string;
@@ -41,7 +41,7 @@ export function wrapFetchForApiFailures(original: typeof fetch, opts: ApiFailure
   let apiOrigin = '';
   try { apiOrigin = new URL(opts.apiOrigin).origin; } catch { /* hook stays inert */ }
 
-  return async function natively_fetch(this: unknown, ...args: Parameters<typeof fetch>): Promise<Response> {
+  return async function mococue_fetch(this: unknown, ...args: Parameters<typeof fetch>): Promise<Response> {
     try {
       return await original.apply(this, args);
     } catch (error) {

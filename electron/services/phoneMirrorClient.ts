@@ -245,7 +245,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
         min-height: calc(var(--safe-top) + 52px);
       }
       .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-      /* The lowercase "natively" wordmark (src/components/NativelyWordmark.tsx), in the label colour so it follows both themes. */
+      /* The lowercase "mococue" wordmark (src/components/MocoCueWordmark.tsx), in the label colour so it follows both themes. */
       .brand-mark { display: block; height: 19px; width: calc(19px * 121.0263 / 22); color: var(--label); flex: 0 0 auto; }
       .conn {
         display: inline-flex;
@@ -643,7 +643,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
         letter-spacing: -0.01em;
       }
 
-      /* Waiting: the overlay's "Thinking..." (index.css .natively-thinking-label),
+      /* Waiting: the overlay's "Thinking..." (index.css .mococue-thinking-label),
          a highlight sweeping through the word where the answer will appear. */
       .thinking {
         display: inline-block;
@@ -660,7 +660,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
         animation: thinking-sweep 1.6s ease-in-out infinite;
       }
       .thinking.is-inline { padding: 0; font-size: inherit; line-height: inherit; }
-      /* Left to right, matching index.css natively-thinking-sweep. */
+      /* Left to right, matching index.css mococue-thinking-sweep. */
       @keyframes thinking-sweep {
         0% { background-position: 100% 0; }
         100% { background-position: 0% 0; }
@@ -731,7 +731,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
       .content th { font-size: 0.765em; font-weight: 600; color: var(--label-2); background: var(--fill-1); white-space: nowrap; }
       .content tr:last-child td { border-bottom: 0; }
       .content td { min-width: 4.5em; }
-      /* Math: KaTeX's MathML half renders natively on phones. Its HTML half needs
+      /* Math: KaTeX's MathML half renders mococue on phones. Its HTML half needs
          KaTeX's CSS and fonts, so it stays hidden. */
       .content .katex-html { display: none; }
       .content .katex { font-size: 1.05em; }
@@ -2135,7 +2135,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
         }
 
         // The overlay names a button's answer by the button, on the question
-        // side (NativelyInterface QUICK_ACTION_LABELS); a typed question's
+        // side (MocoCueInterface QUICK_ACTION_LABELS); a typed question's
         // answer needs no name, its question is right above it.
         var ASK_LABELS = {
           'What to Answer': 'What should I say?',

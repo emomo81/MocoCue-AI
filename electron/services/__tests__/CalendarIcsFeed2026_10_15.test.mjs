@@ -1,6 +1,6 @@
 // A pasted calendar link (ICS feed) as a calendar source (2026-10-15).
 //
-// The feed is parsed by Natively's own reader (calendar/providers/icsParser.ts,
+// The feed is parsed by MocoCue AI's own reader (calendar/providers/icsParser.ts,
 // no dependency). These fixtures pin what calendar feeds actually send:
 // folded lines, TZID in IANA / Windows / VTIMEZONE form, UTC and floating
 // times, all-day dates, RRULE expansion (daily, weekly BYDAY, monthly 2TU,
@@ -241,7 +241,7 @@ test('the 5 MB cap: refused by Content-Length, and while streaming without one',
 });
 
 function providerDeps(fetchImpl, now = Date.parse('2026-11-01T00:00:00Z')) {
-    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-test-ics-'));
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-test-ics-'));
     tempDirs.push(userDataDir);
     const changes = [];
     return {

@@ -28,18 +28,18 @@ test('a Direct Assist trial or plan refusal reads as such, never as a rate limit
 });
 
 test('a trial refusal on one rung of several reads as the trial, not as a rate limit', () => {
-  const natively = { provider: 'MocoCue AI API', code: 'TRIAL_ENDED', status: 429, detail: 'MocoCue AI API stream HTTP 429', waitedMs: 300 };
+  const mococue = { provider: 'MocoCue AI API', code: 'TRIAL_ENDED', status: 429, detail: 'MocoCue AI API stream HTTP 429', waitedMs: 300 };
   const openai = { provider: 'OpenAI', code: 'AUTH_FAILED', status: 401, waitedMs: 200 };
-  // Natively first: its own sentence is the headline (unchanged path).
-  const first = directAssistNoticeView({ failure: { code: 'TRIAL_ENDED', message: 'Your free trial has ended.', provider: 'MocoCue AI API', attempts: [natively, openai] }, ended: true });
+  // MocoCue AI first: its own sentence is the headline (unchanged path).
+  const first = directAssistNoticeView({ failure: { code: 'TRIAL_ENDED', message: 'Your free trial has ended.', provider: 'MocoCue AI API', attempts: [mococue, openai] }, ended: true });
   assert.equal(first.headline, 'Your free trial has ended');
-  // Another provider first, Natively later on the ladder: Natively's row.
-  const failed = directAssistNoticeView({ failure: { ...openai, message: 'The selected provider rejected its credentials.', attempts: [openai, natively] }, ended: true });
+  // Another provider first, MocoCue AI later on the ladder: MocoCue AI's row.
+  const failed = directAssistNoticeView({ failure: { ...openai, message: 'The selected provider rejected its credentials.', attempts: [openai, mococue] }, ended: true });
   assert.equal(failed.headline, 'None of your providers could answer');
   assert.deepEqual(failed.rows.map((r) => r.text), ['OpenAI rejected your key or sign-in', 'Your free trial has ended']);
   assert.equal(failed.fixable, true, 'the OpenAI key is still fixable');
   // A hop while the next provider is being asked.
-  const trying = directAssistNoticeView({ fallbackNotice: { hops: [{ ...natively, code: 'PLAN_LIMIT', next: 'OpenAI' }] } });
+  const trying = directAssistNoticeView({ fallbackNotice: { hops: [{ ...mococue, code: 'PLAN_LIMIT', next: 'OpenAI' }] } });
   assert.deepEqual(trying.rows.map((r) => r.text), ["You've reached your MocoCue AI plan's limit"]);
   assert.equal(trying.fixable, false);
   assert.ok(!JSON.stringify([first, failed, trying]).includes('rate limiting'));

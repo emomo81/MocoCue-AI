@@ -4,22 +4,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // Own userData dir so the E2E instance gets its OWN single-instance lock and
-// never collides with a real Natively app the user may be running.
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-e2e-udd-'));
+// never collides with a real MocoCue AI app the user may be running.
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-e2e-udd-'));
 const LOCAL_TOKEN = 'local-test-e2e-token';
 
 const app = await electron.launch({
   args: ['dist-electron/electron/main.js', `--user-data-dir=${userDataDir}`],
   env: {
     ...process.env,
-    NATIVELY_E2E: '1',
-    NATIVELY_API_URL: 'http://localhost:3000',
-    NATIVELY_E2E_LOCAL_TEST_TOKEN: LOCAL_TOKEN,
-    NATIVELY_TEST_USERDATA: userDataDir,
+    MOCOCUE_E2E: '1',
+    MOCOCUE_API_URL: 'http://localhost:3000',
+    MOCOCUE_E2E_LOCAL_TEST_TOKEN: LOCAL_TOKEN,
+    MOCOCUE_TEST_USERDATA: userDataDir,
     NODE_ENV: 'test',
-    NATIVELY_DEV_BYPASS_SCREEN_TCC: '1',
-    NATIVELY_OKF_PROFILE_PACKS: '1',
-    NATIVELY_OKF_PROFILE_HYBRID_RETRIEVAL: '1',
+    MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1',
+    MOCOCUE_OKF_PROFILE_PACKS: '1',
+    MOCOCUE_OKF_PROFILE_HYBRID_RETRIEVAL: '1',
   },
   timeout: 60000,
 });

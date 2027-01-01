@@ -137,7 +137,7 @@ export class DatabaseManager {
         // per-user app-data path. But under `ELECTRON_RUN_AS_NODE=1` (the
         // `test:electron` runner) or before `app` is ready, `app` may be
         // undefined or `app.getPath` may throw — in those contexts fall back
-        // to an explicit override (NATIVELY_TEST_USERDATA) or an OS-temp dir
+        // to an explicit override (MOCOCUE_TEST_USERDATA) or an OS-temp dir
         // so importing a module that lazily constructs DatabaseManager (e.g.
         // ModesManager.getInstance() inside a unit test) degrades gracefully
         // instead of crashing with "Cannot read properties of undefined
@@ -145,19 +145,19 @@ export class DatabaseManager {
         // unaffected — app.getPath succeeds and this fallback never runs.
         let userDataPath: string;
         try {
-            const fromEnv = process.env.NATIVELY_TEST_USERDATA;
+            const fromEnv = process.env.MOCOCUE_TEST_USERDATA;
             if (fromEnv) {
                 userDataPath = fromEnv;
             } else if (app && typeof app.getPath === 'function') {
                 userDataPath = app.getPath('userData');
             } else {
-                userDataPath = path.join(os.tmpdir(), 'natively-no-electron-app');
+                userDataPath = path.join(os.tmpdir(), 'mococue-no-electron-app');
             }
         } catch {
-            userDataPath = path.join(os.tmpdir(), 'natively-no-electron-app');
+            userDataPath = path.join(os.tmpdir(), 'mococue-no-electron-app');
         }
         try { fs.mkdirSync(userDataPath, { recursive: true }); } catch { /* best effort */ }
-        this.dbPath = path.join(userDataPath, 'natively.db');
+        this.dbPath = path.join(userDataPath, 'mococue.db');
         // IMPORTANT: never throw out of the constructor. If init() throws and
         // escapes, `DatabaseManager.instance` is never assigned — so every
         // subsequent getInstance() call re-enters the constructor and re-emits
@@ -243,7 +243,7 @@ export class DatabaseManager {
      * unhandledRejection, SIGTERM/SIGINT, render-process-gone, …). But a
      * TRUNCATE checkpoint run from a CRASHING or half-initialized process
      * — or interrupted by the macOS SIGTERM→SIGKILL race — can leave
-     * `natively.db-wal` / `natively.db-shm` half-truncated, which then
+     * `mococue.db-wal` / `mococue.db-shm` half-truncated, which then
      * BLOCKS the next `new Database()` open (SQLITE_BUSY on Windows'
      * mandatory locks, or an unreconcilable WAL on macOS). That converted a
      * one-time crash into a permanent "app never boots again" brick on both
@@ -420,7 +420,7 @@ export class DatabaseManager {
             // because a prior crash left a poisoned WAL sidecar, clear the
             // stale -wal/-shm and retry ONCE. Background: v2.8.1 ran a
             // wal_checkpoint(TRUNCATE) from crash handlers; if that was
-            // interrupted it left natively.db-wal/-shm in a state that made
+            // interrupted it left mococue.db-wal/-shm in a state that made
             // this very open throw (SQLITE_BUSY on Windows' mandatory locks,
             // SQLITE_IOERR/CORRUPT/NOTADB on a torn WAL) — permanently bricking
             // every subsequent launch. The main .db holds the last COMMITTED
@@ -1879,7 +1879,7 @@ export class DatabaseManager {
             try {
                 // "Cue Cards" in Profile Intelligence (services/knowledge/ownAnswers.ts):
                 // what the user says about themselves that no résumé states. One row
-                // per question. `status` is 'draft' while the text is Natively's own
+                // per question. `status` is 'draft' while the text is MocoCue AI's own
                 // proposal and 'saved' once the user wrote or approved it; only
                 // 'saved' rows are ever read by an answer.
                 this.db.exec(`
@@ -1902,15 +1902,15 @@ export class DatabaseManager {
             console.log('[DatabaseManager] Applying migration v32 → v33: where each own answer came from');
             try {
                 // `origin` is 'user' when the user typed or changed the words, and
-                // 'drafted' when they accepted Natively's draft as it stood. An
-                // accepted draft is still Natively's guess about them: the
+                // 'drafted' when they accepted MocoCue AI's draft as it stood. An
+                // accepted draft is still MocoCue AI's guess about them: the
                 // 2026-10-15 benchmark had accepted drafts override the user's own
                 // notes on why they are leaving and on their weakness. Rows from
                 // before this column are treated as the user's own words.
                 const cols = this.db.prepare("PRAGMA table_info('profile_own_answers')").all() as Array<{ name: string }>;
                 if (!cols.some((c) => c.name === 'origin')) {
                     this.db.exec(`ALTER TABLE profile_own_answers ADD COLUMN origin TEXT NOT NULL DEFAULT 'user' CHECK (origin IN ('user', 'drafted'));`);
-                    // A row still waiting as a draft was written by Natively, whatever the default says.
+                    // A row still waiting as a draft was written by MocoCue AI, whatever the default says.
                     this.db.exec(`UPDATE profile_own_answers SET origin = 'drafted' WHERE status = 'draft';`);
                 }
                 this.db.pragma('user_version = 33');
@@ -3238,7 +3238,7 @@ export class DatabaseManager {
             // attempt "ensured" so the runtime path re-checks them.
             this.ensuredDims.clear();
             console.error('[DatabaseManager] vec0 repair failed (tables kept as they were):', e);
-            // A table that is WRONG must not go on being searched natively
+            // A table that is WRONG must not go on being searched mococue
             // while it waits for the next launch: hand it to the background pass.
             try {
                 recordPending(now.filter(must));
@@ -3329,7 +3329,7 @@ export class DatabaseManager {
      * event-loop turn between slices. The record keeps a cursor, written in
      * the same transaction as each slice, so a quit or a crash resumes where
      * it stopped; it is removed only when the table is complete. Until then
-     * VectorStore does not search the table natively.
+     * VectorStore does not search the table mococue.
      *
      * Vectors embedded while this runs are written to the table by the normal
      * path as well; the copy updates a row that is already there instead of
@@ -5108,7 +5108,7 @@ If you don’t already have one, follow the steps below to create it.
 ## 3. Create a Service Account
 - Navigate to **IAM & Admin → Service Accounts**
 - Click **Create Service Account**
-- **Name**: natively-stt
+- **Name**: mococue-stt
 - **Description**: optional
 
 ## 4. Assign Permissions

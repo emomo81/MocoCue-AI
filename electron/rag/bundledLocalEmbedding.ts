@@ -1,6 +1,6 @@
 // electron/rag/bundledLocalEmbedding.ts
 //
-// The ONE definition of the embedding model Natively bundles and runs on-device.
+// The ONE definition of the embedding model MocoCue AI bundles and runs on-device.
 //
 // Every place that needs to know "which local model is the bundled one" reads
 // it from here: LocalEmbeddingProvider (what to load, how to call it), the
@@ -16,7 +16,7 @@
 // multilingual-e5-small (2026-09-22), each chosen by the project owner from
 // measured data (docs/local-embedding-benchmark.md §9e, §12b).
 //
-// Measured INSIDE a real Natively session (503 questions, full corpus, the real
+// Measured INSIDE a real MocoCue AI session (503 questions, full corpus, the real
 // retrieval stack), paired against multilingual-e5-base:
 //
 //   hit@1 −0.008  hit@3 −0.010  answer-anywhere −0.004   (all within noise)
@@ -67,7 +67,7 @@ export interface LocalEmbeddingRecipe {
    * Free memory, in GB, this model needs ABOVE the shared ONNX floor before it
    * is allowed to load.
    *
-   * `hasEnoughMemoryForOnnxSession()` is a fixed floor (NATIVELY_ONNX_MIN_FREE_GB,
+   * `hasEnoughMemoryForOnnxSession()` is a fixed floor (MOCOCUE_ONNX_MIN_FREE_GB,
    * default 2.0) that knows nothing about model size, so on its own it admits a
    * 492 MB model under exactly the conditions it admits a 134 MB one. This field
    * is what makes the gate model-aware. See §13 step 4 of the benchmark doc.
@@ -93,7 +93,7 @@ export const BUNDLED_LOCAL_EMBEDDING: Readonly<LocalEmbeddingRecipe & {
   documentPrefix: 'passage: ',
   maxSeqLength: 512,
   // The batch F22 measured safe. Without it a batch sized for the provider the
-  // app just fell back FROM (32 for Natively, 100 for Gemini/OpenAI) reached
+  // app just fell back FROM (32 for MocoCue AI, 100 for Gemini/OpenAI) reached
   // this model whole and took the app down mid-upload (2026-10-29).
   maxBatchSize: 16,
   // Measured peak RSS 198 MB against MiniLM's 120 MB: +78 MB. Rounded up to

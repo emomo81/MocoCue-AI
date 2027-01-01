@@ -1,7 +1,7 @@
 /* ── Meeting Interface: Lavender Theme ──────────────────────────────────────
    The website hero's overlay, as the app's fourth meeting style.
 
-   Part 1 is natively-website src/index.css's liquid-glass ("jelly") theme,
+   Part 1 is mococue-website src/index.css's liquid-glass ("jelly") theme,
    copied as it stands and re-scoped: [data-interface-theme='liquid-glass'] and
    its [data-ambient='light'] block become [data-interface-theme="lavender"],
    lg- becomes hlg- (the button copy in components/overlay/heroGlass), the
@@ -435,15 +435,15 @@
 }
 
 /* "Thinking" while the answer is on its way: the shared sweep from index.css
-   (.natively-thinking-label), in Lavender's inks. Lavender used to run its own
+   (.mococue-thinking-label), in Lavender's inks. Lavender used to run its own
    copy that slid the gradient to 120% and -20%, past both ends of the word;
    the gradient is the only paint on those letters, so "ing" and then "T"
    vanished for a quarter second each pass (the owner saw it glitch,
    2026-10-30). Only the two colours are Lavender's now; the geometry, the
    loop and the reduced-motion branch are the shared ones. */
-[data-interface-theme="lavender"] .natively-thinking-label {
-  --natively-thinking-base: var(--jelly-text-muted);
-  --natively-thinking-sweep: var(--jelly-text-primary);
+[data-interface-theme="lavender"] .mococue-thinking-label {
+  --mococue-thinking-base: var(--jelly-text-muted);
+  --mococue-thinking-sweep: var(--jelly-text-primary);
 }
 
 /* ── Motion ────────────────────────────────────────────────────────────── */
@@ -684,7 +684,7 @@
   --hlg-font: inherit;
 }
 /* It is a dropdown: name on the left, chevron on the right. Centred, a short
-   name ("Natively API") left a gap before it and read as a button label. */
+   name ("MocoCue API") left a gap before it and read as a button label. */
 [data-interface-theme="lavender"] .hlg-button.hero-mono .flex-1 {
   text-align: left;
 }
@@ -1039,7 +1039,7 @@
 /* ── Code ──────────────────────────────────────────────────────────────── */
 
 /* A light well of the panel's own glass, a step whiter than the body, with
-   the light code theme (NativelyInterface: useDarkCodeTheme). The dark plum
+   the light code theme (MocoCueInterface: useDarkCodeTheme). The dark plum
    well it replaced (2026-10-30) was the heaviest thing on the light panel and
    pulled the eye off the answer. Its own small blur keeps code readable over
    a busy screen at a low opacity. */
@@ -1404,7 +1404,7 @@
 /* ── Code ──────────────────────────────────────────────────────────────── */
 
 /* A well darker than the body, with the dark code theme
-   (NativelyInterface: useDarkCodeTheme follows the panel). */
+   (MocoCueInterface: useDarkCodeTheme follows the panel). */
 [data-theme='dark'] [data-interface-theme="lavender"] .overlay-code-block-surface {
   background: rgb(18 18 20 / calc(0.4 + 0.5 * var(--lv-n)));
   border-color: rgba(255, 255, 255, 0.08);

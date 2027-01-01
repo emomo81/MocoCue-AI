@@ -38,7 +38,7 @@ function helper(state = {}) {
     ollamaModel: '', ollamaVisionCache: new Map(), ninerouterVisionModels: new Set(),
     isLocalOnlyMode: false, isProviderDisabled: () => false, modelVersionManager: { getAllVisionTiers: () => [] }, visionHealth: new Map(),
     codexCliConfig: { enabled: false }, isCodexAvailable: () => false, antigravityFallbackModel: () => null,
-    hasNatively: () => false, ...state,
+    hasMocoCue: () => false, ...state,
   });
   return h;
 }

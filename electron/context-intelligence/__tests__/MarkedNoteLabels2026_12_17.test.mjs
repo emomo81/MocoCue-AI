@@ -17,7 +17,7 @@
 //     cheapest", "Never promise: a payout date"), a rule of conduct ("Don't mention: competitors by name"), a
 //     category ("Internal:" beside "External:") and a heading ("Internal tools:") are left as written.
 //   - Only for a heard question, outside the two job modes. Everything else in the request reads the notes as written.
-//   - Notes without such a label give the same request, byte for byte. NATIVELY_MARKED_NOTE_LABEL=0 turns it off.
+//   - Notes without such a label give the same request, byte for byte. MOCOCUE_MARKED_NOTE_LABEL=0 turns it off.
 //
 // String work only, no platform branch: the same on macOS and Windows (CRLF line ends are kept).
 //
@@ -34,7 +34,7 @@ const { decide } = await load('context-intelligence/orchestration/orchestrator.j
 const { composePrompt } = await load('context-intelligence/generation/prompt-composer.js');
 const { rewriteMarkedText, rewriteMarkedEvidence, markedLabelRewriteFor, MARKED_LINE_LABEL: L } = await load('context-intelligence/generation/markedNotes.js');
 
-const SWITCH = 'NATIVELY_MARKED_NOTE_LABEL';
+const SWITCH = 'MOCOCUE_MARKED_NOTE_LABEL';
 const withEnv = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;

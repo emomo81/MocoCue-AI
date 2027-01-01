@@ -39,7 +39,7 @@ describe('checkDiagramSource — supported families', () => {
   });
 
   test('other families are rejected with a readable reason', () => {
-    // Numeric Mermaid families are refused on purpose: numbers go through `natively-chart`.
+    // Numeric Mermaid families are refused on purpose: numbers go through `mococue-chart`.
     for (const source of ['pie title Pets\n    "Dogs" : 3', 'xychart-beta\n    bar [1, 2]', 'quadrantChart\n    title x', 'sankey-beta\nA,B,1', 'journey\n    title x', 'architecture-beta\n    group api', 'C4Context\n  title x', 'just some prose']) {
       const r = checkDiagramSource(source);
       assert.equal(r.ok, false, source);
@@ -251,10 +251,10 @@ describe('curated examples', () => {
   });
 
   test('every chart and notation example is accepted by the adapter that will draw it', () => {
-    const payloads = DIAGRAM_EXAMPLES.filter((e) => e.fence === 'natively-chart' || e.fence === 'natively-diagram');
+    const payloads = DIAGRAM_EXAMPLES.filter((e) => e.fence === 'mococue-chart' || e.fence === 'mococue-diagram');
     assert.ok(payloads.length >= 6);
     for (const e of payloads) {
-      const compiled = compileVisualSource(e.fence === 'natively-chart' ? 'chart' : 'notation', e.body);
+      const compiled = compileVisualSource(e.fence === 'mococue-chart' ? 'chart' : 'notation', e.body);
       assert.equal(compiled.ok, true, `${e.id}: ${compiled.message}`);
       assert.equal(fenceTagForView(e.view), e.fence, `${e.id} is written in the wrong block for its view`);
     }
@@ -267,7 +267,7 @@ describe('curated examples', () => {
   test('a chart example only uses numbers its own question states', () => {
     // Examples teach representation. A number in a reference payload that the
     // reference question never gave would teach a model to make numbers up.
-    for (const e of DIAGRAM_EXAMPLES.filter((x) => x.fence === 'natively-chart')) {
+    for (const e of DIAGRAM_EXAMPLES.filter((x) => x.fence === 'mococue-chart')) {
       const question = e.question.replace(/,/g, '');
       const numbers = [...e.body.matchAll(/(?<![\w."])\d+(?:\.\d+)?(?![\w"])/g)].map((m) => m[0]).filter((n) => Number(n) >= 10);
       for (const n of numbers) assert.ok(question.includes(n), `${e.id}: ${n} is in the payload but not in the question`);

@@ -4,7 +4,7 @@ import { isVerboseLogging } from '../verboseLog';
 
 /**
  * Lifecycle owner for the macOS CGEventTap. JS-side state machine for the
- * "stealth typing mode" that lets the user type into Natively without their
+ * "stealth typing mode" that lets the user type into MocoCue AI without their
  * foreground app (Zoom, browser, etc.) ever losing key/frontmost status at
  * the OS level.
  *
@@ -98,7 +98,7 @@ export class StealthKeyboardManager {
     //
     // Not removed outright: unlike macOS DOM focus, the Windows hook SWALLOWS
     // keystrokes system-wide, so a session that somehow outlives its exits would
-    // eat every keypress. The real exits (Esc, click outside Natively, app
+    // eat every keypress. The real exits (Esc, click outside MocoCue AI, app
     // switch — see keyboard_hook_windows.rs) are comprehensive and fire in
     // milliseconds; this is only a last-resort backstop.
     private static readonly IDLE_TIMEOUT_WIN32_MS = 5 * 60_000;
@@ -349,7 +349,7 @@ export class StealthKeyboardManager {
         if (!this.tap) return false;
         if (this.active) {
             if (this.target === target) return true;
-            // Another Natively window asked (the user clicked from the overlay's
+            // Another MocoCue AI window asked (the user clicked from the overlay's
             // input into the notes, or back): the session moves there. The
             // native hook needs no restart; only where keys are sent changes.
             // Windows: the new window must be visible, as below.
@@ -434,7 +434,7 @@ export class StealthKeyboardManager {
         // sees a stale window with dead inputs (tap intercepts keystrokes
         // at OS level → routes to overlay, not the aux window's React
         // tree). Hiding here closes the loop: engaging the tap = "I want
-        // to type into Natively now" implies "no other Natively windows
+        // to type into MocoCue AI now" implies "no other MocoCue AI windows
         // should be competing for input."
         this.hideAuxWindowsForStealth();
 

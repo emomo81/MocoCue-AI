@@ -3,7 +3,7 @@
 //
 // Measured live, same 14 questions, raw answers before any cleanup. The earlier single conditional notice: Docker tied
 // to a project the résumé does not tie it to in 2 of 4 Docker answers, plus invented detail ("both ran in Docker
-// containers", "testing the Natively backend, where I wrote tests"). With the verdict decided here: 0 of those in the
+// containers", "testing the MocoCue AI backend, where I wrote tests"). With the verdict decided here: 0 of those in the
 // same runs. A fictional résumé with the live one's layout. String work only: same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/ToolVerdictNotice2026_11_29.test.mjs

@@ -4,7 +4,7 @@ import path from 'path';
 
 export interface AppSettings {
     /** The Pro mode a Pro pack's provider rule switched off (2026-11-16): put
-     *  back when the AI and speech-to-text are both on Natively API again.
+     *  back when the AI and speech-to-text are both on MocoCue API again.
      *  Cleared once used (ipcHandlers restorePackStandDown). */
     packProStandDownModeId?: string | null;
     /** What going without Pro switched off or the trial's end removed, until
@@ -37,10 +37,10 @@ export interface AppSettings {
     stealthShortcutGuard?: boolean;
     // Issue #517: master switch for OS-wide shortcuts. false = only Toggle
     // Visibility stays global (so a hidden window can always come back); every
-    // other bind works only while Natively is focused. Unset = true.
+    // other bind works only while MocoCue AI is focused. Unset = true.
     globalShortcutsEnabled?: boolean;
     // Context Intelligence debug logging level (Developer settings). The env
-    // var NATIVELY_CONTEXT_DEBUG overrides this — precedence is owned by
+    // var MOCOCUE_CONTEXT_DEBUG overrides this — precedence is owned by
     // context-intelligence/debug/debug-config.ts, which reads this value
     // through the bound reader; this store only persists the UI choice.
     contextDebugLevel?: 'off' | 'standard' | 'verbose';
@@ -57,7 +57,7 @@ export interface AppSettings {
      *  build (turnAmbientChatOffOnce); set once, after which the user's own
      *  choice stands. */
     ambientChatResetOnUpgrade?: boolean;
-    /** "Open Natively when you log in" default-on for fresh installs
+    /** "Open MocoCue AI when you log in" default-on for fresh installs
      *  (utils/openAtLoginDefault.ts): 'pending' until written to the OS once,
      *  then 'done' and the user's own choice stands. */
     openAtLoginDefault?: 'pending' | 'done';
@@ -68,8 +68,8 @@ export interface AppSettings {
     autoAnswerEnabled?: boolean;
     /** The Auto Answer offer card waiting to show (autoAnswerOffer.ts): 'paid' after a key or licence, 'free' after choosing own keys. */
     autoAnswerOfferPending?: 'paid' | 'free' | null;
-    /** Fingerprint of the last Natively API key the server accepted: any plan counts as paid for Auto Answer (autoAnswerOffer.ts). */
-    /** Fingerprints of accepted Natively keys (autoAnswerOffer.ts); a single string before 2026-12-14. */
+    /** Fingerprint of the last MocoCue API key the server accepted: any plan counts as paid for Auto Answer (autoAnswerOffer.ts). */
+    /** Fingerprints of accepted MocoCue AI keys (autoAnswerOffer.ts); a single string before 2026-12-14. */
     autoAnswerAcceptedKeyFingerprint?: string | string[] | null;
     /** Auto Answer was switched on by the free trial, not by the user (autoAnswerTrialDefault.ts). */
     autoAnswerOnByTrial?: boolean;
@@ -83,13 +83,13 @@ export interface AppSettings {
     // background install (autoAnswerModelAutoInstall.ts) never brings it back.
     // A Settings "Download" clears it.
     autoAnswerModelRemovedByUser?: boolean;
-    // Meeting detection (2026-09-27): Natively reads which meeting the user is in
+    // Meeting detection (2026-09-27): MocoCue AI reads which meeting the user is in
     // (the Companion extension's meeting tabs, later the meeting apps' windows and
     // microphone use) to link a session to its calendar event exactly and to
     // offer to start one. Local only. Unset = on.
     meetingDetectionEnabled?: boolean;
     // Start automatically (2026-10-15, Settings › Calendar under Detect
-    // meetings): a detected call starts Natively after a 10 s countdown on the
+    // meetings): a detected call starts MocoCue AI after a 10 s countdown on the
     // "meeting detected" offer unless Not now is pressed. Unset = off.
     meetingAutoStartEnabled?: boolean;
     // Calendar reminder lead time in minutes (2026-10-15, Settings › Calendar):
@@ -133,7 +133,7 @@ export interface AppSettings {
     // Direct Assist is the opt-in, single-provider answer path. It deliberately
     // bypasses meeting retrieval and the legacy answer-orchestration pipeline.
     // Keep the persisted default OFF during rollout; the operator kill switch
-    // (NATIVELY_DIRECT_ASSIST_KILL_SWITCH) always wins over this preference.
+    // (MOCOCUE_DIRECT_ASSIST_KILL_SWITCH) always wins over this preference.
     directAssistEnabled?: boolean;
     /**
      * Whether a failed Direct Assist provider may fall back to another
@@ -259,7 +259,7 @@ export interface AppSettings {
      */
     embedding?: {
         mode?: 'auto' | 'manual';
-        provider?: 'natively' | 'ollama' | 'custom' | 'openrouter' | 'voyage' | 'openai' | 'gemini' | 'local';
+        provider?: 'mococue' | 'ollama' | 'custom' | 'openrouter' | 'voyage' | 'openai' | 'gemini' | 'local';
         model?: string;
         dimensions?: number;
         localModelId?: string;
@@ -278,7 +278,7 @@ export interface AppSettings {
      * This file is plaintext on disk.
      */
     reranker?: {
-        provider?: 'local' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom';
+        provider?: 'local' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom';
         /**
          * A catalogue id from rag/rerankerModelCatalog.ts, or absent for the
          * bundled model (ms-marco-MiniLM-L-6-v2 as of 2026-09-04 — see
@@ -291,11 +291,11 @@ export interface AppSettings {
         jinaModel?: string;
         voyageModel?: string;
         /**
-         * Model id for the Natively-managed reranker. Absent means the one model
+         * Model id for the MocoCue AI-managed reranker. Absent means the one model
          * the API serves — unlike the BYOK providers there is nothing to choose,
          * so this exists only so a second managed model needs no migration.
          */
-        nativelyModel?: string;
+        mocoCueModel?: string;
         candidateCount?: number;
         fallbackToLocal?: boolean;
         lastTest?: {
@@ -342,7 +342,7 @@ export interface AppSettings {
     };
     // Kill-switch for verified code execution (running model code against test
     // cases in a sandbox after the answer). Default ON; set false to disable at
-    // runtime without a redeploy. Also overridable by env NATIVELY_CODE_VERIFY=off.
+    // runtime without a redeploy. Also overridable by env MOCOCUE_CODE_VERIFY=off.
     codeVerificationEnabled?: boolean;
     // Screen-understanding routing — VISION-ONLY architecture (legacy OCR removed from runtime).
     //   vision_first   — Default. Send screenshot to the first available vision-capable provider; cascade through fallback chain on failure.
@@ -384,7 +384,7 @@ export interface AppSettings {
     liveSessionMemoryRolloutPercent?: number;
 
     // ── Regional STT relay (Phase 7/8) ─────────────────────────────────────
-    // Master switch. When false (DEFAULT), NativelyProSTT behaves byte-for-byte
+    // Master switch. When false (DEFAULT), MocoCueProSTT behaves byte-for-byte
     // identical to today: it never calls /v1/stt/session and connects directly
     // to the hardcoded Railway WS with the legacy auth frame.
     regionalSttRelayEnabled?: boolean;
@@ -482,11 +482,11 @@ export class SettingsManager {
         // bundle is invisible to reads in another — a flag flipped in the UI
         // never reaches the answering bundle. One process, one settings truth.
         const g = globalThis as unknown as Record<string, SettingsManager | undefined>;
-        if (!g.__nativelySettingsManagerV1__) {
-            g.__nativelySettingsManagerV1__ = SettingsManager.instance ?? new SettingsManager();
+        if (!g.__mocoCueSettingsManagerV1__) {
+            g.__mocoCueSettingsManagerV1__ = SettingsManager.instance ?? new SettingsManager();
         }
-        SettingsManager.instance = g.__nativelySettingsManagerV1__;
-        return g.__nativelySettingsManagerV1__;
+        SettingsManager.instance = g.__mocoCueSettingsManagerV1__;
+        return g.__mocoCueSettingsManagerV1__;
     }
 
     public get<K extends keyof AppSettings>(key: K): AppSettings[K] {
@@ -586,7 +586,7 @@ export class SettingsManager {
      * establish the effective state before any request is dispatched.
      */
     public isDirectAssistKilledByOperator(): boolean {
-        const raw = String(process.env.NATIVELY_DIRECT_ASSIST_KILL_SWITCH ?? '')
+        const raw = String(process.env.MOCOCUE_DIRECT_ASSIST_KILL_SWITCH ?? '')
             .trim()
             .toLowerCase();
         return raw === '1' || raw === 'true' || raw === 'on' || raw === 'yes';
@@ -626,7 +626,7 @@ export class SettingsManager {
     // ── Regional STT relay (Phase 7/8) typed accessors ─────────────────────
     // These apply the documented defaults consistently so callers never have to
     // remember them. The class is the single source of truth for the relay flag
-    // defaults; NativelyProSTT reads through these.
+    // defaults; MocoCueProSTT reads through these.
 
     public getRegionalSttRelayEnabled(): boolean {
         return this.settings.regionalSttRelayEnabled === true; // default false

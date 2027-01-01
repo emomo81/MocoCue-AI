@@ -20,10 +20,10 @@ function flagsHandler() {
 test('an agent instance reports the welcome as seen, never a packaged build', () => {
   const h = flagsHandler();
   assert.match(h, /!app\.isPackaged/, 'must never apply to a packaged build');
-  assert.match(h, /process\.env\.NATIVELY_AGENT_USER_DATA/, 'must key off the agent launcher');
+  assert.match(h, /process\.env\.MOCOCUE_AGENT_USER_DATA/, 'must key off the agent launcher');
   assert.match(h, /seenStartup: agentSkipsWelcome \|\|/);
 });
 
-test('NATIVELY_AGENT_WELCOME=1 keeps the welcome for the agent testing it', () => {
-  assert.match(flagsHandler(), /process\.env\.NATIVELY_AGENT_WELCOME !== '1'/);
+test('MOCOCUE_AGENT_WELCOME=1 keeps the welcome for the agent testing it', () => {
+  assert.match(flagsHandler(), /process\.env\.MOCOCUE_AGENT_WELCOME !== '1'/);
 });

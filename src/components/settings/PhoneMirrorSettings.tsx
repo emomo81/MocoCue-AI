@@ -8,9 +8,9 @@ import type { BrowserContextSettings, PhoneMirrorInfo } from '../../types/electr
 import { LiquidGlassBadge } from '../../ui-components/LiquidGlassBadge';
 import { LiquidGlassButton } from '../../ui-components/LiquidGlassButton';
 import { isMac } from '../../utils/platformUtils';
-// The real Natively mark (icon.png in the text colour), as Setup & Help's
-// Natively API row draws it — not the hand-drawn NativelyLogoMark approximation.
-import { NativelyGlyph } from './help/HelpGraphics';
+// The real MocoCue AI mark (icon.png in the text colour), as Setup & Help's
+// MocoCue API row draws it — not the hand-drawn MocoCueLogoMark approximation.
+import { MocoCueGlyph } from './help/HelpGraphics';
 import { Disclosure, DisclosureChevron } from '../ui/AccordionSection';
 import { SettingsToggle } from './SettingsToggle';
 import { copyText } from '../../lib/copyText';
@@ -611,7 +611,7 @@ export const PhoneMirrorSettings: React.FC = () => {
   const [armTotal, setArmTotal] = useState(60);
   const [armError, setArmError] = useState<string | null>(null);
   const [pairCopied, copyPairString] = useCopyFlash();
-  // Both pairing secrets stay behind an explicit reveal: Natively is used
+  // Both pairing secrets stay behind an explicit reveal: MocoCue AI is used
   // while screen sharing, and the QR/link carry the phone token. The reveal
   // unmounts them while closed, so they are not in the DOM at all.
   const [showPairing, setShowPairing] = useState(false);
@@ -835,7 +835,7 @@ export const PhoneMirrorSettings: React.FC = () => {
 
   // "Connect browser extension" — arm the 60s one-click pairing window on the
   // desktop, then run a local countdown so the user knows how long they have to
-  // click "Connect to Natively" in the extension popup.
+  // click "Connect to MocoCue AI" in the extension popup.
   const armedAtRef = useRef(0);
   const onArmExtension = useCallback(async () => {
     setArmError(null);
@@ -1237,7 +1237,7 @@ export const PhoneMirrorSettings: React.FC = () => {
           <SectionHeading title={t('Browser Extension')} subtitle={t("Send the page you're reading to MocoCue AI.")} />
 
           <CompanionRow
-            icon={<NativelyGlyph size={20} />}
+            icon={<MocoCueGlyph size={20} />}
             title="MocoCue AI Companion"
             badge={extBadge}
             descriptionKey={shownRunning ? 'ext-on' : 'ext-off'}

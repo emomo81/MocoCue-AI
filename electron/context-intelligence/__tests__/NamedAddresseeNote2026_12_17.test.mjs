@@ -24,7 +24,7 @@ const { MODE_POLICIES } = await load('context-intelligence/policies/mode-policy-
 const { decide } = await load('context-intelligence/orchestration/orchestrator.js');
 const { composePrompt, namedAddressee, namedAddresseeNote, addresseeEvidence, writtenAsProperName, usedAsOrdinaryWord } = await load('context-intelligence/generation/prompt-composer.js');
 
-const SWITCH = 'NATIVELY_NAMED_ADDRESSEE_NOTE';
+const SWITCH = 'MOCOCUE_NAMED_ADDRESSEE_NOTE';
 const withEnv = (value, fn) => {
   const before = process.env[SWITCH];
   if (value === undefined) delete process.env[SWITCH]; else process.env[SWITCH] = value;
@@ -405,24 +405,24 @@ describe('a name without its comma', () => {
     const talk = '[INTERVIEWER]: so ingrid how many orders did we do\n[ME]: four hundred and twelve\n[INTERVIEWER]: okay ingrid why were shipments late\n[ME]: the printer was down';
     assert.equal(noteFor(talk, 'um lena could you add a size guide'), '');
   });
-  test('NATIVELY_NAME_WITHOUT_COMMA=0 turns only this reading off', () => {
+  test('MOCOCUE_NAME_WITHOUT_COMMA=0 turns only this reading off', () => {
     const q = 'So Lena could you add a size guide?';
-    const before = process.env.NATIVELY_NAME_WITHOUT_COMMA;
+    const before = process.env.MOCOCUE_NAME_WITHOUT_COMMA;
     try {
-      process.env.NATIVELY_NAME_WITHOUT_COMMA = '0';
+      process.env.MOCOCUE_NAME_WITHOUT_COMMA = '0';
       assert.equal(noteFor(TEAM, q), '');
       assert.equal(addresseeEvidence('Lena', TEAM_NO_COMMAS).userName, undefined);
       assert.match(noteFor(TEAM, LENA), /"Lena" is not the user/, 'the comma form is unchanged');
-    } finally { if (before === undefined) delete process.env.NATIVELY_NAME_WITHOUT_COMMA; else process.env.NATIVELY_NAME_WITHOUT_COMMA = before; }
+    } finally { if (before === undefined) delete process.env.MOCOCUE_NAME_WITHOUT_COMMA; else process.env.MOCOCUE_NAME_WITHOUT_COMMA = before; }
   });
   test('in the composed request: the line, and nothing else, differs from the request without this reading', () => {
     const q = 'So Lena could you add a size guide to the product page this sprint?';
     const conversationSummary = withQuestion(TEAM, q);
     const on = compose('team-meet', q, { conversationSummary });
-    const before = process.env.NATIVELY_NAME_WITHOUT_COMMA;
+    const before = process.env.MOCOCUE_NAME_WITHOUT_COMMA;
     let off;
-    try { process.env.NATIVELY_NAME_WITHOUT_COMMA = '0'; off = compose('team-meet', q, { conversationSummary }); }
-    finally { if (before === undefined) delete process.env.NATIVELY_NAME_WITHOUT_COMMA; else process.env.NATIVELY_NAME_WITHOUT_COMMA = before; }
+    try { process.env.MOCOCUE_NAME_WITHOUT_COMMA = '0'; off = compose('team-meet', q, { conversationSummary }); }
+    finally { if (before === undefined) delete process.env.MOCOCUE_NAME_WITHOUT_COMMA; else process.env.MOCOCUE_NAME_WITHOUT_COMMA = before; }
     assert.equal(on.user.split(MARK).length, 2);
     assert.ok(!off.user.includes(MARK));
     assert.equal(on.user.replace(/\n\(It opens with "[^\n]*\)/, ''), off.user);

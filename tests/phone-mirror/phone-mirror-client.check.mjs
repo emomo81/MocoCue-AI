@@ -26,7 +26,7 @@
 // rendered headless), touch gestures (driven with a mouse here).
 //
 // Ports: 4123-4134 refuse to bind so the service takes an ephemeral port and
-// never collides with (or shadows) a running Natively.
+// never collides with (or shadows) a running MocoCue AI.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -47,7 +47,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
 const SHOTS = typeof args.shots === 'string' ? path.resolve(args.shots) : null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
-// ── electron stub + port guard (never touch a real Natively on 4123-4134) ──
+// ── electron stub + port guard (never touch a real MocoCue AI on 4123-4134) ──
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-harness-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
@@ -125,7 +125,7 @@ function setDesktopTray(items) {
 svc.setPhoneImageHandler(async (image) => {
   if (failNextImage) { failNextImage = false; throw new Error('test: desktop could not take it'); }
   images.push(image);
-  const saved = `/Users/someone/natively/extra_screenshots/phone-${images.length}.jpg`;
+  const saved = `/Users/someone/mococue/extra_screenshots/phone-${images.length}.jpg`;
   if (desktop.trayUploads) {
     const thumb = desktop.trayUploads;
     setTimeout(() => setDesktopTray([...desktopTray, { path: saved, thumb }]), 60);
@@ -639,7 +639,7 @@ async function recordingScenario(dev) {
   }
 }
 
-// Show / Hide Natively on the computer (#667). Every device shape: the bar
+// Show / Hide MocoCue AI on the computer (#667). Every device shape: the bar
 // keeps the wordmark, connection pill, button and menu apart with the button
 // shown. The first device also taps it through: label, wait, double tap, a
 // second phone, a desktop that never answers.
@@ -655,7 +655,7 @@ async function visibilityScenario(dev, full) {
   try {
     await page.waitForFunction(() => !document.getElementById('visBtn').hidden, null, { timeout: 2000 });
     const shown = await btn();
-    check(tag, 'showing: the button reads Hide', shown.text === 'Hide' && shown.label === 'Hide Natively on your computer' && !shown.disabled, JSON.stringify(shown));
+    check(tag, 'showing: the button reads Hide', shown.text === 'Hide' && shown.label === 'Hide MocoCue AI on your computer' && !shown.disabled, JSON.stringify(shown));
     // While the pill eases to its label's width after connecting, the bar
     // must fit on every frame, not only once it has settled.
     const worst = await page.evaluate(() => new Promise((resolve) => {
@@ -689,7 +689,7 @@ async function visibilityScenario(dev, full) {
     check(tag, 'tapped: the button waits for the desktop', waiting.disabled && waiting.busy === 'true', JSON.stringify(waiting));
     await page.waitForFunction(() => document.getElementById('visBtn').textContent === 'Show', null, { timeout: 2000 });
     const hidden = await btn();
-    check(tag, 'hidden: the button reads Show and is ready again', hidden.label === 'Show Natively on your computer' && !hidden.disabled && hidden.busy === 'false', JSON.stringify(hidden));
+    check(tag, 'hidden: the button reads Show and is ready again', hidden.label === 'Show MocoCue AI on your computer' && !hidden.disabled && hidden.busy === 'false', JSON.stringify(hidden));
     check(tag, 'the phone asked for a state (hidden), once', JSON.stringify(visibilityCommands) === '[false]', JSON.stringify(visibilityCommands));
 
     // A quick double tap sends one request.
@@ -943,7 +943,7 @@ async function trayScenario(dev, scheme) {
   const tag = `${dev.name}/${scheme}/tray`;
   const { ctx, page, errors } = await openPage(browser, dev, scheme);
   const shot = (n) => SHOTS && page.screenshot({ path: path.join(SHOTS, `${dev.name}-${scheme}-tray-${n}.png`) });
-  const paths = THUMBS.map((_, i) => `/Users/someone/natively/screenshots/cap-${i}.png`);
+  const paths = THUMBS.map((_, i) => `/Users/someone/mococue/screenshots/cap-${i}.png`);
   const trayGeo = () => page.evaluate(() => {
     const r = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, height: b.height }; };
     const title = document.getElementById('trayTitle');
@@ -1104,7 +1104,7 @@ async function meetingStateScenario(dev, scheme) {
     const settled = await page.$eval('.chip[data-action="recap"]', (n) => n.classList.contains('is-shaking'));
     check(tag, 'a denied tap shakes the button once, then clears for the next', shook === 't-input-shake' && !settled, JSON.stringify({ shook, settled }));
     check(tag, 'tapping one says a meeting is needed, sends nothing', idleTap.toast === 'Start a meeting on your computer first' && !idleTap.pending, JSON.stringify(idleTap));
-    setDesktopTray([{ path: '/Users/someone/natively/screenshots/cap-x.png', thumb: 'data:image/jpeg;base64,/9j/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=' }]);
+    setDesktopTray([{ path: '/Users/someone/mococue/screenshots/cap-x.png', thumb: 'data:image/jpeg;base64,/9j/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=' }]);
     await sleep(300);
     const withShot = await page.$$eval('.chip[data-needs-meeting]', (ns) => ns.some((n) => n.classList.contains('needs-meeting')));
     check(tag, 'an attached screenshot is enough to answer from: not dimmed', !withShot);

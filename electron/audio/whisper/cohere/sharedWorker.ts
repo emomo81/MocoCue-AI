@@ -40,7 +40,7 @@ import {
 } from '../nemotron/sharedWorkerRegistry';
 
 /** Set to 1 or true to share one worker between the channels; 0 or false for one worker each. */
-export const COHERE_SHARED_WORKER_ENV = 'NATIVELY_COHERE_SHARED_WORKER';
+export const COHERE_SHARED_WORKER_ENV = 'MOCOCUE_COHERE_SHARED_WORKER';
 
 /**
  * Off: every channel has its own worker, as before this option existed. The
@@ -59,7 +59,7 @@ const COHERE_SHARED_WORKER_DEFAULT = false;
  * audio/LocalWhisperSTT.js, ...), and a module-level variable set through one
  * copy was never seen by the channels, which read another.
  */
-const CHOICE_KEY = '__nativelyCohereSharedWorkerChoiceV1__';
+const CHOICE_KEY = '__mocoCueCohereSharedWorkerChoiceV1__';
 
 function userChoice(): boolean | null {
   const value = (globalThis as unknown as Record<string, unknown>)[CHOICE_KEY];
@@ -97,7 +97,7 @@ export function cohereChannelsShareWorker(
  */
 export function cohereSharedWorkerFamily(modelId: string): SharedWorkerFamily {
   return {
-    stateKey: `__nativelySharedCohereWorkerV1__:${modelId}`,
+    stateKey: `__mocoCueSharedCohereWorkerV1__:${modelId}`,
     label: 'Cohere Transcribe',
     sessionLayout: 'cohere-transcribe',
     slotLabel: 'sharedWorkerRegistry/cohere',

@@ -1,4 +1,4 @@
-// What Mermaid source Natively is willing to hand to the renderer.
+// What Mermaid source MocoCue AI is willing to hand to the renderer.
 //
 // This is stage 1 of diagram validation (see docs/diagrams/README.md): a
 // cheap, synchronous, dependency-free check that runs before Mermaid's own
@@ -38,7 +38,7 @@ const DIAGRAM_TYPES = [
  * a size estimate, and is covered by the render check.
  *
  * Deliberately NOT here:
- *   xychart / pie / quadrantChart   numbers go through `natively-chart`, which
+ *   xychart / pie / quadrantChart   numbers go through `mococue-chart`, which
  *                                   carries units, status and provenance and
  *                                   computes forecasts itself;
  *   journey                         needs satisfaction scores (which a meeting

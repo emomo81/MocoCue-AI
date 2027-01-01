@@ -1,7 +1,7 @@
 /**
  * "Follow the meeting app's mute" (Settings › Audio, on by default).
  *
- * While the user is muted in the meeting app, Natively's microphone channel
+ * While the user is muted in the meeting app, MocoCue AI's microphone channel
  * carries silence: every mic chunk is replaced by zeros of the same length,
  * so the stream keeps its timing (the transcript's clock, gap recovery and
  * the speech provider's connection all see audio arriving on time) and what
@@ -133,5 +133,5 @@ export class MeetingMuteSync {
     }
 }
 
-const KEY = Symbol.for('natively.meetingMuteSync');
+const KEY = Symbol.for('mococue.meetingMuteSync');
 export const meetingMuteSync: MeetingMuteSync = ((globalThis as any)[KEY] ??= new MeetingMuteSync());

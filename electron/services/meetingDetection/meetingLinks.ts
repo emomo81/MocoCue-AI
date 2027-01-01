@@ -9,7 +9,7 @@
  *
  * Keys carry no password or tracking parameter: `zoom:81234567890`, never the
  * `pwd=`. The Companion extension computes them itself and sends only the key
- * (natively-browser/src/meeting-tabs.ts imports this file), so a meeting tab's
+ * (mococue-browser/src/meeting-tabs.ts imports this file), so a meeting tab's
  * full address never leaves the browser.
  *
  * Pure: no Node or browser API beyond URL, so both builds and the tests run it.

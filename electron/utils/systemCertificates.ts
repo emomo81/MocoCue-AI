@@ -7,7 +7,7 @@
 // Avast, Bitdefender…) and corporate TLS inspection (Zscaler, Netskope…)
 // re-sign every connection with a root they install only in the Windows
 // certificate store or the macOS keychain. Chromium accepts it, so the
-// renderer kept working, while every main-process socket — the Natively
+// renderer kept working, while every main-process socket — the MocoCue AI
 // transcription relay (`ws`), Deepgram (Node's WebSocket), Soniox, the
 // REST/axios providers, Node `fetch` for the LLMs, gRPC for Google — failed
 // with UNABLE_TO_VERIFY_LEAF_SIGNATURE / SELF_SIGNED_CERT_IN_CHAIN. A
@@ -27,7 +27,7 @@
 // entry in the CA list as a trusted issuer, looks there first, and picks one by
 // name and key without checking its dates, so an expired twin of a certificate
 // the server sends (an old cross-signature has the same name and key) won over
-// the valid one: every fetch to api.natively.software failed CERT_HAS_EXPIRED
+// the valid one: every fetch to api.mococue-ai.vercel.app failed CERT_HAS_EXPIRED
 // on a customer's PC and Pro never activated. Only self-signed certificates
 // that have not expired are added; an antivirus or corporate root is one, and a
 // chain can only end at one.
@@ -35,7 +35,7 @@
 // SCOPE: per thread. main.ts calls it at startup and each worker that can
 // download models calls it at the top of its entry file.
 //
-// ESCAPE HATCH: NATIVELY_SYSTEM_CA=0 keeps Node's bundled list only.
+// ESCAPE HATCH: MOCOCUE_SYSTEM_CA=0 keeps Node's bundled list only.
 
 import * as nodeTls from 'tls';
 import { X509Certificate } from 'crypto';
@@ -94,7 +94,7 @@ function applySystemCertificates(deps: SystemCertificateDeps): SystemCertificate
   const env = deps.env ?? process.env;
   const log = deps.log ?? ((message: string) => console.log(message));
 
-  if (env.NATIVELY_SYSTEM_CA === '0') {
+  if (env.MOCOCUE_SYSTEM_CA === '0') {
     return { applied: false, systemCount: 0, addedCount: 0, reason: 'disabled' };
   }
   if (typeof tls.getCACertificates !== 'function' || typeof tls.setDefaultCACertificates !== 'function') {
@@ -139,7 +139,7 @@ function applySystemCertificates(deps: SystemCertificateDeps): SystemCertificate
 // inlined into each bundle and each would otherwise keep a private copy (the same
 // reason redactForLog.ts anchors its level). Self-contained on purpose: this file
 // is loaded directly by tests, so it imports nothing local.
-const BEFORE_DROP_KEY = '__nativelySystemCaBeforeDropV1__';
+const BEFORE_DROP_KEY = '__mocoCueSystemCaBeforeDropV1__';
 interface DropHolder { before: string[] | null }
 function dropHolder(): DropHolder {
   const g = globalThis as unknown as Record<string, DropHolder | undefined>;
@@ -168,7 +168,7 @@ export function dropSystemCertificates(deps: { tls?: CaApi } = {}): boolean {
 
 /**
  * Take dropSystemCertificates back: the list that was in use before it. The undo
- * is process-wide, so it is kept only when it demonstrably fixed Natively; when
+ * is process-wide, so it is kept only when it demonstrably fixed MocoCue AI; when
  * it did not, the OS certificates other hosts (an antivirus that re-signs
  * provider traffic) may need must come back. False with nothing to restore.
  */

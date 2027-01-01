@@ -4,9 +4,9 @@
  *
  * WHY (2026-12-15). Speech-to-text providers are built once and reused for every
  * meeting of an app run (and pre-warmed at launch). Each one keeps the key it
- * was built with. Saving a Natively key rebuilt them only when the speech
+ * was built with. Saving a MocoCue AI key rebuilt them only when the speech
  * PROVIDER changed. Going from the free trial to a bought key keeps the
- * provider on 'natively', so nothing was rebuilt: the providers kept the trial
+ * provider on 'mococue', so nothing was rebuilt: the providers kept the trial
  * sentinel, the purchase then cleared the trial token, and every connection
  * went out with no key at all. The server refused all of them (auth_required),
  * which the client treats as final, so a paying customer got no transcription
@@ -14,7 +14,7 @@
  * one buyer). The same held for a provider built with no key (pre-warmed before
  * the key was entered, or left keyless when a trial ran out).
  *
- * WHAT. A short signature of the provider choice plus, for Natively, the key in
+ * WHAT. A short signature of the provider choice plus, for MocoCue AI, the key in
  * use. A provider whose signature differs from the current one is stale and is
  * rebuilt. Other providers' keys are left to their own save handlers, which
  * already rebuild.
@@ -27,13 +27,13 @@ import { createHash } from 'node:crypto';
 
 export function sttCredentialSignature(
   provider: string | null | undefined,
-  nativelyKeyInUse: string | null | undefined,
+  mocoCueKeyInUse: string | null | undefined,
 ): string {
   const p = provider || 'unset';
-  if (p !== 'natively') return p;
-  const key = typeof nativelyKeyInUse === 'string' ? nativelyKeyInUse.trim() : '';
-  if (!key) return 'natively:nokey';
-  return `natively:${createHash('sha256').update(key).digest('hex').slice(0, 16)}`;
+  if (p !== 'mococue') return p;
+  const key = typeof mocoCueKeyInUse === 'string' ? mocoCueKeyInUse.trim() : '';
+  if (!key) return 'mococue:nokey';
+  return `mococue:${createHash('sha256').update(key).digest('hex').slice(0, 16)}`;
 }
 
 /**

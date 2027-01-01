@@ -57,7 +57,7 @@ describe('THE COST GATE — nothing may be spent without an explicit opt-in', ()
     // `capabilityProbe` default OFF — unlike the four adaptive flags, which
     // default ON precisely because they cannot spend anything.
     __resetCalibrationCooldowns();
-    for (const v of ['NATIVELY_PROVIDER_CALIBRATION', 'NATIVELY_CAPABILITY_PROBE']) delete process.env[v];
+    for (const v of ['MOCOCUE_PROVIDER_CALIBRATION', 'MOCOCUE_CAPABILITY_PROBE']) delete process.env[v];
     const h = spyHelper();
     const res = await runCalibration(h, { store: store(), networkProfileId: 'n' });
     assert.equal(h.calls.length, 0, 'a default install must issue NO billable request');
@@ -67,13 +67,13 @@ describe('THE COST GATE — nothing may be spent without an explicit opt-in', ()
 
   test('a missing or malformed helper spends nothing and does not throw', async () => {
     __resetCalibrationCooldowns();
-    process.env.NATIVELY_PROVIDER_CALIBRATION = '1';
+    process.env.MOCOCUE_PROVIDER_CALIBRATION = '1';
     for (const bad of [null, undefined, {}, { performanceIdentity: () => ({}) }]) {
       const res = await runCalibration(bad, { store: store(), networkProfileId: 'n' });
       assert.equal(res.requestsIssued, 0);
       assert.equal(res.skippedReason, 'no_helper');
     }
-    delete process.env.NATIVELY_PROVIDER_CALIBRATION;
+    delete process.env.MOCOCUE_PROVIDER_CALIBRATION;
   });
 
   test('one invocation is hard-capped at 3 text + 1 image request', async () => {

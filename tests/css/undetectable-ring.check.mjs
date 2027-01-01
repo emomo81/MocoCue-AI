@@ -67,7 +67,7 @@ const INDEX_CSS = resolve(process.cwd(), 'src/index.css');
 const RING_START = '/* @undetectable-ring:start */';
 const RING_END = '/* @undetectable-ring:end */';
 
-// Copied from the real card in src/components/NativelyInterface.tsx. The class
+// Copied from the real card in src/components/MocoCueInterface.tsx. The class
 // list matters: `overlay-shell-surface` is the element every theme block
 // re-declares with !important, so a fixture that omitted it would under-test.
 const CARD_CLASS =
@@ -153,7 +153,7 @@ async function measure() {
   const win = new BrowserWindow({ width: 800, height: 600, show: false });
   const written = [];
   const load = async (withRing) => {
-    const fixture = join(tmpdir(), `natively-undetectable-ring-${withRing}.html`);
+    const fixture = join(tmpdir(), `mococue-undetectable-ring-${withRing}.html`);
     writeFileSync(fixture, page(loadCss(withRing)));
     written.push(fixture);
     await win.loadFile(fixture);
@@ -252,7 +252,7 @@ app.whenReady().then(async () => {
         );
 
         // Off and unset must both be inert. `unset` is the real boot state:
-        // NativelyInterface mirrors the attribute asynchronously, so the very
+        // MocoCueInterface mirrors the attribute asynchronously, so the very
         // first frames have no attribute at all.
         // Off and unset must both be INVISIBLE — not absent. The ring is
         // permanently in the box as `2px dashed transparent` so that the colour

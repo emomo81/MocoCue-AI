@@ -18,7 +18,7 @@ const lib = require(path.join(repoRoot, 'scripts/lib/microsoft-calendar-client.c
 const roots = [];
 after(() => { for (const r of roots) fs.rmSync(r, { recursive: true, force: true }); });
 function fakeRoot(dotenv) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-test-mscal-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-test-mscal-'));
     roots.push(root);
     if (dotenv !== undefined) fs.writeFileSync(path.join(root, '.env'), dotenv);
     return root;

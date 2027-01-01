@@ -53,7 +53,7 @@ describe('Issue 4: project drill-in resolves to project_followup on the entity',
     const r = resolveFollowUp({ latestQuestion: 'How is it developed?', previousQuestion: 'Which is your best project?', lastEntity: 'MocoCue AI' });
     assert.equal(r.resolvedAnswerType, 'project_followup_answer');
     assert.equal(r.resolvedEntity, 'MocoCue AI');
-    assert.match(r.resolvedQuestion, /(?:MocoCue AI|Natively)/);
+    assert.match(r.resolvedQuestion, /(?:MocoCue AI|MocoCue AI)/);
   });
   test('"That project?" → project_followup on the entity', () => {
     const r = resolveFollowUp({ latestQuestion: 'That project?', previousQuestion: 'Tell me about MocoCue AI.', lastEntity: 'MocoCue AI' });

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const W = process.env.NATIVELY_ROOT || process.cwd();
+export const W = process.env.MOCOCUE_ROOT || process.cwd();
 
 export function readEnv() {
   const txt = fs.readFileSync(path.join(W, '.env'), 'utf8');
@@ -119,7 +119,7 @@ export async function askHotkey(c, overlay, question, priorTurns = [], opts = {}
   return { surface: 'hotkey', final: finalText, raw, ok: !!finalText, err: finalText ? undefined : (r.err || JSON.stringify(r.ret).slice(0, 200)), ms: r.ms, firstTokenMs: firstMs, first1500ms: first2s, heardQuestion: r.question };
 }
 
-// Dev-only prompt recorder (NATIVELY_PROMPT_DEBUG=1): wire records + notes.
+// Dev-only prompt recorder (MOCOCUE_PROMPT_DEBUG=1): wire records + notes.
 export async function promptDebug(c, { clear = true, last = 50 } = {}) {
   return c.invoke('__e2e__:prompt-debug', { clear, last });
 }
@@ -127,14 +127,14 @@ export async function memoryProbe(c) {
   return c.invoke('__e2e__:memory-probe', { prompts: 0 });
 }
 // Extra provider keys for the provider canary. Claude has no key in .env, so a
-// dummy one is set and its host must be in NATIVELY_PROMPT_DEBUG_BLOCK_HOSTS.
+// dummy one is set and its host must be in MOCOCUE_PROMPT_DEBUG_BLOCK_HOSTS.
 export async function setKeys(c, keys) {
   return c.evaluate(`(async () => {
     const api = window.electronAPI; const out = {}; const k = ${JSON.stringify(keys)};
     if (k.openai) out.openai = await api.setOpenaiApiKey(k.openai);
     if (k.openrouter) out.openrouter = await api.setOpenrouterApiKey(k.openrouter);
     if (k.claude) out.claude = await api.setClaudeApiKey(k.claude);
-    if (k.natively) out.natively = await api.setNativelyApiKey(k.natively);
+    if (k.mococue) out.mococue = await api.setMocoCueApiKey(k.mococue);
     return out;
   })()`);
 }

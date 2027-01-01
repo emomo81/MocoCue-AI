@@ -1,11 +1,11 @@
-// While undetectable, the renderer's HTML <title> ("Natively") must not own the
+// While undetectable, the renderer's HTML <title> ("MocoCue AI") must not own the
 // window title — a proctor enumerating window titles would read the brand. The
 // page loads async (after createWindow), and Electron's default page-title-updated
 // behaviour pushes the <title> into the window title, clobbering the disguise set
 // by _applyDisguise. This guard prevents that default and re-asserts the disguise
 // title, so the window title stays the disguise name for the whole session.
 //
-// In normal mode the guard is inert: the page title "Natively" is the expected
+// In normal mode the guard is inert: the page title "MocoCue AI" is the expected
 // title there, so we let it through.
 //
 // Pure (no electron import) so it can be unit-tested in bare `node --test`. The

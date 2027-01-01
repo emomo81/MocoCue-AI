@@ -56,7 +56,7 @@ function canonicalProfileSourceId(kind: 'resume' | 'jd' | 'fact'): string {
  * 2026-10-14 it has a store: "Cue Cards" in Profile Intelligence
  * (ownAnswers.ts, OwnAnswersStore.ts), where the user writes or approves what
  * they say about themselves. Only those answers are served here; a draft
- * Natively wrote and the user has not approved never is. With none saved the
+ * MocoCue AI wrote and the user has not approved never is. With none saved the
  * pool is empty and a salary-expectation question is answered as unstated,
  * which it is.
  */
@@ -98,7 +98,7 @@ const EMPTY: CollectedProfileSources = {
 /** The globalThis key premium KnowledgeOrchestrator.setProAccessCheck writes
  *  (ipcHandlers wires proAccess.isProOrTrialActive into it). Read here so the
  *  Cue Cards are held to the same read-time Pro check as the résumé. */
-const KNOWLEDGE_PRO_ACCESS_KEY = '__nativelyKnowledgeProAccessV1__';
+const KNOWLEDGE_PRO_ACCESS_KEY = '__mocoCueKnowledgeProAccessV1__';
 
 /** Same rule as premium isKnowledgeMode's first step: wired and not Pro → false;
  *  unwired (tests, OSS) → nothing withheld. */

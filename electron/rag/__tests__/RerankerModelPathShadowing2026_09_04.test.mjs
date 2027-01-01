@@ -78,12 +78,12 @@ function resolveFrom(dir) {
   return execFileSync(process.execPath, ['-e', script], {
     cwd: dir,
     encoding: 'utf8',
-    // A stray NATIVELY_* override on the developer's shell would decide the
+    // A stray MOCOCUE_* override on the developer's shell would decide the
     // answer instead of the code under test.
     env: {
       ...process.env,
-      NATIVELY_LOCAL_MODELS_PATH: '',
-      NATIVELY_RERANKER_MODEL: '',
+      MOCOCUE_LOCAL_MODELS_PATH: '',
+      MOCOCUE_RERANKER_MODEL: '',
       HOME: emptyHome,            // POSIX
       USERPROFILE: emptyHome,     // Windows
     },

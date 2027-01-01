@@ -37,7 +37,7 @@ export function normalizeAnswerLength(value: unknown): AnswerLength {
 
 export type AnswerLengthProvider = () => AnswerLength | null | undefined;
 
-const PROVIDER_SLOT = '__nativelyAnswerLengthProviderV1';
+const PROVIDER_SLOT = '__mocoCueAnswerLengthProviderV1';
 
 /** Register (or, with null, clear) the source of the Answer length. */
 export function registerAnswerLengthProvider(provider: AnswerLengthProvider | null): void {

@@ -29,7 +29,7 @@ const serviceBundle = process.env.PHONE_MIRROR_SERVICE_BUNDLE
   ? path.resolve(process.env.PHONE_MIRROR_SERVICE_BUNDLE)
   : path.resolve(repoRoot, 'dist-electron/electron/services/PhoneMirrorService.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-refused-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-refused-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {

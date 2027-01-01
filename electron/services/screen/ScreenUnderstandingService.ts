@@ -1,6 +1,6 @@
 // electron/services/screen/ScreenUnderstandingService.ts
 //
-// VISION-FIRST screen understanding pipeline for Natively.
+// VISION-FIRST screen understanding pipeline for MocoCue AI.
 //
 // Flow:
 //   request
@@ -160,7 +160,7 @@ export const SCREEN_UNDERSTANDING_TOTAL_BUDGET_MS = 6000;
 /**
  * The time a CLOUD provider gets to write the after-the-answer screen record
  * (2026-11-06). It used the pre-pass's 6 s envelope, so the first rung was cut
- * off at 3.6 s (FIRST_RUNG_BUDGET_SHARE): measured live on the Natively API,
+ * off at 3.6 s (FIRST_RUNG_BUDGET_SHARE): measured live on the MocoCue API,
  * whose answer alone takes 3.6–4.5 s to start, the record failed on every
  * screenshot and follow-ups got only the short backup read. Nobody waits for
  * the record — the answer is already on screen — so it gets the time a full
@@ -277,7 +277,7 @@ export class ScreenUnderstandingService {
     // Validate paths.
     const userDataDir =
       (app?.getPath ? app.getPath('userData') : undefined) ||
-      process.env.NATIVELY_TEST_USER_DATA ||
+      process.env.MOCOCUE_TEST_USER_DATA ||
       '';
     const validPaths: string[] = [];
     for (const p of imagePaths) {
@@ -387,8 +387,8 @@ export class ScreenUnderstandingService {
       // streamVisionWithFallback. Every millisecond spent here is added to
       // time-to-first-token for a structured extraction the turn can do without.
       //
-      // It had no total bound at all. In natively_debug (3).log that cost the
-      // user 8.0s on 31 of 33 turns — the Natively rung's inner timeout, which
+      // It had no total bound at all. In mococue_debug (3).log that cost the
+      // user 8.0s on 31 of 33 turns — the MocoCue AI rung's inner timeout, which
       // happened to be the only thing stopping the chain because their build
       // then skipped every remaining rung. On a build that walks the whole chain
       // (post-3e29a67f) the same failure would have cost 8s PLUS a real call to
@@ -448,10 +448,10 @@ export class ScreenUnderstandingService {
     // The chain's attempt ledger is otherwise WRITE-ONLY: runVisionFallback
     // reports through `params.telemetry?.()`, this call site passed no callback,
     // and `result.attempts` only ever reached the IPC response — never a log.
-    // A user debug log therefore showed a bare "[NativelyAPI] JSON pre-response
+    // A user debug log therefore showed a bare "[MocoCueAPI] JSON pre-response
     // failure" and then nothing, with no way to tell a rung that was SKIPPED
     // (not configured / not vision-capable) from one that was tried and failed.
-    // Diagnosing natively_debug (3).log needed source archaeology and a build-
+    // Diagnosing mococue_debug (3).log needed source archaeology and a build-
     // dating exercise to answer "did it even try the user's own provider?".
     // One line, every turn, answers it.
     console.log('[ScreenUnderstanding] vision chain', {

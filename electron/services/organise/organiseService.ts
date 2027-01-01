@@ -178,7 +178,7 @@ export async function afterMeetingSaved(input: AfterSaveInput, store: OrganiseSt
     const snap = store.meetingSnapshot(input.meetingId);
     if (snap) result.folders = store.applyRulesToMeeting(input.meetingId, ruleFactsFromMeeting(snap, { detectedTemplateType: input.detectedTemplateType }));
 
-    if (input.allowModel && input.call && (process.env.NATIVELY_PERSON_FACTS || '').toLowerCase() !== 'off') {
+    if (input.allowModel && input.call && (process.env.MOCOCUE_PERSON_FACTS || '').toLowerCase() !== 'off') {
       const people = store.peopleOfMeeting(input.meetingId).filter((p) => p.name);
       if (people.length > 0) {
         const facts = await extractPersonFacts({

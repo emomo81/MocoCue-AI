@@ -1,6 +1,6 @@
 // LIVE probe with REAL internet documents: the Transformer paper (PDF), the
 // Bitcoin whitepaper (PDF), and RFC 768 (text) go through the app's REAL
-// parser (__e2e__:upload-reference-file-from-path), hosted Natively embeddings
+// parser (__e2e__:upload-reference-file-from-path), hosted MocoCue AI embeddings
 // (voyage-4), hybrid vector retrieval, and the hosted rerank-2.5-lite reranker.
 import { _electron as electron } from '@playwright/test';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
-const fixtureRoot = 'C:/Users/midhu/AppData/Local/Temp/claude/D--Natively-natively-cluely-ai-assistant/873a4b90-7328-49d0-9636-4a200d0719bd/scratchpad/net-fixtures';
+const fixtureRoot = 'C:/Users/midhu/AppData/Local/Temp/claude/D--MocoCue AI-mococue-cluely-ai-assistant/873a4b90-7328-49d0-9636-4a200d0719bd/scratchpad/net-fixtures';
 const userData = fs.mkdtempSync(path.join(repoRoot, 'tests', 'e2e-modes', 'net-userdata-'));
 
 const envFile = Object.fromEntries(
@@ -16,7 +16,7 @@ const envFile = Object.fromEntries(
     .filter((l) => l.includes('=') && !l.trim().startsWith('#'))
     .map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]),
 );
-if (!envFile.NATIVELY_API_KEY) throw new Error('NATIVELY_API_KEY missing from .env');
+if (!envFile.MOCOCUE_API_KEY) throw new Error('MOCOCUE_API_KEY missing from .env');
 
 const FILES = ['attention-is-all-you-need.pdf', 'bitcoin-whitepaper.pdf', 'rfc768-udp.txt'];
 
@@ -36,13 +36,13 @@ const app = await electron.launch({
   cwd: repoRoot,
   env: {
     ...process.env,
-    NATIVELY_API_KEY: envFile.NATIVELY_API_KEY,
-    NATIVELY_E2E: '1',
-    NATIVELY_E2E_REFERENCE_ROOT: fixtureRoot,
-    NATIVELY_H4_STAGE_TRACE: '1',
-    NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
+    MOCOCUE_API_KEY: envFile.MOCOCUE_API_KEY,
+    MOCOCUE_E2E: '1',
+    MOCOCUE_E2E_REFERENCE_ROOT: fixtureRoot,
+    MOCOCUE_H4_STAGE_TRACE: '1',
+    MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
     ELECTRON_IS_DEV: '0',
-    NATIVELY_TEST_USERDATA: userData,
+    MOCOCUE_TEST_USERDATA: userData,
     NODE_ENV: 'production',
   },
   timeout: 90_000,
@@ -61,8 +61,8 @@ try {
   const R = (ch, ...a) => w().evaluate(async ({ ch, a }) => (window.electronAPI || window.api).e2eInvoke(ch, ...a), { ch, a });
 
   console.log('enable-pro:', JSON.stringify(await R('__e2e__:enable-pro')));
-  console.log('setNativelyApiKey:', JSON.stringify(
-    await w().evaluate((k) => (window.electronAPI || window.api).setNativelyApiKey(k), envFile.NATIVELY_API_KEY)));
+  console.log('setMocoCueApiKey:', JSON.stringify(
+    await w().evaluate((k) => (window.electronAPI || window.api).setMocoCueApiKey(k), envFile.MOCOCUE_API_KEY)));
   await new Promise((r) => setTimeout(r, 4000));
   console.log('embedding status:', JSON.stringify(
     await w().evaluate(() => (window.electronAPI || window.api).getEmbeddingStatus?.() ?? 'no api')));
@@ -80,7 +80,7 @@ try {
 
   // Hosted reranker on from the start so every question exercises it.
   console.log('setRerankerConfig:', JSON.stringify(
-    await w().evaluate(() => (window.electronAPI || window.api).setRerankerConfig({ provider: 'natively' }))));
+    await w().evaluate(() => (window.electronAPI || window.api).setRerankerConfig({ provider: 'mococue' }))));
 
   for (const f of FILES) {
     const t0 = Date.now();

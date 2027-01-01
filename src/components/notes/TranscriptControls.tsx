@@ -11,7 +11,7 @@ import { languageButtonLabel, micButtonLabel, notepadLanguageChoices, type Langu
  * was removed 2026-10-30; the language button still opens Settings › Audio
  * when the list depends on the provider.)
  *
- *  - Mic: the system's input devices (Natively's own capture devices left
+ *  - Mic: the system's input devices (MocoCue AI's own capture devices left
  *    out, as Settings › Audio does). A pick is saved as Settings saves it
  *    (`preferredInputDeviceId`, read at the next Start) and switches the
  *    running meeting at once (main's reconfigureAudio, CoreAudio on macOS,

@@ -8,14 +8,14 @@ import { useSyncExternalStore } from 'react';
  * action, a typed question) is followed only until its first line reaches the
  * top of the view, then the view stays there while the rest arrives below.
  * Scrolling by hand or "Jump to latest" hands control back
- * (NativelyInterface, answerStartHoldIdRef).
+ * (MocoCueInterface, answerStartHoldIdRef).
  *
  * localStorage, like the screenshot question (screenshotPrompt.ts): the switch
  * is in the launcher window and the overlay reads it when an answer starts,
  * from storage rather than its own copy, because the `storage` event does not
  * reliably cross BrowserWindows.
  */
-export const ANSWER_START_IN_VIEW_KEY = 'natively_keep_answer_start_in_view';
+export const ANSWER_START_IN_VIEW_KEY = 'mococue_keep_answer_start_in_view';
 
 function readStorage(): boolean {
   try {

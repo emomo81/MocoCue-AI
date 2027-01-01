@@ -1,9 +1,9 @@
 // Some users got no system-audio transcription on macOS. Interview Coder
 // (installed as "systemcontainer") captures system audio with a Core Audio
 // process tap (its audiotee helper) and never checks Screen Recording; the tap
-// needs only the System Audio Recording grant. Natively had the same tap but
+// needs only the System Audio Recording grant. MocoCue AI had the same tap but
 // refused to start it whenever Screen Recording was denied, at every start
-// path, so those meetings ran mic-only. And on macOS 14.2 and 14.3 Natively had
+// path, so those meetings ran mic-only. And on macOS 14.2 and 14.3 MocoCue AI had
 // no tap at all (device-bound init is 14.4), so it went to ScreenCaptureKit,
 // which does need Screen Recording; audiotee taps from 14.2 with the global tap.
 //

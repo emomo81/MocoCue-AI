@@ -101,7 +101,7 @@ describe('while a diagram is streaming, no fence fragment is handed to Markdown'
   test('a fence line turning into a visual tag is not part of the only Markdown piece', () => {
     assert.deepEqual(shape('Lead.\n```merm'), ['md:Lead.\n']);
     assert.deepEqual(shape('Lead.\n```mermaid '), ['md:Lead.\n']);
-    assert.deepEqual(shape('Lead.\n``` natively-ch'), ['md:Lead.\n']);
+    assert.deepEqual(shape('Lead.\n``` mococue-ch'), ['md:Lead.\n']);
     // An ordinary code fence opening is shown as it always was.
     assert.deepEqual(shape('Lead.\n```py'), ['md:Lead.\n```py']);
   });

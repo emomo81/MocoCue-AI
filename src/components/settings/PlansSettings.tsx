@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n';
-import { NativelyApiSettings } from './NativelyApiSettings';
-import { NativelyProSettings } from './NativelyProSettings';
+import { MocoCueApiSettings } from './MocoCueApiSettings';
+import { MocoCueProSettings } from './MocoCueProSettings';
 import { getLicenseSnapshot, setLicenseSnapshot } from '../../lib/licenseCache';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { BEAT, EASE_ENTER, EASE_LEAVE, INK, SETTLE } from '../../lib/plansMotion';
@@ -9,12 +9,12 @@ import { PREMIUM_IN_BUILD } from '../../premium';
 import { UnofficialBuildCard } from './UnofficialBuildCard';
 
 // ─── Thin container ─────────────────────────────────────────
-// Natively API (managed AI/STT/search usage) and Natively Pro (a device
+// MocoCue API (managed AI/STT/search usage) and MocoCue Pro (a device
 // license unlocking local-only features like Modes Manager and Resume/JD
 // grounding) used to live as two separate, identically-branded settings
 // tabs. That read as two competing products even though buying an API
 // Pro/Max/Ultra plan already bundles — and auto-activates — a Pro license
-// server-side (ipcHandlers.ts `set-natively-api-key` handler).
+// server-side (ipcHandlers.ts `set-mococue-api-key` handler).
 //
 // This wraps both existing components UNCHANGED under one tab and adds a
 // single explanatory line so the relationship is visible instead of
@@ -24,20 +24,20 @@ import { UnofficialBuildCard } from './UnofficialBuildCard';
 // fix.
 interface PlansSettingsProps {
     initialIsPremium?: boolean | null;
-    initialHasNativelyKey?: boolean;
+    initialHasMocoCueKey?: boolean;
 }
 
 export const PlansSettings: React.FC<PlansSettingsProps> = ({
     initialIsPremium = null,
-    initialHasNativelyKey = false,
+    initialHasMocoCueKey = false,
 }) => {
     const t = useT();
     const reduceMotion = useReducedMotion();
-    // NativelyProSettings independently re-derives isPremium (and provider,
+    // MocoCueProSettings independently re-derives isPremium (and provider,
     // for its own status-card copy) for its own rendering — this copy exists
     // only to decide whether to collapse the app-only-license section below.
     // Never a source of truth for the child's own render.
-    // Seeded from the same process-level snapshot NativelyProSettings uses, so
+    // Seeded from the same process-level snapshot MocoCueProSettings uses, so
     // the two cannot disagree on the first paint of a revisit. They previously
     // ran two independent async reads that both started from "unknown", which
     // is what made this section appear and then collapse on open.
@@ -154,13 +154,13 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
             .catch(() => {});
     }, [applyPremium]);
 
-    useEffect(() => { readLicense(); }, [initialHasNativelyKey, readLicense]);
+    useEffect(() => { readLicense(); }, [initialHasMocoCueKey, readLicense]);
 
     // `isPremium` now decides WHERE the Pro section renders, not just whether
     // it collapses, so a mount-time read alone is no longer enough: activating
-    // a standalone licence happens inside NativelyApiSettings (the shared key
-    // box routes a non-`natively_sk_` value to activation), which does not
-    // change `initialHasNativelyKey` and so never re-ran the effect above. The
+    // a standalone licence happens inside MocoCueApiSettings (the shared key
+    // box routes a non-`mococue_sk_` value to activation), which does not
+    // change `initialHasMocoCueKey` and so never re-ran the effect above. The
     // child re-derived its own state from this event and would flip to the
     // receipt card, but it would flip in the LOWER slot and stay there until
     // the tab was reopened. Same event, same source of truth, so the two
@@ -170,7 +170,7 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
     }, [readLicense]);
 
     const isPremium = !!licenseDetails?.isPremium;
-    // Natively API is the primary/default-visible path (it's the managed
+    // MocoCue API is the primary/default-visible path (it's the managed
     // subscription this product sells). The app-only license is always the
     // secondary option UNLESS it's the user's actual active entitlement —
     // once isPremium is true it renders as a compact status card (not a
@@ -184,20 +184,20 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
     // grey title plus a grey paragraph and a chevron — visually identical to
     // the "How it works & refund policy" row directly beneath it, i.e. a
     // purchase path dressed as an FAQ entry, carrying no price and no call to
-    // action. NativelyProSettings now owns a compact always-visible teaser
+    // action. MocoCueProSettings now owns a compact always-visible teaser
     // plaque instead (one row, live price, one high-contrast CTA) that
     // expands to the cards.
     //
     // It has to live in the child, not here, for two hard reasons: every
     // `.pricing-*` rule in index.css is scoped under
-    // [data-interface-theme="…"], an attribute NativelyProSettings sets on
+    // [data-interface-theme="…"], an attribute MocoCueProSettings sets on
     // its own root and this component never sets; and the prices are literals
-    // owned by NativelyProSettings, so summarising them here would mean a
+    // owned by MocoCueProSettings, so summarising them here would mean a
     // second copy of them. (They were briefly meant to come from a
-    // `getNativelyPricing` fetch; its /v1/pricing route was never built on the
+    // `getMocoCuePricing` fetch; its /v1/pricing route was never built on the
     // server and the call has been removed.)
     const proSection = (
-        <NativelyProSettings
+        <MocoCueProSettings
             initialIsPremium={initialIsPremium}
             justActivated={justActivated}
             onExitComplete={handleProExitComplete}
@@ -211,8 +211,8 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
         // the SAME layout pass. Without it each region FLIPs independently and
         // they can disagree about where they are mid-transition.
         <LayoutGroup>
-        {/* Deliberately NO `data-settings-stagger` here, or in NativelyApiSettings /
-            NativelyProSettings. Every other Settings tab opts into the entrance
+        {/* Deliberately NO `data-settings-stagger` here, or in MocoCueApiSettings /
+            MocoCueProSettings. Every other Settings tab opts into the entrance
             cascade in src/index.css; this tab is the one exception and the omission
             is intentional:
 
@@ -224,7 +224,7 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
                  framer fades out via inline opacity. A CSS animation with
                  `animation-fill-mode: both` PINS opacity and silently swallows that
                  exit — the exact bug the comment below this one records as the
-                 reason `animated fadeIn` was stripped from NativelyProSettings.
+                 reason `animated fadeIn` was stripped from MocoCueProSettings.
 
             This tab already animates; it does not need the generic cascade. */}
         <div className="space-y-6 animated fadeIn">
@@ -244,12 +244,12 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
                 owned it is no longer an offer but a receipt, and a receipt
                 belongs next to the credential box it describes, not stranded
                 below a wall of pricing that no longer applies to it.
-                That target seam sits INSIDE NativelyApiSettings (between its
+                That target seam sits INSIDE MocoCueApiSettings (between its
                 key card and its plan chooser), which is why this goes through a
                 slot prop rather than sibling ordering here.
                 `isPremium` alone is the right test even though this only
                 concerns STANDALONE Pro: a user who got Pro bundled with an API
-                plan makes NativelyProSettings return null, so it renders
+                plan makes MocoCueProSettings return null, so it renders
                 nothing in either position and the choice is moot. Checking
                 provider here would mean a second reason to care about it and
                 two places to keep in sync. */}
@@ -257,18 +257,18 @@ export const PlansSettings: React.FC<PlansSettingsProps> = ({
                 jumps when the Pro section changes size. Every element that should
                 slide needs this prop; anything without it snaps. */}
             <motion.div layout="position" transition={{ layout: reduceMotion ? { duration: 0 } : { duration: SETTLE.remove, ease: EASE_ENTER } }}>
-                <NativelyApiSettings
-                    initialIsSaved={initialHasNativelyKey}
+                <MocoCueApiSettings
+                    initialIsSaved={initialHasMocoCueKey}
                     afterKeySection={isPremium ? proSection : null}
                 />
             </motion.div>
 
-            {/* "Included with your Natively API plan" used to render as its own
+            {/* "Included with your MocoCue API plan" used to render as its own
                 banner here, immediately above the Pro status card below, which
                 says the same thing again ("Pro Active" + "no separate purchase")
                 a few lines later — two ways of saying "you have Pro" back to
                 back. That message now lives once, inside the status card itself
-                (NativelyProSettings.tsx), which is also the more reliable place
+                (MocoCueProSettings.tsx), which is also the more reliable place
                 for it: this component and that one each fetch license details
                 independently and asynchronously, so a banner rendered here could
                 briefly disagree with the card rendered there mid-fetch. */}

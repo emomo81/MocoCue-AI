@@ -1,5 +1,5 @@
 // Profile-dir migration (utils/migrateUserData): the packaged profile moves
-// BACK to the brand name ("Natively") exactly once, atomically, and never
+// BACK to the brand name ("MocoCue AI") exactly once, atomically, and never
 // breaks startup. 2.9.2 disguised it to corespeechd/audiodg; this reverts it.
 // Contract tests over the pure decide() matrix plus the runner with a fake fs.
 // Imports COMPILED output from dist-electron (npm run build:electron first),
@@ -31,7 +31,7 @@ test('alias dir names track the per-platform 2.9.2 disguise (mirrors disguise-na
   assert.equal(aliasProfileDirName('darwin'), 'corespeechd');
   assert.equal(aliasProfileDirName('win32'), 'audiodg');
   assert.equal(aliasProfileDirName('linux'), null);
-  assert.equal(BRAND_PROFILE_DIR_NAME, 'Natively');
+  assert.equal(BRAND_PROFILE_DIR_NAME, 'MocoCue AI');
 });
 
 test('darwin liveness match is PATH-aware — never the real corespeechd daemon', () => {
@@ -40,8 +40,8 @@ test('darwin liveness match is PATH-aware — never the real corespeechd daemon'
   assert.ok(aliasProcessMatchesDarwin('/Users/u/Applications/corespeechd.app/Contents/MacOS/corespeechd --type=gpu', 'corespeechd'));
   // The real OS daemon of the same basename — must NOT match:
   assert.ok(!aliasProcessMatchesDarwin('/System/Library/PrivateFrameworks/CoreSpeech.framework/Versions/A/XPCServices/corespeechd.xpc/Contents/MacOS/corespeechd', 'corespeechd'));
-  // Our own reverted app (Natively.app) must NOT match the alias:
-  assert.ok(!aliasProcessMatchesDarwin('/Applications/Natively.app/Contents/MacOS/Natively', 'corespeechd'));
+  // Our own reverted app (MocoCue AI.app) must NOT match the alias:
+  assert.ok(!aliasProcessMatchesDarwin('/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI', 'corespeechd'));
   assert.ok(!aliasProcessMatchesDarwin('', 'corespeechd'));
 });
 
@@ -199,11 +199,11 @@ test('runner: full restore renames alias → brand, writes receipt, returns bran
   const d = deps({ fs: fsp });
   const { action, dir } = runProfileMigration(d);
   assert.equal(action.kind, 'restored');
-  assert.equal(dir, `${APP}/Natively`);
-  assert.deepEqual(fsp.calls[0], ['rename', `${APP}/corespeechd`, `${APP}/Natively`]);
+  assert.equal(dir, `${APP}/MocoCue AI`);
+  assert.deepEqual(fsp.calls[0], ['rename', `${APP}/corespeechd`, `${APP}/MocoCue AI`]);
   assert.ok(fsp.calls.some((c) => c[0] === 'write' && c[1].endsWith(PROFILE_RESTORE_RECEIPT)));
   assert.ok(!fsp.has(`${APP}/corespeechd`));
-  assert.ok(fsp.has(`${APP}/Natively`));
+  assert.ok(fsp.has(`${APP}/MocoCue AI`));
 });
 
 test('runner: live 2.9.2 instance → alias dir, zero writes', () => {
@@ -226,22 +226,22 @@ test('runner: scan failure → alias dir, zero writes', () => {
 });
 
 test('runner: a populated brand husk is kept on the alias dir — never adopted over the real data', () => {
-  const fsp = fakeFs({ [`${APP}/corespeechd`]: 'dir', [`${APP}/Natively`]: 'dir' });
+  const fsp = fakeFs({ [`${APP}/corespeechd`]: 'dir', [`${APP}/MocoCue AI`]: 'dir' });
   const d = deps({ fs: fsp });
   const { action, dir } = runProfileMigration(d);
   assert.equal(action.kind, 'brand-occupied');
   assert.equal(dir, `${APP}/corespeechd`);
   assert.deepEqual(fsp.calls, []); // no rename, no delete, no receipt
   assert.ok(fsp.has(`${APP}/corespeechd`));
-  assert.ok(fsp.has(`${APP}/Natively`));
+  assert.ok(fsp.has(`${APP}/MocoCue AI`));
 });
 
-test('runner: pre-2.9.2 user whose data never left Natively — no alias dir, resolve to brand', () => {
-  const fsp = fakeFs({ [`${APP}/Natively`]: 'dir' });
+test('runner: pre-2.9.2 user whose data never left MocoCue AI — no alias dir, resolve to brand', () => {
+  const fsp = fakeFs({ [`${APP}/MocoCue AI`]: 'dir' });
   const d = deps({ fs: fsp });
   const { action, dir } = runProfileMigration(d);
   assert.equal(action.kind, 'no-alias-data');
-  assert.equal(dir, `${APP}/Natively`);
+  assert.equal(dir, `${APP}/MocoCue AI`);
   assert.deepEqual(fsp.calls, []);
 });
 
@@ -261,16 +261,16 @@ test('runner: receipt failures still land on the brand dir', () => {
   const d = deps({ fs: fsp });
   const { action, dir } = runProfileMigration(d);
   assert.equal(action.kind, 'restored');
-  assert.equal(dir, `${APP}/Natively`);
+  assert.equal(dir, `${APP}/MocoCue AI`);
 });
 
 test('runner: an empty brand husk is removed before the rename', () => {
-  const fsp = fakeFs({ [`${APP}/corespeechd`]: 'dir', [`${APP}/Natively`]: 'empty-dir' });
+  const fsp = fakeFs({ [`${APP}/corespeechd`]: 'dir', [`${APP}/MocoCue AI`]: 'empty-dir' });
   const d = deps({ fs: fsp });
   const { action, dir } = runProfileMigration(d);
   assert.equal(action.kind, 'restored');
-  assert.equal(dir, `${APP}/Natively`);
-  assert.deepEqual(fsp.calls[0], ['rmdir', `${APP}/Natively`]);
+  assert.equal(dir, `${APP}/MocoCue AI`);
+  assert.deepEqual(fsp.calls[0], ['rmdir', `${APP}/MocoCue AI`]);
 });
 
 test('runner: windows alias is audiodg', () => {
@@ -279,18 +279,18 @@ test('runner: windows alias is audiodg', () => {
   const d = deps({ platform: 'win32', appDataDir: app, fs: fsp });
   const { action, dir } = runProfileMigration(d);
   assert.equal(action.kind, 'restored');
-  assert.equal(dir, `${app}/Natively`);
-  assert.deepEqual(fsp.calls[0], ['rename', `${app}/audiodg`, `${app}/Natively`]);
+  assert.equal(dir, `${app}/MocoCue AI`);
+  assert.deepEqual(fsp.calls[0], ['rename', `${app}/audiodg`, `${app}/MocoCue AI`]);
 });
 
 test('runner: linux has no alias — resolve straight to the brand dir, no scan', () => {
   const app = '/home/u/.config';
   let scanned = false;
-  const fsp = fakeFs({ [`${app}/Natively`]: 'dir' });
+  const fsp = fakeFs({ [`${app}/MocoCue AI`]: 'dir' });
   const d = deps({ platform: 'linux', appDataDir: app, fs: fsp, scanAliasInstance: () => { scanned = true; return false; } });
   const { action, dir } = runProfileMigration(d);
   assert.equal(action.kind, 'no-alias');
-  assert.equal(dir, `${app}/Natively`);
+  assert.equal(dir, `${app}/MocoCue AI`);
   assert.equal(scanned, false);
 });
 

@@ -17,14 +17,14 @@ import { _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 
 const dotenv = Object.fromEntries(
-  fs.readFileSync('/tmp/natively-land-wt/.env', 'utf8').split('\n')
+  fs.readFileSync('/tmp/mococue-land-wt/.env', 'utf8').split('\n')
     .filter((l) => /^[A-Z0-9_]+=/.test(l))
     .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '')]),
 );
 const env = {
   ...process.env, ...dotenv,
-  NATIVELY_E2E: '1', NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1', NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
+  MOCOCUE_E2E: '1', NODE_ENV: 'development',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1', MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
   OLLAMA_URL: 'http://127.0.0.1:11499',      // the fake, lingering provider
 };
 

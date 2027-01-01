@@ -32,7 +32,7 @@ const { processSingleton, resetProcessSingleton } = require(path.join(base, 'sin
 const APP_VERSION = '2.8.8';
 
 function tmpRoot() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-ext-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-ext-'));
   return dir;
 }
 
@@ -67,7 +67,7 @@ function manifest(root) {
     entrypoint: 'dist/index.js',
     author: 'community',
     homepage: 'https://github.com/example/natively-jina-reranker',
-    engines: { natively: '>=2.8.0' },
+    engines: { mococue: '>=2.8.0' },
     permissions: ['filesystem.models', 'process.spawn', 'network.localhost'],
     allowedBinaries: ['llama-server'],
     models: [ncModel()],
@@ -105,7 +105,7 @@ test('ExtensionContext exposes exactly modelDir, logger, config and the extensio
 
   const installed = await manager.install({
     manifestJson: manifest(root),
-    source: 'github:example/natively-jina-reranker@v1.0.0',
+    source: 'github:example/mococue-jina-reranker@v1.0.0',
     payloadDir: payload,
   });
   assert.equal(installed.ok, true, installed.ok ? '' : installed.errors.join('; '));
@@ -382,7 +382,7 @@ test('singletons are anchored per process, not per esbuild bundle', () => {
   assert.equal(processSingleton(key, () => ({ id: 3 })).id, 3);
 
   // And it really is on globalThis, which is what survives bundle duplication.
-  assert.ok(globalThis.__nativelyExtensionSingletons__ instanceof Map);
+  assert.ok(globalThis.__mocoCueExtensionSingletons__ instanceof Map);
   resetProcessSingleton(key);
 });
 

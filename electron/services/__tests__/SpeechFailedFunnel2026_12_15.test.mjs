@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const COMPILED = path.join(ROOT, 'dist-electron/electron/services/FunnelTelemetry.js');
 const HAVE_BUILD = fs.existsSync(COMPILED);
 const PRO_LINK = 'https://checkout.dodopayments.com/buy/pdt_0NcM6Aw0IWdspbsgUeCLA';
-const ENV_KEYS = ['NATIVELY_FUNNEL_ENDPOINT', 'NATIVELY_FUNNEL_ENABLED', 'NATIVELY_API_URL'];
+const ENV_KEYS = ['MOCOCUE_FUNNEL_ENDPOINT', 'MOCOCUE_FUNNEL_ENABLED', 'MOCOCUE_API_URL'];
 
 const origLoad = Module._load;
 const savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
@@ -28,7 +28,7 @@ function load({ packaged = true, settings, env = {}, state } = {}) {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: packaged,
-      getVersion: () => '9.9.9-test', getName: () => 'natively',
+      getVersion: () => '9.9.9-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(), isReady: () => true,
     },
@@ -43,7 +43,7 @@ function load({ packaged = true, settings, env = {}, state } = {}) {
   delete require.cache[COMPILED];
   // SettingsManager anchors its instance on globalThis so every bundle in a
   // process shares one. A fresh case needs a fresh one, read from ITS settings file.
-  delete globalThis.__nativelySettingsManagerV1__;
+  delete globalThis.__mocoCueSettingsManagerV1__;
   const { FunnelTelemetry } = require(COMPILED);
   const ft = FunnelTelemetry.getInstance();
   const posts = [];
@@ -110,15 +110,15 @@ describe('speech_failed + meeting_ended.transcripts (2026-12-15)', { skip: HAVE_
     const h = load({ state: { firstRunSent: true } });
     h.ft.setSnapshotResolver(() => SNAPSHOT);
     h.ft.meetingStarted(0);
-    assert.equal(h.ft.speechFailed('auth', 'natively', 'system'), 'queued');
-    assert.equal(h.ft.speechFailed('auth', 'natively', 'mic'), 'duplicate');
+    assert.equal(h.ft.speechFailed('auth', 'mococue', 'system'), 'queued');
+    assert.equal(h.ft.speechFailed('auth', 'mococue', 'mic'), 'duplicate');
     assert.equal(h.ft.speechFailed('quota', 'deepgram', 'mic'), 'queued');
     assert.equal(h.ft.speechFailed('local_unavailable', 'local-whisper', 'system'), 'queued');
-    assert.equal(h.ft.speechFailed('auth_required', 'natively', 'system'), 'invalid', 'a server code is not a cause');
-    assert.equal(h.ft.speechFailed('Invalid API key', 'natively', 'system'), 'invalid');
+    assert.equal(h.ft.speechFailed('auth_required', 'mococue', 'system'), 'invalid', 'a server code is not a cause');
+    assert.equal(h.ft.speechFailed('Invalid API key', 'mococue', 'system'), 'invalid');
     const failed = of(h, 'speech_failed');
     assert.deepEqual(failed.map((e) => e.props), [
-      { cause: 'auth', stt: 'natively', channel: 'system', in_meeting: true },
+      { cause: 'auth', stt: 'mococue', channel: 'system', in_meeting: true },
       { cause: 'quota', stt: 'own', channel: 'mic', in_meeting: true },
       { cause: 'local_unavailable', stt: 'local', channel: 'system', in_meeting: true },
     ]);
@@ -128,7 +128,7 @@ describe('speech_failed + meeting_ended.transcripts (2026-12-15)', { skip: HAVE_
     const h = load({ state: { firstRunSent: true } });
     h.ft.setSnapshotResolver(() => SNAPSHOT);
     assert.equal(h.ft.answerFailed('auth'), 'queued');
-    assert.equal(h.ft.speechFailed('auth', 'natively', 'system'), 'queued', 'an answer auth failure does not hide a speech one');
+    assert.equal(h.ft.speechFailed('auth', 'mococue', 'system'), 'queued', 'an answer auth failure does not hide a speech one');
     assert.equal(h.ft.answerFailed('auth'), 'duplicate');
     assert.deepEqual(h.state().failuresReported, ['auth', 'stt:auth']);
   });
@@ -136,19 +136,19 @@ describe('speech_failed + meeting_ended.transcripts (2026-12-15)', { skip: HAVE_
   test('a new day reports the same speech cause again', () => {
     const h = load({ state: { firstRunSent: true, failuresDay: '2020-01-01', failuresReported: ['stt:auth'] } });
     h.ft.setSnapshotResolver(() => SNAPSHOT);
-    assert.equal(h.ft.speechFailed('auth', 'natively', 'system'), 'queued');
+    assert.equal(h.ft.speechFailed('auth', 'mococue', 'system'), 'queued');
   });
 
   test('with Usage statistics off a speech failure records nothing', () => {
     const h = load({ settings: { telemetryEnabled: false } });
-    assert.equal(h.ft.speechFailed('auth', 'natively', 'system'), 'disabled');
+    assert.equal(h.ft.speechFailed('auth', 'mococue', 'system'), 'disabled');
     assert.deepEqual(h.queue(), []);
   });
 
   test('a development (unpackaged) build reports nothing to production', () => {
     const h = load({ packaged: false, state: { firstRunSent: true } });
     h.ft.setSnapshotResolver(() => SNAPSHOT);
-    assert.equal(h.ft.speechFailed('auth', 'natively', 'system'), 'disabled');
+    assert.equal(h.ft.speechFailed('auth', 'mococue', 'system'), 'disabled');
   });
 });
 

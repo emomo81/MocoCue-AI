@@ -23,7 +23,7 @@ function loadDotEnv(file) {
   }
 }
 loadDotEnv(path.join(repoRoot, '.env'));
-loadDotEnv(path.join(repoRoot, 'natively-api', '.env'));
+loadDotEnv(path.join(repoRoot, 'mococue-api', '.env'));
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
 if (!GEMINI_KEY) {
@@ -31,12 +31,12 @@ if (!GEMINI_KEY) {
   process.exit(2);
 }
 
-const enforce = process.env.NATIVELY_CUSTOM_MODE_SOURCE_ENFORCEMENT === '1' || process.env.ENFORCE_SOURCE === '1';
-process.env.NATIVELY_CUSTOM_MODE_SOURCE_ENFORCEMENT = enforce ? '1' : '0';
-process.env.NATIVELY_RETRIEVAL_DIAGNOSTICS = process.env.NATIVELY_RETRIEVAL_DIAGNOSTICS || '1';
-process.env.NATIVELY_TRACE = process.env.NATIVELY_TRACE || '1';
+const enforce = process.env.MOCOCUE_CUSTOM_MODE_SOURCE_ENFORCEMENT === '1' || process.env.ENFORCE_SOURCE === '1';
+process.env.MOCOCUE_CUSTOM_MODE_SOURCE_ENFORCEMENT = enforce ? '1' : '0';
+process.env.MOCOCUE_RETRIEVAL_DIAGNOSTICS = process.env.MOCOCUE_RETRIEVAL_DIAGNOSTICS || '1';
+process.env.MOCOCUE_TRACE = process.env.MOCOCUE_TRACE || '1';
 
-const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), `natively-cmsi-${enforce ? 'on' : 'off'}-`));
+const tmpUserData = fs.mkdtempSync(path.join(os.tmpdir(), `mococue-cmsi-${enforce ? 'on' : 'off'}-`));
 app.setPath('userData', tmpUserData);
 
 const outDir = path.join(repoRoot, 'debug-artifacts', 'custom-mode-source-regression');
@@ -126,7 +126,7 @@ function parseSnippets(block) {
 function judge(question, answer, validation) {
   const a = answer.toLowerCase();
   const fails = [];
-  if (/natively/i.test(answer)) fails.push('mentions Natively');
+  if (/mococue/i.test(answer)) fails.push('mentions MocoCue AI');
   if (question.includes('processor controls')) {
     if (!/jetson\s+xavier/i.test(answer) || !/jetson\s+nano/i.test(answer)) fails.push('missing Jetson Xavier + Jetson Nano');
     if (/esp32/i.test(answer)) fails.push('mentions ESP32 for processor question');

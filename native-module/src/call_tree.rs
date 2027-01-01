@@ -9,7 +9,7 @@
 //! per app (callTreeSolvers.ts): the apps change their trees between releases,
 //! and JS is where a recorded tree can be replayed as a test fixture.
 //!   macOS   — AXUIElement (ApplicationServices). Needs the Accessibility
-//!             permission, which Natively already asks for (stealth typing) and
+//!             permission, which MocoCue AI already asks for (stealth typing) and
 //!             never asks for here: untrusted, the read returns `trusted: false`
 //!             and no windows. One AXUIElementCopyMultipleAttributeValues per
 //!             node, each with a short messaging timeout so a hung app can't

@@ -107,7 +107,7 @@ test('a gate reopened by the probe is logged, with how long the page had seen no
   assert.match(handler, /setOverlayHoverInteractive\(!!interactive, source === 'probe' \? 'probe' : undefined, idleMs\)/);
 });
 
-const ui = readSource('src/components/NativelyInterface.tsx');
+const ui = readSource('src/components/MocoCueInterface.tsx');
 // The hover-gate effect: from its handshake to the end of its cleanup.
 const gate = restOfBlocks(ui, ui.indexOf('let interactive = true;'), 1);
 const probe = gate.slice(gate.indexOf('onOverlayHoverProbe'), gate.indexOf('return () => {'));

@@ -30,8 +30,8 @@ import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const SWITCH = 'NATIVELY_COHERE_SHARED_WORKER';
-const MEM = 'NATIVELY_ONNX_AVAILABLE_MEM_GB';
+const SWITCH = 'MOCOCUE_COHERE_SHARED_WORKER';
+const MEM = 'MOCOCUE_ONNX_AVAILABLE_MEM_GB';
 process.env[MEM] = '64';
 
 class FakeWorker extends EventEmitter {

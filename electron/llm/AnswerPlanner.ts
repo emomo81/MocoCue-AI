@@ -93,11 +93,11 @@ export type AnswerType =
   // refuses with "I can't share that" and NEVER invents a URL.
   | 'project_link_answer'
   // A request for the ACTUAL source code of a loaded project ("a snippet you used
-  // to build Natively", "repo-verifiable code"). Must retrieve real source if
+  // to build MocoCue AI", "repo-verifiable code"). Must retrieve real source if
   // loaded + cite it, else say exact source isn't loaded and label any demo
   // conceptual — NEVER present generic code as the real implementation.
   | 'source_code_evidence_answer'
-  // A question ABOUT the product/project itself ("what kind of app is Natively?",
+  // A question ABOUT the product/project itself ("what kind of app is MocoCue AI?",
   // "how's its backend?") — grounded in loaded project metadata, no overclaim.
   | 'project_about_answer';
 
@@ -149,7 +149,7 @@ export interface AnswerPlan {
   profileContextPolicy: ProfileContextPolicy;
   /**
    * Phase 5: the project/entity a follow-up resolves to ("how is IT developed?"
-   * → "Natively"). Set for project_followup_answer; undefined otherwise. Used to
+   * → "MocoCue AI"). Set for project_followup_answer; undefined otherwise. Used to
    * scope grounding to the right project node without re-asking the model.
    */
   resolvedEntity?: string;
@@ -245,7 +245,7 @@ export interface PlanAnswerInput {
 // Derives from the single canonical CODING_CONTRACT (codingContract.ts) so the
 // planner's template can never drift from the prompts/validator. Adds the two
 // answer-contract rules that are planner-specific (no context leakage, no
-// Natively mention) on top of the shared section spec.
+// MocoCue AI mention) on top of the shared section spec.
 // NOTE: the hidden <verification_spec> instruction is appended at PROMPT-BUILD
 // time (formatAnswerPlanForPrompt) only when code verification is enabled, so a
 // disabled kill-switch also stops the model wasting tokens emitting the spec.
@@ -527,7 +527,7 @@ Example of the RIGHT shape (for "what is Redis?"):
 Sound like a competent engineer answering quickly in conversation — calm, specific, done in about 20 seconds.`;
 
 // SALES voice (manual regression 2026-06-12): real sales-mode sessions answered
-// "why is your product expensive?" with "I'm Natively, an AI assistant. I don't
+// "why is your product expensive?" with "I'm MocoCue AI, an AI assistant. I don't
 // have a product or pricing model" — the model fell back to its system identity
 // because sales_answer had no template telling it WHO it is in this turn. The
 // seller speaks as the PRODUCT/TEAM REP, grounded in the active mode's product
@@ -802,7 +802,7 @@ const classifyStandaloneFragment = (text: string): AnswerType | null => {
   //    Pick the nearest concrete bucket by embedded cue; default to experience.
   if (VOICE_CONTROL_RE.test(t) || EVIDENCE_CONTROL_RE.test(t)) {
     if (/\b(fit|hire|role|job|position|confident|sell|right for)\b/i.test(t)) return 'jd_fit_answer';
-    if (/\b(project|built|(?:natively|mococue(?: ai)?)|metric|impact|result)\b/i.test(t)) return 'project_answer';
+    if (/\b(project|built|(?:mococue|mococue(?: ai)?)|metric|impact|result)\b/i.test(t)) return 'project_answer';
     if (/\b(rate|skill|python|sql|level|proficien)\b/i.test(t)) return 'skill_experience_answer';
     return 'experience_answer';
   }
@@ -1164,7 +1164,7 @@ export const profileContextPolicyFor = (answerType: AnswerType): ProfileContextP
 };
 
 // Phase 5: pull a likely project/entity NAME out of a follow-up question
-// ("how is Natively developed?" → "Natively", "what was your role in SQL-Copilot?"
+// ("how is MocoCue AI developed?" → "MocoCue AI", "what was your role in SQL-Copilot?"
 // → "SQL-Copilot"). Deterministic, conservative: prefers a capitalized /
 // hyphenated token after a project preposition; never invents. Returns '' when
 // the question only uses a pronoun ("it"/"that") — the orchestrator then resolves
@@ -1254,7 +1254,7 @@ const classifyUnmatchedFallback = (text: string, input: PlanAnswerInput): Answer
   // light keyword lean; default to profile_fact_answer (resume-grounded, concise,
   // first-person, NO jd/negotiation) — the safest "about me" answer.
   if (/\b(job|role|position|fit|hire|company|this (one|role|job)|qualified|suitable)\b/i.test(text)) return 'jd_fit_answer';
-  if (/\b(project|built|build|developed|(?:natively|mococue(?: ai)?)|app|system|architecture|stack|backend|database)\b/i.test(text)) return 'project_answer';
+  if (/\b(project|built|build|developed|(?:mococue|mococue(?: ai)?)|app|system|architecture|stack|backend|database)\b/i.test(text)) return 'project_answer';
   if (/\b(rate|out of (10|ten)|level|scale|score)\b/i.test(text)) return 'skill_experience_answer';
   if (/\b(strength|weakness|example|story|time|teamwork|leadership|conflict|failure|pressure|ownership)\b/i.test(text)) return 'behavioral_interview_answer';
   if (/\b(experience|background|intern|internship|worked|company|role|did you do)\b/i.test(text)) return 'experience_answer';
@@ -1273,7 +1273,7 @@ const SMS_NORMALIZATIONS: Array<[RegExp, string]> = [
   [/\bdis\b/gi, 'this'], [/\bpls\b/gi, 'please'], [/\bplz\b/gi, 'please'], [/\bthx\b/gi, 'thanks'],
   [/\br\b/gi, 'are'], [/\bcuz\b/gi, 'because'], [/\bkinda\b/gi, 'kind of'], [/\byoself\b/gi, 'yourself'],
   [/\byoursef\b/gi, 'yourself'], [/\bprojcet\b/gi, 'project'], [/\bprojects?et\b/gi, 'project'],
-  [/\bexperince\b/gi, 'experience'], [/\bnativley\b/gi, 'natively'], [/\bnativly\b/gi, 'natively'],
+  [/\bexperince\b/gi, 'experience'], [/\bnativley\b/gi, 'mococue'], [/\bnativly\b/gi, 'mococue'],
 ];
 const normalizeSms = (s: string): string => {
   let out = s;
@@ -1526,7 +1526,7 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
 
   // "solve" alone is a false-positive coding signal for a PRODUCT/PROJECT
   // question ("What's RedisMart and what problem does it SOLVE?", "What
-  // problem does Natively solve?") — a bare project-description ask that
+  // problem does MocoCue AI solve?") — a bare project-description ask that
   // shares the word "solve" with a genuine coding task ("solve two sum",
   // "can you solve this problem"), but is never asking for code. Without
   // this guard the bare `\bsolve\b` in CODING_PATTERNS (and the
@@ -1553,7 +1553,7 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
   // `write`/`implement`/DSA signal ELSEWHERE in the same message still fires
   // normally — the guard now suppresses just its own clause, not the whole
   // message.
-  const productProblemSolveMatch = text.match(/\bwhat\s+(problem|issue|pain\s?point)s?\s+(does|do|did)\s+(it|this|that|he|she|they|(?:natively|mococue(?: ai)?)|redismart|talentscope|your|my|the|his|her)\b[\w '-]{0,20}\bsolves?\b/i);
+  const productProblemSolveMatch = text.match(/\bwhat\s+(problem|issue|pain\s?point)s?\s+(does|do|did)\s+(it|this|that|he|she|they|(?:mococue|mococue(?: ai)?)|redismart|talentscope|your|my|the|his|her)\b[\w '-]{0,20}\bsolves?\b/i);
   const textWithoutProductSolveClause = productProblemSolveMatch
     ? (text.slice(0, productProblemSolveMatch.index) + text.slice((productProblemSolveMatch.index || 0) + productProblemSolveMatch[0].length))
     : text;
@@ -1583,9 +1583,9 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
   // "caching", "logging"). Without this, "have you implemented a rate limiter
   // before" mis-routed to system_design (release 2026-06-07: residual pattern #2).
   // A write-code verb still vetoes (that's a coding task, not an experience ask).
-  // EXCLUDE when the object is the named product Natively ("how did you build
-  // Natively" is a product-about/architecture question, not a generic skill probe).
-  const asksAboutNatively = /\bnativel?y\b|\bnativly\b/i.test(text);
+  // EXCLUDE when the object is the named product MocoCue AI ("how did you build
+  // MocoCue AI" is a product-about/architecture question, not a generic skill probe).
+  const asksAboutMocoCue = /\bnativel?y\b|\bnativly\b/i.test(text);
   // "what PROJECTS have you built" is a project-LIST ask, not a skill probe — the
   // experience probe must not steal it (release 2026-06-07 regression guard).
   const asksAboutProjectsList = /\b(what|which|any)\s+projects?\b/i.test(text);
@@ -1602,7 +1602,7 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
   // skill probe — exclude it so it falls through to BEHAVIORAL_PATTERNS (code-review caveat
   // 2026-06-16). "have you managed a database/cluster" (a tech object) stays a skill probe.
   const hasPeopleObject = new RegExp(`\\b(?:manage[d]?|handle[d]?|led|lead|mentor(?:ed)?|coach(?:ed)?|supervis(?:e|ed)|resolv(?:e|ed)|navigat(?:e|ed)|deal[t]?\\s+with)\\s+(?:a\\s+|an\\s+|the\\s+|your\\s+|some\\s+|any\\s+)?${PEOPLE_OR_CONFLICT_OBJECT}\\b`, 'i').test(text);
-  const isExplicitExperienceProbe = !hasWriteCodeVerb && !asksAboutNatively && !asksAboutProjectsList && !isProjectDrillIn && !hasPeopleObject && (
+  const isExplicitExperienceProbe = !hasWriteCodeVerb && !asksAboutMocoCue && !asksAboutProjectsList && !isProjectDrillIn && !hasPeopleObject && (
     /\bhave (you|u) (ever )?(used|worked with|worked on|built|implemented|written|coded|deployed|designed|done|handled|managed)\b/i.test(text)
     || /\bdid (you|u) (actually |really |ever )?(use|work with|build|implement|write|deploy|design|do|handle)\b/i.test(text)
     || /\bwhere have (you|i) (used|worked|applied|built|implemented)\b/i.test(text)
@@ -1699,7 +1699,7 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
     answerType = 'skill_experience_answer';
   } else if (includesAny(text, PROJECT_FOLLOWUP_PATTERNS)
              // An EXPLICIT project entity ("...in SQL-Copilot?", "...role in
-             // Natively?") OR a resolved prior-turn target makes this an
+             // MocoCue AI?") OR a resolved prior-turn target makes this an
              // unambiguous project follow-up — even if the project NAME contains a
              // technology token (SQL-Copilot has "sql"). In that case we skip the
              // technical-subject guards. Otherwise (a bare drill-in verb on a
@@ -1775,11 +1775,11 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
     answerType = 'sales_answer';
   } else if (includesAny(text, LECTURE_PATTERNS)) {
     answerType = 'lecture_answer';
-  } else if (asksAboutNatively && includesAny(text, PRODUCT_ABOUT_PATTERNS)) {
-    // A question that NAMES Natively and is about its build/architecture/stack is a
+  } else if (asksAboutMocoCue && includesAny(text, PRODUCT_ABOUT_PATTERNS)) {
+    // A question that NAMES MocoCue AI and is about its build/architecture/stack is a
     // product-about answer (grounded in loaded metadata), NOT a generic system-
     // design task — checked before system_design so "what is the architecture of
-    // Natively" / "how did you build Natively" route to product-about
+    // MocoCue AI" / "how did you build MocoCue AI" route to product-about
     // (release 2026-06-07: residual pattern #1).
     answerType = 'project_about_answer';
   } else if (includesAny(text, SYSTEM_DESIGN_PATTERNS)
@@ -1800,7 +1800,7 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
              // STAR story about the candidate's past, not a live debugging task —
              // the bare \bbug\b pattern captured it into the technical lane
              // (profile forbidden, neutral voice) where the model answered
-             // "I'm Natively, an AI assistant. I don't have personal
+             // "I'm MocoCue AI, an AI assistant. I don't have personal
              // experiences." A past-tense candidate frame defers to BEHAVIORAL.
              // Now shared with the technical_concept branch below — see
              // isPastTensePersonalExperienceFrame's definition above.
@@ -1865,7 +1865,7 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
     // Kept BEFORE generic CODING so the specific DSA label/template wins.
     answerType = 'dsa_question_answer';
   } else if (
-    // "What problem does RedisMart/Natively/it solve?" trips the bare
+    // "What problem does RedisMart/MocoCue AI/it solve?" trips the bare
     // `\bsolve\b` inside CODING_PATTERNS — that's a project-description ask,
     // never a coding task. CODING_PATTERNS is tested against the
     // clause-stripped text (textWithoutProductSolveClause) so a genuine
@@ -1911,8 +1911,8 @@ export const planAnswer = (input: PlanAnswerInput): AnswerPlan => {
     // 2026-06-05. Profile required, concise direct answer.
     answerType = 'profile_fact_answer';
   } else if (includesAny(text, PRODUCT_ABOUT_PATTERNS)) {
-    // "what kind of app is Natively?", "how's its backend?", "what do you think
-    // about Natively?" — a drill-in ABOUT the product, grounded in loaded project
+    // "what kind of app is MocoCue AI?", "how's its backend?", "what do you think
+    // about MocoCue AI?" — a drill-in ABOUT the product, grounded in loaded project
     // metadata (no overclaim). Checked before the generic project-list branch so a
     // product question isn't answered with the candidate's whole project list.
     answerType = 'project_about_answer';
@@ -2359,7 +2359,7 @@ export const formatAnswerPlanForPrompt = (plan: AnswerPlan, includeVerificationS
       ? 'Address the user about themselves in the second person ("Your …").'
       : (plan.answerType === 'sales_answer' || plan.answerType === 'product_candidate_mix_answer')
         // Sales turns speak as the seller/product rep — the neutral-assistant
-        // voice line caused "I'm Natively… I don't have a product" in real
+        // voice line caused "I'm MocoCue AI… I don't have a product" in real
         // sales sessions (manual regression 2026-06-12).
         ? 'Speak in the FIRST PERSON as the product\'s seller/representative ("our product", "we"). Never identify as an AI assistant.'
         : 'Answer in a neutral, explanatory voice. Do not roleplay as the candidate.';

@@ -6,7 +6,7 @@
 // key". Every writer here used INSERT OR REPLACE and treated a second write as
 // harmless; three of them caught the error and moved on, which left the OLD
 // vector in the table under the new text (reproduced 2026-10-05: a re-embedded
-// summary scored 0.654 natively and 1.000 on the stored vector).
+// summary scored 0.654 mococue and 1.000 on the stored vector).
 //
 // UPDATE does work, in place, and reports changes = 0 for a key with no row.
 // So: update, and insert only when there was nothing to update.

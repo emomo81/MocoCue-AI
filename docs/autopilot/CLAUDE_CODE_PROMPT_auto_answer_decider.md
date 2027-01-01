@@ -1,7 +1,7 @@
 # CLAUDE CODE AUTOPILOT PROMPT: Auto Answer Decision Layer (Laya local, hosted tier, fine-tuned on device)
 
 Paste everything below the line into Claude Code, run from the root of
-`natively-cluely-ai-assistant` on a clean checkout of `main`, on the MacBook Air M4 (16 GB).
+`mococue-cluely-ai-assistant` on a clean checkout of `main`, on the MacBook Air M4 (16 GB).
 Install the companion skill first so the rules survive context compaction:
 
 ```
@@ -31,7 +31,7 @@ DecisionBackend has three implementations, selected by entitlement and settings:
 1. **LocalLaya.** A fine-tuned Laya checkpoint, exported to ONNX, running in the
    onnxruntime-node that the app already ships. CoreML execution provider on macOS,
    DirectML or CPU on Windows, with CPU fallback on both.
-2. **Hosted.** A natively-api endpoint that proxies to either a self-hosted `laya-serve`
+2. **Hosted.** A mococue-api endpoint that proxies to either a self-hosted `laya-serve`
    running the same fine-tuned weights on a GPU host, or JEV (TypeSafe AI's hosted model).
    Both upstreams share the `/v1/systemone` request and response shape.
 3. **LlmJudge.** Today's `judgeCandidate` path, kept as the escalation target and last fallback.
@@ -74,7 +74,7 @@ Use the code-review-graph tools first, as CLAUDE.md requires.
   pattern (url, sha256, bytes, license). Copy it for the Laya model.
 - `onnxruntime-node` 1.22.0 and `@huggingface/transformers` 3.8.1 are already dependencies.
   The ONNX worker isolation lives under `electron/rag/`.
-- The `premium/` submodule holds Pro features. The `natively-api/` submodule is the
+- The `premium/` submodule holds Pro features. The `mococue-api/` submodule is the
   Fastify service on Railway.
 
 Laya facts. Verify each against the installed package source; do not trust this list blindly.
@@ -107,7 +107,7 @@ Laya facts. Verify each against the installed package source; do not trust this 
 
 ## 2. Hard rules (non-negotiable)
 
-1. **No user data, ever.** Natively is local-first. Do not add any path that sends, stores
+1. **No user data, ever.** MocoCue AI is local-first. Do not add any path that sends, stores
    or logs real user transcripts for training. Telemetry stays length-and-reason only.
    The hosted tier must not persist candidate text, and must not log it at info level or
    above.
@@ -332,7 +332,7 @@ from users.
    token ids, marker positions and output probabilities. The TS test asserts identical ids,
    and probabilities within 1e-3 (int8 within 2e-2, with the same argmax on at least 99%).
    This test runs in `npm test`.
-5. **Model packaging.** Create `resources/models/natively/auto-answer-decider/manifest.json`
+5. **Model packaging.** Create `resources/models/mococue/auto-answer-decider/manifest.json`
    in the Smart Turn manifest format: url, sha256, bytes, license `Apache-2.0` with the
    Laya NOTICE, input contract, and calibration constants (temperatures, thresholds). Ship
    NOTHING large in the repo. Hosting the artifact is a user decision, so ask whether it
@@ -359,7 +359,7 @@ from users.
 
    Throw on unknown platforms. Test both branches with an injected platform. Warm up the
    session at meeting start. Load lazily, and report "model not downloaded" as a typed state.
-3. **HostedBackend.** POST to natively-api (Phase 5) with the user's session auth.
+3. **HostedBackend.** POST to mococue-api (Phase 5) with the user's session auth.
    Deadline 600 ms. Abort through the existing `AbortSignal`.
 4. **Cascade and fallback** in a new `AutoAnswerDecider.ts`. Pick the primary by
    entitlement and setting (hosted or local). On timeout or error, try the other one if
@@ -369,7 +369,7 @@ from users.
    instead of using the '?' fallback. That matches the user's "if in doubt, answer" rule,
    and should be logged as a decision.
 5. **Wire into `SimpleAutoAnswerEngine`** behind
-   `NATIVELY_AUTO_ANSWER_DECIDER=off|shadow|on` (default `shadow` in dev builds, `off` in
+   `MOCOCUE_AUTO_ANSWER_DECIDER=off|shadow|on` (default `shadow` in dev builds, `off` in
    packaged until cutover).
    - **shadow:** the LLM judge stays authoritative; the decider runs in parallel and only
      telemetry records agreement.
@@ -391,7 +391,7 @@ from users.
    - meeting reset aborts an in-flight decide;
    - both platform branches of EP selection.
 
-### Phase 5: Hosted tier in natively-api
+### Phase 5: Hosted tier in mococue-api
 
 1. **Research JEV first** with web search and fetch only (no signup). Record in
    `docs/autopilot/decider-hosted-options.md`:
@@ -410,7 +410,7 @@ from users.
    model. **Recommend self-hosted fine-tuned Laya as the default upstream unless JEV
    supports uploading the fine-tuned checkpoint.** The hosted tier must run the same model
    as local, or the tiers behave differently.
-2. **natively-api endpoint** (`natively-api/` submodule; follow its existing Fastify
+2. **mococue-api endpoint** (`mococue-api/` submodule; follow its existing Fastify
    patterns, auth, rate limiting and error shapes): `POST /v1/auto-answer/decide`.
    - Requires a valid session with the Pro or Auto Answer entitlement.
    - Validates and caps input size.
@@ -452,7 +452,7 @@ from users.
    resumable, sha256-verified, stored under `app.getPath('userData')`, removable.
    Check packaged-path behavior on both OSes by code review, and mark physical
    verification as required.
-5. **Privacy copy.** Draft the PRIVACY.md and heynatively.com privacy-policy paragraphs for
+5. **Privacy copy.** Draft the PRIVACY.md and mococue-ai.vercel.app privacy-policy paragraphs for
    the hosted tier: snippets sent per speech pause, not stored, not used for training,
    plus the upstream processor name. Put them in the decisions doc for the user to approve.
 

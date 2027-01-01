@@ -7,11 +7,11 @@
 import { _electron as electron } from '@playwright/test';
 
 const env = {
-  ...process.env, NATIVELY_E2E: '1', NODE_ENV: 'development',
-  NATIVELY_DEV_BYPASS_SCREEN_TCC: '1', NATIVELY_E2E_LOCAL_TEST_TOKEN: 'local-test',
-  NATIVELY_CONTEXT_OS: '1', NATIVELY_CONTEXT_OS_WTA: '1', NATIVELY_CONTEXT_OS_MANUAL_CHAT: '1',
-  NATIVELY_CONTEXT_OS_EVIDENCE_PACK: '1', NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION: '1',
-  NATIVELY_CONTEXT_OS_PROMPT_AUDIT: '1', NATIVELY_INTELLIGENCE_TRACE: '1',
+  ...process.env, MOCOCUE_E2E: '1', NODE_ENV: 'development',
+  MOCOCUE_DEV_BYPASS_SCREEN_TCC: '1', MOCOCUE_E2E_LOCAL_TEST_TOKEN: 'local-test',
+  MOCOCUE_CONTEXT_OS: '1', MOCOCUE_CONTEXT_OS_WTA: '1', MOCOCUE_CONTEXT_OS_MANUAL_CHAT: '1',
+  MOCOCUE_CONTEXT_OS_EVIDENCE_PACK: '1', MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION: '1',
+  MOCOCUE_CONTEXT_OS_PROMPT_AUDIT: '1', MOCOCUE_INTELLIGENCE_TRACE: '1',
   OLLAMA_URL: 'http://127.0.0.1:1',
 };
 
@@ -56,7 +56,7 @@ const verdict = {
   ingest: { resume_ok: resume?.hasStructuredResume, jd_ok: jd?.hasStructuredJD },
   best_project: {
     preview: best.answer.slice(0, 200),
-    mentions_natively: /natively/i.test(best.answer),
+    mentions_mococue: /mococue/i.test(best.answer),
     leaks_document: /agenticvla|mercury|openvla/i.test(best.answer),
     hasTypedEvidencePack: best.audit.hasTypedEvidencePack,
     hasRawCandidateProfile: best.audit.hasRawCandidateProfile,

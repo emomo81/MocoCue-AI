@@ -1,9 +1,9 @@
 // src/lib/apiPlans.mjs
 //
-// What the Plans tab says about Natively API billing: the yearly prices, the
+// What the Plans tab says about MocoCue API billing: the yearly prices, the
 // one-time Pro packs, and how a key's plan name and pack clock read on screen.
 //
-// Mirrors natively-api lib/plans.js (price_usd_yearly on each tier, PACKS) and
+// Mirrors mococue-api lib/plans.js (price_usd_yearly on each tier, PACKS) and
 // lib/proPacks.js (packView). The checkout links live in src/config/urls.ts.
 //
 // Pure. No React, no Electron, no network.
@@ -21,7 +21,7 @@ export const API_PLAN_PRICES = Object.freeze({
 export const YEARLY_MONTHS_FREE = 2;
 
 /**
- * The one-time Pro packs. Each one is Natively Pro plus the API until the hours
+ * The one-time Pro packs. Each one is MocoCue Pro plus the API until the hours
  * OR the days run out, whichever comes first. Same figures as the server's PACKS.
  */
 export const PRO_PACKS = Object.freeze([
@@ -114,7 +114,7 @@ export function packStatus(pack, now = Date.now()) {
  * subscription_inactive. The usage card kept the last answer it had and went on
  * saying "4 h 57 min left" under a green "Heavy pack" after Pro had locked.
  *
- * The server (natively-api d8de36a, 2026-11-09) says so outright: reason
+ * The server (mococue-api d8de36a, 2026-11-09) says so outright: reason
  * 'pack_ended', the pack's own block and why it ended. Only that counts. A bare
  * subscription_inactive is a pack that was refunded or revoked, or a lapsed
  * plan, not one whose hours or days ran out, and "Add hours" would not fix it.

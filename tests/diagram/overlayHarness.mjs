@@ -1,5 +1,5 @@
 // Shared bootstrapping for checks that mount the REAL overlay
-// (src/components/NativelyInterface.tsx via index.html?window=overlay) in
+// (src/components/MocoCueInterface.tsx via index.html?window=overlay) in
 // headless Chromium with `window.electronAPI` stubbed: a Vite dev server on a
 // free loopback port, a Playwright Chromium, and a page whose main-process
 // events the check can emit. Used by overlay-stream.check.mjs (canned streams)
@@ -76,7 +76,7 @@ export function installStub(options) {
     return (window.__cbs[name] || []).length;
   };
   try {
-    localStorage.setItem('natively_resolved_theme', 'dark');
+    localStorage.setItem('mococue_resolved_theme', 'dark');
   } catch {
     /* storage unavailable */
   }
@@ -94,7 +94,7 @@ export function snapshot() {
     diagramCards: cards.length,
     diagramState: cards[0] ? cards[0].getAttribute('data-diagram-state') : null,
     imgLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
-    spinnerInCard: cards[0] ? cards[0].querySelectorAll('.natively-thinking-label').length : 0,
+    spinnerInCard: cards[0] ? cards[0].querySelectorAll('.mococue-thinking-label').length : 0,
     codeCards: document.querySelectorAll('.ai-response-card .overlay-code-block-surface:not(.diagram-card)').length,
     rawFence: /```/.test(text),
     scrollX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -109,7 +109,7 @@ export function snapshot() {
  * code 2 when the machine has no Chromium for Playwright.
  */
 export async function startOverlayHarness({ root = process.cwd() } = {}) {
-  const cacheDir = mkdtempSync(join(tmpdir(), 'natively-overlay-check-'));
+  const cacheDir = mkdtempSync(join(tmpdir(), 'mococue-overlay-check-'));
   const server = await createServer({
     root,
     configFile: resolve(root, 'vite.config.mts'),

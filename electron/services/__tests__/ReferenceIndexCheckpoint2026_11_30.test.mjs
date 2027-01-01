@@ -27,13 +27,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Each "dead" run keeps its slot in the process-wide index gate (default 2), as
 // a hung job would. Raise the limit before the module reads it so the frozen
 // runs cannot starve the later tests.
-process.env.NATIVELY_MODE_INDEX_MAX_CONCURRENT_FILES = '16';
+process.env.MOCOCUE_MODE_INDEX_MAX_CONCURRENT_FILES = '16';
 const dist = (p) => pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron', p)).href;
 const { ModeHybridRetriever, RETRY_ELIGIBLE_INDEX_STATUSES } = await import(dist('services/modes/ModeHybridRetriever.js'))
   .then(async (m) => ({ ...m, ...(await import(dist('services/ModeContextRetriever.js'))) }));
 const Database = require('better-sqlite3');
 
-const SPACE = 'natively:voyage-4:4';
+const SPACE = 'mococue:voyage-4:4';
 
 const SECTIONS = Array.from({ length: 6 }, (_, i) => `## Section ${i + 1}\n\n` + `Microservice architecture number ${i + 1} separates responsibilities, scales each service on its own and talks through message queues and well defined APIs. `.repeat(12));
 const FILE = { id: 'f1', modeId: 'm1', fileName: 'notes.pdf', createdAt: '', content: SECTIONS.join('\n\n') };
@@ -48,7 +48,7 @@ function pipeline({ hangAt = -1 } = {}) {
     state,
     isReady: () => true,
     getActiveSpaceKey: () => SPACE,
-    getActiveProviderName: () => 'natively',
+    getActiveProviderName: () => 'mococue',
     getActiveProviderMaxBatch: () => 1,
     isRunningOnStandIn: () => false,
     getEmbeddingForQuery: async () => [1, 0, 0, 0],

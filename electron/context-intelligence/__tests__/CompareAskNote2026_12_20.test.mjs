@@ -4,7 +4,7 @@
 // in 11 of 16 recordings; it is 29 percent. One line under the question when the question itself gives a figure and
 // asks how it compares. Replayed twelve times each way: "about 29 percent larger" 12 of 12 with the line.
 //
-// NATIVELY_COMPARE_ASK_NOTE=0 turns it off. Run: npm run build:electron, then node --test this file.
+// MOCOCUE_COMPARE_ASK_NOTE=0 turns it off. Run: npm run build:electron, then node --test this file.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,8 +18,8 @@ const { decide } = await load('context-intelligence/orchestration/orchestrator.j
 const { composePrompt, compareAskNote, COMPARE_ASK_NOTE, COMPARE_ASK_RE, calculationNotice, gapAskNote } = await load('context-intelligence/generation/prompt-composer.js');
 
 const withEnv = (env, fn) => { const before = {}; for (const k of Object.keys(env)) { before[k] = process.env[k]; if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } try { return fn(); } finally { for (const k of Object.keys(env)) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; } } };
-const ON = { NATIVELY_COMPARE_ASK_NOTE: undefined };
-const OFF = { NATIVELY_COMPARE_ASK_NOTE: '0' };
+const ON = { MOCOCUE_COMPARE_ASK_NOTE: undefined };
+const OFF = { MOCOCUE_COMPARE_ASK_NOTE: '0' };
 const RECORD = 'Front Office Manager, Hotel Quilla Mar, Lima (186 rooms). Team of 19.';
 
 describe('when it is added', () => {
@@ -102,7 +102,7 @@ describe('in the composed prompt', () => {
 describe('the source', () => {
   const src = fs.readFileSync(path.resolve(process.cwd(), 'electron/context-intelligence/generation/prompt-composer.ts'), 'utf8');
   test('one switch, one call site', () => {
-    assert.equal(src.split("process.env.NATIVELY_COMPARE_ASK_NOTE === '0'").length, 2);
+    assert.equal(src.split("process.env.MOCOCUE_COMPARE_ASK_NOTE === '0'").length, 2);
     assert.equal(src.split('compareAskNote(d.resolvedQuestion').length, 2);
     assert.ok(!src.includes('\x08'));
   });

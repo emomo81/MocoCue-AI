@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { isReplacedChatStream, isStaleDesktopChatEvent, resolveChatStreamToken } from '../chatStreamGuard.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const overlay = fs.readFileSync(path.join(root, 'src/components/NativelyInterface.tsx'), 'utf8');
+const overlay = fs.readFileSync(path.join(root, 'src/components/MocoCueInterface.tsx'), 'utf8');
 const ipc = fs.readFileSync(path.join(root, 'electron/ipcHandlers.ts'), 'utf8');
 
 test('a desktop stream at or below the floor is replaced; newer ones are not', () => {

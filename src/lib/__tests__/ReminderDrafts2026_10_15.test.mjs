@@ -1,6 +1,6 @@
 // Reminder drafts (2026-10-15, src/lib/reminderDrafts.mjs): "running late",
 // "are you joining?" and "can we move it?" for the people on an upcoming
-// meeting, for the user to send. Natively never sends them: they are copied,
+// meeting, for the user to send. MocoCue AI never sends them: they are copied,
 // or opened in the user's mail app (mailto:) or Gmail's compose window.
 //
 // Pure; no DOM. The mailto encoding is what both macOS (Mail, Outlook) and

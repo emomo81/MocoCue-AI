@@ -4,7 +4,7 @@
  *
  * Until then reminders were planned only when something asked for the
  * upcoming list (launch, a manual refresh, a connect), and a fetch that failed
- * for one source cancelled that source's reminders. With Natively opening at
+ * for one source cancelled that source's reminders. With MocoCue AI opening at
  * login and staying up for days, a meeting added after launch, tomorrow's
  * meetings (plans cover 24 h) and a cancelled one were all reminded wrongly.
  *

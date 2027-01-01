@@ -1,7 +1,7 @@
 /**
  * Installing an extension from a published registry.
  *
- * This is the only path in Natively that downloads code and writes it where it
+ * This is the only path in MocoCue AI that downloads code and writes it where it
  * will later be executed, so these tests are almost entirely about what it
  * REFUSES. Each gate exists because without it the registry becomes a way to
  * run arbitrary code:
@@ -39,7 +39,7 @@ const CODE = 'export default class R { async init(){} async rerank(){return []} 
 const MANIFEST = JSON.stringify({
   id: 'demo-reranker', name: 'Demo', version: '1.0.0', apiVersion: '1', type: 'reranker',
   entrypoint: 'dist/index.js', author: 'community', homepage: 'https://example.com/x',
-  engines: { natively: '>=2.8.0' }, permissions: ['filesystem.models'], models: [],
+  engines: { mococue: '>=2.8.0' }, permissions: ['filesystem.models'], models: [],
 });
 
 const HOST = 'https://objects.githubusercontent.com';
@@ -179,7 +179,7 @@ const ENTRY = {
   id: 'demo-reranker', repo: 'o/r', version: '1.0.0', apiVersion: '1', category: 'reranker',
   modelLicenses: ['Apache-2.0'], requiresExternalRuntime: ['llama-server'], download: GOOD,
 };
-const REG_URL = 'https://api.natively.software/v1/extensions/registry.json';
+const REG_URL = 'https://api.mococue-ai.vercel.app/v1/extensions/registry.json';
 
 function registryFetch(extensions, extra = {}) {
   const routes = { [REG_URL]: { body: registryBody(extensions) }, ...okRoutes, ...extra };
@@ -188,7 +188,7 @@ function registryFetch(extensions, extra = {}) {
 
 test('the default registry URL is a product address, not an account', () => {
   // Hardcoding the hosting account would put its name in every shipped
-  // app.asar, which anyone can extract. It points at Natively's own API, which
+  // app.asar, which anyone can extract. It points at MocoCue AI's own API, which
   // proxies rather than redirects — a redirect would leak the upstream in its
   // Location header and undo exactly that.
   assert.equal(svc.DEFAULT_REGISTRY_URL, REG_URL);
@@ -196,7 +196,7 @@ test('the default registry URL is a product address, not an account', () => {
 });
 
 test('a non-https registry URL is refused', () => {
-  const r = svc.resolveRegistryUrl('http://natively.software/x.json');
+  const r = svc.resolveRegistryUrl('http://mococue-ai.vercel.app/x.json');
   assert.equal(r.ok, false);
   assert.equal(r.error, 'registry_must_be_https');
 });

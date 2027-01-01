@@ -106,7 +106,7 @@ describe('which block stands for which diagram is decided by content', () => {
   });
 
   test('a new chart placed above the kept diagram is left alone, and nothing is added', () => {
-    const refined = `Lead.\n\n\`\`\`natively-chart\n{"v":1,"type":"bar"}\n\`\`\`\n\n\`\`\`mermaid\n${D}\n\`\`\`\n\nTail.`;
+    const refined = `Lead.\n\n\`\`\`mococue-chart\n{"v":1,"type":"bar"}\n\`\`\`\n\n\`\`\`mermaid\n${D}\n\`\`\`\n\nTail.`;
     const r = preserveDiagramsInRefinement(previous, refined);
     assert.equal(r.changed, false);
     assert.equal(r.text, refined);

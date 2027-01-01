@@ -89,12 +89,12 @@ describe('a mode with many files', () => {
     const vec = (t) => (t.includes('el líder registra') ? [0.98, 0.2, 0, 0] : [0.8, 0.6, 0, 0]);
     const pipeline = {
       isReady: () => true,
-      getActiveSpaceKey: () => 'natively:voyage-4:4',
-      getActiveProviderName: () => 'natively',
+      getActiveSpaceKey: () => 'mococue:voyage-4:4',
+      getActiveProviderName: () => 'mococue',
       isRunningOnStandIn: () => false,
       getEmbeddingForQuery: async () => [1, 0, 0, 0],
       getEmbedding: async (t) => vec(t),
-      getEmbeddingsWithFallback: async (texts) => ({ embeddings: texts.map(vec), space: 'natively:voyage-4:4' }),
+      getEmbeddingsWithFallback: async (texts) => ({ embeddings: texts.map(vec), space: 'mococue:voyage-4:4' }),
     };
     const r = new ModeHybridRetriever(new Database(':memory:'), {}, pipeline);
     for (const f of files) await r.indexFile(f);

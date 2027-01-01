@@ -31,7 +31,7 @@ export interface StreamActivity {
   lastAt: number | null;
 }
 
-const SLOT = Symbol.for('natively.streamActivity.v1');
+const SLOT = Symbol.for('mococue.streamActivity.v1');
 const scope: AsyncLocalStorage<StreamActivity> =
   (globalThis as any)[SLOT] ?? ((globalThis as any)[SLOT] = new AsyncLocalStorage<StreamActivity>());
 

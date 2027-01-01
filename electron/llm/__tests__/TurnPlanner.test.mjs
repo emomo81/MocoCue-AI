@@ -145,8 +145,8 @@ describe('TurnPlanner: groundingProfile resolution order (iter12)', () => {
   // silently reorder them.
 
   test('tier 1 — sourceContract.groundingProfile override beats everything (even env flag)', () => {
-    const prev = process.env.NATIVELY_SEMINAR_MODE;
-    process.env.NATIVELY_SEMINAR_MODE = '1'; // also try to flip via env
+    const prev = process.env.MOCOCUE_SEMINAR_MODE;
+    process.env.MOCOCUE_SEMINAR_MODE = '1'; // also try to flip via env
     try {
       const plan = planTurn({
         question: 'any',
@@ -165,14 +165,14 @@ describe('TurnPlanner: groundingProfile resolution order (iter12)', () => {
       assert.equal(plan.groundingProfile.onNoEvidence, 'refuse',
         'tier 1: sourceContract.groundingProfile MUST win over env flag (which would have given say_not_found...)');
     } finally {
-      if (prev === undefined) delete process.env.NATIVELY_SEMINAR_MODE;
-      else process.env.NATIVELY_SEMINAR_MODE = prev;
+      if (prev === undefined) delete process.env.MOCOCUE_SEMINAR_MODE;
+      else process.env.MOCOCUE_SEMINAR_MODE = prev;
     }
   });
 
   test('tier 2 — sourceContract.templateType === "seminar" emits strict profile without env flag', () => {
-    const prev = process.env.NATIVELY_SEMINAR_MODE;
-    delete process.env.NATIVELY_SEMINAR_MODE; // ensure env is OFF
+    const prev = process.env.MOCOCUE_SEMINAR_MODE;
+    delete process.env.MOCOCUE_SEMINAR_MODE; // ensure env is OFF
     try {
       const plan = planTurn({
         question: 'any',
@@ -187,14 +187,14 @@ describe('TurnPlanner: groundingProfile resolution order (iter12)', () => {
       assert.equal(plan.groundingProfile.onNoEvidence, 'say_not_found_then_answer_general',
         'tier 2: per-mode templateType seminar must emit strict profile even without env flag');
     } finally {
-      if (prev === undefined) delete process.env.NATIVELY_SEMINAR_MODE;
-      else process.env.NATIVELY_SEMINAR_MODE = prev;
+      if (prev === undefined) delete process.env.MOCOCUE_SEMINAR_MODE;
+      else process.env.MOCOCUE_SEMINAR_MODE = prev;
     }
   });
 
   test('tier 3 — env flag fires only when tiers 1+2 are absent', () => {
-    const prev = process.env.NATIVELY_SEMINAR_MODE;
-    process.env.NATIVELY_SEMINAR_MODE = '1';
+    const prev = process.env.MOCOCUE_SEMINAR_MODE;
+    process.env.MOCOCUE_SEMINAR_MODE = '1';
     try {
       // sourceContract absent — both tiers 1+2 fall through.
       const plan = planTurn({
@@ -205,14 +205,14 @@ describe('TurnPlanner: groundingProfile resolution order (iter12)', () => {
       assert.equal(plan.groundingProfile.evidencePreference, 'required',
         'tier 3: env flag (legacy migration window) still works');
     } finally {
-      if (prev === undefined) delete process.env.NATIVELY_SEMINAR_MODE;
-      else process.env.NATIVELY_SEMINAR_MODE = prev;
+      if (prev === undefined) delete process.env.MOCOCUE_SEMINAR_MODE;
+      else process.env.MOCOCUE_SEMINAR_MODE = prev;
     }
   });
 
   test('tier 4 — DEFAULT when nothing is set (the 7 built-in modes case)', () => {
-    const prev = process.env.NATIVELY_SEMINAR_MODE;
-    delete process.env.NATIVELY_SEMINAR_MODE;
+    const prev = process.env.MOCOCUE_SEMINAR_MODE;
+    delete process.env.MOCOCUE_SEMINAR_MODE;
     try {
       const plan = planTurn({
         question: 'any',
@@ -223,8 +223,8 @@ describe('TurnPlanner: groundingProfile resolution order (iter12)', () => {
       assert.equal(plan.groundingProfile.evidencePreference, 'preferred');
       assert.equal(plan.groundingProfile.onNoEvidence, 'answer_general_labeled');
     } finally {
-      if (prev === undefined) delete process.env.NATIVELY_SEMINAR_MODE;
-      else process.env.NATIVELY_SEMINAR_MODE = prev;
+      if (prev === undefined) delete process.env.MOCOCUE_SEMINAR_MODE;
+      else process.env.MOCOCUE_SEMINAR_MODE = prev;
     }
   });
 });

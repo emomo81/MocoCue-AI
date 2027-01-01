@@ -75,14 +75,14 @@ const RAW_IMAGE_MIN_BYTES = 64;
 // matched via isCodexAuthError() rather than re-typed as string literals at
 // each call site — a reword here would otherwise silently stop matching and
 // users would be back to the generic text with no test catching it.
-// Either sign-in works: Natively's own, or the Codex CLI's `codex login`
+// Either sign-in works: MocoCue AI's own, or the Codex CLI's `codex login`
 // session (read-only — see CodexCliAuth). Name both, since the CLI one is the
 // first thing a Codex CLI user will try (issue #558).
 export const CODEX_NOT_SIGNED_IN_MESSAGE =
   'Not signed in to ChatGPT. Sign in from Settings → AI Providers → OpenAI Codex, or run `codex login` in your terminal.';
 export const CODEX_SESSION_EXPIRED_MESSAGE =
   'Codex session expired. Please sign in again from Settings → AI Providers.';
-// Natively never refreshes the CLI's session (that would sign the CLI out), so
+// MocoCue AI never refreshes the CLI's session (that would sign the CLI out), so
 // the fix is on the CLI side: any `codex` command refreshes it.
 export const CODEX_CLI_LOGIN_EXPIRED_MESSAGE =
   'Your Codex CLI login has expired. Run any `codex` command to refresh it, or sign in with ChatGPT from Settings → AI Providers → OpenAI Codex.';
@@ -98,12 +98,12 @@ export function isCodexAuthError(err: unknown): boolean {
 
 /**
  * Which ChatGPT sign-in Codex requests would use, WITHOUT the token — this is
- * the shape the renderer and routing predicates see. Natively's own sign-in
+ * the shape the renderer and routing predicates see. MocoCue AI's own sign-in
  * wins when both exist: the user chose it inside the app.
  */
 export interface CodexAuthStatus {
   signedIn: boolean;
-  source: 'natively' | 'codex-cli' | null;
+  source: 'mococue' | 'codex-cli' | null;
   email?: string;
   expiresAt?: number;
   /** State of the Codex CLI's `codex login` session, whichever source wins. */
@@ -112,9 +112,9 @@ export interface CodexAuthStatus {
 
 export function getCodexAuthStatus(readCli: () => CodexCliAuthState = readCodexCliAuth): CodexAuthStatus {
   const cli = readCli();
-  const natively = CodexOAuthService.getInstance().getStatus();
-  if (natively.signedIn) {
-    return { signedIn: true, source: 'natively', email: natively.email, expiresAt: natively.expiresAt, cliLogin: cli.status };
+  const mococue = CodexOAuthService.getInstance().getStatus();
+  if (mococue.signedIn) {
+    return { signedIn: true, source: 'mococue', email: mococue.email, expiresAt: mococue.expiresAt, cliLogin: cli.status };
   }
   if (cli.status === 'ok') {
     return { signedIn: true, source: 'codex-cli', email: cli.email, expiresAt: cli.expiresAt, cliLogin: 'ok' };
@@ -131,7 +131,7 @@ export function codexSignedOutMessage(status: Pick<CodexAuthStatus, 'cliLogin'>)
 }
 
 interface CodexCredential {
-  source: 'natively' | 'codex-cli';
+  source: 'mococue' | 'codex-cli';
   accessToken: string;
   accountId?: string;
 }
@@ -346,7 +346,7 @@ export class CodexCliService {
    * open-sse's `resolveCacheSessionId()` (codex.md:195-204).
    */
   public static readonly SESSION_ID: string =
-    `natively-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    `mococue-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
   /**
    * `model:tier` pairs the backend refused this run. The first refusal is
@@ -655,7 +655,7 @@ export class CodexCliService {
   }
 
   /**
-   * The bearer to send: Natively's own sign-in first (refreshed proactively by
+   * The bearer to send: MocoCue AI's own sign-in first (refreshed proactively by
    * CodexOAuthService), else the Codex CLI's `codex login` session read from
    * disk. The CLI session is used as-is and never refreshed — see CodexCliAuth.
    */
@@ -664,7 +664,7 @@ export class CodexCliService {
     if (oauth.getStatus().signedIn) {
       const accessToken = await oauth.getAccessToken();
       if (!accessToken) throw new Error(CODEX_NOT_SIGNED_IN_MESSAGE);
-      return { source: 'natively', accessToken, accountId: oauth.getCachedTokens()?.accountId };
+      return { source: 'mococue', accessToken, accountId: oauth.getCachedTokens()?.accountId };
     }
     const cli = readCodexCliAuth();
     if (cli.status === 'ok') return { source: 'codex-cli', accessToken: cli.accessToken, accountId: cli.accountId };
@@ -939,7 +939,7 @@ export class CodexCliService {
           // swallow). We intentionally IGNORE `[DONE]` here: ignoring
           // it lets the parser keep reading the body until the real
           // terminal event arrives or the body closes, which matches
-          // the natively path at LLMHelper.ts:4897-4900 (also ignores
+          // the mococue path at LLMHelper.ts:4897-4900 (also ignores
           // `[DONE]` and relies on the terminal event).
           if (parsed.data === '[DONE]') continue;
           let json: any;
@@ -1026,7 +1026,7 @@ export class CodexCliService {
       throw e;
     } finally {
       // CANCEL — not releaseLock — to actively tear down the HTTP
-      // body. The natively path at LLMHelper.ts:4935 uses the same
+      // body. The mococue path at LLMHelper.ts:4935 uses the same
       // pattern; releaseLock() only drops the consumer lock on the
       // stream and leaves the body open on the server. The ChatGPT
       // OAuth endpoint specifically keeps the SSE body alive for

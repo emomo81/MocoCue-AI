@@ -49,9 +49,9 @@ async function embed(texts) {
 async function makeRawRetriever(docs) {
   const { ModeHybridRetriever } = dist('electron/services/modes/ModeHybridRetriever.js');
   const Database = require('better-sqlite3');
-  const space = 'natively:all-minilm-l6-v2:384';
+  const space = 'mococue:all-minilm-l6-v2:384';
   const hr = new ModeHybridRetriever(new Database(':memory:'), { searchSimilar: async () => [], hasEmbeddings: () => false }, {
-    isReady: () => true, getActiveProviderName: () => 'natively', getActiveSpaceKey: () => space, getActiveProviderMaxBatch: () => 32,
+    isReady: () => true, getActiveProviderName: () => 'mococue', getActiveSpaceKey: () => space, getActiveProviderMaxBatch: () => 32,
     getEmbeddingForQuery: async (q) => (await embed([q]))[0], getEmbedding: async (q) => (await embed([q]))[0], getEmbeddingsWithFallback: async (t) => ({ embeddings: await embed(t), space }) });
   for (const f of profilePseudoFiles(docs)) await hr.indexFile(f);
   // Mirrors ModeContextRetriever.retrieveHybrid's forwarding.

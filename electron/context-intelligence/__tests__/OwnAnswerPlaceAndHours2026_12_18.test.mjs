@@ -9,7 +9,7 @@
 // Now, in Looking for work: a short "Why X?" is a question to the candidate, and the code reads these two cases as the
 // user's own to answer, unless something they loaded, wrote or said states it. A job posting is not their material,
 // also when it was attached as a plain file; a file named as notes always is.
-// Two switches, each =0 to turn its part off: NATIVELY_SHORT_WHY_OWN_ANSWER, NATIVELY_HOURS_NOT_ON_RECORD.
+// Two switches, each =0 to turn its part off: MOCOCUE_SHORT_WHY_OWN_ANSWER, MOCOCUE_HOURS_NOT_ON_RECORD.
 // (That such a question keeps its own subject is WhyKeepsItsSubject2026_12_18.test.mjs.)
 // Text only: the same on macOS and Windows.
 //
@@ -122,7 +122,7 @@ describe('"Why Bristol?" where the posting bases the job in Bristol', () => {
     assert.deepEqual(decided('Why Bristol?', {}, { modeId: 'technical-interview' }), []);
     assert.deepEqual(decided('Why Bristol?', {}, { modeId: 'sales' }), []);
     assert.deepEqual(decided('Why Bristol?', {}, { heard: false }), []);
-    assert.deepEqual(decided('Why Bristol?', {}, { env: { NATIVELY_SHORT_WHY_OWN_ANSWER: '0' } }), []);
+    assert.deepEqual(decided('Why Bristol?', {}, { env: { MOCOCUE_SHORT_WHY_OWN_ANSWER: '0' } }), []);
   });
 });
 
@@ -138,7 +138,7 @@ describe('a short "Why X?" is a question to the candidate', () => {
     for (const q of ['Why not?', 'Why is that?', 'Why so long?', 'Why that one?', 'Why?', 'Why does the queue back up at peak?', 'Why would a cache help here at all?']) assert.equal(own.addressedToCandidate(q, 'looking-for-work'), false, q);
     assert.equal(own.addressedToCandidate('Why Bristol?', 'technical-interview'), false);
     assert.equal(own.addressedToCandidate('Why Bristol?', 'sales'), false);
-    assert.equal(own.addressedToCandidate('Why Bristol?', 'looking-for-work', { NATIVELY_SHORT_WHY_OWN_ANSWER: '0' }), false);
+    assert.equal(own.addressedToCandidate('Why Bristol?', 'looking-for-work', { MOCOCUE_SHORT_WHY_OWN_ANSWER: '0' }), false);
   });
   test('the composed request carries the section and the decided note for "Why Bristol?"', () => {
     const user = compose('Why Bristol?');
@@ -153,14 +153,14 @@ describe('a short "Why X?" is a question to the candidate', () => {
     assert.ok(user.includes(own.OWN_ANSWER_QUESTION_NOTE.trim().slice(0, 60)));
   });
   test('with the switch off the request for "Why Bristol?" has neither', () => {
-    const user = without('NATIVELY_SHORT_WHY_OWN_ANSWER', () => compose('Why Bristol?'));
+    const user = without('MOCOCUE_SHORT_WHY_OWN_ANSWER', () => compose('Why Bristol?'));
     assert.ok(!user.includes(SECTION));
     assert.doesNotMatch(user, DECIDED_NOTE);
   });
   test('Technical Interview and the other modes are unchanged', () => {
     for (const mode of ['technical-interview', 'sales', 'general']) {
       const on = compose('Why Bristol?', mode);
-      const off = without('NATIVELY_SHORT_WHY_OWN_ANSWER', () => without('NATIVELY_HOURS_NOT_ON_RECORD', () => compose('Why Bristol?', mode)));
+      const off = without('MOCOCUE_SHORT_WHY_OWN_ANSWER', () => without('MOCOCUE_HOURS_NOT_ON_RECORD', () => compose('Why Bristol?', mode)));
       assert.equal(on, off, mode);
     }
   });
@@ -200,7 +200,7 @@ describe('the hours someone has worked are not on a résumé', () => {
   test('only in Looking for work, and off with the switch', () => {
     assert.deepEqual(decided('Have you worked split shifts?', {}, { modeId: 'technical-interview' }), []);
     assert.deepEqual(decided('Have you worked split shifts?', {}, { modeId: 'recruiting' }), []);
-    assert.deepEqual(decided('Have you worked split shifts?', {}, { env: { NATIVELY_HOURS_NOT_ON_RECORD: '0' } }), []);
+    assert.deepEqual(decided('Have you worked split shifts?', {}, { env: { MOCOCUE_HOURS_NOT_ON_RECORD: '0' } }), []);
   });
   test('the composed request carries the decided note and none of the full-record lines', () => {
     const user = compose('Have you worked split shifts?');
@@ -211,18 +211,18 @@ describe('the hours someone has worked are not on a résumé', () => {
     const n = composer.personalCommitmentNotice('Have you worked split shifts?', 'looking-for-work', true, false, true, true, '', true);
     assert.doesNotMatch(n, /full record/);
     assert.match(n, /do not say they have or have not/);
-    const off = without('NATIVELY_HOURS_NOT_ON_RECORD', () => composer.personalCommitmentNotice('Have you worked split shifts?', 'looking-for-work', true, false, true, true, '', true));
+    const off = without('MOCOCUE_HOURS_NOT_ON_RECORD', () => composer.personalCommitmentNotice('Have you worked split shifts?', 'looking-for-work', true, false, true, true, '', true));
     assert.match(off, /full record/);
   });
   test('an earlier hours question quoted in the resolver\'s bracket does not take the full-record lines from a question about work', () => {
     const q = 'Have you run a returns process? (follow-up to: "Have you worked night shifts?")';
     assert.equal(own.asksHoursWorked(q), false);
     assert.equal(composer.personalCommitmentNotice(q, 'looking-for-work', true, false, true, true, '', true),
-      without('NATIVELY_HOURS_NOT_ON_RECORD', () => composer.personalCommitmentNotice(q, 'looking-for-work', true, false, true, true, '', true)));
+      without('MOCOCUE_HOURS_NOT_ON_RECORD', () => composer.personalCommitmentNotice(q, 'looking-for-work', true, false, true, true, '', true)));
   });
   test('a question about a duty keeps the full-record lines, and Technical Interview is unchanged', () => {
     assert.match(composer.personalCommitmentNotice('How long have you been running shifts?', 'looking-for-work', true, false, true, true, '', true), /full record/);
     const ti = composer.personalCommitmentNotice('Have you worked split shifts?', 'technical-interview', true, false, true, true, '', true);
-    assert.equal(ti, without('NATIVELY_HOURS_NOT_ON_RECORD', () => composer.personalCommitmentNotice('Have you worked split shifts?', 'technical-interview', true, false, true, true, '', true)));
+    assert.equal(ti, without('MOCOCUE_HOURS_NOT_ON_RECORD', () => composer.personalCommitmentNotice('Have you worked split shifts?', 'technical-interview', true, false, true, true, '', true)));
   });
 });

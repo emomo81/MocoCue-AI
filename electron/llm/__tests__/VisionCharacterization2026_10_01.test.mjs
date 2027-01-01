@@ -3,7 +3,7 @@
  *
  * Phase 1 moves these decisions onto one resolver (electron/llm/visionResolver.ts).
  * The resolver's own tests prove the resolver; this proves the MOVE: for every
- * real model id in the corpus, in every form Natively stores it (direct,
+ * real model id in the corpus, in every form MocoCue AI stores it (direct,
  * gateway-prefixed, Gemini's `models/` form, Ollama tags), each consumer
  * answers exactly as it did at the base commit, except for the additions listed
  * in INTENDED, each with its reason. Nothing may go from "reads images" to
@@ -43,7 +43,7 @@ const FIXTURE = path.join(__dirname, 'fixtures/visionCorpus2026_10_01.json');
 const fixture = JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
 
 // Which direct provider would hold an OpenRouter vendor's bare id. Vendors
-// Natively has no direct adapter for fall to 'groq', whose branch is the name
+// MocoCue AI has no direct adapter for fall to 'groq', whose branch is the name
 // table, the same as openai/claude/gemini.
 const DIRECT_KIND = { openai: 'openai', anthropic: 'claude', google: 'gemini', deepseek: 'deepseek' };
 

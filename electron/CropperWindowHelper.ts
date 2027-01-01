@@ -853,7 +853,7 @@ export class CropperWindowHelper {
 
         // Issue #518: apply WS_EX_NOACTIVATE on Windows right after construction
         // while the window is still hidden, so clicking or dragging the cropper
-        // never activates Natively or steals foreground focus from Chrome/Zoom.
+        // never activates MocoCue AI or steals foreground focus from Chrome/Zoom.
         attachNoActivate(this.cropperWindow);
 
         // Apply NSPanel stealth attributes (becomesKeyOnlyIfNeeded +

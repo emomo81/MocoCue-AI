@@ -148,10 +148,10 @@ export class ProcessingHelper {
       this.llmHelper.setOpencodeConfig(opencodeKey, credManager.getOpencodeModelMeta(), credManager.getOpencodeGoAccess());
     }
 
-    const nativelyKey = credManager.getNativelyApiKey();
-    if (nativelyKey) {
+    const mocoCueKey = credManager.getMocoCueApiKey();
+    if (mocoCueKey) {
       console.log("[ProcessingHelper] Loading stored MocoCue AI API Key from CredentialsManager");
-      this.llmHelper.setNativelyKey(nativelyKey);
+      this.llmHelper.setMocoCueKey(mocoCueKey);
     }
 
     // CRITICAL: Re-initialize IntelligenceManager now that keys are loaded
@@ -165,9 +165,9 @@ export class ProcessingHelper {
       // buildEmbeddingConfig(), NOT a hand-written object. This used to pass
       // `{ openaiKey, geminiKey, providerDataScopes }` and nothing else, and it
       // runs AFTER the correct startup init — so it clobbered that config and
-      // silently dropped nativelyApiKey, ollamaUrl, every model/dims field and,
+      // silently dropped mocoCueApiKey, ollamaUrl, every model/dims field and,
       // fatally, the user's embeddingMode/embeddingProvider selection. Settings
-      // could read {mode:'manual', provider:'natively'} while the pipeline
+      // could read {mode:'manual', provider:'mococue'} while the pipeline
       // resolved gemini, which is what made choosing a model appear to do
       // nothing. A hand-maintained field list is the defect; the builder is the
       // single place that knows how to assemble this.

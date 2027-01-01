@@ -14,7 +14,7 @@ const { sanitizeCandidateAnswer, CANDIDATE_VOICE_ANSWER_TYPES } = await import(
   pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/llm/index.js')).href
 );
 
-const META = /\bas an AI\b|\bI(?:'m| am)\s+(?:an?\s+)?(?:AI|(?:MocoCue AI|Natively))\b|\bcan(?:not| ?not|'?t)\s+share\b|\bdo(?:n'?t| not)\s+have\s+(?:access|your resume|your profile)\b|\bdo(?:n'?t| not)\s+(?:have|assign)\s+(?:numerical\s+)?ratings?\b/i;
+const META = /\bas an AI\b|\bI(?:'m| am)\s+(?:an?\s+)?(?:AI|(?:MocoCue AI|MocoCue AI))\b|\bcan(?:not| ?not|'?t)\s+share\b|\bdo(?:n'?t| not)\s+have\s+(?:access|your resume|your profile)\b|\bdo(?:n'?t| not)\s+(?:have|assign)\s+(?:numerical\s+)?ratings?\b/i;
 
 describe('sanitizeCandidateAnswer — strips meta tail, keeps valid content', () => {
   const cases = [

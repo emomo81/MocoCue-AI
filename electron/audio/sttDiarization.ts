@@ -2,7 +2,7 @@
  * Provider speaker labels ("diarization"), shared by the providers that can
  * label voices on a live stream and by main.ts, which decides when to ask.
  *
- * Natively never tells voices apart itself: a provider labels each word or
+ * MocoCue AI never tells voices apart itself: a provider labels each word or
  * token with a voice, and this turns those labels into the transcript's
  * canonical ids (`speaker_<n>`). Two uses, both opt-in:
  *   - the meeting-audio channel, behind the speakerDiarizationV1 flag, so a
@@ -15,7 +15,7 @@
  * 2026-10-17):
  *   deepgram  `diarize=true`, a `speaker` index per word
  *   soniox    `enable_speaker_diarization`, a `speaker` label per token
- *   natively  the relay (natively-api) asks Soniox when the auth frame says
+ *   mococue  the relay (mococue-api) asks Soniox when the auth frame says
  *             `speaker_labels: true`, and sends `speaker` + `speaker_epoch`;
  *             a session it fails over to another provider has no labels
  * and which cannot, or not reliably: Google (v1 streaming labels voices, but
@@ -36,7 +36,7 @@
  * electron/); RoomSpeakersProviders2026_10_17.test.mjs pins the two equal and
  * pins that each provider here has `setDiarization`.
  */
-export const DIARIZING_STT_PROVIDERS: ReadonlySet<string> = new Set(['natively', 'deepgram', 'soniox']);
+export const DIARIZING_STT_PROVIDERS: ReadonlySet<string> = new Set(['mococue', 'deepgram', 'soniox']);
 
 /** A provider that can be asked to label voices. */
 export interface DiarizingSTT {

@@ -8,8 +8,8 @@
  */
 import { BrowserWindow } from 'electron';
 import { TRIAL_SENTINEL_KEY } from '../config/constants';
-import { nativelyApiBase } from './nativelyApiBase';
-import { nativelyIdentityHeaders } from './nativelyIdentity';
+import { mocoCueApiBase } from './mocoCueApiBase';
+import { mocoCueIdentityHeaders } from './mocoCueIdentity';
 import { noteNoticesVersion } from './notices/noticeHooks';
 import { observeKeyUsage } from './telemetry/accountEvents';
 import { getAppConnectivityWatcher } from './connectivityWiring';
@@ -21,7 +21,7 @@ import {
   type ReconcilerStatus,
 } from './ProEntitlementReconciler';
 
-const API_BASE = nativelyApiBase();
+const API_BASE = mocoCueApiBase();
 
 type Reconciler = ReturnType<typeof createProEntitlementReconciler>;
 let instance: Reconciler | null = null;
@@ -49,7 +49,7 @@ async function fetchPlan(key: string): Promise<PlanAnswer> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/v1/usage`, {
-      headers: { ...nativelyIdentityHeaders(), 'x-natively-key': key },
+      headers: { ...mocoCueIdentityHeaders(), 'x-mococue-key': key },
       signal: AbortSignal.timeout(8000),
     });
   } catch (e) {
@@ -73,7 +73,7 @@ export function getProEntitlementReconciler(): Reconciler {
     getApiKey: () => {
       try {
         const { CredentialsManager } = require('./CredentialsManager');
-        return CredentialsManager.getInstance().getNativelyApiKey();
+        return CredentialsManager.getInstance().getMocoCueApiKey();
       } catch {
         return null;
       }
@@ -88,7 +88,7 @@ export function getProEntitlementReconciler(): Reconciler {
       // The Pro retry: a check the app makes by itself (key_check at 'periodic').
       return lm.activateWithApiKey(key, 'periodic');
     },
-    // A Pro pack activated while its AI or speech-to-text is off Natively API
+    // A Pro pack activated while its AI or speech-to-text is off MocoCue API
     // holds its licence but shows no Pro (packs/packProRule.ts).
     onActivated: () => {
       let isPremium = true;

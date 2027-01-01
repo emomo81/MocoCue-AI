@@ -117,7 +117,7 @@ export function withVoiceTranscript(context: string, rows: VoiceRow[] | null | u
   };
   const lines: string[] = [];
   for (const r of rows) {
-    // Natively's answers and typed chat are saved with the transcript; only what was said counts.
+    // MocoCue AI's answers and typed chat are saved with the transcript; only what was said counts.
     if (!isSpokenSavedLine({ speaker: typeof r?.speaker === 'string' ? r.speaker : undefined, origin: typeof r?.origin === 'string' ? r.origin : null })) continue;
     const text = String(r?.text ?? '').replace(/\s+/g, ' ').trim();
     if (!text) continue;

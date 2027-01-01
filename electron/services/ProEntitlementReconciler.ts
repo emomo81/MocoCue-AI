@@ -1,5 +1,5 @@
 /**
- * Turns "a Natively API key is saved, its plan includes Pro, but Pro is not
+ * Turns "a MocoCue API key is saved, its plan includes Pro, but Pro is not
  * active on this device" back into Pro — without the user doing anything.
  *
  * WHY THIS EXISTS (2026-09-22). Pro activation was one-shot: the key-save handler
@@ -24,7 +24,7 @@
  */
 
 /**
- * Mirrors natively-api lib/plans.js PRO_PLANS. The test pins the two together.
+ * Mirrors mococue-api lib/plans.js PRO_PLANS. The test pins the two together.
  * The two one-time Pro packs (2026-11-06) unlock Pro until their hours or days
  * run out; PackMeetingClock reports the hours and re-checks Pro when they end.
  */

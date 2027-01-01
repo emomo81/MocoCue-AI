@@ -10,9 +10,9 @@ import './nativeArchGate';
 import { summarizeRunEnd } from '../src/lib/funnel/runEnd.mjs';
 import { speechFailureCause } from '../src/lib/funnel/speechFailure.mjs';
 import { tellLauncherCheckoutOpened } from '../src/lib/funnel/checkoutLinks.mjs';
-// Dev-only prompt recorder: must wrap fetch before any SDK client exists (inert unless NATIVELY_PROMPT_DEBUG=1, never when packaged).
+// Dev-only prompt recorder: must wrap fetch before any SDK client exists (inert unless MOCOCUE_PROMPT_DEBUG=1, never when packaged).
 import './llm/promptDebug';
-// Pin the packaged userData to the historical "Natively" folder BEFORE any
+// Pin the packaged userData to the historical "MocoCue AI" folder BEFORE any
 // import-time reader (CredentialsManager resolves its paths at module scope).
 // Must stay above every other import — see utils/pinUserData.ts.
 import './utils/pinUserData';
@@ -48,10 +48,10 @@ import {
 } from "./services/googleServiceAccount"
 
 // Process-wide resilient DNS (2026-09-10). This used to route
-// api.natively.software through c-ares `resolve4` FIRST, unbounded and
+// api.mococue-ai.vercel.app through c-ares `resolve4` FIRST, unbounded and
 // uncached, as a workaround for a macOS getaddrinfo ENOTFOUND. Measured on an
 // iPhone-hotspot (IPv6/NAT64) network: resolve4 took 8,009 ms while the
-// system lookup took 11 ms, so every Natively request blew its 4 s connect
+// system lookup took 11 ms, so every MocoCue AI request blew its 4 s connect
 // budget and the user saw "The model did not produce an answer in time" with
 // the server answering curl in 0.45 s. The workaround is kept — as the
 // bounded FALLBACK behind a cached system lookup. See
@@ -68,7 +68,7 @@ if (!app.isPackaged) {
   require('dotenv').config();
 }
 
-// Any failed call to the Natively API starts the connection check
+// Any failed call to the MocoCue API starts the connection check
 // (connectivityWiring), not only the Pro check. After .env: the API origin
 // can come from it in development.
 try { (require('./services/connectivityWiring') as typeof import('./services/connectivityWiring')).installApiFailureHook(); } catch { /* the app works without it */ }
@@ -96,13 +96,13 @@ try { (require('./services/connectivityWiring') as typeof import('./services/con
 // ipcHandlers.ts get-os-name). Sequoia (macOS 15 / Darwin 24) and Windows keep
 // the faster Rust backend.
 //
-// ESCAPE HATCH (NATIVELY_* convention):
-//   NATIVELY_DISABLE_FONTATIONS=0 → force-KEEP Fontations even on macOS 26+
-//   NATIVELY_DISABLE_FONTATIONS=1 → force-DISABLE on any platform/version
+// ESCAPE HATCH (MOCOCUE_* convention):
+//   MOCOCUE_DISABLE_FONTATIONS=0 → force-KEEP Fontations even on macOS 26+
+//   MOCOCUE_DISABLE_FONTATIONS=1 → force-DISABLE on any platform/version
 //   (unset)                       → auto: disable on darwin macOS 26+ only
 // ============================================================================
 try {
-  const fontationsOverride = process.env.NATIVELY_DISABLE_FONTATIONS;
+  const fontationsOverride = process.env.MOCOCUE_DISABLE_FONTATIONS;
   let shouldDisableFontations: boolean;
   if (fontationsOverride === '0') {
     shouldDisableFontations = false;
@@ -148,7 +148,7 @@ try {
  * Whether THIS build carries a real Developer ID signature.
  *
  * The signed release path (`electron-builder.signed.cjs`) bakes
- * `nativelySigned: true` into the packaged app's package.json via
+ * `mocoCueSigned: true` into the packaged app's package.json via
  * `extraMetadata`. The default/dev build leaves it absent. We read the flag
  * once from the bundled package.json (inside the asar) and cache it.
  *
@@ -157,8 +157,8 @@ try {
 let _cachedSignedBuild: boolean | null = null
 
 /**
- * MocoCue AI fork: no releases of its own. Natively's feed must not be used, or
- * an update would replace this app with an official Natively build.
+ * MocoCue AI fork: no releases of its own. MocoCue AI's feed must not be used, or
+ * an update would replace this app with an official MocoCue AI build.
  */
 const FORK_HAS_UPDATE_FEED: boolean = false
 function isSignedBuild(): boolean {
@@ -166,7 +166,7 @@ function isSignedBuild(): boolean {
   try {
     const pkgPath = path.join(app.getAppPath(), 'package.json')
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'))
-    _cachedSignedBuild = pkg?.nativelySigned === true
+    _cachedSignedBuild = pkg?.mocoCueSigned === true
   } catch {
     _cachedSignedBuild = false
   }
@@ -390,7 +390,7 @@ const getLogFile = (): string | null => {
     // resolveDebugLogPath. Packaged builds always use Documents.
     _logFile = resolveDebugLogPath({
       isPackaged: app.isPackaged,
-      agentUserData: process.env.NATIVELY_AGENT_USER_DATA,
+      agentUserData: process.env.MOCOCUE_AGENT_USER_DATA,
       documentsDir: () => app.getPath('documents'),
     });
     return _logFile;
@@ -399,8 +399,8 @@ const getLogFile = (): string | null => {
     // Still write somewhere stable so a pre-ready crash leaves a reason behind.
     const home = os.homedir?.();
     _logFile = home
-      ? path.join(home, 'Documents', 'natively_debug.log')
-      : path.join(os.tmpdir(), 'natively_debug.log');
+      ? path.join(home, 'Documents', 'mococue_debug.log')
+      : path.join(os.tmpdir(), 'mococue_debug.log');
     return _logFile;
   }
 };
@@ -557,7 +557,7 @@ function emergencyCloseDatabase(reason: string): void {
     // unhandledRejection, SIGTERM/SIGINT, SIGHUP, render/child/gpu-process-gone,
     // initializeApp-failed). A TRUNCATE checkpoint fired from a crashing or
     // half-initialized process — or interrupted by the macOS SIGTERM→SIGKILL
-    // race — can leave natively.db-wal/-shm half-truncated, which then BLOCKS
+    // race — can leave mococue.db-wal/-shm half-truncated, which then BLOCKS
     // the next `new Database()` open and bricks every subsequent launch on both
     // macOS and Windows (the "loads once, crashes, then never opens again" bug).
     // We now ONLY release the handle (drop the OS lock) and let SQLite's own
@@ -635,9 +635,9 @@ function writeProcessReport(label: string): string | null {
   try {
     const report = (process as any).report;
     if (!report?.writeReport) return null;
-    const dir = path.dirname(getLogFile() || path.join(os.tmpdir(), 'natively_debug.log'));
+    const dir = path.dirname(getLogFile() || path.join(os.tmpdir(), 'mococue_debug.log'));
     try { fs.mkdirSync(dir, { recursive: true }); } catch { /* best-effort */ }
-    const file = path.join(dir, `natively-${label}-${Date.now()}.report.json`);
+    const file = path.join(dir, `mococue-${label}-${Date.now()}.report.json`);
     report.writeReport(file);
     // REDACT environmentVariables from the report on disk. Node's process
     // report includes the FULL process.env — that includes any API keys the
@@ -650,7 +650,7 @@ function writeProcessReport(label: string): string | null {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && 'environmentVariables' in parsed) {
         delete parsed.environmentVariables;
-        parsed.environmentVariables = '[REDACTED: see natively_debug.log for env-free diagnostic context]';
+        parsed.environmentVariables = '[REDACTED: see mococue_debug.log for env-free diagnostic context]';
         fs.writeFileSync(file, JSON.stringify(parsed, null, 2));
       }
     } catch (e: any) {
@@ -714,9 +714,9 @@ function withTimeout<T>(promise: Promise<T>, ms: number, tag: string): Promise<T
 const LOG_MAX_BYTES = 10 * 1024 * 1024;
 
 // Per-launch reset: when this version of the app starts, an existing
-// natively_debug.log from a previous session is overwritten so the user
+// mococue_debug.log from a previous session is overwritten so the user
 // always sees only the CURRENT session's breadcrumbs. Opt-out via
-// NATIVELY_KEEP_PREVIOUS_LOG=1 (preserve the old log as natively_debug.log.prev
+// MOCOCUE_KEEP_PREVIOUS_LOG=1 (preserve the old log as mococue_debug.log.prev
 // for forensics).
 //
 // CRITICAL FIX (2026-07-09): only TRUNCATE when the prior session ended
@@ -727,7 +727,7 @@ const LOG_MAX_BYTES = 10 * 1024 * 1024;
 // "crash → force-quit → relaunch to capture logs" sequence the user relies
 // on would eat exactly the crash record they want to read.
 function shouldTruncatePriorLog(): boolean {
-  if (process.env.NATIVELY_KEEP_PREVIOUS_LOG === '1') return false;
+  if (process.env.MOCOCUE_KEEP_PREVIOUS_LOG === '1') return false;
   try {
     const { LifecycleTracker } = require('./utils/lifecycleTracker');
     const crashed = LifecycleTracker.getInstance().didPreviousSessionCrash();
@@ -776,7 +776,7 @@ function resetStartupLog(): void {
       try {
         const dir = path.dirname(logFile);
         for (const name of fs.readdirSync(dir)) {
-          if (/^natively-.*\.report\.json$/.test(name)) {
+          if (/^mococue-.*\.report\.json$/.test(name)) {
             try { fs.unlinkSync(path.join(dir, name)); } catch { /* best-effort */ }
           }
         }
@@ -964,11 +964,11 @@ const SCREEN_CAPABILITY_CACHE_TTL_MS = 3000;
  * no transcription" failure mode) were invisible during local dev.
  *
  * Now opt-in: default OFF in dev so devs see the real TCC status; set
- * `NATIVELY_DEV_BYPASS_SCREEN_TCC=1` to restore the legacy bypass for
+ * `MOCOCUE_DEV_BYPASS_SCREEN_TCC=1` to restore the legacy bypass for
  * smooth daily development.
  */
 function isDevTccBypassEnabled(): boolean {
-  return !app.isPackaged && process.env.NATIVELY_DEV_BYPASS_SCREEN_TCC === '1';
+  return !app.isPackaged && process.env.MOCOCUE_DEV_BYPASS_SCREEN_TCC === '1';
 }
 
 function getMacScreenCaptureStatus(): MacScreenCaptureStatus {
@@ -976,7 +976,7 @@ function getMacScreenCaptureStatus(): MacScreenCaptureStatus {
 
   // B5: opt-in dev bypass — see isDevTccBypassEnabled() for rationale.
   if (isDevTccBypassEnabled()) {
-    console.log('[Main] Dev TCC bypass enabled (NATIVELY_DEV_BYPASS_SCREEN_TCC=1) — reporting screen capture as granted');
+    console.log('[Main] Dev TCC bypass enabled (MOCOCUE_DEV_BYPASS_SCREEN_TCC=1) — reporting screen capture as granted');
     return 'granted';
   }
 
@@ -1169,7 +1169,7 @@ function formatPermissionMessage(reason: PermissionReason, extra?: { device?: st
       // Defense-in-depth: see comment on `mac-screen-recording-revoked-rebuild`.
       if (!isMac) return formatPermissionMessage('system-audio-stuck');
       return "Interviewer audio won't be captured. Enable MocoCue AI under Privacy & Security → Screen & System Audio Recording, then restart.";
-    // Windows has no per-app toggle for desktop (Win32) apps — "enable Natively"
+    // Windows has no per-app toggle for desktop (Win32) apps — "enable MocoCue AI"
     // sent users hunting for an entry that never exists. The gate is the
     // desktop-apps switch; its wording and page path differ between Windows 10
     // and 11, so they come from the same table the onboarding uses.
@@ -1267,8 +1267,8 @@ function permissionTitleKey(reason: PermissionReason): string {
  * Dev-only: force the permission banner to render so it can be styled and
  * reviewed without actually revoking a TCC grant.
  *
- *   NATIVELY_DEV_FORCE_PERMISSION_BANNER=1        → screen-recording-denied
- *   NATIVELY_DEV_FORCE_PERMISSION_BANNER=mic-denied  → any PermissionReason
+ *   MOCOCUE_DEV_FORCE_PERMISSION_BANNER=1        → screen-recording-denied
+ *   MOCOCUE_DEV_FORCE_PERMISSION_BANNER=mic-denied  → any PermissionReason
  *
  * Gated on `!app.isPackaged` exactly like isDevTccBypassEnabled(), so it can
  * never fire in a shipped build even if the variable is somehow set. Copy and
@@ -1291,14 +1291,14 @@ const FORCEABLE_PERMISSION_REASONS: readonly PermissionReason[] = [
 ];
 
 function maybeForceDevPermissionBanner(appState: AppState): void {
-  const raw = process.env.NATIVELY_DEV_FORCE_PERMISSION_BANNER;
+  const raw = process.env.MOCOCUE_DEV_FORCE_PERMISSION_BANNER;
   if (!raw || app.isPackaged) return;
 
   const requested = raw === '1' ? 'screen-recording-denied' : raw;
   const reason = FORCEABLE_PERMISSION_REASONS.find((r) => r === requested);
   if (!reason) {
     console.warn(
-      `[DevBanner] Unknown NATIVELY_DEV_FORCE_PERMISSION_BANNER=${raw}. Expected 1 or one of: ${FORCEABLE_PERMISSION_REASONS.join(', ')}`,
+      `[DevBanner] Unknown MOCOCUE_DEV_FORCE_PERMISSION_BANNER=${raw}. Expected 1 or one of: ${FORCEABLE_PERMISSION_REASONS.join(', ')}`,
     );
     return;
   }
@@ -1324,7 +1324,7 @@ function maybeForceDevPermissionBanner(appState: AppState): void {
 function logDevScreenTccBypassHint(): void {
   if (process.platform !== 'darwin' || app.isPackaged) return;
   console.log(
-    '[TCC] Dev bypass available: set NATIVELY_DEV_BYPASS_SCREEN_TCC=1 to skip the Screen Recording check in dev builds.',
+    '[TCC] Dev bypass available: set MOCOCUE_DEV_BYPASS_SCREEN_TCC=1 to skip the Screen Recording check in dev builds.',
   );
 }
 
@@ -1398,7 +1398,7 @@ import { SonioxStreamingSTT } from "./audio/SonioxStreamingSTT"
 import { QwenRealtimeSTT } from "./audio/QwenRealtimeSTT"
 import { ElevenLabsStreamingSTT } from "./audio/ElevenLabsStreamingSTT"
 import { OpenAIStreamingSTT } from "./audio/OpenAIStreamingSTT"
-import { NativelyProSTT } from "./audio/NativelyProSTT"
+import { MocoCueProSTT } from "./audio/MocoCueProSTT"
 import { sttCredentialSignature, hasStaleSttProvider } from "./audio/sttCredentialSignature"
 import { NvidiaNimStreamingSTT } from "./audio/NvidiaNimStreamingSTT"
 import { AppleSpeechSTT } from "./audio/AppleSpeechSTT"
@@ -1411,7 +1411,7 @@ import { isSpokenSavedLine } from "./intelligence/savedTranscriptOrigin"
 import { buildSummaryTextForSearch } from "./rag/summaryTextForSearch"
 
 /** Unified type for all STT providers with optional extended capabilities */
-type STTProvider = (GoogleSTT | RestSTT | DeepgramStreamingSTT | SonioxStreamingSTT | QwenRealtimeSTT | ElevenLabsStreamingSTT | OpenAIStreamingSTT | NativelyProSTT | NvidiaNimStreamingSTT | AppleSpeechSTT) & {
+type STTProvider = (GoogleSTT | RestSTT | DeepgramStreamingSTT | SonioxStreamingSTT | QwenRealtimeSTT | ElevenLabsStreamingSTT | OpenAIStreamingSTT | MocoCueProSTT | NvidiaNimStreamingSTT | AppleSpeechSTT) & {
   /** Local models return whether a trailing final is now in flight; cloud providers return void. */
   finalize?: () => void | boolean;
   setAudioChannelCount?: (count: number) => void;
@@ -1469,7 +1469,7 @@ interface ScreenshotCaptureSession {
   windowMode: ScreenshotWindowMode;
   wasSettingsVisible: boolean;
   wasModelSelectorVisible: boolean;
-  /** The notes window: hidden for the capture like the other Natively windows, back without focus after. */
+  /** The notes window: hidden for the capture like the other MocoCue AI windows, back without focus after. */
   wasNotesVisible: boolean;
   overlayBounds: Electron.Rectangle | null;
   overlayDisplayId: number | null;
@@ -1781,7 +1781,7 @@ export class AppState {
   // (and only the transcript handler) treats `isMeetingActive || _isDraining`
   // as "accept trailing finals" — every other call site looks at
   // `isMeetingActive` alone, which flips to false synchronously on Stop so the
-  // launcher's "Meeting ongoing" pill switches back to "Start Natively" the
+  // launcher's "Meeting ongoing" pill switches back to "Start MocoCue AI" the
   // instant the user clicks Stop, with no 250 ms green-→-blue stutter.
   private _isDraining: boolean = false;
   // Tracks remembered output device so reconfigureAudio can no-op when nothing changed.
@@ -2024,7 +2024,7 @@ export class AppState {
       // The notepad's demand (FunnelTelemetry.notepadUsed): it came up.
       if (visible) { try { require('./services/FunnelTelemetry').funnelTelemetry.notepadUsed('opened'); } catch { /* analytics only */ } }
     });
-    // The phone mirror's Show / Hide button (#667): it reads whether Natively
+    // The phone mirror's Show / Hide button (#667): it reads whether MocoCue AI
     // is on screen as the user sees it (a collapsing overlay is not), held
     // 300 ms so a screenshot's brief hide does not reach the phone, and its
     // taps run the Toggle Visibility path.
@@ -2068,7 +2068,7 @@ export class AppState {
           // is locked out of audio until they manually clear settings.
           //
           // Also consume the Whisper load sentinel before validation/preload. If
-          // it exists, the previous process died while loading that model natively
+          // it exists, the previous process died while loading that model mococue
           // (before JS error handlers could persist a cooldown). Reset any
           // matching selection headlessly so one bad ONNX model cannot brick
           // startup.
@@ -2365,7 +2365,7 @@ export class AppState {
           // connected, ask it to grab the active tab's page context (delivered to
           // the overlay via /dom). If it isn't reachable — not in a browser, SW
           // asleep, Phone Mirror off — fall back to a screenshot automatically so
-          // the gesture always does something. See natively-browser/README.md.
+          // the gesture always does something. See mococue-browser/README.md.
           let captured = false;
           let domFailureReason = '';
           // Open before the request: in the ⌘Y→Enter motion the answer request
@@ -2423,7 +2423,7 @@ export class AppState {
             // (2026-08-18 report). The notice renders as a warn-tone status pill.
             const fallbackNotice = describePageCaptureFallback(domFailureReason);
             // Target the OVERLAY window explicitly: the only listener lives in
-            // NativelyInterface, which mounts there — getMainWindow() returns
+            // MocoCueInterface, which mounts there — getMainWindow() returns
             // the launcher in launcher mode, where the notice would be dropped
             // (same reason /dom delivery resolves the overlay window).
             const noticeWindow = () => this.windowHelper?.getOverlayWindow?.() ?? this.getMainWindow();
@@ -2931,7 +2931,7 @@ export class AppState {
   /**
    * Send `model-changed` to the windows that actually listen for it.
    *
-   * Two of them: the overlay (NativelyInterface renders the active model) and
+   * Two of them: the overlay (MocoCueInterface renders the active model) and
    * the model selector (it highlights the current row before it closes).
    * Everything else on screen ignores the channel, and `broadcast()` reached all
    * of them — the revert path's own comment calls this out, that the
@@ -3107,8 +3107,8 @@ export class AppState {
           const hasCloudEmbeddingKey =
             !!(cm.getOpenaiApiKey() || process.env.OPENAI_API_KEY) ||
             !!(cm.getGeminiApiKey() || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY);
-          // The key check alone missed the Natively key and a trial: a
-          // Natively-only user got `ollama serve` (and the model pull) on every
+          // The key check alone missed the MocoCue AI key and a trial: a
+          // MocoCue AI-only user got `ollama serve` (and the model pull) on every
           // launch. It also overrode a hand-picked Ollama for users with an
           // OpenAI or Gemini key.
           const { EmbeddingProviderResolver } = require('./rag/EmbeddingProviderResolver');
@@ -3169,7 +3169,7 @@ export class AppState {
           if (this.ragManager) {
              console.log('[AppState] Ollama model ready, re-evaluating RAG pipeline provider');
              // One shared builder — this site used to omit geminiKeys (killing key
-             // rotation) and would have omitted the Natively key the same way.
+             // rotation) and would have omitted the MocoCue AI key the same way.
              // Whether Ollama is running is not part of the config, so without
              // this the call saw "config unchanged" and stayed on the bundled
              // model until restart (code review 2026-11-21).
@@ -3299,7 +3299,7 @@ export class AppState {
           });
         }
 
-        // Company-research search provider (Tavily key → Natively API → none),
+        // Company-research search provider (Tavily key → MocoCue API → none),
         // resolved per AOT run so keys added/changed mid-session take effect.
         // Same cascade the manual profile:research-company handler uses; without
         // this the JD-upload AOT pipeline always fell back to LLM-only dossiers.
@@ -4102,7 +4102,7 @@ export class AppState {
    * The DEFAULT engine (user decision 2026-08-25): "legacy trigger, judge
    * brain" — interviewer stoppage → one judge call → dispatch/offer/silent.
    * See SimpleAutoAnswer.ts. V3 stays reachable via
-   * NATIVELY_AUTO_ANSWER_ENGINE=v3 for A/B.
+   * MOCOCUE_AUTO_ANSWER_ENGINE=v3 for A/B.
    */
   /**
    * DEV-ONLY transcript trace. Every routine log in this app carries lengths
@@ -4110,8 +4110,8 @@ export class AppState {
    * live run hard to read: you can see that a candidate was judged, not WHAT
    * was judged. This is the one deliberate exception, and it reuses the
    * Context-Intelligence content gate rather than adding a second concept —
-   * dev build AND NATIVELY_CONTEXT_DEBUG=verbose AND
-   * NATIVELY_CONTEXT_DEBUG_INCLUDE_CONTENT=1, evaluated per call so toggling
+   * dev build AND MOCOCUE_CONTEXT_DEBUG=verbose AND
+   * MOCOCUE_CONTEXT_DEBUG_INCLUDE_CONTENT=1, evaluated per call so toggling
    * the setting needs no restart, and failing CLOSED when unbound or packaged.
    */
   private contentTraceEnabled(): boolean {
@@ -4169,9 +4169,9 @@ export class AppState {
         this.ragManager?.getEmbeddingPipeline()?.warmQueryEmbedding(stripSttFillers(text) || text);
       } catch { /* speculative */ }
     },
-    ...((process.env.NATIVELY_AUTO_ANSWER_JUDGE || '').toLowerCase() === 'off' ? {} : {
+    ...((process.env.MOCOCUE_AUTO_ANSWER_JUDGE || '').toLowerCase() === 'off' ? {} : {
       // The decision cascade (premium/electron/autoAnswer/decider) wraps the LLM judge. Packaged
-      // builds default to NATIVELY_AUTO_ANSWER_DECIDER=off, which calls the judge exactly as
+      // builds default to MOCOCUE_AUTO_ANSWER_DECIDER=off, which calls the judge exactly as
       // before; shadow (the dev default) keeps the judge authoritative and only records the
       // decider beside it.
       judgeCandidate: async (req, signal) => await this.autoAnswerDecider().judgeCandidate(req, signal),
@@ -4243,7 +4243,7 @@ export class AppState {
   }
   private _deciderInstaller: AutoAnswerModelInstaller | null = null;
   /**
-   * The Auto Answer model download (Evin 2026-11-13): private, for any Natively API key, a
+   * The Auto Answer model download (Evin 2026-11-13): private, for any MocoCue API key, a
    * standalone Pro licence, a live free trial, or any install with a signed install token
    * (Evin 2026-12-13: it downloads in the background at first launch; the server caps trial and
    * install links at 3 a day). Which graph comes from deciderRuntime.ts
@@ -4251,7 +4251,7 @@ export class AppState {
    */
   public deciderInstaller(): AutoAnswerModelInstaller {
     if (this._deciderInstaller) return this._deciderInstaller;
-    const { nativelyApiBase } = require('./services/nativelyApiBase') as typeof import('./services/nativelyApiBase');
+    const { mocoCueApiBase } = require('./services/mocoCueApiBase') as typeof import('./services/mocoCueApiBase');
     const { TRIAL_SENTINEL_KEY } = require('./config/constants') as typeof import('./config/constants');
     this._deciderInstaller = loadAutoAnswerPremium().createModelInstaller({
       bundledDir: this.bundledDeciderResourcesDir() ?? path.join(process.resourcesPath || app.getAppPath(), 'models', 'auto-answer-decider'),
@@ -4259,15 +4259,15 @@ export class AppState {
       platform: process.platform,
       arch: process.arch,
       release: os.release(),
-      apiBase: nativelyApiBase(),
+      apiBase: mocoCueApiBase(),
       credential: () => {
         // A key or licence is sent only while it still counts as paid (review 2026-12-14): a refused
         // key or a lapsed licence would get 401/403 from the server, which never tries the install
         // token, so a free sharer with a dead key saved would never get the model. Not yet accepted
         // (a fresh key, a failed first check): the install token below still fetches it.
         try {
-          const key = require('./services/CredentialsManager').CredentialsManager.getInstance().getNativelyApiKey();
-          if (typeof key === 'string' && key.trim() && key !== TRIAL_SENTINEL_KEY && this.acceptedNativelyKeyPresent()) return { kind: 'api_key', key: key.trim() };
+          const key = require('./services/CredentialsManager').CredentialsManager.getInstance().getMocoCueApiKey();
+          if (typeof key === 'string' && key.trim() && key !== TRIAL_SENTINEL_KEY && this.acceptedMocoCueKeyPresent()) return { kind: 'api_key', key: key.trim() };
         } catch { /* no credentials store */ }
         try {
           const { isLicencePremium } = require('./services/proAccess') as typeof import('./services/proAccess');
@@ -4278,7 +4278,7 @@ export class AppState {
         try {
           const cm = require('./services/CredentialsManager').CredentialsManager.getInstance();
           const { trialTimeIsUp } = require('./services/proAccess') as typeof import('./services/proAccess');
-          if (cm.getNativelyApiKey() === TRIAL_SENTINEL_KEY && !trialTimeIsUp()) {
+          if (cm.getMocoCueApiKey() === TRIAL_SENTINEL_KEY && !trialTimeIsUp()) {
             const token = cm.getTrialToken();
             if (typeof token === 'string' && token.trim()) return { kind: 'trial', key: token.trim() };
           }
@@ -4373,7 +4373,7 @@ export class AppState {
   }
 
   /**
-   * Who gets the model in the background (Evin 2026-12-13): a Pro licence or a Natively API key the
+   * Who gets the model in the background (Evin 2026-12-13): a Pro licence or a MocoCue API key the
    * server accepted; a free user who shares transcripts; never during a free trial.
    */
   private autoAnswerModelEligibility(): import('./services/autoAnswerModelAutoInstall').BackgroundDownloadEligibility {
@@ -4385,7 +4385,7 @@ export class AppState {
       paid = isLicencePremium();
       trialActive = !trialTimeIsUp();
     } catch { /* no licence module: free */ }
-    if (!paid) paid = this.acceptedNativelyKeyPresent();
+    if (!paid) paid = this.acceptedMocoCueKeyPresent();
     let sharing = false;
     try { sharing = this.getAutoAnswerAccess().uploads === true; } catch { sharing = false; }
     // An earlier version was on this computer (an app update): a trial user who had it gets the new one,
@@ -4583,12 +4583,12 @@ export class AppState {
   public trainingUploader(): TrainingUploader {
     if (this._trainingUploader) return this._trainingUploader;
     const T = loadAutoAnswerPremium();
-    const { nativelyApiBase } = require('./services/nativelyApiBase');
-    const { nativelyIdentityHeaders } = require('./services/nativelyIdentity') as typeof import('./services/nativelyIdentity');
+    const { mocoCueApiBase } = require('./services/mocoCueApiBase');
+    const { mocoCueIdentityHeaders } = require('./services/mocoCueIdentity') as typeof import('./services/mocoCueIdentity');
     const { withNoticesVersion } = require('./services/notices/noticeHooks') as typeof import('./services/notices/noticeHooks');
     const up = T.createTrainingUploader({
       dir: path.join(app.getPath('userData'), 'training-outbox'),
-      apiBase: () => nativelyApiBase(),
+      apiBase: () => mocoCueApiBase(),
       // a keyed answer carries the server's notice set version (server notices)
       fetchImpl: withNoticesVersion((...args: Parameters<typeof fetch>) => fetch(...args)),
       installId: () => { try { return require('./services/InstallPingManager').getOrCreateInstallId(); } catch { return undefined; } },
@@ -4597,15 +4597,15 @@ export class AppState {
       callerHeaders: async (): Promise<Record<string, string>> => {
         try {
           const cm = require('./services/CredentialsManager').CredentialsManager.getInstance();
-          const key = cm.getNativelyApiKey();
-          if (key) return { ...nativelyIdentityHeaders(), 'x-natively-key': key };
+          const key = cm.getMocoCueApiKey();
+          if (key) return { ...mocoCueIdentityHeaders(), 'x-mococue-key': key };
           const trial = cm.getTrialToken?.();
-          if (trial) return { ...nativelyIdentityHeaders(), 'x-trial-token': trial };
+          if (trial) return { ...mocoCueIdentityHeaders(), 'x-trial-token': trial };
         } catch { /* fall through to the install token */ }
         const id = (() => { try { return require('./services/InstallPingManager').getOrCreateInstallId(); } catch { return undefined; } })();
         if (!id) return {};
         const token = await require('./services/FunnelTelemetry').funnelTelemetry.installToken(id);
-        return token ? { ...nativelyIdentityHeaders(), 'x-install-token': token } : {};
+        return token ? { ...mocoCueIdentityHeaders(), 'x-install-token': token } : {};
       },
       appVersion: app.getVersion(),
       platform: process.platform,
@@ -4729,7 +4729,7 @@ export class AppState {
    * outlived the setting (turned off, labels were still asked for; turned on,
    * nothing until a restart). Called for a fresh provider and at every meeting
    * start, before the streams open, so applying it never reconnects. Any
-   * provider that can label voices on a live stream takes it: Natively
+   * provider that can label voices on a live stream takes it: MocoCue AI
    * (through its relay), Deepgram, Soniox; the rest are left alone.
    */
   private applyVoiceLabels(stt: unknown, speaker: 'interviewer' | 'user'): void {
@@ -4758,9 +4758,9 @@ export class AppState {
 
     let stt: STTProvider;
 
-    if (sttProvider === 'natively') {
-      const nativelyKey = CredentialsManager.getInstance().getNativelyApiKey();
-      if (!nativelyKey) {
+    if (sttProvider === 'mococue') {
+      const mocoCueKey = CredentialsManager.getInstance().getMocoCueApiKey();
+      if (!mocoCueKey) {
         // No key: nothing is transcribed and the overlay says which key is
         // missing. Never Google unless Google is the choice (F-PRV-01).
         console.warn(`[Main] No MocoCue AI API Key configured for ${speaker}; transcription is off until one is saved`);
@@ -4775,8 +4775,8 @@ export class AppState {
         // SettingsManager itself and derives the control-plane base URL from
         // its own host, so the construction site stays tiny. The relay path is
         // flag-gated OFF by default — this is inert until regionalSttRelayEnabled.
-        stt = new NativelyProSTT(
-          nativelyKey,
+        stt = new MocoCueProSTT(
+          mocoCueKey,
           speaker === 'interviewer' ? 'system' : 'mic',
           {
             appVersion: app.getVersion(),
@@ -4919,7 +4919,7 @@ export class AppState {
       : stt instanceof QwenRealtimeSTT ? 'qwen'
       : stt instanceof OpenAIStreamingSTT ? 'openai'
       : stt instanceof ElevenLabsStreamingSTT ? 'elevenlabs'
-      : stt instanceof NativelyProSTT ? 'natively'
+      : stt instanceof MocoCueProSTT ? 'mococue'
       : stt instanceof GoogleSTT ? 'google'
       // No key saved: no connection to watch, nothing to recover (F-PRV-01).
       : stt instanceof MissingKeySTT ? 'none'
@@ -4932,7 +4932,7 @@ export class AppState {
     const gapSource: SttSource = speaker === 'interviewer' ? 'system' : 'mic';
     this._sttGapProvider[gapSource] = {
       effective: effectiveSttId,
-      streaming: ['deepgram', 'soniox', 'qwen', 'elevenlabs', 'natively', 'nvidia_nim', 'google'].includes(effectiveSttId)
+      streaming: ['deepgram', 'soniox', 'qwen', 'elevenlabs', 'mococue', 'nvidia_nim', 'google'].includes(effectiveSttId)
         || (effectiveSttId === 'openai' && !CredentialsManager.getInstance().getOpenAiSttBaseUrl()),
     };
     // 'none' here is a provider without a saved key (MissingKeySTT).
@@ -5368,14 +5368,14 @@ export class AppState {
     // is ready for audio. Only a final transcript used to clear
     // "Transcription Reconnecting", so after a reconnect it stayed up through
     // any silence that followed. Back to the neutral awaiting-audio state, as
-    // NativelyPro's handshake does below. Only from 'reconnecting': a 'failed'
+    // MocoCuePro's handshake does below. Only from 'reconnecting': a 'failed'
     // channel waits for real text, or a provider that opens and then fails
     // again would flap between "stopped" and nothing. The error count is NOT
-    // reset here (NativelyPro's server handshake is a stronger signal than a
+    // reset here (MocoCuePro's server handshake is a stronger signal than a
     // socket opening), so an open-then-fail loop still ends in 'failed'.
     // Google STT (gRPC, reconnects lazily on the next chunk) and the REST and
     // local providers have no session to open; they clear on the next final.
-    if (!(stt instanceof NativelyProSTT)) {
+    if (!(stt instanceof MocoCueProSTT)) {
       stt.on('connected', () => {
         reconnectNotice.settle();
         if (failover.active || _lastState !== 'reconnecting') return;
@@ -5388,10 +5388,10 @@ export class AppState {
       });
     }
 
-    // Auto language detection: NativelyProSTT emits 'languageDetected' when the
+    // Auto language detection: MocoCueProSTT emits 'languageDetected' when the
     // backend resolves the language from the first audio batch. Notify the renderer
     // so the settings UI can show what was detected.
-    if (stt instanceof NativelyProSTT) {
+    if (stt instanceof MocoCueProSTT) {
       stt.on('connected', () => {
         _consecutiveErrors = 0;
         reconnectNotice.settle();
@@ -5414,7 +5414,7 @@ export class AppState {
         this.sendToWindow(helper.getLauncherWindow(), 'stt-language-auto-detected', bcp47);
       });
 
-      // Persistent-reconnect signal: NativelyProSTT now retries indefinitely
+      // Persistent-reconnect signal: MocoCueProSTT now retries indefinitely
       // with a 30s backoff cap, but we want the user to know after ~5 attempts
       // (~30–90s of dead transcript) that the issue is sustained, not a blip.
       // Reuse the stt-status channel with state='reconnecting' and a higher
@@ -5446,11 +5446,11 @@ export class AppState {
     return stt;
   }
 
-  /** The stored STT credentials as a signature: the provider and, for Natively, the key in use. */
+  /** The stored STT credentials as a signature: the provider and, for MocoCue AI, the key in use. */
   private currentSttCredentialSignature(): string {
     const { CredentialsManager } = require('./services/CredentialsManager');
     const cm = CredentialsManager.getInstance();
-    return sttCredentialSignature(cm.getSttProvider(), cm.getNativelyApiKey());
+    return sttCredentialSignature(cm.getSttProvider(), cm.getMocoCueApiKey());
   }
 
   /** True when a live STT provider was built for credentials that are no longer the stored ones. */
@@ -5468,7 +5468,7 @@ export class AppState {
   /**
    * Rebuild the STT providers when the stored credentials changed under them
    * (sttCredentialSignature.ts). For callers that change a key without changing
-   * the provider: the Natively key save, a trial ending into a purchase.
+   * the provider: the MocoCue AI key save, a trial ending into a purchase.
    * In a meeting this rebuilds the live streams; outside one it drops the
    * providers and the next meeting builds them with the current key.
    */
@@ -5944,7 +5944,7 @@ export class AppState {
         this._micSttRateApplied = true;
         console.log(`${prefix}User STT rate locked from first mic chunk: ${rate}Hz`);
         // The native module prints its device format to stdout only; this puts
-        // it in natively_debug.log (see micRateDiagnostics.ts for why).
+        // it in mococue_debug.log (see micRateDiagnostics.ts for why).
         const micFormat = describeMicRate({
           emittedRate: rate,
           nativeRate: capture.getNativeSampleRate(),
@@ -6494,7 +6494,7 @@ export class AppState {
   }): void {
     console.log(`[Main] device-selection-applied:`, payload);
     this.sendToSettingsSurfaces('device-selection-applied', payload);
-    // The overlay (NativelyInterface) clears a stale "system audio gave up"
+    // The overlay (MocoCueInterface) clears a stale "system audio gave up"
     // banner when a rebuild lands on a working device. Not via
     // sendToMeetingSurfaces: the launcher already got it above.
     const overlay = this.windowHelper.getOverlayWindow();
@@ -6818,7 +6818,7 @@ export class AppState {
     // error does not surface until MicrophoneCapture.start(), long after the
     // constructor-shaped fallback ladder below has already "succeeded". So a
     // saved device that is simply gone (unplugged dock mic, a renamed
-    // interface, or the NativelySystemAudioTap aggregate that used to be
+    // interface, or the MocoCueSystemAudioTap aggregate that used to be
     // offerable in the picker) took the mic channel down for the entire
     // meeting.
     //
@@ -7061,11 +7061,11 @@ export class AppState {
   /**
    * Serialization mutex for reconfigureSttProvider.
    *
-   * Crash/hang fix (2026-06-05): a single "save Natively API key" action can
+   * Crash/hang fix (2026-06-05): a single "save MocoCue API key" action can
    * fire up to TWO reconfigure calls back-to-back — one from the
-   * `set-natively-api-key` handler (which auto-promotes the STT provider to
-   * 'natively' and reconfigures), and one from the renderer's follow-up
-   * `set-stt-provider('natively')` call. Each call tears down and rebuilds the
+   * `set-mococue-api-key` handler (which auto-promotes the STT provider to
+   * 'mococue' and reconfigures), and one from the renderer's follow-up
+   * `set-stt-provider('mococue')` call. Each call tears down and rebuilds the
    * native captures (SystemAudioCapture / MicrophoneCapture → CoreAudio /
    * ScreenCaptureKit / WASAPI). Two interleaved teardown+construct sequences
    * against the same native device handles is a native-resource race that
@@ -8210,7 +8210,7 @@ export class AppState {
 
     if (!(await ensureMacMicrophoneAccess('audio test'))) {
       // The title is prepended here, not folded back into the body. Banner
-      // copy is now remedy-only ("Enable Natively under…") because the UI
+      // copy is now remedy-only ("Enable MocoCue AI under…") because the UI
       // renders the fault as a separate title; an Error carries no title, so
       // thrown/logged text would otherwise state a fix without ever naming
       // what failed.
@@ -8577,7 +8577,7 @@ export class AppState {
     // entirely for the whole meeting (see the `!this._ambientChatEnabled`
     // gate around setupSystemAudioPipeline() below) — so neither permission
     // is ever touched in that mode. Checking/warning about them here anyway
-    // used to throw on a denied mic grant (blocking "Start Natively" outright)
+    // used to throw on a denied mic grant (blocking "Start MocoCue AI" outright)
     // and always surface the "Interviewer audio will not be captured" banner,
     // even though no audio was ever going to be captured by design.
     // 2026-12-17 (plan C3): permission_state for what changed since the last read
@@ -8595,7 +8595,7 @@ export class AppState {
         // the in-overlay audio banner would not be visible) can recognise this
         // as a recoverable mic-permission denial and re-open the permissions
         // card instead of failing silently with only a console.error. Pre-fix,
-        // a denied/revoked mic grant made "Start Natively" do nothing on screen.
+        // a denied/revoked mic grant made "Start MocoCue AI" do nothing on screen.
         const err = new Error(message) as Error & { code?: string; channel?: string };
         err.code = 'mic-permission-denied';
         err.channel = 'mic';
@@ -8706,7 +8706,7 @@ export class AppState {
     try { if (this.isAutoAnswerActive()) this.autoAnswerDecider().warmUp(); } catch { /* optional */ }
     // A Pro pack is sold as meeting hours: report this meeting's time, whatever
     // transcribes it (services/packs/PackMeetingClock.ts). No-op without a
-    // Natively API key, and one request per meeting for a key that is not a pack.
+    // MocoCue API key, and one request per meeting for a key that is not a pack.
     try { this.packMeetingClock().meetingStarted(); } catch (e) { console.warn('[Main] pack clock not started:', (e as Error)?.message); }
     // The user's name as a transcription hint, before any STT connects (sttContextTerms.ts).
     try { setSttContextTerms(nameTerms(this.currentUserName())); } catch { /* a hint, never a blocker */ }
@@ -9044,7 +9044,7 @@ export class AppState {
     if (this._ambientChatEnabled) return;
     const current = () => generation === this._meetingGeneration && this.isMeetingActive;
     // The session's metadata, made on first use: a meeting started without any
-    // (the "Start Natively?" notification passes none) still keeps what the
+    // (the "Start MocoCue AI?" notification passes none) still keeps what the
     // window shows and the shared screens in its saved notes.
     const liveMeta = (): any => {
       if (metadata && typeof metadata === 'object') return metadata;
@@ -9108,7 +9108,7 @@ export class AppState {
     };
     try {
       const native = loadNativeModule() as any;
-      const dumpDir = process.env.NATIVELY_DUMP_CALL_TREE === '1' && !app.isPackaged
+      const dumpDir = process.env.MOCOCUE_DUMP_CALL_TREE === '1' && !app.isPackaged
         ? path.join(app.getPath('userData'), 'call-tree-dumps')
         : null;
       const speakers = new DesktopCallSpeakers({
@@ -9279,7 +9279,7 @@ export class AppState {
 
     // ─── UX STATE FLIP — SYNCHRONOUS ───────────────────────────────────────
     // Now flip the UX-facing meeting flag and broadcast. The launcher's
-    // "Meeting ongoing" pill reverts to "Start Natively" immediately;
+    // "Meeting ongoing" pill reverts to "Start MocoCue AI" immediately;
     // trailing transcript finals are still accepted via `_isDraining`.
     this.isMeetingActive = false;
     // The shared Cohere speech model is kept for a minute, then given back.
@@ -9368,9 +9368,9 @@ export class AppState {
     // over the next ~150ms while we're already returning to the renderer.
     this.googleSTT?.finalize?.();
     this.googleSTT_User?.finalize?.();
-    // Natively Pro: the server asks its provider for the last finals now
+    // MocoCue Pro: the server asks its provider for the last finals now
     // (a sentence spoken just before Stop was otherwise lost whole).
-    for (const s of [this.googleSTT, this.googleSTT_User]) if (s instanceof NativelyProSTT) s.finish();
+    for (const s of [this.googleSTT, this.googleSTT_User]) if (s instanceof MocoCueProSTT) s.finish();
     // A failover stand-in carrying a channel (audio/sttFailover.ts) gets the
     // same: told the audio is over, and waited for (bounded, per provider)
     // before the providers stop and the transcript is saved. Resolves at once
@@ -9424,9 +9424,9 @@ export class AppState {
         await new Promise(resolve => setTimeout(resolve, 250));
         // 1a. A REST provider (Groq: ~10 s chunks, issue #698) answers only
         //     after its upload: wait for one in flight or queued, up to 5 s.
-        //     Natively Pro waits for the server's `finished` (finish() above;
-        //     it gives up by itself after NATIVELY_FINISH_WAIT_MS).
-        const restStts = [this.googleSTT, this.googleSTT_User].filter((s): s is RestSTT | NativelyProSTT => s instanceof RestSTT || s instanceof NativelyProSTT);
+        //     MocoCue Pro waits for the server's `finished` (finish() above;
+        //     it gives up by itself after MOCOCUE_FINISH_WAIT_MS).
+        const restStts = [this.googleSTT, this.googleSTT_User].filter((s): s is RestSTT | MocoCueProSTT => s instanceof RestSTT || s instanceof MocoCueProSTT);
         for (const deadline = Date.now() + 5_000; Date.now() < deadline && restStts.some((s) => s.hasPendingWork());) {
           await new Promise(resolve => setTimeout(resolve, 100));
         }
@@ -9568,7 +9568,7 @@ export class AppState {
 
   private setupIntelligenceEvents(): void {
     // Where answers go: the OVERLAY, in every window mode (2026-11-06). Only the
-    // overlay's interface (NativelyInterface) listens on any channel below.
+    // overlay's interface (MocoCueInterface) listens on any channel below.
     // They followed getMainWindow(), which is the launcher whenever the window
     // mode is 'launcher' — so a What to answer pressed then (from the phone,
     // or the overlay's own key handler) showed "Thinking" in the overlay and
@@ -9946,7 +9946,7 @@ export class AppState {
     CredentialsManager.getInstance().setSttLanguage(key);
 
     // 'auto' is forwarded verbatim (changed 2026-08-24). The old collapse to
-    // 'english-us' for every non-Natively provider was stale: each provider
+    // 'english-us' for every non-MocoCue AI provider was stale: each provider
     // implements its own 'auto' branch and has for some time —
     //   GoogleSTT            en-US + fr/es/de alternativeLanguageCodes
     //   DeepgramStreamingSTT language 'multi' (nova-3 multilingual)
@@ -10172,7 +10172,7 @@ export class AppState {
    * would hide it again.
    *
    * The first press of a mirror then tells the user, in the window just
-   * shown, that the screen is mirrored and Natively is on the other display
+   * shown, that the screen is mirrored and MocoCue AI is on the other display
    * too. Without that it vanished and came back with no word on why.
    */
   /**
@@ -10216,7 +10216,7 @@ export class AppState {
    *   - 'shown-after-mirror': the mirror ended and the windows the guard hid
    *     are back. Only then: during the mirror the notice would be on the
    *     projector too.
-   *   - 'shown-while-mirrored': the user showed Natively while mirrored, so it
+   *   - 'shown-while-mirrored': the user showed MocoCue AI while mirrored, so it
    *     is on the projector anyway; the notice says so, and how to hide it.
    */
   public sendMirrorNotice(kind: 'shown-after-mirror' | 'shown-while-mirrored'): void {
@@ -10571,7 +10571,7 @@ export class AppState {
   /**
    * Active Window Screenshot (#849): the screen cropped to the window the user
    * is working in. The window is read BEFORE the capture session hides
-   * Natively's windows: hiding a focused launcher hands focus to another app.
+   * MocoCue AI's windows: hiding a focused launcher hands focus to another app.
    */
   public async takeActiveWindowScreenshot(restoreFocus: boolean = true): Promise<string> {
     const platform = process.platform;
@@ -11010,7 +11010,7 @@ export class AppState {
     } else {
       try {
         const { usageOutbox } = require('./services/UsageOutbox');
-        usageOutbox.start(() => CredentialsManager.getInstance().getNativelyApiKey());
+        usageOutbox.start(() => CredentialsManager.getInstance().getMocoCueApiKey());
       } catch (err) {
         console.warn('[Stealth] usage-outbox restart threw (non-fatal):', err);
       }
@@ -11146,7 +11146,7 @@ export class AppState {
 
     if (shouldApply) {
       if (wantDockHidden) {
-        const nativelyWasFocused =
+        const mocoCueWasFocused =
           targetFocusWindow != null &&
           !targetFocusWindow.isDestroyed() &&
           targetFocusWindow.isFocused();
@@ -11159,9 +11159,9 @@ export class AppState {
         // (Outside undetectable mode this re-applies "off" — harmless.)
         this.reassertAllContentProtection();
 
-        // Keep focus on Natively (win.focus(), not app.focus()) so dock.hide()'s
+        // Keep focus on MocoCue AI (win.focus(), not app.focus()) so dock.hide()'s
         // implicit app-deactivation doesn't hand control to the app behind us.
-        if (nativelyWasFocused && targetFocusWindow && !targetFocusWindow.isDestroyed()) {
+        if (mocoCueWasFocused && targetFocusWindow && !targetFocusWindow.isDestroyed()) {
           targetFocusWindow.focus();
         }
       } else {
@@ -11242,7 +11242,7 @@ export class AppState {
   // .show()+.focus() on it while the app is in accessory policy with the dock
   // tile hidden re-activates the app as a foreground app, which makes macOS
   // re-register it and REVEAL the dock tile — silently undoing app.dock.hide().
-  // This is the "Natively icon appears in the dock after Stop meeting" bug:
+  // This is the "MocoCue AI icon appears in the dock after Stop meeting" bug:
   // endMeeting() swaps overlay→launcher, the activating show re-shows the tile,
   // and nothing re-asserted stealth afterward. It is intermittent because macOS
   // asynchronously coalesces and sometimes drops activation-policy/dock calls.
@@ -11585,8 +11585,8 @@ export class AppState {
       const { isProOrTrialActive } = require('./services/proAccess') as typeof import('./services/proAccess');
       proOrTrial = isProOrTrialActive();
     } catch { /* no licence module: treated as free */ }
-    // Any accepted Natively API key counts as paid for Auto Answer (Evin 2026-12-13).
-    if (!proOrTrial) proOrTrial = this.acceptedNativelyKeyPresent();
+    // Any accepted MocoCue API key counts as paid for Auto Answer (Evin 2026-12-13).
+    if (!proOrTrial) proOrTrial = this.acceptedMocoCueKeyPresent();
     return autoAnswerAccess({ proOrTrial, consent: SettingsManager.getInstance().get('autoAnswerTrainingConsent') });
   }
 
@@ -11695,8 +11695,8 @@ export class AppState {
     this._broadcastToAllWindows('auto-answer:offer-changed', { offer: null });
   }
 
-  /** A Natively API key the server accepted, still saved: paid for Auto Answer, whatever the plan (Evin 2026-12-13). */
-  public rememberAcceptedNativelyKey(key: string): void {
+  /** A MocoCue API key the server accepted, still saved: paid for Auto Answer, whatever the plan (Evin 2026-12-13). */
+  public rememberAcceptedMocoCueKey(key: string): void {
     try {
       const { withAcceptedKey, acceptedFingerprints, keyFingerprint } = require('./services/autoAnswerOffer') as typeof import('./services/autoAnswerOffer');
       const sm = SettingsManager.getInstance();
@@ -11711,7 +11711,7 @@ export class AppState {
   }
 
   /** The server refused this key (401/403: cancelled, switched off): it no longer counts as paid for Auto Answer. */
-  public forgetAcceptedNativelyKey(key: string): void {
+  public forgetAcceptedMocoCueKey(key: string): void {
     try {
       const { withoutAcceptedKey, acceptedFingerprints, keyFingerprint } = require('./services/autoAnswerOffer') as typeof import('./services/autoAnswerOffer');
       const sm = SettingsManager.getInstance();
@@ -11720,23 +11720,23 @@ export class AppState {
     } catch { /* settings degraded */ }
   }
 
-  private acceptedNativelyKeyPresent(): boolean {
+  private acceptedMocoCueKeyPresent(): boolean {
     try {
       const { acceptedKeyCounts } = require('./services/autoAnswerOffer') as typeof import('./services/autoAnswerOffer');
       const { CredentialsManager } = require('./services/CredentialsManager');
       const cm = CredentialsManager.getInstance();
       // The key IN USE only (review 2026-12-14): an ended pack held beside it no longer counts.
-      return acceptedKeyCounts(SettingsManager.getInstance().get('autoAnswerAcceptedKeyFingerprint'), cm.getNativelyApiKey?.());
+      return acceptedKeyCounts(SettingsManager.getInstance().get('autoAnswerAcceptedKeyFingerprint'), cm.getMocoCueApiKey?.());
     } catch { return false; }
   }
 
-  /** Paid for real (review 2026-12-14): a Pro licence, or the accepted Natively key in use. Not a trial, not sharing. */
+  /** Paid for real (review 2026-12-14): a Pro licence, or the accepted MocoCue AI key in use. Not a trial, not sharing. */
   private paidForAutoAnswer(): boolean {
     try {
       const { isLicencePremium } = require('./services/proAccess') as typeof import('./services/proAccess');
       if (isLicencePremium()) return true;
     } catch { /* no licence module */ }
-    return this.acceptedNativelyKeyPresent();
+    return this.acceptedMocoCueKeyPresent();
   }
 
   /** Auto Answer the trial switched on, after the trial, with nothing allowing it: back to off (autoAnswerTrialDefault.ts). */
@@ -11835,18 +11835,18 @@ export class AppState {
   }
 
   // Attach (idempotently) a page-title-updated guard to a window: while
-  // undetectable, the renderer's <title> ("Natively") must not override the
+  // undetectable, the renderer's <title> ("MocoCue AI") must not override the
   // disguise window title. The page loads async (after createWindow), and
   // Electron's default page-title-updated behaviour pushes the HTML <title>
   // into the window title, clobbering the disguise — a proctor enumerating
-  // window titles would read "Natively". In normal mode the guard is inert:
-  // the page title "Natively" is the expected title there.
+  // window titles would read "MocoCue AI". In normal mode the guard is inert:
+  // the page title "MocoCue AI" is the expected title there.
   public guardWindowTitle(win: BrowserWindow | null | undefined): void {
     if (!win || win.isDestroyed()) return;
     const wc = win.webContents;
-    const marker = wc as unknown as { __nativelyTitleGuard?: boolean };
-    if (marker.__nativelyTitleGuard) return;
-    marker.__nativelyTitleGuard = true;
+    const marker = wc as unknown as { __mocoCueTitleGuard?: boolean };
+    if (marker.__mocoCueTitleGuard) return;
+    marker.__mocoCueTitleGuard = true;
     wc.on('page-title-updated', createPageTitleGuard({
       isUndetectable: () => this.isUndetectable,
       disguiseTitle: () => disguiseAppName(this.disguiseMode, process.platform).trim(),
@@ -11900,7 +11900,7 @@ export class AppState {
     const isWin = process.platform === 'win32';
     const isMac = process.platform === 'darwin';
 
-    // macOS 'none' is the macOS-drawn render of assets/Natively.icon, not full-bleed icon.png — see utils/disguiseIcon.ts.
+    // macOS 'none' is the macOS-drawn render of assets/MocoCue AI.icon, not full-bleed icon.png — see utils/disguiseIcon.ts.
     const iconRelativePath = disguiseIconRelativePath(mode, process.platform);
     const iconPath = app.isPackaged
       ? path.join(process.resourcesPath, iconRelativePath)
@@ -11929,12 +11929,12 @@ export class AppState {
 
     // 3. Update App User Model ID (Windows Taskbar grouping). Undisguised, it
     // is the installer shortcut's ID so the running window groups with a
-    // pinned Natively instead of adding a second button; each disguise keeps
+    // pinned MocoCue AI instead of adding a second button; each disguise keeps
     // its own ID so it never groups with the real app. See windowsTaskbarPolicy.
     //
     // The disguise ID goes on each window (setAppDetails), never on the app:
     // Electron stamps the APP's ID onto "<exe product name>.lnk" whenever a
-    // notification shows — the installer's own Natively.lnk — so a reminder
+    // notification shows — the installer's own MocoCue AI.lnk — so a reminder
     // while disguised would re-point the real shortcut at the disguise. And
     // app.setAppUserModelId never reaches a window already on the taskbar,
     // which kept its old icon after a live switch.
@@ -11967,7 +11967,7 @@ export class AppState {
     }
 
     // 5. Update Window Titles. guardWindowTitle() keeps the renderer's
-    // <title> ("Natively") from clobbering the disguise title while undetectable
+    // <title> ("MocoCue AI") from clobbering the disguise title while undetectable
     // (the page loads async, after this). In normal mode the guard is inert.
     const launcher = this.windowHelper.getLauncherWindow();
     if (launcher && !launcher.isDestroyed()) {
@@ -11998,9 +11998,9 @@ export class AppState {
     // during the AppState constructor (so the browser-window-created handler
     // deliberately skips it via peekInstance) and the model-selector is lazily
     // created on first open, possibly after the last disguise apply. Without
-    // this they settle on the renderer's <title>Natively</title> while
+    // this they settle on the renderer's <title>MocoCue AI</title> while
     // undetectable. In normal mode the guard is inert and the title is the
-    // expected "Natively".
+    // expected "MocoCue AI".
     const modelSelectorWin = this.modelSelectorWindowHelper.getWindow();
     if (modelSelectorWin && !modelSelectorWin.isDestroyed()) {
       this.guardWindowTitle(modelSelectorWin);
@@ -12112,7 +12112,7 @@ export class AppState {
   Agent UI testing (CLAUDE.md, "Agent UI testing via CDP"). An agent-driven
   instance must not fight the developer's own app for the single-instance lock,
   and must not write into the real profile. scripts/dev-agent.mjs is the only
-  thing that sets NATIVELY_AGENT_USER_DATA.
+  thing that sets MOCOCUE_AGENT_USER_DATA.
 
   Both concessions are gated on !app.isPackaged. A packaged build must keep the
   lock and the real profile whatever the environment says, or a stray env var in
@@ -12124,7 +12124,7 @@ export class AppState {
 // CredentialsManager), which an inline statement here could never beat. The
 // dev-only agent override below still runs at module scope, after all imports,
 // so it keeps winning over the pin.
-const agentUserData = !app.isPackaged ? process.env.NATIVELY_AGENT_USER_DATA : undefined;
+const agentUserData = !app.isPackaged ? process.env.MOCOCUE_AGENT_USER_DATA : undefined;
 if (agentUserData) {
   // Before whenReady and before anything reads userData, or the log file and
   // the DB would already have been opened against the real profile.
@@ -12153,7 +12153,7 @@ async function initializeApp() {
   logStartupPhase('initializeApp:start');
 
   // When a duplicate launch is attempted (e.g. user invokes Spotlight again
-  // while Natively is running), focus and recenter the existing window so the
+  // while MocoCue AI is running), focus and recenter the existing window so the
   // launch is visibly handled instead of silently absorbed.
   app.on('second-instance', () => {
     try {
@@ -12220,7 +12220,7 @@ async function initializeApp() {
   // _applyDisguise alone only guards windows that exist at disguise-apply time;
   // anything created after that (the visible meeting pill, the settings popover
   // used to leave undetectable mode) would otherwise settle on the renderer's
-  // <title>Natively</title>. The guard is idempotent (marker on webContents) and
+  // <title>MocoCue AI</title>. The guard is idempotent (marker on webContents) and
   // inert in normal mode (reads isUndetectable at event time). Registered before
   // whenReady so it covers every window, including the first.
   //
@@ -12291,7 +12291,7 @@ async function initializeApp() {
   logStartupPhase('after-app-whenReady', { userData: app.getPath('userData') });
 
   // 2a-verify. Context OS flag-parity assertion (2026-07-14 real-app
-  // source-switch repair): no-op unless NATIVELY_VERIFICATION_MODE=1 is
+  // source-switch repair): no-op unless MOCOCUE_VERIFICATION_MODE=1 is
   // explicitly set (internal benchmark/CI/soak runs only). Fails fast and
   // loudly if this Electron process's effective flags don't match what a
   // verification run assumes — the exact class of drift that let the
@@ -12347,7 +12347,7 @@ async function initializeApp() {
     }
   }
 
-  // 2b. "Open Natively when you log in" is on by default for fresh installs,
+  // 2b. "Open MocoCue AI when you log in" is on by default for fresh installs,
   // written to the OS once; after that the Settings toggle owns it. The marker
   // is persisted BEFORE the login item is written, so a store that refuses
   // writes can't re-enable it on every launch. See utils/openAtLoginDefault.ts.
@@ -12427,7 +12427,7 @@ async function initializeApp() {
   }
   // Which device and Pro licence our requests come from. Whether Usage statistics
   // is on or off; it reads a little later, so nothing here waits for it.
-  try { require('./services/nativelyIdentityWiring').startNativelyIdentity(); } catch (err) {
+  try { require('./services/mocoCueIdentityWiring').startMocoCueIdentity(); } catch (err) {
     console.warn('[Init] identity headers not started (non-fatal):', (err as Error)?.message);
   }
 
@@ -12462,8 +12462,8 @@ async function initializeApp() {
   // stretch so scripts/audit/F-110-repro.mjs can prove that a mid-init throw
   // terminates the process instead of leaving a windowless zombie that holds
   // the single-instance lock.
-  if (process.env.NATIVELY_TEST_INIT_FAULT === '1') {
-    throw new Error('NATIVELY_TEST_INIT_FAULT injected init failure');
+  if (process.env.MOCOCUE_TEST_INIT_FAULT === '1') {
+    throw new Error('MOCOCUE_TEST_INIT_FAULT injected init failure');
   }
 
   // Start the in-app review session ledger. This is intentionally main-process
@@ -12526,7 +12526,7 @@ async function initializeApp() {
   }
 
   // Ollama is an external optional provider. Do not spawn it on startup unless
-  // the user explicitly selected/opted into it; Natively's packaged fallback
+  // the user explicitly selected/opted into it; MocoCue AI's packaged fallback
   // stack must work without Ollama installed.
   try {
     const settingsManager = SettingsManager.getInstance();
@@ -12535,7 +12535,7 @@ async function initializeApp() {
       settingsManager.get('autoStartOllama') === true ||
       defaultModel.startsWith('ollama-') ||
       defaultModel.startsWith('ollama:') ||
-      process.env.NATIVELY_AUTO_START_OLLAMA === '1';
+      process.env.MOCOCUE_AUTO_START_OLLAMA === '1';
     if (shouldStartOllama) {
       OllamaManager.getInstance().ensureRunning({
         reason: settingsManager.get('autoStartOllama') === true ? 'auto-start-setting' : 'startup-selected',
@@ -12561,19 +12561,19 @@ async function initializeApp() {
   // Usage outbox — durable delivery of client-reported (BYOK) usage events.
   //
   // Started AFTER credentials are loaded, but the key is passed as a GETTER
-  // rather than a value: a user who pastes their Natively key ten minutes from
+  // rather than a value: a user who pastes their MocoCue AI key ten minutes from
   // now must not need a restart before their queued events can drain.
   //
   // ON BY DEFAULT since 2026-08-27. It was gated behind an unset env var from
   // 2026-08-14 until then, which meant the whole ledger shipped inert and
   // collected nothing in production for the entire period. Setting
-  // NATIVELY_USAGE_OUTBOX_ENABLED=0 turns it back off, but only where an
+  // MOCOCUE_USAGE_OUTBOX_ENABLED=0 turns it back off, but only where an
   // environment can actually be set (dev, CI, a terminal launch) — a packaged
   // app inherits none. The production kill switch is server-side; see
   // UsageOutbox.isEnabled().
   try {
     const { usageOutbox } = require('./services/UsageOutbox');
-    usageOutbox.start(() => CredentialsManager.getInstance().getNativelyApiKey());
+    usageOutbox.start(() => CredentialsManager.getInstance().getMocoCueApiKey());
     // Drain anything queued while the app was closed, without waiting a full
     // dispatch interval. Deliberately not awaited — startup must not block on it.
     setTimeout(() => { void usageOutbox.dispatchOnce(); }, 5000);
@@ -12794,7 +12794,7 @@ if (process.env.THINKING_MATRIX === '1') {
   // and re-created windows) gets the title guard at creation time.
   appState.applyInitialDisguise();
 
-  // A saved Natively key whose plan includes Pro, with no Pro licence on this
+  // A saved MocoCue AI key whose plan includes Pro, with no Pro licence on this
   // device, used to stay that way forever (activation ran once, at key save, and a
   // 5xx ended it). Reconcile shortly after launch — late enough to stay off the
   // startup path, and the reconciler makes no request at all unless a real key is
@@ -12809,11 +12809,11 @@ if (process.env.THINKING_MATRIX === '1') {
   }, 8000);
   proReconcileTimer.unref?.();
 
-  // Opt-in: NATIVELY_LOG_GPU_STATUS=1 logs Chromium's GPU feature status once
+  // Opt-in: MOCOCUE_LOG_GPU_STATUS=1 logs Chromium's GPU feature status once
   // at boot (whether gpu_compositing/rasterization are 'enabled' vs.
   // 'software'/'disabled') — useful when diagnosing a renderer that freezes
   // or fails to composite. Off by default to avoid unconditional boot noise.
-  if (process.env.NATIVELY_LOG_GPU_STATUS === '1') {
+  if (process.env.MOCOCUE_LOG_GPU_STATUS === '1') {
     try {
       const status = app.getGPUFeatureStatus();
       console.log('[GPU] featureStatus', JSON.stringify(status));
@@ -12855,13 +12855,13 @@ if (process.env.THINKING_MATRIX === '1') {
     } catch (err: any) {
       console.warn('[LocalFallbackPreflight] scheduling failed (non-fatal):', err?.message || err);
     }
-  }, Number(process.env.NATIVELY_LOCAL_PREFLIGHT_DELAY_MS || '1500'));
+  }, Number(process.env.MOCOCUE_LOCAL_PREFLIGHT_DELAY_MS || '1500'));
   // Don't let the preflight timer keep the process alive past quit.
   if (preflightTimer && typeof preflightTimer.unref === 'function') preflightTimer.unref();
 
   // The zero-shot intent classifier warmup that used to sit here was removed
   // on 2026-09-05 with the classifier itself; its cache is swept above.
-  // See docs/natively-router-final-answer-2026-09-05.md.
+  // See docs/mococue-router-final-answer-2026-09-05.md.
 
   // One-shot promotion to 'regular', only to ADD a missing tile: the dev
   // Electron.app is patched to LSUIElement=1 and is born without one. A packaged
@@ -13027,14 +13027,14 @@ if (process.env.THINKING_MATRIX === '1') {
   // Restore Phone Mirror service if it was enabled in a previous session.
   // Failure here is non-fatal — the user can re-enable from Settings.
   //
-  // DIAGNOSTIC (2026-07-11): NATIVELY_DISABLE_PHONE_MIRROR=1 stops the PhoneMirror
+  // DIAGNOSTIC (2026-07-11): MOCOCUE_DISABLE_PHONE_MIRROR=1 stops the PhoneMirror
   // WebSocket server from ever starting. On the Windows repro, the launcher
   // renderer's native RSS explodes (497→2008MB in ~4s, flat JS heap) within
   // seconds of `[PhoneMirror] companion extension connected` — the same trigger
   // in 3 separate logs. This flag lets the (frozen) user boot WITHOUT the WS
   // server so the phone/companion extension can't connect. If the leak vanishes,
   // PhoneMirror connect is confirmed as the trigger.
-  const disablePhoneMirrorOnBoot = process.env.NATIVELY_DISABLE_PHONE_MIRROR === '1';
+  const disablePhoneMirrorOnBoot = process.env.MOCOCUE_DISABLE_PHONE_MIRROR === '1';
   // Photos and screenshots sent from the phone join the screenshot queue and
   // attach to the next answer, like a capture taken on this machine.
   PhoneMirrorService.getInstance().setPhoneImageHandler((image) => appState.receivePhoneImage(image));
@@ -13055,7 +13055,7 @@ if (process.env.THINKING_MATRIX === '1') {
       .start({ exposeOnLan: !!SettingsManager.getInstance().get('phoneMirrorExposeOnLan'), persist: false })
       .catch((err) => console.error('[Init] PhoneMirror auto-start failed:', err));
   } else if (disablePhoneMirrorOnBoot) {
-    console.warn('[LeakTest] NATIVELY_DISABLE_PHONE_MIRROR=1 → PhoneMirror WS server NOT started this run');
+    console.warn('[LeakTest] MOCOCUE_DISABLE_PHONE_MIRROR=1 → PhoneMirror WS server NOT started this run');
   }
   // Each connected browser reports its open meeting tabs, so a session links to
   // its calendar event by the meeting link itself (services/meetingDetection).
@@ -13137,7 +13137,7 @@ if (process.env.THINKING_MATRIX === '1') {
       .catch((err) => console.error('[Main] Meeting start from a notification failed:', err));
   };
 
-  // When a call starts in Zoom, Teams, Meet (…), offer to start Natively.
+  // When a call starts in Zoom, Teams, Meet (…), offer to start MocoCue AI.
   const meetingDetector = wireMeetingDetection({
     platform: process.platform,
     native: loadNativeModule(),
@@ -13212,7 +13212,7 @@ if (process.env.THINKING_MATRIX === '1') {
   // One-time macOS screen recording permission prompt.
   //
   // We must fire this AFTER createWindow() so that:
-  //   1. The Natively launcher window is visible and focused when the TCC dialog
+  //   1. The MocoCue AI launcher window is visible and focused when the TCC dialog
   //      appears — macOS anchors the dialog to the frontmost app window on Ventura+.
   //      Without a visible window the dialog can appear behind other apps (Sequoia).
   //   2. In stealth/undetectable mode the dock icon is hidden, but the window is
@@ -13442,9 +13442,9 @@ if (process.env.THINKING_MATRIX === '1') {
     const { CalendarManager } = require('./services/CalendarManager');
     const calMgr = CalendarManager.getInstance();
     // Reminders are system notifications (with a chime): their own OS window,
-    // outside content protection, saying "Natively". Not while Undetectable or
+    // outside content protection, saying "MocoCue AI". Not while Undetectable or
     // a disguise is on (as meeting detection and dictation), and no Start while
-    // a Natively meeting runs. Checked when each one fires, not when it is
+    // a MocoCue AI meeting runs. Checked when each one fires, not when it is
     // scheduled, since either can change during the wait.
     calMgr.setNotificationSuppressor(
       () => nativePromptsBlocked(() => appState.getUndetectable()) || appState.getDisguise() !== 'none',
@@ -13519,8 +13519,8 @@ if (process.env.THINKING_MATRIX === '1') {
     console.error('[Main] Failed to initialize CalendarManager:', e);
   }
 
-  // MocoCue AI fork: meetings saved by an installed Natively are never imported
-  // (Natively's db/legacyMeetingImport.ts reads its own old profile folders).
+  // MocoCue AI fork: meetings saved by an installed MocoCue AI are never imported
+  // (MocoCue AI's db/legacyMeetingImport.ts reads its own old profile folders).
 
   // Recover unprocessed meetings (persistence check)
   appState.getIntelligenceManager().recoverUnprocessedMeetings().catch(err => {
@@ -13577,7 +13577,7 @@ if (process.env.THINKING_MATRIX === '1') {
 
   // Server notices (2026-12-20): the first check is off the launch path, after
   // the identity source and credentials above are ready. A development run
-  // without NATIVELY_NOTICES_URL leaves it off. On quit the pending state is
+  // without MOCOCUE_NOTICES_URL leaves it off. On quit the pending state is
   // written at once and queued events are sent if the network allows.
   const noticesStartTimer = setTimeout(() => {
     try { require('./services/notices/NoticeService').NoticeService.getInstance().start(); } catch (err) {
@@ -14072,7 +14072,7 @@ if (process.env.THINKING_MATRIX === '1') {
 
     // Best-effort WAL checkpoint so a crash/force-quit followed by immediate
     // relaunch has less recovery work and fewer chances to trip over a large
-    // or stale natively.db-wal. Must be synchronous and must never block quit.
+    // or stale mococue.db-wal. Must be synchronous and must never block quit.
     // 2026-07-08: now uses the new `close()` method which checkpoints AND
     // closes the better-sqlite3 connection so the file lock is released
     // before the process exits. A stale lock on a brand-new user profile

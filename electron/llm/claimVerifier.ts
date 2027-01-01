@@ -63,7 +63,7 @@ export function claimVerifierKind(input: { modeId: string | null | undefined; qu
   if (/```/.test(draft)) return null;
   // ONE PASS IN TECHNICAL INTERVIEW (2026-10-10, owner's decision: no second pass, nothing added before the first
   // word). The accepted edit replaces the streamed answer on screen. In the app (Technical Interview, a résumé and a
-  // job description, five behavioural questions, Natively API) it was accepted on 4 of 4 finished passes with no
+  // job description, five behavioural questions, MocoCue API) it was accepted on 4 of 4 finished passes with no
   // Real-time prompt and 5 of 5 with one, 1.6 to 3.3 s after the answer had finished. With the pass off the answer was
   // final 2.0 to 3.6 s after the press, not 4.1 to 6.6 s, and nothing on screen was replaced (10 of 10).
   // Judged on and off (gpt-6-astra, 2026-10-13, 70 questions a mode): Technical Interview 9.11 with the pass and 9.11
@@ -73,11 +73,11 @@ export function claimVerifierKind(input: { modeId: string | null | undefined; qu
   // ONE PASS IN LOOKING FOR WORK TOO (2026-10-15, owner's decision after the app re-test: the pass still replaced 9 of
   // 11 streamed answers there, 3 of 4 even with the user's own saved answer, and made them final 6.5 to 8 s after the
   // press instead of 3.5 to 5). The judged cost above is accepted.
-  // NATIVELY_CLAIM_VERIFIER_INTERVIEW=1 restores both interview passes for a judged comparison.
+  // MOCOCUE_CLAIM_VERIFIER_INTERVIEW=1 restores both interview passes for a judged comparison.
   // BACK ON WITHOUT DOCUMENTS (issue #777, 2026-11-21, owner's decision): with nothing about the candidate loaded, a
   // spoken answer about their own side ("what CI does your team use?", "who do you report to?") is allowed a
   // typical answer framed as typical, and this pass turns a flat specific ("We're on GitLab", "I report to my
-  // engineering lead") into that form. Live on the Natively API, the prompt alone left "I report to the engineering
+  // engineering lead") into that form. Live on the MocoCue API, the prompt alone left "I report to the engineering
   // lead" in 8 to 13 of 18 answers. With a document loaded both modes keep the 2026-10-15 decision above.
   // A HEARD "HAVE YOU USED X?" WITH A RÉSUMÉ IS NOT CHECKED (2026-11-29, owner's decision: the right answer without
   // the pass). It ran there from 2026-11-26, from 2026-11-27 only on a "yes" for a tool the résumé does not name. The
@@ -87,20 +87,20 @@ export function claimVerifierKind(input: { modeId: string | null | undefined; qu
   const spokenWithoutDocuments = input.noDocuments === true && input.surface !== 'typed';
   // AND ON A HEARD COMMITMENT QUESTION (autopilot 2026-11-27, EXPERIMENT, not an owner decision yet): salary,
   // relocation, notice, start date, job-search status, reasons for leaving. Baseline with a résumé and JD loaded
-  // (Natively API, deepseek-flash): "I'd be moving for this role", "I'd be moving from Portland to Denver" and an
+  // (MocoCue API, deepseek-flash): "I'd be moving for this role", "I'd be moving from Portland to Denver" and an
   // invented interview status came back despite the commitment notice next to the question.
-  // OFF BY DEFAULT (opt in with NATIVELY_VERIFY_COMMITMENT=1), owner decision pending: judged, it fixed 4 of 6 such
+  // OFF BY DEFAULT (opt in with MOCOCUE_VERIFY_COMMITMENT=1), owner decision pending: judged, it fixed 4 of 6 such
   // answers without files, but with a 500k prep file it cut a correct saved answer ("Denver only, not before June
   // 2027") from 50 words to 25 and dropped the fact, and every gated answer pays ~1.4 s.
   // Looking for work only: in Technical Interview "remote procedure call", "hybrid search" and "compensating
   // transaction" are technical words the pattern would open the gate for.
-  const spokenCommitment = mode === 'looking-for-work' && input.surface === 'spoken' && process.env.NATIVELY_VERIFY_COMMITMENT === '1' && isCommitmentQuestion(q);
+  const spokenCommitment = mode === 'looking-for-work' && input.surface === 'spoken' && process.env.MOCOCUE_VERIFY_COMMITMENT === '1' && isCommitmentQuestion(q);
   if (mode === 'looking-for-work') {
-    if (process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW !== '1' && !spokenWithoutDocuments && !spokenCommitment) return null;
+    if (process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW !== '1' && !spokenWithoutDocuments && !spokenCommitment) return null;
     return 'personal';
   }
   if (mode === 'technical-interview') {
-    if (process.env.NATIVELY_CLAIM_VERIFIER_INTERVIEW !== '1' && !spokenWithoutDocuments) return null;
+    if (process.env.MOCOCUE_CLAIM_VERIFIER_INTERVIEW !== '1' && !spokenWithoutDocuments) return null;
     return TI_PERSONAL_RE.test(q) || DRAFT_PERSONAL_RE.test(draft) || (spokenWithoutDocuments && OWN_SIDE_FACT_RE.test(draft))
       ? 'personal' : null;
   }
@@ -226,10 +226,10 @@ export function materialHasAttachedDocuments(material: string): boolean {
  * word. It now runs on turns whose material carries evidence (reference files,
  * profile), where a wrong fact costs most. The accepted cost: the 2026-10-01
  * spoken-General gain without documents (judged 8.53 -> 8.80, hard fails 5 -> 1)
- * is given up. NATIVELY_CLAIM_VERIFIER_NO_DOCS=1 restores it for a comparison.
+ * is given up. MOCOCUE_CLAIM_VERIFIER_NO_DOCS=1 restores it for a comparison.
  */
 export function claimVerifierRunsWithoutDocuments(modeId?: string | null, draft?: string | null): boolean {
-  if (process.env.NATIVELY_CLAIM_VERIFIER_NO_DOCS === '1') return true;
+  if (process.env.MOCOCUE_CLAIM_VERIFIER_NO_DOCS === '1') return true;
   // The two interview modes run it exactly when no document is loaded (claimVerifierKind, issue #777).
   if (modeId === 'looking-for-work' || modeId === 'technical-interview') return true;
   // GENERAL, ONLY ON AN OWN-SIDE FACT (issue #777, 2026-11-22, owner's "fix it" after the meeting re-test): once the
@@ -339,7 +339,7 @@ If nothing was listed and there is no conflict, the revised reply is the draft u
  * plain "I haven't worked with it" about what it does not show is true and stays; an unsupported "yes" is still
  * listed, and its replacement says they have not, then the general idea. Derived from the rules above so the two
  * cannot drift apart anywhere else. Only with a document loaded (with none there is no record to be full), and since
- * 2026-11-29 only under NATIVELY_CLAIM_VERIFIER_INTERVIEW=1: with a document these modes no longer run the pass.
+ * 2026-11-29 only under MOCOCUE_CLAIM_VERIFIER_INTERVIEW=1: with a document these modes no longer run the pass.
  */
 const LIST_THEN_REWRITE_FULL_RECORD = LIST_THEN_REWRITE_OWN_RECORD
   // Live 2026-11-27: "Yes, I use Docker ... like the FastAPI backend I built for the kiosk" with Docker only in the
@@ -437,7 +437,7 @@ The revised reply keeps the draft's spoken format: no em dashes, en dashes, semi
  * pass sometimes left as a statement now defers (the Carestream setup fee, 3 of 3 against 1 of 3), and one correct
  * "No, we don't have a SAP integration today" became "I'll check how the SAP side would work" in 1 of 2 replays.
  * A refusal ("I can't go to eight a head") is not a trigger: with the sentence the pass replaced it by "I'll check
- * whether we can do eight a head" in 3 of 3 replays. NATIVELY_CLAIM_PASS_OFFER_CHECK=0 turns it off.
+ * whether we can do eight a head" in 3 of 3 replays. MOCOCUE_CLAIM_PASS_OFFER_CHECK=0 turns it off.
  */
 export const OFFER_DENIAL_RE = /\bwe (?:don['’]?t|do not) (?:currently |actually |really )?(?:have|run|offer|do|provide|sell|include|support)\b|\bthere(?:['’]s| is) no\b|\bthere (?:isn['’]t|is not) (?:a|an|any|one)\b|\bwe have no\b/i;
 /**
@@ -447,7 +447,7 @@ export const OFFER_DENIAL_RE = /\bwe (?:don['’]?t|do not) (?:currently |actual
  * kept it: a firm no was shown in 6 of 10 recordings. With the rule 4 sentence, replayed on every recorded Sales and
  * Call Center draft that says so (37 distinct, three times each way): the food reply says they will check, 9 of 12
  * against 2 of 12; the denials the sheet does state (a dent is cosmetic damage, surge damage without a protector)
- * stay as written, 36 of 36 both ways. NATIVELY_CLAIM_PASS_COVER_DENIAL=0 turns this pattern off.
+ * stay as written, 36 of 36 both ways. MOCOCUE_CLAIM_PASS_COVER_DENIAL=0 turns this pattern off.
  */
 export const COVER_DENIAL_RE = /\b(?:doesn['’]?t|does not|won['’]?t|will not|don['’]?t|do not)\s+(?:cover|include|extend to|pay for)\b|\b(?:isn['’]?t|is not|aren['’]?t|are not|wouldn['’]?t be|would not be)\s+(?:something\s+(?:the|our|your)\s+\w+\s+covers?|covered|included)\b/i;
 const OFFER_CHECK_MODES = new Set(['sales', 'call-center']);
@@ -456,10 +456,10 @@ const RULE4_OFFER_CHECK = ' For whether the product or the company offers, inclu
 
 /** Whether this draft gets the extra sentence in rule 4 (see OFFER_DENIAL_RE). */
 export function draftDeniesAnOffering(modeId: string, draft: string | undefined, env: Record<string, string | undefined> = process.env): boolean {
-  if (env.NATIVELY_CLAIM_PASS_OFFER_CHECK === '0' || !OFFER_CHECK_MODES.has(modeId)) return false;
+  if (env.MOCOCUE_CLAIM_PASS_OFFER_CHECK === '0' || !OFFER_CHECK_MODES.has(modeId)) return false;
   // The spoken body only: the [[GIST]] chip line is a label, not part of the reply.
   const body = splitGistTrailer(String(draft ?? '')).body;
-  return OFFER_DENIAL_RE.test(body) || (env.NATIVELY_CLAIM_PASS_COVER_DENIAL !== '0' && COVER_DENIAL_RE.test(body));
+  return OFFER_DENIAL_RE.test(body) || (env.MOCOCUE_CLAIM_PASS_COVER_DENIAL !== '0' && COVER_DENIAL_RE.test(body));
 }
 
 /**
@@ -471,11 +471,11 @@ export function draftDeniesAnOffering(modeId: string, draft: string | undefined,
  * the whole edit went and the false denial was shown: 3 of 4 recordings, 9 of 24 replays. Only for a draft that
  * denies an offering, in Sales and Call Center (draftDeniesAnOffering): there the sentence goes and the rest of the
  * edit is shown. A sentence that also says they will check ("I can't confirm that from here, so I'll check and come
- * back to you") is the answer and stays. NATIVELY_CLAIM_PASS_DROP_ASIDE=0 turns it off.
+ * back to you") is the answer and stays. MOCOCUE_CLAIM_PASS_DROP_ASIDE=0 turns it off.
  */
 export const ASIDE_CHECK_RE = /\bI(?:['’]ll| will| can|['’]d| would) (?:check|confirm|find out|look into)\b|\b(?:come|get) back to you\b|\bconfirm (?:it |that )?back\b/i;
 export function editMayDropNotKnownAside(modeId: string, draft: string | undefined, env: Record<string, string | undefined> = process.env): boolean {
-  return env.NATIVELY_CLAIM_PASS_DROP_ASIDE !== '0' && draftDeniesAnOffering(modeId, draft, env);
+  return env.MOCOCUE_CLAIM_PASS_DROP_ASIDE !== '0' && draftDeniesAnOffering(modeId, draft, env);
 }
 
 /** The pass's instructions for this draft: rule 4 gains the sentence when the draft denies an offering, else unchanged. */
@@ -524,7 +524,7 @@ export function claimVerifierDraftMessage(draftBody: string): string {
  * accepted the edit 26/32 vs 22/32; the claim survived into the shipped text
  * 6/32 vs 10/32; the supported fact kept 29/32 vs 30/32. On the last 3 hours
  * of real prompt sizes the pass's billed input falls ~75%.
- * NATIVELY_CLAIM_VERIFIER_SHARED_PREFIX=0 restores the old shape.
+ * MOCOCUE_CLAIM_VERIFIER_SHARED_PREFIX=0 restores the old shape.
  */
 export function claimVerifierInlineMessage(verifierSystemPrompt: string, draftBody: string): string {
   return `# Verification pass — not a question to answer\nYour role for this message only: ${verifierSystemPrompt}\n\n---\n${claimVerifierDraftMessage(draftBody)}`;
@@ -532,7 +532,7 @@ export function claimVerifierInlineMessage(verifierSystemPrompt: string, draftBo
 
 /** Whether the live pass rides on the answer's own prompt (see claimVerifierInlineMessage). */
 export function claimVerifierSharesAnswerPrefix(env: Record<string, string | undefined> = process.env): boolean {
-  return env.NATIVELY_CLAIM_VERIFIER_SHARED_PREFIX !== '0';
+  return env.MOCOCUE_CLAIM_VERIFIER_SHARED_PREFIX !== '0';
 }
 
 /**
@@ -585,7 +585,7 @@ export const DENIAL_RE = /\b(?:I (?:don'?t|do not|haven'?t|have not|never) (?:ha
 export const FRESHNESS_RE = /\b(?:expired?|expir(?:y|es)|out of date|outdated|no longer (?:valid|current|in effect)|ran (?:through|until|to the end of)|still (?:the )?current|(?:current|latest|today'?s) (?:version|sheet|pricing|price list|terms|policy)|superseded|an? (?:older|old|earlier|previous) (?:version|sheet|copy)|is (?:a|still a) draft|last year'?s)\b/i;
 /**
  * A promise to confirm and come back in place of an answer. Live 2026-11-26 (General, résumé and repositories loaded,
- * deepseek-flash via the Natively key, 180 questions over two runs) every such deferral was put there by this pass,
+ * deepseek-flash via the MocoCue AI key, 180 questions over two runs) every such deferral was put there by this pass,
  * none by the answer: "Are you familiar with Kubernetes?" became "I'd want to confirm where I actually stand on
  * hands-on Kubernetes before I give you a straight answer", "Where do you see yourself in five years?" gained "I'll
  * confirm my answer on that and come back to you" ahead of an answer that stood, and so did agile, leadership,

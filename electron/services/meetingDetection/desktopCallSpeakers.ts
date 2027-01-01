@@ -4,7 +4,7 @@
  * extension. Saving the meeting then names the lines exactly as it does for
  * Meet (nameCallLines, MeetingPersistence).
  *
- * While a Natively meeting runs, every ~500 ms: is Zoom or Teams the app
+ * While a MocoCue AI meeting runs, every ~500 ms: is Zoom or Teams the app
  * holding the microphone (the same signals meeting detection reads)? If so,
  * read its window's accessibility tree on a worker thread (native
  * readCallTree), read the people and the speaking marks out of it
@@ -25,7 +25,7 @@
  *
  * Never blocks: one read at a time, each bounded in the native module by node
  * count and wall time, and none of it on the audio path. macOS needs the
- * Accessibility permission, which Natively asks for elsewhere (stealth typing)
+ * Accessibility permission, which MocoCue AI asks for elsewhere (stealth typing)
  * and never here: without it the reads come back untrusted and this stays
  * idle, checking again now and then. Platform and clock are injected, so both
  * OS branches are tested anywhere.
@@ -146,7 +146,7 @@ export interface DesktopCallSpeakersDeps {
     onCall?: (key: string) => void;
     /** Each read's facts; null when there is no call to read (any more). */
     onFacts?: (report: DesktopCallReport | null) => void;
-    /** Each tree read, for recording fixtures (NATIVELY_DUMP_CALL_TREE). */
+    /** Each tree read, for recording fixtures (MOCOCUE_DUMP_CALL_TREE). */
     dump?: (app: DesktopCallApp, platform: string, tree: CallTree) => void;
     roster?: CallRoster;
     now?: () => number;

@@ -1,5 +1,5 @@
 // 2026-09-22. "I have Ultra, I entered my API key, the plan shows — but Pro never
-// turned on." Production evidence (natively-api, 2026-09-19 04:50 → 09-20 18:28 UTC):
+// turned on." Production evidence (mococue-api, 2026-09-19 04:50 → 09-20 18:28 UTC):
 // /v1/pro/verify answered 503 to 25 of 25 requests for ~38 hours. The key-save
 // handler stores the key FIRST and calls LicenseManager.activateWithApiKey ONCE; on
 // a 5xx it console.logs and reports success. Nothing ever tried again — not at
@@ -14,7 +14,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createProEntitlementReconciler, PRO_CAPABLE_PLANS } from '../ProEntitlementReconciler.ts';
 
-const KEY = 'natively_sk_' + 'a'.repeat(40);
+const KEY = 'mococue_sk_' + 'a'.repeat(40);
 
 function world(over = {}) {
   const timers = [];
@@ -162,7 +162,7 @@ test('a caller that already knows the plan passes it in — no second /v1/usage'
   assert.equal(std.calls.plan + std.calls.activate, 0);
 });
 
-test('the plan set matches the server (natively-api lib/plans.js PRO_PLANS)', () => {
+test('the plan set matches the server (mococue-api lib/plans.js PRO_PLANS)', () => {
   assert.deepEqual([...PRO_CAPABLE_PLANS].sort(), ['max', 'pack_heavy', 'pack_light', 'pro', 'ultra', 'unlimited']);
 });
 

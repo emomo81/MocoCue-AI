@@ -1,5 +1,5 @@
 // The automatic trial on a device that has already had one. The server says
-// so; main remembers it, so the Natively API card can take the trial's place
+// so; main remembers it, so the MocoCue API card can take the trial's place
 // and the next meeting does not ask again. The overlay is offered no manual start: its
 // existing "no AI set up" notice is already the right thing to show.
 //

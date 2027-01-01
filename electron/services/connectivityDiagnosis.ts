@@ -1,5 +1,5 @@
 /**
- * Why can't this install reach Natively? (2026-11-18, #759)
+ * Why can't this install reach MocoCue AI? (2026-11-18, #759)
  *
  * A key is pasted and Pro never activates; the log says "fetch failed" and the
  * customer cannot say more, because nothing on their side can. A stale Windows

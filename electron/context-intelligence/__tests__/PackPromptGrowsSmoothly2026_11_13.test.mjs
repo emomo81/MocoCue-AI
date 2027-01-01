@@ -7,7 +7,7 @@
 // characters per turn, and the bigger budget put more of the needed passages
 // in (20 of 24 asks against 18 of 24 on a 37k-token pack).
 //
-// Run: npm run build:electron && NATIVELY_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/PackPromptGrowsSmoothly2026_11_13.test.mjs
+// Run: npm run build:electron && MOCOCUE_RAG_LOCAL_RERANK=off node --test electron/context-intelligence/__tests__/PackPromptGrowsSmoothly2026_11_13.test.mjs
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

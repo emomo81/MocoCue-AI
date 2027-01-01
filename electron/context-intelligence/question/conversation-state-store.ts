@@ -26,7 +26,7 @@ import {
   type ConversationState, type HistoryTurn, type ResolvedReference,
 } from './conversation-state';
 
-const STORE_KEY = '__nativelyV3ConversationStateV1__';
+const STORE_KEY = '__mocoCueV3ConversationStateV1__';
 const MAX_SESSIONS = 32;
 
 type Store = Map<string, ConversationState>;

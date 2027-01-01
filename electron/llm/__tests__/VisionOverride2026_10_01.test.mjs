@@ -85,7 +85,7 @@ describe('the saved answer', () => {
 
 describe('the resolver asks the user first', () => {
   const over = (map) => ({ overriddenVision: (p, m) => map[`${p}|${m}`] });
-  const EVERY = ['natively', 'gemini', 'openai', 'claude', 'groq', 'deepseek', 'nvidia_nim', 'openrouter', 'fluxion', 'agentrouter', 'litellm', 'ninerouter', 'ollama', 'codex-cli', 'antigravity', 'custom', 'curl'];
+  const EVERY = ['mococue', 'gemini', 'openai', 'claude', 'groq', 'deepseek', 'nvidia_nim', 'openrouter', 'fluxion', 'agentrouter', 'litellm', 'ninerouter', 'ollama', 'codex-cli', 'antigravity', 'custom', 'curl'];
   const imageTemplate = { curlCommand: `curl https://x.example/v1 -d '{"image":"{{IMAGE_BASE64}}"}'` };
   const textTemplate = { curlCommand: `curl https://x.example/v1 -d '{"prompt":"{{TEXT}}"}'` };
 

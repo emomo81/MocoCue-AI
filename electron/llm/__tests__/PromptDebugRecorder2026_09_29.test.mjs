@@ -2,7 +2,7 @@
 //
 // The recorder wraps globalThis.fetch so the exact request each provider
 // received can be shown. These tests pin its safety properties: inert without
-// NATIVELY_PROMPT_DEBUG=1, never records headers or URL query strings, blocked
+// MOCOCUE_PROMPT_DEBUG=1, never records headers or URL query strings, blocked
 // hosts are answered locally without a network call, and the wrapped request
 // reaches the network byte-for-byte unchanged.
 //
@@ -24,8 +24,8 @@ async function freshImport() {
 }
 
 describe('prompt recorder', () => {
-  test('inert unless NATIVELY_PROMPT_DEBUG=1', async () => {
-    delete process.env.NATIVELY_PROMPT_DEBUG;
+  test('inert unless MOCOCUE_PROMPT_DEBUG=1', async () => {
+    delete process.env.MOCOCUE_PROMPT_DEBUG;
     const g = globalThis;
     const before = g.fetch;
     const m = await freshImport('off');
@@ -38,9 +38,9 @@ describe('prompt recorder', () => {
     const g = globalThis;
     const original = g.fetch;
     g.fetch = async (input, init) => { calls.push({ input, init }); return new Response('data: {"ok":1}\n\n', { status: 200 }); };
-    process.env.NATIVELY_PROMPT_DEBUG = '1';
-    process.env.NATIVELY_PROMPT_DEBUG_FILE = path.join(process.env.TMPDIR || '/tmp', `pd-${Date.now()}.jsonl`);
-    delete g.__nativelyPromptDebug;
+    process.env.MOCOCUE_PROMPT_DEBUG = '1';
+    process.env.MOCOCUE_PROMPT_DEBUG_FILE = path.join(process.env.TMPDIR || '/tmp', `pd-${Date.now()}.jsonl`);
+    delete g.__mocoCuePromptDebug;
     try {
       const m = await freshImport('on');
       m.installPromptDebug();
@@ -64,8 +64,8 @@ describe('prompt recorder', () => {
       assert.equal(rec.path, '/chat/completions');
     } finally {
       g.fetch = original;
-      delete process.env.NATIVELY_PROMPT_DEBUG;
-      delete process.env.NATIVELY_PROMPT_DEBUG_FILE;
+      delete process.env.MOCOCUE_PROMPT_DEBUG;
+      delete process.env.MOCOCUE_PROMPT_DEBUG_FILE;
     }
   });
 
@@ -74,10 +74,10 @@ describe('prompt recorder', () => {
     const g = globalThis;
     const original = g.fetch;
     g.fetch = async (input, init) => { calls.push(input); return new Response('{}', { status: 200 }); };
-    process.env.NATIVELY_PROMPT_DEBUG = '1';
-    process.env.NATIVELY_PROMPT_DEBUG_BLOCK_HOSTS = 'api.anthropic.com';
-    process.env.NATIVELY_PROMPT_DEBUG_FILE = path.join(process.env.TMPDIR || '/tmp', `pd-${Date.now()}-b.jsonl`);
-    delete g.__nativelyPromptDebug;
+    process.env.MOCOCUE_PROMPT_DEBUG = '1';
+    process.env.MOCOCUE_PROMPT_DEBUG_BLOCK_HOSTS = 'api.anthropic.com';
+    process.env.MOCOCUE_PROMPT_DEBUG_FILE = path.join(process.env.TMPDIR || '/tmp', `pd-${Date.now()}-b.jsonl`);
+    delete g.__mocoCuePromptDebug;
     try {
       const m = await freshImport('block');
       m.installPromptDebug();
@@ -89,9 +89,9 @@ describe('prompt recorder', () => {
       assert.equal(rec.system, 'CLAUDE SYS');
     } finally {
       g.fetch = original;
-      delete process.env.NATIVELY_PROMPT_DEBUG;
-      delete process.env.NATIVELY_PROMPT_DEBUG_BLOCK_HOSTS;
-      delete process.env.NATIVELY_PROMPT_DEBUG_FILE;
+      delete process.env.MOCOCUE_PROMPT_DEBUG;
+      delete process.env.MOCOCUE_PROMPT_DEBUG_BLOCK_HOSTS;
+      delete process.env.MOCOCUE_PROMPT_DEBUG_FILE;
     }
   });
 
@@ -99,9 +99,9 @@ describe('prompt recorder', () => {
     const g = globalThis;
     const original = g.fetch;
     g.fetch = async () => new Response('{}', { status: 200 });
-    process.env.NATIVELY_PROMPT_DEBUG = '1';
-    process.env.NATIVELY_PROMPT_DEBUG_FILE = path.join(process.env.TMPDIR || '/tmp', `pd-${Date.now()}-c.jsonl`);
-    delete g.__nativelyPromptDebug;
+    process.env.MOCOCUE_PROMPT_DEBUG = '1';
+    process.env.MOCOCUE_PROMPT_DEBUG_FILE = path.join(process.env.TMPDIR || '/tmp', `pd-${Date.now()}-c.jsonl`);
+    delete g.__mocoCuePromptDebug;
     try {
       const m = await freshImport('pass');
       m.installPromptDebug();
@@ -111,8 +111,8 @@ describe('prompt recorder', () => {
       assert.equal(m.getPromptDebugState().records.length, 0);
     } finally {
       g.fetch = original;
-      delete process.env.NATIVELY_PROMPT_DEBUG;
-      delete process.env.NATIVELY_PROMPT_DEBUG_FILE;
+      delete process.env.MOCOCUE_PROMPT_DEBUG;
+      delete process.env.MOCOCUE_PROMPT_DEBUG_FILE;
     }
   });
 });

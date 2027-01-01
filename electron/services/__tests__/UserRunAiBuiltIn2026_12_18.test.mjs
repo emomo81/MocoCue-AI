@@ -57,7 +57,7 @@ describe('every id the code can name is on exactly one list', () => {
     assert.deepEqual([...CURRENT_PROVIDER].sort(), ['antigravity', 'codex-cli', 'custom', 'gemini', 'ollama'])
     assert.ok(VISION_IDS.includes('groq_scout') && VISION_IDS.includes('oauth_model'), VISION_IDS.join())
     assert.ok(SPEECH.includes('deepgram') && SPEECH.includes('apple-speech') && SPEECH.length >= 13, SPEECH.join())
-    assert.deepEqual(RERANKERS.slice(0, 4).sort(), ['jina', 'natively', 'openrouter', 'voyage'])
+    assert.deepEqual(RERANKERS.slice(0, 4).sort(), ['jina', 'mococue', 'openrouter', 'voyage'])
   })
 
   test('the two lists do not overlap, and neither holds the unknown or the no-provider word as built-in', () => {
@@ -119,7 +119,7 @@ describe('an id on neither list is one the user runs', () => {
 
 describe('no built-in AI on a common set-up reads custom now', () => {
   const COMMON = [
-    ['natively', 'natively'], ['openai', 'gpt-5.5'], ['gemini', 'gemini-3.8-flash'], ['claude', 'claude-sonnet-5'],
+    ['mococue', 'mococue'], ['openai', 'gpt-5.5'], ['gemini', 'gemini-3.8-flash'], ['claude', 'claude-sonnet-5'],
     ['groq', 'llama-4-scout'], ['openrouter', 'openrouter/anthropic/claude-sonnet-5'], ['deepseek', 'deepseek-v4'],
     ['codex-cli', 'gpt-5.5-codex'], ['codex', 'codex-cli'], ['antigravity', 'gemini-3.8-pro'], ['fluxion', 'fluxion/gpt-5'],
     ['agentrouter', 'agentrouter/claude-sonnet-5'], ['opencode', 'opencode/gpt-5'],
@@ -134,14 +134,14 @@ describe('no built-in AI on a common set-up reads custom now', () => {
   })
 
   test('the rungs LLMHelper opens for them name the model, not custom', () => {
-    for (const [rung, model] of [['gemini_flash', 'gemini-3.8-flash'], ['openai_selected', 'gpt-5.5'], ['claude_selected', 'claude-sonnet-5'], ['natively#hedge', 'x'], ['codex', 'gpt-5.5-codex'], ['groq', 'llama-4-scout'], ['deepseek', 'deepseek-v4'], ['openrouter', 'openrouter/x/y']]) {
+    for (const [rung, model] of [['gemini_flash', 'gemini-3.8-flash'], ['openai_selected', 'gpt-5.5'], ['claude_selected', 'claude-sonnet-5'], ['mococue#hedge', 'x'], ['codex', 'gpt-5.5-codex'], ['groq', 'llama-4-scout'], ['deepseek', 'deepseek-v4'], ['openrouter', 'openrouter/x/y']]) {
       const ai = answeringAi(rung, { model })
       assert.notEqual(ai.model, 'custom', rung)
     }
   })
 
   test('the hosted speech and rerank providers keep their codes', () => {
-    for (const id of ['natively', 'deepgram', 'soniox', 'qwen', 'elevenlabs', 'openai', 'groq', 'azure', 'ibmwatson', 'google']) assert.equal(speechCodeToSend(speechProviderToSend(id), 'vendor_code_7'), 'vendor_code_7', id)
-    for (const id of ['natively', 'openrouter', 'jina', 'voyage']) assert.equal(userRunAi(id), undefined, id)
+    for (const id of ['mococue', 'deepgram', 'soniox', 'qwen', 'elevenlabs', 'openai', 'groq', 'azure', 'ibmwatson', 'google']) assert.equal(speechCodeToSend(speechProviderToSend(id), 'vendor_code_7'), 'vendor_code_7', id)
+    for (const id of ['mococue', 'openrouter', 'jina', 'voyage']) assert.equal(userRunAi(id), undefined, id)
   })
 })

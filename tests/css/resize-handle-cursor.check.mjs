@@ -1,7 +1,7 @@
 // Regression check: the overlay resize handles must show a resize cursor.
 //
 // Background: the overlay's drag strips are invisible 16px regions at the
-// panel's east and south edges (see NativelyInterface's `data-resize-handle`
+// panel's east and south edges (see MocoCueInterface's `data-resize-handle`
 // elements). The cursor IS the entire affordance — nothing else marks them —
 // so a handle that renders `cursor: default` is a handle no user can find.
 //
@@ -43,7 +43,7 @@ const OVERRIDE_START = '/* @cursor-lock-exception:start */';
 const OVERRIDE_END = '/* @cursor-lock-exception:end */';
 
 // The real class lists, copied from the three handle elements in
-// src/components/NativelyInterface.tsx. `no-drag` matters: it is itself one of
+// src/components/MocoCueInterface.tsx. `no-drag` matters: it is itself one of
 // the lock's selectors, so a fixture that omitted it would under-test.
 const HANDLES = [
   { id: 'e', className: 'resize-handle resize-handle-e no-drag touch-none', expected: 'ew-resize' },
@@ -90,7 +90,7 @@ async function measureBoth() {
   const win = new BrowserWindow({ width: 320, height: 240, show: false });
   const written = [];
   const load = async (withOverride) => {
-    const fixture = join(tmpdir(), `natively-resize-cursor-${withOverride}.html`);
+    const fixture = join(tmpdir(), `mococue-resize-cursor-${withOverride}.html`);
     writeFileSync(fixture, page(loadCss(withOverride)));
     written.push(fixture);
     await win.loadFile(fixture);

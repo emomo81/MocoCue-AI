@@ -7,10 +7,10 @@
  *     screen.
  *   - The OS notification (the one detection always showed), unless the user
  *     is looking at the launcher right now: a call usually starts with the call
- *     app in front and Natively hidden.
+ *     app in front and MocoCue AI hidden.
  *
- * Start on either surface starts Natively; Not now on either clears both. With
- * "Start automatically" on (Settings › Calendar, default off), Natively starts
+ * Start on either surface starts MocoCue AI; Not now on either clears both. With
+ * "Start automatically" on (Settings › Calendar, default off), MocoCue AI starts
  * itself `countdownMs` after the offer unless Not now was pressed. An offer
  * nobody answers clears itself after `expireMs`.
  *
@@ -141,7 +141,7 @@ interface Current {
     start: MeetingStartRequestLike;
     countdown: unknown;
     expiry: unknown;
-    /** Whether its OS notification was shown (it says whether Natively starts by itself). */
+    /** Whether its OS notification was shown (it says whether MocoCue AI starts by itself). */
     notified: boolean;
 }
 
@@ -263,7 +263,7 @@ export class MeetingOffers {
     /**
      * Start automatically was switched off: a countdown running now stops,
      * and the offer stays as a plain Start / Not now (its notification, if
-     * one said Natively starts by itself, is replaced by the plain one).
+     * one said MocoCue AI starts by itself, is replaced by the plain one).
      */
     autoStartOff(): void {
         const cur = this.current;
@@ -476,8 +476,8 @@ export function reminderFire(startMs: number, nowMs: number, leadMinutes: number
 export type ReminderAction = 'start' | 'dismiss' | 'late';
 
 /**
- * What a reminder says and which buttons it has. During a Natively meeting
- * there is no "Start Natively?" (App.tsx ignores a start while one runs): a
+ * What a reminder says and which buttons it has. During a MocoCue AI meeting
+ * there is no "Start MocoCue AI?" (App.tsx ignores a start while one runs): a
  * meeting with other people keeps only Running late, as its one button, for
  * the back-to-back case, and one without has nothing to offer and is not
  * shown (null).

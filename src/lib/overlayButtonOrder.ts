@@ -12,7 +12,7 @@ import {
  * overlay's row, the rest wait in the page's tray. Dragging swaps places in
  * this list, between the row and the tray or within the row.
  *
- * localStorage, so every Natively window starts from the same order. A change
+ * localStorage, so every MocoCue AI window starts from the same order. A change
  * reaches the other windows two ways, as the genie switch does
  * (genieAnimationSetting.ts): the `storage` event, and an IPC hop through main
  * carrying the new order (the `storage` event does not reliably cross
@@ -53,7 +53,7 @@ export const DEFAULT_OVERLAY_BUTTON_ORDER: readonly BuiltinOverlayButtonId[] = [
 /** The overlay's row: the first OVERLAY_ROW_SIZE of an order. */
 export const overlayRowOf = (order: readonly OverlayButtonId[]): OverlayButtonId[] => order.slice(0, OVERLAY_ROW_SIZE);
 
-export const OVERLAY_BUTTON_ORDER_KEY = 'natively_overlay_button_order';
+export const OVERLAY_BUTTON_ORDER_KEY = 'mococue_overlay_button_order';
 
 /**
  * Ids an older version saved that now name another button. The tray's

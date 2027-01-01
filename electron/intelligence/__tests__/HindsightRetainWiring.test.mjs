@@ -34,7 +34,7 @@ import { HindsightTagBuilder } from '../../../dist-electron/electron/intelligenc
 // (esbuild bundle:true), and that module reads env FRESH on every call (no cache to reset
 // across bundle boundaries). So an env override is the reliable, bundle-agnostic way to
 // flip the hindsightMemory flag for the compiled service under test.
-const HINDSIGHT_MEMORY_ENV = 'NATIVELY_HINDSIGHT_MEMORY';
+const HINDSIGHT_MEMORY_ENV = 'MOCOCUE_HINDSIGHT_MEMORY';
 function clearFlag() { delete process.env[HINDSIGHT_MEMORY_ENV]; }
 
 describe('Phase 13 — fromFlags is Noop unless flag ON + baseUrl + client installed', () => {

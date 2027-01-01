@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const dist = (p) => path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../dist-electron/electron/services', p);
 const { meetingAppInputDevice, deviceToFollow } = require(dist('meetingDetection/followMicDevice.js'));
 
-const MAC_SELF = { pid: 1, execPath: '/Applications/Natively.app/Contents/MacOS/Natively' };
+const MAC_SELF = { pid: 1, execPath: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI' };
 const zoom = (deviceName) => ({ pid: 700, bundleId: 'us.zoom.xos', path: '/Applications/zoom.us.app/Contents/MacOS/zoom.us', deviceName });
 const chromeHelper = (deviceName) => ({ pid: 910, bundleId: 'com.google.Chrome.helper', path: '/Applications/Google Chrome.app/Contents/Frameworks/x/Helpers/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper', deviceName });
 
@@ -23,14 +23,14 @@ describe('meetingAppInputDevice', () => {
         assert.equal(meetingAppInputDevice('darwin', [chromeHelper('MacBook Pro Microphone'), zoom('Jabra Evolve 65')], MAC_SELF), 'Jabra Evolve 65');
     });
     test('our own process is ignored; a device-less or unknown process yields null', () => {
-        assert.equal(meetingAppInputDevice('darwin', [{ pid: 1, path: '/Applications/Natively.app/Contents/MacOS/Natively', deviceName: 'X' }], MAC_SELF), null);
+        assert.equal(meetingAppInputDevice('darwin', [{ pid: 1, path: '/Applications/MocoCue AI.app/Contents/MacOS/MocoCue AI', deviceName: 'X' }], MAC_SELF), null);
         assert.equal(meetingAppInputDevice('darwin', [zoom('')], MAC_SELF), null);
         assert.equal(meetingAppInputDevice('darwin', [zoom(null)], MAC_SELF), null);
         assert.equal(meetingAppInputDevice('darwin', null, MAC_SELF), null);
         assert.equal(meetingAppInputDevice('darwin', [{ pid: 9, path: '/Applications/TextEdit.app/x', deviceName: 'Y' }], MAC_SELF), null);
     });
     test('Windows reports no device name, so the result is null (feature inert)', () => {
-        const WIN_SELF = { pid: 1, execPath: 'C\\\\Natively.exe' };
+        const WIN_SELF = { pid: 1, execPath: 'C\\\\MocoCue AI.exe' };
         assert.equal(meetingAppInputDevice('win32', [{ path: 'C\\\\Zoom\\\\bin\\\\Zoom.exe' }], WIN_SELF), null);
     });
 });

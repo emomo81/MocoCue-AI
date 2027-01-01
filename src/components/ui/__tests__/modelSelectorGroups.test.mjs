@@ -7,7 +7,7 @@ const { groupModelOptions, modelSelectorRowLabel, modelSelectorGroupLabel } = aw
 
 test('consecutive models of one provider form one section, in list order', () => {
     const groups = groupModelOptions([
-        { id: 'natively', name: 'MocoCue AI API', type: 'cloud', provider: 'natively' },
+        { id: 'mococue', name: 'MocoCue AI API', type: 'cloud', provider: 'mococue' },
         { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', type: 'cloud', provider: 'gemini' },
         { id: 'gemini-3.1-pro-preview', name: 'Gemini 3.1 Pro', type: 'cloud', provider: 'gemini' },
         { id: 'ollama-llama3.2:3b', name: 'llama3.2:3b (Local)', type: 'ollama' },
@@ -59,7 +59,7 @@ test('an unmapped provider still gets a readable header', () => {
 
 test('a header that only repeats its single row is hidden', () => {
     const groups = groupModelOptions([
-        { id: 'natively', name: 'MocoCue AI API', type: 'cloud', provider: 'natively' },
+        { id: 'mococue', name: 'MocoCue AI API', type: 'cloud', provider: 'mococue' },
         { id: 'gpt-5.4', name: 'GPT 5.4', type: 'cloud', provider: 'openai' },
         { id: 'd1', name: 'DeepSeek V4.1 Flash', type: 'cloud', provider: 'deepseek' },
         { id: 'd2', name: 'DeepSeek V4 Pro', type: 'cloud', provider: 'deepseek' },

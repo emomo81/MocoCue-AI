@@ -42,7 +42,7 @@ require.cache[electronPath] = {
 const { LLMHelper } = require(path.join(root, 'dist-electron/electron/LLMHelper.js'));
 
 describe('the overlay chip shows a model name, not a routed id', () => {
-  const ui = fs.readFileSync(path.join(root, 'src/components/NativelyInterface.tsx'), 'utf8');
+  const ui = fs.readFileSync(path.join(root, 'src/components/MocoCueInterface.tsx'), 'utf8');
 
   test('a ninerouter id is labelled before the displayName fallback', () => {
     // Order is the whole point, and the LiteLLM comment beside it says why:

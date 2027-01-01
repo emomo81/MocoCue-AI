@@ -8,7 +8,7 @@
  * the notes again in it.
  *
  * The set, the groups and the section headings follow Granola's built-ins; the
- * meeting descriptions and section instructions are written for Natively.
+ * meeting descriptions and section instructions are written for MocoCue AI.
  *
  * Pure data and helpers, shared by main (MeetingPersistence) and the notepad.
  * Platform-independent.

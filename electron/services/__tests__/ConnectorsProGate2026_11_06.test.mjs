@@ -1,4 +1,4 @@
-// Connectors are a Natively Pro feature (2026-11-06). The code stays in the open
+// Connectors are a MocoCue Pro feature (2026-11-06). The code stays in the open
 // repo; the main process decides access (outputs/connectorAccess.ts: Pro or an
 // unexpired trial, through the premium LicenseManager a source build lacks).
 //
@@ -13,7 +13,7 @@
 // runners.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test <this file>
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +36,7 @@ const mcp = require(path.join(OUT, 'mcpServer.js'));
 
 const dirs = [];
 function tmpDir() {
-    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pro-gate-'));
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pro-gate-'));
     dirs.push(d);
     return d;
 }
@@ -63,7 +63,7 @@ function harness() {
         call: (ch, ...args) => handlers.get(ch)({ sender: {} }, ...args),
     };
 }
-const isPro = (res) => res && res.ok === false && res.kind === 'pro_required' && /(?:MocoCue AI|Natively) Pro/.test(res.message);
+const isPro = (res) => res && res.ok === false && res.kind === 'pro_required' && /(?:MocoCue AI|MocoCue AI) Pro/.test(res.message);
 
 // ── The gate itself ──────────────────────────────────────────────────────
 
@@ -118,7 +118,7 @@ describe('webhooks and automatic sending', () => {
         });
         return h;
     }
-    const hook = { kind: 'webhook', label: 'CI', url: 'https://hooks.example.com/natively', events: ['note.generated'], folderId: null, includeTranscript: false };
+    const hook = { kind: 'webhook', label: 'CI', url: 'https://hooks.example.com/mococue', events: ['note.generated'], folderId: null, includeTranscript: false };
 
     test('locked: nothing is made, tested or sent; list and delete still work', async () => {
         const allowed = { on: true };
@@ -312,7 +312,7 @@ describe('outputsIpc', () => {
     let tmp;
     before(() => {
         tmp = tmpDir();
-        process.env.NATIVELY_TEST_USERDATA = tmp;
+        process.env.MOCOCUE_TEST_USERDATA = tmp;
         const electronStub = {
             app: { getPath: () => tmp, isPackaged: false, isReady: () => true, getVersion: () => '0.0.0', getLocale: () => 'en-US', on: () => {}, once: () => {}, whenReady: () => Promise.resolve(), focus: () => {} },
             BrowserWindow: { getAllWindows: () => [], fromWebContents: () => null },
@@ -365,7 +365,7 @@ describe('outputsIpc', () => {
 
         const mcpOn = await call('outputs:mcp-set-enabled', true);
         assert.equal(mcpOn.enabled, false, 'the MCP server is not turned on');
-        assert.match(mcpOn.error, /(?:MocoCue AI|Natively) Pro/);
+        assert.match(mcpOn.error, /(?:MocoCue AI|MocoCue AI) Pro/);
         assert.equal((await call('outputs:mcp-set-enabled', false)).enabled, false, 'off always works');
     });
     // Every channel this registers is either listed here as free on purpose, or

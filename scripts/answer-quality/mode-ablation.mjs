@@ -12,14 +12,14 @@
 // record of how the with/without-intent comparison was produced.
 import { existsSync as __exists } from 'node:fs';
 if (!__exists(new URL('../../dist-electron/electron/llm/IntentClassifier.js', import.meta.url))) {
-  console.error('historical harness: electron/llm/IntentClassifier.ts was removed on 2026-09-05; see docs/natively-router-final-answer-2026-09-05.md');
+  console.error('historical harness: electron/llm/IntentClassifier.ts was removed on 2026-09-05; see docs/mococue-router-final-answer-2026-09-05.md');
   process.exit(2);
 }
 import fs from 'node:fs'; import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const API='http://127.0.0.1:8788';
 const repoRoot=path.resolve('../..');
-const KEY=fs.readFileSync(path.join(repoRoot,'.env'),'utf8').split('\n').find(l=>l.startsWith('NATIVELY_API_KEY=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g,'');
+const KEY=fs.readFileSync(path.join(repoRoot,'.env'),'utf8').split('\n').find(l=>l.startsWith('MOCOCUE_API_KEY=')).split('=').slice(1).join('=').trim().replace(/^["']|["']$/g,'');
 process.resourcesPath ||= path.join(repoRoot,'resources');
 const IC=await import(pathToFileURL(path.join(repoRoot,'dist-electron/electron/llm/IntentClassifier.js')).href);
 
@@ -34,7 +34,7 @@ const ROLE={'technical-interview':['INTERVIEWER','a candidate in a technical int
 const MAX_TURNS=Number(process.env.MAX_TURNS||18);
 
 async function chat(content){
-  const r=await fetch(`${API}/v1/chat`,{method:'POST',headers:{'Content-Type':'application/json','x-natively-key':KEY},
+  const r=await fetch(`${API}/v1/chat`,{method:'POST',headers:{'Content-Type':'application/json','x-mococue-key':KEY},
     body:JSON.stringify({messages:[{role:'user',content}]})});
   if(!r.ok) throw new Error(String(r.status));
   return (await r.json()).content ?? '';

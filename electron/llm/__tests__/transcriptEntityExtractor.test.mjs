@@ -80,7 +80,7 @@ describe('extractTranscriptEntities: projects', () => {
   });
 
   test('"tell me about X" cues a project', () => {
-    assert.deepEqual(extract('tell me about Natively', 'interviewer'), [{ kind: 'project', value: 'Natively' }]);
+    assert.deepEqual(extract('tell me about MocoCue AI', 'interviewer'), [{ kind: 'project', value: 'MocoCue AI' }]);
   });
 
   test('"use X" cues a project, but "using X and Y" is a tool list and does not', () => {
@@ -99,27 +99,27 @@ describe('extractTranscriptEntities: projects', () => {
 
   test('a short proper-noun answer is a project for user, assistant and unknown speakers', () => {
     for (const role of ['user', 'assistant', undefined]) {
-      assert.deepEqual(extract('Natively.', role), [{ kind: 'project', value: 'Natively' }], String(role));
+      assert.deepEqual(extract('MocoCue AI.', role), [{ kind: 'project', value: 'MocoCue AI' }], String(role));
     }
   });
 
   test('the short-answer rule does not apply to the interviewer', () => {
-    assert.deepEqual(extract('Natively.', 'interviewer'), []);
+    assert.deepEqual(extract('MocoCue AI.', 'interviewer'), []);
   });
 
   test('up to three words are scanned, each proper noun becomes a project', () => {
-    assert.deepEqual(extract('Natively and Cluely', 'user'), [
-      { kind: 'project', value: 'Natively' },
+    assert.deepEqual(extract('MocoCue AI and Cluely', 'user'), [
+      { kind: 'project', value: 'MocoCue AI' },
       { kind: 'project', value: 'Cluely' },
     ]);
   });
 
   test('more than three words disables the short-answer rule', () => {
-    assert.deepEqual(extract('Natively was really fun', 'user'), []);
+    assert.deepEqual(extract('MocoCue AI was really fun', 'user'), []);
   });
 
   test('a cued name in a longer sentence is tagged exactly once', () => {
-    assert.deepEqual(extract('It was called Natively I think', 'assistant'), [{ kind: 'project', value: 'Natively' }]);
+    assert.deepEqual(extract('It was called MocoCue AI I think', 'assistant'), [{ kind: 'project', value: 'MocoCue AI' }]);
   });
 });
 
@@ -186,7 +186,7 @@ describe('extractTranscriptEntities: compensation', () => {
   });
 
   test('only comp entities carry the sensitive flag', () => {
-    const out = extract('tell me about Natively and your Python work', 'interviewer');
+    const out = extract('tell me about MocoCue AI and your Python work', 'interviewer');
     assert.ok(out.length > 0);
     assert.ok(out.every((e) => !('sensitive' in e)));
   });
@@ -213,13 +213,13 @@ describe('isCorrectionTurn', () => {
 
 describe('isExplicitCrossModeInvite', () => {
   test('a profile/project object after use/with/in/from is an invite', () => {
-    for (const t of ['use my project as the example', 'Did you do this in your portfolio', 'with the Natively codebase', 'from your own project', 'using my own code']) {
+    for (const t of ['use my project as the example', 'Did you do this in your portfolio', 'with the MocoCue AI codebase', 'from your own project', 'using my own code']) {
       assert.equal(isExplicitCrossModeInvite(t), true, t);
     }
   });
 
-  test('"in natively" alone is an invite', () => {
-    assert.equal(isExplicitCrossModeInvite('how did you do that in Natively'), true);
+  test('"in mococue" alone is an invite', () => {
+    assert.equal(isExplicitCrossModeInvite('how did you do that in MocoCue AI'), true);
   });
 
   test('"have you used ... in your work/experience" is an invite within one sentence', () => {

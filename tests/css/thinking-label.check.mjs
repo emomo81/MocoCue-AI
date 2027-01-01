@@ -10,7 +10,7 @@
 // combinations.
 //
 // The trap is specific and it is not obvious from reading the rule.
-// `isLightTheme` in NativelyInterface.tsx means exactly
+// `isLightTheme` in MocoCueInterface.tsx means exactly
 // `documentElement[data-theme] === 'light'` (useResolvedTheme.ts) — the COLOUR
 // theme. But liquid-glass and modern paint a DARK panel in BOTH colour themes
 // and therefore force WHITE text under [data-theme='light'] (see their token
@@ -54,12 +54,12 @@ const INDEX_CSS = resolve(process.cwd(), 'src/index.css');
 const LABEL_START = '/* @thinking-label:start */';
 const LABEL_END = '/* @thinking-label:end */';
 
-// Copied from the real pre-placeholder row in NativelyInterface.tsx. Only the
+// Copied from the real pre-placeholder row in MocoCueInterface.tsx. Only the
 // span's own class matters to the measurements, but the wrapper is reproduced
 // so the fixture stays greppable against the real source.
 const ROW_HTML =
   '<div class="flex justify-start my-2.5 min-h-[24px] items-center">' +
-  '<span id="label-THEME" class="natively-thinking-label text-[13px]">Thinking...</span>' +
+  '<span id="label-THEME" class="mococue-thinking-label text-[13px]">Thinking...</span>' +
   '</div>';
 
 const INTERFACE_THEMES = ['default', 'liquid-glass', 'modern'];
@@ -68,7 +68,7 @@ const COLOR_THEMES = ['dark', 'light'];
 // A base this faint resolves fine and is unreadable on screen.
 const MIN_BASE_ALPHA = 0.4;
 
-const EXPECTED_ANIMATION = 'natively-thinking-sweep';
+const EXPECTED_ANIMATION = 'mococue-thinking-sweep';
 const EXPECTED_DURATION = '1.6s';
 
 function loadCss(withLabel) {
@@ -169,7 +169,7 @@ async function measure() {
   };
 
   const load = async (withLabel) => {
-    const fixture = join(tmpdir(), `natively-thinking-label-${withLabel}.html`);
+    const fixture = join(tmpdir(), `mococue-thinking-label-${withLabel}.html`);
     writeFileSync(fixture, page(loadCss(withLabel)));
     written.push(fixture);
     await win.loadFile(fixture);

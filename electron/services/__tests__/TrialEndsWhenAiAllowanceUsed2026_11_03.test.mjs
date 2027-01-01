@@ -3,7 +3,7 @@
 // A trial's 60,000 AI tokens ran out after eight or nine meeting answers,
 // about eleven minutes before its clock. The server refused every question
 // after that while the overlay counted down, and the answer failed as "check
-// your API keys". Now the refusal (LLMHelper → nativelyPlanLimitEvents) ends
+// your API keys". Now the refusal (LLMHelper → mocoCuePlanLimitEvents) ends
 // the trial in main at once: the runtime stands down as at 30 minutes, the
 // stored expiry becomes now, and every window hears trial-ended
 // { choice: 'allowance' } with whether the Trial ended card is due.
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const SENTINEL = '__trial__';
-const REAL_KEY = 'natively_sk_test_key_0123456789';
+const REAL_KEY = 'mococue_sk_test_key_0123456789';
 
 const handlers = new Map();
 let sends = [];
@@ -39,7 +39,7 @@ const inMinutes = (n) => new Date(Date.now() + n * 60_000).toISOString();
 function giveTrial(expiresAt, startedAt = new Date().toISOString()) {
   cm.setGeminiApiKey('');
   cm.setTrialToken('trial_tok_test', expiresAt, startedAt);
-  cm.setNativelyApiKey(SENTINEL);
+  cm.setMocoCueApiKey(SENTINEL);
   sends = []; wipes = 0;
 }
 const ended = () => sends.filter((s) => s.channel === 'trial-ended');
@@ -51,7 +51,7 @@ before(() => {
   const fakeElectron = {
     app: {
       getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, isReady: () => true,
-      getVersion: () => '0.0.0-test', getName: () => 'natively',
+      getVersion: () => '0.0.0-test', getName: () => 'mococue',
       on: noop, once: noop, off: noop, removeAllListeners: noop,
       whenReady: () => Promise.resolve(),
     },
@@ -94,9 +94,9 @@ before(() => {
   };
 
   const mod = require(path.join(ROOT, 'dist-electron/electron/ipcHandlers.js'));
-  bus = require(path.join(ROOT, 'dist-electron/electron/llm/nativelyPlanLimitEvents.js'));
+  bus = require(path.join(ROOT, 'dist-electron/electron/llm/mocoCuePlanLimitEvents.js'));
   const llmHelper = {
-    setModel: noop, setNativelyKey: noop, setApiKey: noop,
+    setModel: noop, setMocoCueKey: noop, setApiKey: noop,
     getCodexCliConfig: () => ({ enabled: false }),
     getCurrentModel: () => 'gemini-3.1-flash-lite',
   };
@@ -124,10 +124,10 @@ describe("the trial's AI allowance runs out", () => {
     const startedAt = new Date(Date.now() - 19 * 60_000).toISOString();
     giveTrial(inMinutes(11), startedAt);
 
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
     await settle();
 
-    assert.notEqual(cm.getNativelyApiKey(), SENTINEL, 'the trial route is stood down');
+    assert.notEqual(cm.getMocoCueApiKey(), SENTINEL, 'the trial route is stood down');
     assert.ok(cm.getTrialToken(), 'the token stays, so the next launch still shows the card');
     assert.ok(Date.parse(cm.getTrialExpiresAt()) <= Date.now(), 'the stored expiry is now');
     assert.equal(cm.getTrialStartedAt(), startedAt, 'the trial keeps its identity');
@@ -139,17 +139,17 @@ describe("the trial's AI allowance runs out", () => {
 
   test('a second refusal already in flight changes nothing', async () => {
     giveTrial(inMinutes(11));
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
     await settle();
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
     await settle();
     assert.equal(allowance().length, 1);
   });
 
   test('the status poll then agrees it is over, without asking the server, whose clock says not yet', async () => {
     giveTrial(inMinutes(11));
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
     await settle();
     statusCalls = 0;
     statusReply = { status: 200, body: { ok: true, expired: false, expires_at: inMinutes(11) } };
@@ -174,9 +174,9 @@ describe('what does not end the trial', () => {
       { code: 'ai_quota_exceeded', onTrial: false },
     ]) {
       giveTrial(inMinutes(11));
-      bus.emitNativelyPlanLimit(limit);
+      bus.emitMocoCuePlanLimit(limit);
       await settle();
-      assert.equal(cm.getNativelyApiKey(), SENTINEL, JSON.stringify(limit));
+      assert.equal(cm.getMocoCueApiKey(), SENTINEL, JSON.stringify(limit));
       assert.ok(Date.parse(cm.getTrialExpiresAt()) > Date.now(), JSON.stringify(limit));
       assert.equal(allowance().length, 0, JSON.stringify(limit));
     }
@@ -184,17 +184,17 @@ describe('what does not end the trial', () => {
 
   test('a real MocoCue AI key that has replaced the trial keeps its own route', async () => {
     giveTrial(inMinutes(11));
-    cm.setNativelyApiKey(REAL_KEY);
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    cm.setMocoCueApiKey(REAL_KEY);
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
     await settle();
-    assert.equal(cm.getNativelyApiKey(), REAL_KEY);
+    assert.equal(cm.getMocoCueApiKey(), REAL_KEY);
     assert.equal(allowance().length, 0);
-    cm.setNativelyApiKey('');
+    cm.setMocoCueApiKey('');
   });
 
   test('a trial whose clock already ran out is left to the expiry flow', async () => {
     giveTrial(inMinutes(-1));
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
     await settle();
     assert.equal(allowance().length, 0);
   });
@@ -204,7 +204,7 @@ describe('an own AI key supersedes the ended trial', () => {
   test('the token goes and windows hear "superseded", not the card', async () => {
     giveTrial(inMinutes(11));
     cm.setGeminiApiKey('AIza_test_key');
-    bus.emitNativelyPlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
+    bus.emitMocoCuePlanLimit({ code: 'ai_quota_exceeded', onTrial: true });
     await settle();
     assert.equal(cm.getTrialToken(), undefined);
     assert.equal(allowance().length, 0);

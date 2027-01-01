@@ -103,7 +103,7 @@
     /*
       PINNED, not inherited, because every tracking and weight value here was
       measured against SF Pro. Inheriting means the numbers silently stop being
-      true: in Natively, whose default sans is Inter, labels run +1.9% wide;
+      true: in MocoCue AI, whose default sans is Inter, labels run +1.9% wide;
       falling all the way to Arial they run +7.6% wide AND jump to bold,
       because Arial has no 505 weight so the match algorithm rounds 505 up
       to 700.
@@ -1097,7 +1097,7 @@
 /*
   ---------------------------------------------------------------------------
   .lg-bubble.lg-bubble-lavender — the Usage tab's question, as the website draws
-  it in "The whole call, distilled" (natively-website PremiumMeetingNotesCard:
+  it in "The whole call, distilled" (mococue-website PremiumMeetingNotesCard:
   .lg-button.lg-lavender.lg-sm). Owner request: "like the website's usage
   section". The "ask about this meeting" chat (MeetingChatOverlay.tsx) and the
   top bar's search-all-meetings chat (GlobalChatOverlay.tsx) use the same card
@@ -1205,7 +1205,7 @@
   prefers-contrast rule: at their specificity they already beat it, and a
   coloured hairline is the defined border that mode asks for.)
 
-  Used by ProviderChangeNotice, NativelyQuotaBanner and HindsightStatusBanner's
+  Used by ProviderChangeNotice, MocoCueQuotaBanner and HindsightStatusBanner's
   floating card.
 
   Light theme is lit differently (below). A diagonal-ring version of the dark

@@ -60,7 +60,7 @@ test('every certificate error an interceptor causes is caught', () => {
     'self-signed certificate in certificate chain',
     'self signed certificate in certificate chain',
     'unable to get local issuer certificate',
-    'Hostname/IP does not match certificate\'s altnames: Host: api.natively.software. is not in the cert\'s altnames',
+    'Hostname/IP does not match certificate\'s altnames: Host: api.mococue-ai.vercel.app. is not in the cert\'s altnames',
     'certificate has expired (CERT_HAS_EXPIRED)',
     'socket hang up (DEPTH_ZERO_SELF_SIGNED_CERT)',
   ]) {
@@ -86,7 +86,7 @@ test('the banner cause: intercepted, unreachable, or neither', () => {
 });
 
 test('the overlay banner picks its advice from the cause', () => {
-  const src = read('components/NativelyInterface.tsx');
+  const src = read('components/MocoCueInterface.tsx');
   assert.match(src, /import \{ categorizeSttError, sttConnectionCause, sttLocalModelCause \} from '\.\.\/lib\/sttErrorMapper';/);
   const start = src.indexOf('const sttConnectionAdvice');
   const end = src.indexOf('// Whether the vision chip will render', start);
@@ -99,7 +99,7 @@ test('the overlay banner picks its advice from the cause', () => {
 });
 
 test('every banner sentence is translated, and the table has no leftover rows', async () => {
-  const src = read('components/NativelyInterface.tsx');
+  const src = read('components/MocoCueInterface.tsx');
   // From the advice to the backup-provider banner, whose sentences live elsewhere.
   const start = src.indexOf('const sttConnectionAdvice');
   const end = src.indexOf("title: t('Transcribing on a backup provider')", start);

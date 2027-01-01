@@ -27,9 +27,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-process.env.NATIVELY_PROMPT_SYSTEM_V2 = '1';
-delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
-delete process.env.NATIVELY_DIAGRAM_EXAMPLES;
+process.env.MOCOCUE_PROMPT_SYSTEM_V2 = '1';
+delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
+delete process.env.MOCOCUE_DIAGRAM_EXAMPLES;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = (p) => pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/', p)).href;
@@ -48,13 +48,13 @@ const count = (text, needle) => text.split(needle).length - 1;
 const fence = (tag, body) => '```' + tag + '\n' + body + '\n```';
 const turn = (question, extra = {}) => dps.resolveDiagramTurn({ question, userInstructions: null, activeDesign: null, ...extra });
 const FORECAST = JSON.stringify({ v: 1, type: 'line', title: 'Monthly revenue at 5% net growth', x: { label: 'Month' }, y: { label: 'Revenue', unit: 'USD' }, compute: { kind: 'compound_growth', baseline: 10000, ratePercent: 5, period: 'month', periods: 3 } });
-const CHART_ANSWER = `At 5% net growth this is a scenario.\n\n${fence('natively-chart', FORECAST)}\n\nIt rests on one assumption.`;
+const CHART_ANSWER = `At 5% net growth this is a scenario.\n\n${fence('mococue-chart', FORECAST)}\n\nIt rests on one assumption.`;
 
 beforeEach(() => {
   dps.registerActiveDesignProvider(null);
   dps.registerVisualModeProvider(null);
   dps.registerConversationTextProvider(null);
-  delete process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS;
+  delete process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS;
 });
 
 describe('mode identity comes from the template, never the name', () => {
@@ -140,7 +140,7 @@ describe('one contract per request, in the registered system prompt', () => {
     const active = { artifactId: 'design-1.v1', artifact: 'chart', view: 'chart', version: 1, source: FORECAST, foreground: true };
     const t = turn('Make it 3%', { mode: 'sales', activeDesign: active });
     assert.deepEqual([t.request.operation, t.request.view, t.request.chartIntent], ['update', 'chart', 'forecast']);
-    assert.ok(t.turnBlock.includes('```natively-chart\n' + FORECAST));
+    assert.ok(t.turnBlock.includes('```mococue-chart\n' + FORECAST));
     assert.ok(!t.turnBlock.includes('```mermaid'));
     const system = buildSystemPrompt({ mode: 'sales', action: 'answer', tier: 'cloud', diagram: t.signals });
     assert.ok(!system.includes(FORECAST), 'the chart itself is not in the system prompt');
@@ -162,7 +162,7 @@ describe('one contract per request, in the registered system prompt', () => {
   });
 
   test('with the feature off there is no contract and no turn block', () => {
-    process.env.NATIVELY_SYSTEM_DESIGN_DIAGRAMS = '0';
+    process.env.MOCOCUE_SYSTEM_DESIGN_DIAGRAMS = '0';
     const t = turn('What would revenue look like at 5% monthly growth?', { mode: 'sales' });
     assert.equal(t.signals, null);
     assert.equal(t.turnBlock, '');
@@ -281,7 +281,7 @@ describe('the session remembers a chart like it remembers a design', () => {
     const active = session.getActiveDesign();
     assert.deepEqual([active.artifact, active.view, active.version], ['chart', 'chart', 1]);
     assert.equal(active.source, FORECAST);
-    session.addAssistantMessage(`Now 3%.\n\n${fence('natively-chart', FORECAST.replace('"ratePercent":5', '"ratePercent":3'))}`);
+    session.addAssistantMessage(`Now 3%.\n\n${fence('mococue-chart', FORECAST.replace('"ratePercent":5', '"ratePercent":3'))}`);
     assert.deepEqual([session.getActiveDesign().version, session.getActiveDesign().parentArtifactId], [2, 'design-1.v1']);
     session.clearSessionContext();
     assert.equal(session.getActiveDesign(), null);
@@ -292,7 +292,7 @@ describe('the session remembers a chart like it remembers a design', () => {
 
   test('a chart that fails its own checks is not remembered', () => {
     const session = new SessionTracker();
-    session.addAssistantMessage(`x\n\n${fence('natively-chart', JSON.stringify({ v: 1, type: 'line', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }))}`);
+    session.addAssistantMessage(`x\n\n${fence('mococue-chart', JSON.stringify({ v: 1, type: 'line', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }))}`);
     assert.equal(session.getActiveDesign(), null);
   });
 });
@@ -330,14 +330,14 @@ describe('Phone Mirror', () => {
   });
 
   test('a chart that lacks an input shows what it needs instead of a picture', () => {
-    const { html } = renderPhoneAnswer(`x\n\n${fence('natively-chart', JSON.stringify({ v: 1, type: 'line', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }))}`);
+    const { html } = renderPhoneAnswer(`x\n\n${fence('mococue-chart', JSON.stringify({ v: 1, type: 'line', compute: { kind: 'compound_growth', ratePercent: 5, period: 'month', periods: 3 } }))}`);
     assert.match(html, /<figure class="diagram is-failed">/);
     assert.ok(html.includes('This forecast needs a starting value.'));
     assert.ok(!html.includes('<img'));
   });
 
   test('a chart still arriving is "Generating chart…", and nothing is drawn from a partial payload', () => {
-    const partial = `Scenario.\n\n\`\`\`natively-chart\n${FORECAST.slice(0, 60)}`;
+    const partial = `Scenario.\n\n\`\`\`mococue-chart\n${FORECAST.slice(0, 60)}`;
     const { html } = renderPhoneAnswer(partial, { streaming: true });
     assert.match(html, /<figure class="diagram is-pending">/);
     assert.ok(html.includes('Generating chart…'));
@@ -345,11 +345,11 @@ describe('Phone Mirror', () => {
   });
 
   test('Chen is drawn here too; an automaton goes to the broker as Mermaid this app wrote', () => {
-    const chen = renderPhoneAnswer(`x\n\n${fence('natively-diagram', JSON.stringify({ kind: 'chen-er', entities: ['Customer', 'Order'], relationships: [{ name: 'places', participants: [{ entity: 'Customer', cardinality: '1' }, { entity: 'Order', cardinality: 'N' }] }] }))}`).html;
+    const chen = renderPhoneAnswer(`x\n\n${fence('mococue-diagram', JSON.stringify({ kind: 'chen-er', entities: ['Customer', 'Order'], relationships: [{ name: 'places', participants: [{ entity: 'Customer', cardinality: '1' }, { entity: 'Order', cardinality: 'N' }] }] }))}`).html;
     assert.match(chen, /data-label="ER diagram \(Chen\)"/);
     assert.match(chen, /<img class="diagram-img"/);
     assert.equal(requests.length, 0);
-    const dfa = renderPhoneAnswer(`x\n\n${fence('natively-diagram', JSON.stringify({ kind: 'automaton', type: 'dfa', alphabet: ['a'], states: ['q0', 'q1'], start: 'q0', accepting: ['q1'], transitions: [{ from: 'q0', symbol: 'a', to: 'q1' }, { from: 'q1', symbol: 'a', to: 'q1' }] }))}`).html;
+    const dfa = renderPhoneAnswer(`x\n\n${fence('mococue-diagram', JSON.stringify({ kind: 'automaton', type: 'dfa', alphabet: ['a'], states: ['q0', 'q1'], start: 'q0', accepting: ['q1'], transitions: [{ from: 'q0', symbol: 'a', to: 'q1' }, { from: 'q1', symbol: 'a', to: 'q1' }] }))}`).html;
     assert.match(dfa, /<figure class="diagram is-pending" data-diagram="[a-z0-9-]+" data-label="DFA">/);
     assert.equal(requests.length, 1);
     assert.match(requests[0].source, /^flowchart LR\n    start_marker\[" "\]/);
@@ -357,20 +357,20 @@ describe('Phone Mirror', () => {
   });
 
   test('a model-written label cannot inject markup into the phone page', () => {
-    const hostile = fence('natively-chart', JSON.stringify({ v: 1, type: 'bar', title: '"><script>alert(1)</script>', x: { values: ['<img src=x onerror=1>', 'b'] }, sources: ['</li><script>x</script>'], series: [{ name: 'S', status: 'observed', values: [1, 2] }] }));
+    const hostile = fence('mococue-chart', JSON.stringify({ v: 1, type: 'bar', title: '"><script>alert(1)</script>', x: { values: ['<img src=x onerror=1>', 'b'] }, sources: ['</li><script>x</script>'], series: [{ name: 'S', status: 'observed', values: [1, 2] }] }));
     const { html } = renderPhoneAnswer(`x\n\n${hostile}`);
     assert.ok(!/<script|<img src=x|onerror=1>/.test(html.replace(/src="data:image\/svg\+xml[^"]+"/g, '')));
     assert.match(html, /<img class="diagram-img"/);
   });
 
   test('"source only" stays source on the phone; with the feature off it is an ordinary code block', () => {
-    const sourceOnly = renderPhoneAnswer(fence('natively-chart source', FORECAST)).html;
+    const sourceOnly = renderPhoneAnswer(fence('mococue-chart source', FORECAST)).html;
     assert.ok(!sourceOnly.includes('<figure'));
-    assert.match(sourceOnly, /<div class="codeblock" data-lang="natively-chart">/);
+    assert.match(sourceOnly, /<div class="codeblock" data-lang="mococue-chart">/);
     enabled = false;
     const off = renderPhoneAnswer(CHART_ANSWER).html;
     assert.ok(!off.includes('<figure'));
-    assert.match(off, /<div class="codeblock" data-lang="natively-chart">/);
+    assert.match(off, /<div class="codeblock" data-lang="mococue-chart">/);
   });
 });
 

@@ -208,7 +208,7 @@ test('the stand-ins follow gap recovery\'s privacy plan: local-only never reache
 
 test('the notice and what counts as a refused key', () => {
     assert.equal(failoverNotice('soniox', 'deepgram'), 'Transcribing with Deepgram while Soniox is down.');
-    assert.equal(failoverNotice('natively', 'local-whisper'), 'Transcribing with the local model while MocoCue AI is down.');
+    assert.equal(failoverNotice('mococue', 'local-whisper'), 'Transcribing with the local model while MocoCue AI is down.');
     assert.equal(sttProviderName('unknown-x'), 'unknown-x');
     assert.equal(isTerminalSttError(Object.assign(new Error('Request failed'), { response: { status: 401 } })), true);
     assert.equal(isTerminalSttError(new Error('invalid_key')), true);
@@ -251,8 +251,8 @@ test('a quota stop on the user\'s key says what happened and where to look', () 
         "ElevenLabs stopped your key: it is out of quota. Check the key's credit limit in your ElevenLabs account. Deepgram is transcribing until then.",
     );
     assert.match(failoverNotice('openai', 'local-whisper', 'quota'), /\. The local model is transcribing until then\.$/);
-    // No key of the user's to check: Natively, and on-device engines.
-    assert.equal(failoverNotice('natively', 'deepgram', 'quota'), 'Transcribing with Deepgram while MocoCue AI is down.');
+    // No key of the user's to check: MocoCue AI, and on-device engines.
+    assert.equal(failoverNotice('mococue', 'deepgram', 'quota'), 'Transcribing with Deepgram while MocoCue AI is down.');
     // Any other cause keeps the old line.
     assert.equal(failoverNotice('elevenlabs', 'deepgram', 'other'), 'Transcribing with Deepgram while ElevenLabs is down.');
 });

@@ -26,7 +26,7 @@
  *  - they name several: no line. "So we start on Monday the thirteenth?" eight weeks before a shoot in April, in
  *    notes that also hold a May date, is not for code to place.
  * An ordinal only ("the 24th", "twenty fourth"): "Tuesday 2 pm" is not a date.
- * NATIVELY_STATED_WEEKDAY_NO_MONTH=0 turns this part off.
+ * MOCOCUE_STATED_WEEKDAY_NO_MONTH=0 turns this part off.
  *
  * Kept narrow:
  *  - only a question heard in the meeting, with a weekday straight before a day and a month (or, as above, a day);
@@ -35,7 +35,7 @@
  *  - not when one of the user's own documents writes that weekday with that date: then it is the document against
  *    the calendar, and the app does not rule on the user's documents;
  *  - at most two dates.
- * NATIVELY_STATED_WEEKDAY_NOTE=0 turns it off. String and calendar work only: the same on macOS and Windows.
+ * MOCOCUE_STATED_WEEKDAY_NOTE=0 turns it off. String and calendar work only: the same on macOS and Windows.
  */
 import { calendarDate, dateMeant, monthsWithYear, weekdayContextFor, weekdayDatePairs, weekdayDayOnly, WEEKDAY_FIX_AHEAD_DAYS, WEEKDAY_FIX_BACK_DAYS } from '../../llm/weekdayFix';
 
@@ -61,7 +61,7 @@ const cap = (word: string): string => word.charAt(0).toUpperCase() + word.slice(
 export function statedWeekdayConflicts(input: { question: string | undefined; material?: string; conversation?: string; now: Date; env?: NodeJS.ProcessEnv }): StatedWeekdayConflict[] {
   const question = String(input.question ?? '').replace(RESOLVER_TAIL_RE, '');
   const pairs = weekdayDatePairs(question);
-  const dayOnly = (input.env ?? process.env).NATIVELY_STATED_WEEKDAY_NO_MONTH === '0' ? [] : weekdayDayOnly(question);
+  const dayOnly = (input.env ?? process.env).MOCOCUE_STATED_WEEKDAY_NO_MONTH === '0' ? [] : weekdayDayOnly(question);
   if (pairs.length + dayOnly.length === 0 || pairs.length + dayOnly.length > MAX_DATES) return [];
   const now = input.now instanceof Date && !Number.isNaN(input.now.getTime()) ? input.now : new Date();
   const material = String(input.material ?? '');
@@ -111,13 +111,13 @@ export function statedWeekdayConflicts(input: { question: string | undefined; ma
 }
 
 export function statedWeekdayNote(input: { question: string | undefined; heard: boolean; material?: string; conversation?: string; now: Date }): string {
-  if (process.env.NATIVELY_STATED_WEEKDAY_NOTE === '0' || !input.heard) return '';
+  if (process.env.MOCOCUE_STATED_WEEKDAY_NOTE === '0' || !input.heard) return '';
   const found = statedWeekdayConflicts(input);
   if (!found.length) return '';
   const a = (weekday: string): string => `a ${weekday}`;
   // "Can we do the operation on Tuesday the twenty fourth?" with the note in place, both recordings answered "Tuesday
   // the 24th isn't a surgery day" (Tuesday is one): the weekday was never corrected. Asked to open with it, 24 of 24
-  // replays say Wednesday first (without: 22 say it, 17 first). NATIVELY_STATED_WEEKDAY_OPEN=0 turns this off.
-  const open = process.env.NATIVELY_STATED_WEEKDAY_OPEN === '0' ? '' : ' The answer opens by saying so.';
+  // replays say Wednesday first (without: 22 say it, 17 first). MOCOCUE_STATED_WEEKDAY_OPEN=0 turns this off.
+  const open = process.env.MOCOCUE_STATED_WEEKDAY_OPEN === '0' ? '' : ' The answer opens by saying so.';
   return `\n(Checked for you: ${found.map((f) => `${f.date} is ${a(f.is)}, not ${a(f.said)}`).join('; ')}.${open})`;
 }

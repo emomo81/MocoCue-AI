@@ -80,7 +80,7 @@ describe('heuristicResumeExtract', () => {
 
   test('extracts experience entries with role and company', () => {
     assert.ok(r.experience.length >= 1);
-    const founder = r.experience.find((e) => /natively/i.test(e.company) || /founder/i.test(e.role));
+    const founder = r.experience.find((e) => /mococue/i.test(e.company) || /founder/i.test(e.role));
     assert.ok(founder, 'should find the MocoCue AI / Founder entry');
   });
 

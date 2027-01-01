@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // scores the whole file lexically — which would make the adversarial-vector
 // test below pass without a vector ever being compared. Lift the cap BEFORE
 // the module is imported; the test then asserts the arm was live.
-process.env.NATIVELY_QUERY_EPHEMERAL_EMBED_MAX = '5000';
+process.env.MOCOCUE_QUERY_EPHEMERAL_EMBED_MAX = '5000';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dist = (p) => import(pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron', p)).href);
@@ -60,7 +60,7 @@ const vectorStore = { searchSimilar: mock.fn(() => Promise.resolve([])), hasEmbe
 
 function lexicalRetriever() {
   return new ModeHybridRetriever(db(), vectorStore, {
-    isReady: () => false, getActiveProviderName: () => 'natively', getActiveSpaceKey: () => 'natively:x:4',
+    isReady: () => false, getActiveProviderName: () => 'mococue', getActiveSpaceKey: () => 'mococue:x:4',
     getEmbeddingForQuery: () => Promise.reject(new Error('no embed')), getEmbeddingsWithFallback: () => Promise.reject(new Error('no embed')), getEmbedding: () => Promise.reject(new Error('no embed')),
   });
 }
@@ -72,10 +72,10 @@ const unit = (cos) => [cos, Math.sqrt(1 - cos * cos), 0, 0];
 function skewedVectorRetriever({ sibling, target }) {
   const q = [1, 0, 0, 0];
   return new ModeHybridRetriever(db(), vectorStore, {
-    isReady: () => true, getActiveProviderName: () => 'natively', getActiveSpaceKey: () => 'natively:x:4',
+    isReady: () => true, getActiveProviderName: () => 'mococue', getActiveSpaceKey: () => 'mococue:x:4',
     getActiveProviderMaxBatch: () => 1000,
     getEmbeddingForQuery: () => Promise.resolve(q), getEmbedding: () => Promise.resolve(q),
-    getEmbeddingsWithFallback: (texts) => Promise.resolve({ embeddings: texts.map((t) => unit(t.includes(TARGET) ? target : sibling)), space: 'natively:x:4' }),
+    getEmbeddingsWithFallback: (texts) => Promise.resolve({ embeddings: texts.map((t) => unit(t.includes(TARGET) ? target : sibling)), space: 'mococue:x:4' }),
   });
 }
 
@@ -220,23 +220,23 @@ describe('rank fusion: a weak cross-encoder cannot bury the first stage\'s exact
     return { r, at: r.chunks.findIndex((c) => c.text.includes(TARGET)) };
   };
   test('replace (fusion off): the reranker\'s verdict stands alone and the target sinks', async () => {
-    process.env.NATIVELY_RERANK_FUSION = 'off';
+    process.env.MOCOCUE_RERANK_FUSION = 'off';
     try {
       const { r, at } = await run();
       assert.ok(r.chunks.some((c) => typeof c.rerankScore === 'number'), 'the rerank must actually have run');
       assert.ok(at === -1 || at >= EVIDENCE_CAP, `target rank ${at} of ${r.chunks.length}`);
-    } finally { delete process.env.NATIVELY_RERANK_FUSION; }
+    } finally { delete process.env.MOCOCUE_RERANK_FUSION; }
   });
   test('fused: first-stage rank 1 + rerank rank last stays inside the evidence cap', async () => {
-    process.env.NATIVELY_RERANK_FUSION = 'rrf';
+    process.env.MOCOCUE_RERANK_FUSION = 'rrf';
     try {
       const { r, at } = await run();
       assert.ok(r.chunks.some((c) => typeof c.rerankScore === 'number'), 'the rerank must actually have run');
       assert.ok(at >= 0 && at < EVIDENCE_CAP, `target rank ${at} of ${r.chunks.length}`);
-    } finally { delete process.env.NATIVELY_RERANK_FUSION; }
+    } finally { delete process.env.MOCOCUE_RERANK_FUSION; }
   });
   test('an injected / hosted reranker is NOT fused by default (only the built-in local model is)', async () => {
-    delete process.env.NATIVELY_RERANK_FUSION;
+    delete process.env.MOCOCUE_RERANK_FUSION;
     const { at } = await run();
     assert.ok(at === -1 || at >= EVIDENCE_CAP, `target rank ${at}: default fusion leaked onto a non-built-in reranker`);
   });

@@ -295,7 +295,7 @@ describe('the screen record through the service', () => {
     const has = (k) => (keys.includes(k) ? `key-${k}` : undefined);
     globalThis[CRED_SLOT] = {
       getDisabledProviders: () => [], anyVisionProviderConfigured: () => true, anyLocalVisionProviderConfigured: () => false,
-      getNativelyApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => has('gemini'), getClaudeApiKey: () => undefined,
+      getMocoCueApiKey: () => undefined, getOpenaiApiKey: () => undefined, getGeminiApiKey: () => has('gemini'), getClaudeApiKey: () => undefined,
       getGroqApiKey: () => undefined, getDeepseekApiKey: () => undefined, getOpenrouterApiKey: () => undefined, getNvidiaNimApiKey: () => undefined,
       getFluxionApiKey: () => undefined, getAgentRouterApiKey: () => undefined, getLitellmBaseURL: () => undefined, getNinerouterBaseURL: () => undefined,
       getNinerouterVisionModels: () => [], getAllCredentials: () => ({}),
@@ -304,7 +304,7 @@ describe('the screen record through the service', () => {
   const boot = async (models, opts, selected = 'qwen2.5:4b') => {
     ollama = fakeOllama(models, opts);
     h = helper(await ollama.start(), selected);
-    globalThis.__nativelyGetLLMHelper = () => h;
+    globalThis.__mocoCueGetLLMHelper = () => h;
   };
   const understand = (userAction, mode = 'vision_first') => {
     const shot = path.join(userData, `record-${++n}.png`);
@@ -312,7 +312,7 @@ describe('the screen record through the service', () => {
     return svc.understand({ imagePaths: [shot], userAction, transcript: 'q', screenUnderstandingMode: mode, providerPolicy: { allowScreenshots: true, localOnly: mode === 'private_vision' } });
   };
   beforeEach(() => { cloudKeys([]); svc.rungHealth.clear(); });
-  afterEach(async () => { delete globalThis.__nativelyGetLLMHelper; await ollama?.stop(); ollama = null; });
+  afterEach(async () => { delete globalThis.__mocoCueGetLLMHelper; await ollama?.stop(); ollama = null; });
 
   test('no cloud provider: the Ollama vision model writes the record', async () => {
     await boot({ 'qwen2.5:4b': false, 'llava:7b': true }, { reply: 'FATAL: disk quota exceeded (code E4012).' });

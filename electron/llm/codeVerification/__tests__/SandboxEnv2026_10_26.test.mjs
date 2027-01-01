@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { test, describe } from 'node:test';
 import { sandboxEnv } from '../../../../dist-electron/electron/llm/codeVerification/localRunner.js';
 
-const cwd = '/tmp/natively-verify-x';
+const cwd = '/tmp/mococue-verify-x';
 
 describe('sandboxEnv', () => {
   test('darwin: PATH plus HOME/TMPDIR in the run dir, nothing Windows-only', () => {
@@ -26,17 +26,17 @@ describe('sandboxEnv', () => {
   });
 
   test('no other variable from the main process gets through, on either platform', () => {
-    const saved = process.env.NATIVELY_TEST_SECRET_KEY;
-    process.env.NATIVELY_TEST_SECRET_KEY = 'sk-should-not-leak';
+    const saved = process.env.MOCOCUE_TEST_SECRET_KEY;
+    process.env.MOCOCUE_TEST_SECRET_KEY = 'sk-should-not-leak';
     try {
       for (const platform of ['darwin', 'win32']) {
         const env = sandboxEnv(cwd, platform);
-        assert.equal(env.NATIVELY_TEST_SECRET_KEY, undefined, platform);
+        assert.equal(env.MOCOCUE_TEST_SECRET_KEY, undefined, platform);
         assert.ok(!Object.values(env).includes('sk-should-not-leak'), platform);
       }
     } finally {
-      if (saved === undefined) delete process.env.NATIVELY_TEST_SECRET_KEY;
-      else process.env.NATIVELY_TEST_SECRET_KEY = saved;
+      if (saved === undefined) delete process.env.MOCOCUE_TEST_SECRET_KEY;
+      else process.env.MOCOCUE_TEST_SECRET_KEY = saved;
     }
   });
 });

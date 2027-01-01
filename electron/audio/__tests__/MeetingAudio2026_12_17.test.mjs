@@ -309,7 +309,7 @@ const MEETING = '0f0e8d1c-2b3a-4c5d-8e6f-7a8b9c0d1e2f'
 function meeting({ platform = 'darwin', fallback, begin = {}, enabled = true, ...deps } = {}) {
   const records = []
   const svc = app.telemetryService
-  svc.configure({ enabled, localEnabled: false, sinks: [{ name: 'natively', enabled: true }] })
+  svc.configure({ enabled, localEnabled: false, sinks: [{ name: 'mococue', enabled: true }] })
   svc.setRelay((r) => records.push(r))
   svc.setMeetingId(MEETING)
   const clock = { now: 1000 }
@@ -344,7 +344,7 @@ describe('every meeting says what it heard', () => {
     for (const [platform, backend, want] of [['darwin', 'coreaudio', 'core_audio_tap'], ['win32', 'wasapi', 'wasapi_loopback']]) {
       const h = meeting({ platform })
       const [mic, sys] = [capture(), capture(backend)]
-      h.audio.sttBuilt('mic', 'natively', { streaming: true })
+      h.audio.sttBuilt('mic', 'mococue', { streaming: true })
       h.audio.sttBuilt('system', 'deepgram', { streaming: true })
       h.audio.device('mic', platform === 'darwin' ? "Ann's AirPods Pro" : 'Headset (WH-1000XM4 Hands-Free AG Audio)')
       h.audio.captureOpened('mic', mic)
@@ -356,7 +356,7 @@ describe('every meeting says what it heard', () => {
       h.audio.end()
       const sent = h.records.filter((r) => r.name === 'meeting_audio')
       assert.deepEqual(sent.map((r) => r.properties), [
-        { channel: 'mic', seconds_captured: 0, seconds_with_sound: 0, final_lines: 0, stt_route: 'natively', capture_backend: 'microphone', device_kind: 'bluetooth' },
+        { channel: 'mic', seconds_captured: 0, seconds_with_sound: 0, final_lines: 0, stt_route: 'mococue', capture_backend: 'microphone', device_kind: 'bluetooth' },
         { channel: 'system', seconds_captured: 15, seconds_with_sound: 12, loudest_dbfs: -20, final_lines: 1, stt_route: 'own', capture_backend: want, device_kind: 'unknown' },
       ])
       assert.deepEqual(sent.map((r) => r.meeting_id), [MEETING, MEETING])
@@ -582,7 +582,7 @@ describe('captures', () => {
 describe('speech to text', () => {
   test('30 s of sound without a line: said once per channel, and not when a line came', () => {
     const h = meeting()
-    for (const c of ['mic', 'system']) h.audio.sttBuilt(c, 'natively', { streaming: true })
+    for (const c of ['mic', 'system']) h.audio.sttBuilt(c, 'mococue', { streaming: true })
     const [mic, sys] = [capture(), capture('coreaudio')]
     h.play('system', 10, { capture: sys })
     h.audio.finalLine('system')
@@ -729,8 +729,8 @@ describe('speech to text', () => {
     assert.equal(h.named('meeting_audio')[1].stt_route, 'local')
     const back = meeting()
     back.audio.sttBuilt('system', 'deepgram', { streaming: true })
-    back.audio.sttSwitched('system', { from: 'deepgram', to: 'natively', reason: 'errors' })
-    back.audio.sttSwitched('system', { from: 'natively', to: 'deepgram', reason: 'recovered' })
+    back.audio.sttSwitched('system', { from: 'deepgram', to: 'mococue', reason: 'errors' })
+    back.audio.sttSwitched('system', { from: 'mococue', to: 'deepgram', reason: 'recovered' })
     back.audio.end()
     assert.equal(back.named('meeting_audio')[1].stt_route, 'own')
   })
@@ -748,23 +748,23 @@ describe('speech to text', () => {
       })
       return { f, switches, made }
     }
-    const a = run(['natively', 'local-whisper'])
+    const a = run(['mococue', 'local-whisper'])
     assert.equal(a.f.engage('quota'), true)
     a.made[0].fire('error', Object.assign(new Error('x'), { response: { status: 401 } }))
     a.f.acceptPrimary({ text: 'hello there', isFinal: true })
     a.f.stop()
-    assert.deepEqual(a.switches, [['deepgram', 'natively', 'quota'], ['natively', 'local-whisper', 'refused'], ['local-whisper', 'deepgram', 'recovered']])
-    const b = run(['natively'])
+    assert.deepEqual(a.switches, [['deepgram', 'mococue', 'quota'], ['mococue', 'local-whisper', 'refused'], ['local-whisper', 'deepgram', 'recovered']])
+    const b = run(['mococue'])
     b.f.engage()
     for (let i = 0; i < 3; i++) b.made[0].fire('error', new Error('x'))
-    assert.deepEqual(b.switches, [['deepgram', 'natively', 'errors'], ['natively', 'none', 'exhausted']])
-    const c = run(['natively'])
+    assert.deepEqual(b.switches, [['deepgram', 'mococue', 'errors'], ['mococue', 'none', 'exhausted']])
+    const c = run(['mococue'])
     c.f.engage()
     c.f.stop()
     assert.equal(c.switches.length, 1, 'a meeting that ends is not a switch')
     assert.equal(run([]).f.engage(), false)
     // A listener that breaks changes nothing for the transcript.
-    const d = run(['natively'], { onSwitch: () => { throw new Error('no') } })
+    const d = run(['mococue'], { onSwitch: () => { throw new Error('no') } })
     assert.equal(d.f.engage(), true)
     assert.equal(d.f.active, true)
   })
@@ -818,7 +818,7 @@ test('whatever breaks in here stays in here: no method throws into the audio pat
 
 test('the chunk reaches nothing but the counters, and the events of a chunk wait until after it', () => {
   const h = meeting()
-  h.audio.sttBuilt('mic', 'natively', { streaming: true })
+  h.audio.sttBuilt('mic', 'mococue', { streaming: true })
   const mic = { backend: () => { throw new Error('read on the audio path') } }
   const chunk = pcm(31, TONE)
   const copy = Buffer.from(chunk)

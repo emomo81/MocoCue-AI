@@ -1,7 +1,7 @@
 {
   "id": "TEAM-S",
   "category": "team_meeting",
-  "natively_mode": "team-meet",
+  "mococue_mode": "team-meet",
   "length_bucket": "short",
   "speakers": [
     {"label": "S0", "shown_to_model_as": "Me", "name": "Dana Whitfield", "role": "Mobile Team Lead", "org": "Stridewell"},

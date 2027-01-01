@@ -35,7 +35,7 @@ const LOCAL = {
   downloadFailed: 'The local model could not be downloaded. Check the internet connection, then install it again in Settings → Audio. (getaddrinfo ENOTFOUND huggingface.co)',
   notReady: 'Local STT model istupakov/parakeet-tdt-0.6b-v3-onnx did not finish loading within 120s on the system channel — nothing from this channel was transcribed. Choose a smaller local model or a cloud STT provider.',
   crashed: 'The local STT engine stopped unexpectedly on the system channel (worker exited unexpectedly, code=1) — nothing further will be transcribed on it. End and restart the meeting; if it keeps happening, choose a smaller local model or use a cloud STT provider.',
-  noSlot: 'LocalWhisperSTT/system: no ONNX session slot became free within 20000ms — 2/2 background ONNX sessions in use. Raise NATIVELY_ONNX_HIGH_PRIORITY_SESSIONS (STT channels), or use a cloud STT provider.',
+  noSlot: 'LocalWhisperSTT/system: no ONNX session slot became free within 20000ms — 2/2 background ONNX sessions in use. Raise MOCOCUE_ONNX_HIGH_PRIORITY_SESSIONS (STT channels), or use a cloud STT provider.',
   damaged: 'The downloaded model files are damaged. Install the model again in Settings → Audio to download a fresh copy.',
   vcRuntime: 'Local speech models need the Microsoft Visual C++ runtime, and this PC does not have it. Install the "Microsoft Visual C++ Redistributable (x64)" from https://aka.ms/vs/17/release/vc_redist.x64.exe, restart MocoCue AI, and try again. ',
   oldMac: 'Local speech models need macOS 13.3 or later. Update macOS in System Settings › General › Software Update, or use a cloud STT provider.',

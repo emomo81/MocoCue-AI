@@ -32,7 +32,7 @@ const serviceBundle = process.env.PHONE_MIRROR_SERVICE_BUNDLE
   ? path.resolve(process.env.PHONE_MIRROR_SERVICE_BUNDLE)
   : path.resolve(repoRoot, 'dist-electron/electron/services/PhoneMirrorService.js');
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-pm-tray-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-pm-tray-'));
 const electronStub = {
   app: { isReady: () => true, getPath: () => userDataDir, whenReady: () => Promise.resolve(), on: () => {} },
   BrowserWindow: class {
@@ -79,9 +79,9 @@ after(async () => {
 
 const settle = (ms) => new Promise((r) => setTimeout(r, ms));
 const thumb = (seed) => 'data:image/jpeg;base64,' + Buffer.from('jpeg-bytes-' + seed).toString('base64');
-const MAC = '/Users/someone/Library/Application Support/natively/screenshots/cap-1.png';
-const WIN = 'C:\\Users\\someone\\AppData\\Roaming\\natively\\screenshots\\cap-2.png';
-const PHONE = '/Users/someone/Library/Application Support/natively/extra_screenshots/phone-3f2a.jpg';
+const MAC = '/Users/someone/Library/Application Support/mococue/screenshots/cap-1.png';
+const WIN = 'C:\\Users\\someone\\AppData\\Roaming\\mococue\\screenshots\\cap-2.png';
+const PHONE = '/Users/someone/Library/Application Support/mococue/extra_screenshots/phone-3f2a.jpg';
 
 beforeEach(async () => {
   if (svc.isRunning()) await svc.stop({ persist: false });

@@ -104,7 +104,7 @@ for (const { family, catalog } of FAMILIES) {
 const sha256 = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 const signal = () => new AbortController().signal;
 const tmp = (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-install-integrity-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-install-integrity-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 };
@@ -410,7 +410,7 @@ test('reranker: a config.json that carries a hash is never patched, and the inst
 // there is one, and otherwise against the hash recorded when the file was
 // installed, which is the only thing that can vouch for a config or tokenizer.
 
-const RECORD = '.natively-install.json';
+const RECORD = '.mococue-install.json';
 const recordPath = (root, model) => path.join(root, ...model.repo.split('/'), RECORD);
 const readRecord = (root, model) => JSON.parse(fs.readFileSync(recordPath(root, model), 'utf8'));
 

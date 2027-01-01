@@ -1,7 +1,7 @@
 // electron/utils/__tests__/windowTitleGuard.test.mjs
 //
 // Contract tests for createPageTitleGuard() — the stealth gate that stops the
-// renderer's HTML <title> ("Natively") from owning the window title while
+// renderer's HTML <title> ("MocoCue AI") from owning the window title while
 // undetectable. A proctor enumerating window titles would otherwise read the
 // brand. The page loads async (after createWindow) and Electron's default
 // page-title-updated behaviour pushes the <title> into the window title.

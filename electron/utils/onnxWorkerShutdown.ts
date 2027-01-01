@@ -73,11 +73,11 @@ interface WorkerRegistry {
 }
 
 function registry(): WorkerRegistry {
-    const g = globalThis as unknown as { __nativelyOnnxWorkerRegistryV1__?: WorkerRegistry };
-    if (!g.__nativelyOnnxWorkerRegistryV1__) {
-        g.__nativelyOnnxWorkerRegistryV1__ = { live: new Set(), exited: new WeakSet() };
+    const g = globalThis as unknown as { __mocoCueOnnxWorkerRegistryV1__?: WorkerRegistry };
+    if (!g.__mocoCueOnnxWorkerRegistryV1__) {
+        g.__mocoCueOnnxWorkerRegistryV1__ = { live: new Set(), exited: new WeakSet() };
     }
-    return g.__nativelyOnnxWorkerRegistryV1__;
+    return g.__mocoCueOnnxWorkerRegistryV1__;
 }
 
 function canObserve(worker: unknown): worker is ObservableWorker {
@@ -172,6 +172,6 @@ export async function retireAllOnnxWorkers(maxWaitMs: number): Promise<{ asked: 
 
 /** Test-only: forget every tracked worker. */
 export function __resetOnnxWorkerRegistryForTests(): void {
-    const g = globalThis as unknown as { __nativelyOnnxWorkerRegistryV1__?: WorkerRegistry };
-    g.__nativelyOnnxWorkerRegistryV1__ = undefined;
+    const g = globalThis as unknown as { __mocoCueOnnxWorkerRegistryV1__?: WorkerRegistry };
+    g.__mocoCueOnnxWorkerRegistryV1__ = undefined;
 }

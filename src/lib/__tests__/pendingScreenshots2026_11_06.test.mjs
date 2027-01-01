@@ -26,7 +26,7 @@ test('a send during the capture waits for it and takes it', async () => {
 });
 
 test('the capture handler sees the claim when it checks, not only after the send', async () => {
-  // As NativelyInterface runs it: the handler awaits the capture and checks
+  // As MocoCueInterface runs it: the handler awaits the capture and checks
   // claimed() in its continuation, which runs BEFORE the waiting send resumes.
   // The old claim (taken after the wait) came too late, and the image was
   // also added to the tray.

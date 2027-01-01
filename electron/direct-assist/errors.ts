@@ -82,10 +82,10 @@ export function normalizeDirectAssistError(error: unknown): DirectAssistError {
     return new DirectAssistError('INCOMPLETE_STREAM', 'The selected provider stopped before finishing the answer.', true);
   }
 
-  // The Natively API refused for its trial or plan allowance (LLMHelper sets
-  // `nativelyLimit` on that refusal, and on every request it then holds back).
+  // The MocoCue API refused for its trial or plan allowance (LLMHelper sets
+  // `mocoCueLimit` on that refusal, and on every request it then holds back).
   // Read before the status: as a 429 it would say "rate limited, try again".
-  const limit = candidate?.nativelyLimit;
+  const limit = candidate?.mocoCueLimit;
   if (limit && typeof limit === 'object') {
     return limit.onTrial === true
       ? new DirectAssistError('TRIAL_ENDED', 'Your free trial has ended.')
@@ -230,7 +230,7 @@ function humanLine(raw: string, status: number | undefined, echoOf: readonly str
 
   text = text
     .replace(/\b(?:serverRequestId|requestId|endpoint)=\S+/g, '')
-    .replace(/^(?:MocoCue AI|Natively) API(?: stream)? HTTP \d{3}\b[\s:]*/, '')
+    .replace(/^(?:MocoCue AI|MocoCue AI) API(?: stream)? HTTP \d{3}\b[\s:]*/, '')
     .replace(/^\[GoogleGenerativeAI Error\]:\s*(?:Error fetching from \S+\s*)?/, '')
     .replace(/^\[\d{3}[^\]]*\]\s*/, '')
     .replace(/^Error: Failed to stream from Ollama \((.*)\)\.$/, '$1')

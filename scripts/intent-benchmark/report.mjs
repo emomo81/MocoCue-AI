@@ -9,7 +9,7 @@
 import { macroF1, MIN_LABEL_SUPPORT, accuracy, expectedCalibrationError, secondaryTaskRecall, latencyStats, weightedAccuracy, perLabelScores } from './lib/metrics.mjs';
 import { SCORED_AXES } from './providers/contract.mjs';
 
-/** Production label shares, measured. See docs/natively-router-production-priors-2026-09.md */
+/** Production label shares, measured. See docs/mococue-router-production-priors-2026-09.md */
 export const PRODUCTION_LEGACY_SHARES = {
   general: 0.375, deep_dive: 0.215, clarification: 0.178, coding: 0.074,
   behavioral: 0.073, summary_probe: 0.047, example_request: 0.036, follow_up: 0.002,

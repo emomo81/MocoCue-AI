@@ -75,7 +75,7 @@ test('every <ReactMarkdown> in the renderer passes components that override img'
             assert.match(use, /components=\{/, `${rel}: a <ReactMarkdown> without components draws remote images: ${use.slice(0, 120)}`);
         }
     }
-    const overlay = readFileSync(join(SRC, 'components/NativelyInterface.tsx'), 'utf8');
+    const overlay = readFileSync(join(SRC, 'components/MocoCueInterface.tsx'), 'utf8');
     for (const k of ['standard', 'codeText', 'whatToAnswerText', 'recapText', 'followUpQuestionsText', 'shortenText']) {
         assert.match(overlay, new RegExp(`      ${k}: \\{\\n        img: MarkdownImage,`), `overlay map ${k} must override img`);
     }

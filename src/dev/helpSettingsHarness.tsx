@@ -14,10 +14,10 @@
 //                             permissions:check → both allowed, Screen Recording
 //                             denied, microphone denied, both denied, the check
 //                             throws, or it answers after 4 s
-//   setup=fresh|natively|nokey|keys
-//                             credentials → nothing set up, a Natively key, Deepgram
+//   setup=fresh|mococue|nokey|keys
+//                             credentials → nothing set up, a MocoCue AI key, Deepgram
 //                             chosen without its key, or Deepgram + a DeepSeek key
-//   pro=on|trial|off          Natively Pro, a live trial, or neither (Modes and
+//   pro=on|trial|off          MocoCue Pro, a live trial, or neither (Modes and
 //                             Profile Intelligence show "Pro" and their gate)
 //   mode=general|ti|none      the active mode: General, Technical Interview, none
 //   profile=1|0               a résumé has been added
@@ -36,7 +36,7 @@ const perm = q.get('perm') ?? 'ok';
 const pro = q.get('pro') ?? 'on';
 const mode = q.get('mode') ?? 'general';
 const hasProfile = q.get('profile') === '1';
-const setup = q.get('setup') ?? 'natively';
+const setup = q.get('setup') ?? 'mococue';
 const later = <T,>(v: T, ms = 300) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
 const permissionResult = () => {
@@ -46,13 +46,13 @@ const permissionResult = () => {
 };
 
 const credentials: Record<string, unknown> = {
-  fresh: { sttProvider: 'none', hasNativelyKey: false },
-  natively: { sttProvider: 'natively', hasNativelyKey: true },
-  nokey: { sttProvider: 'deepgram', hasDeepgramKey: false, hasNativelyKey: false },
-  keys: { sttProvider: 'deepgram', hasDeepgramKey: true, hasDeepseekKey: true, hasNativelyKey: false },
+  fresh: { sttProvider: 'none', hasMocoCueKey: false },
+  mococue: { sttProvider: 'mococue', hasMocoCueKey: true },
+  nokey: { sttProvider: 'deepgram', hasDeepgramKey: false, hasMocoCueKey: false },
+  keys: { sttProvider: 'deepgram', hasDeepgramKey: true, hasDeepseekKey: true, hasMocoCueKey: false },
 }[setup] ?? {};
-const llm = setup === 'natively'
-  ? { provider: 'gemini', modelId: 'natively', displayName: 'natively' }
+const llm = setup === 'mococue'
+  ? { provider: 'gemini', modelId: 'mococue', displayName: 'mococue' }
   : { provider: 'gemini', modelId: setup === 'keys' ? 'deepseek-flash' : 'gemini-3.7-flash', displayName: 'x' };
 
 Object.assign((window as any).electronAPI, {

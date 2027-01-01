@@ -37,9 +37,9 @@ import { UNKNOWN_AI, aiErrorFields, modelToSend, refusedAi } from './userRunAi.m
 
 /** What asked: the What to answer press, Auto Answer, the chat window, a question typed in the overlay (or on the phone). */
 export const ANSWER_TRIGGERS = Object.freeze(['press', 'auto_answer', 'chat', 'typed'])
-/** Who served it: Natively's server, the user's own key or account, an AI on this computer. none: it failed before any AI was reached. */
-export const ANSWER_ROUTES = Object.freeze(['natively', 'own', 'local', 'none'])
-/** answered: an AI's answer was shown. message: a fixed Natively line was shown instead. empty: nothing. failed: an error, from the AI or before one was reached. */
+/** Who served it: MocoCue AI's server, the user's own key or account, an AI on this computer. none: it failed before any AI was reached. */
+export const ANSWER_ROUTES = Object.freeze(['mococue', 'own', 'local', 'none'])
+/** answered: an AI's answer was shown. message: a fixed MocoCue AI line was shown instead. empty: nothing. failed: an error, from the AI or before one was reached. */
 export const ANSWER_OUTCOMES = Object.freeze(['answered', 'message', 'empty', 'failed'])
 
 /** Someone or something ended it early. Not errors: they carry no error fields. */
@@ -88,7 +88,7 @@ const modeId = (mode) => (typeof mode === 'string' && mode ? (oneOf(ANSWER_MODES
 
 /**
  * Who a rung of LLMHelper's dispatch is: its id there (`gemini_flash`,
- * `openai_selected`, `gemini_selected:<model>`, `natively#hedge`, `codex`) as a
+ * `openai_selected`, `gemini_selected:<model>`, `mococue#hedge`, `codex`) as a
  * provider id, the model it runs, and the route. `local`: a custom endpoint on
  * this computer or its network.
  *
@@ -102,9 +102,9 @@ export function answeringAi(rungId, { model, local } = {}) {
   if (id.startsWith('gemini_')) id = 'gemini'
   if (id === 'codex') id = 'codex-cli'
   return {
-    route: id === 'natively' ? 'natively' : id === 'ollama' || local === true ? 'local' : 'own',
+    route: id === 'mococue' ? 'mococue' : id === 'ollama' || local === true ? 'local' : 'own',
     provider: id,
-    model: id === 'natively' ? 'natively' : modelToSend(id, model || undefined),
+    model: id === 'mococue' ? 'mococue' : modelToSend(id, model || undefined),
   }
 }
 

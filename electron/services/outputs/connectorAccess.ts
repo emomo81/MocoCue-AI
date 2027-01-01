@@ -1,4 +1,4 @@
-// Connectors are a Natively Pro feature (Pro or an unexpired free trial, the
+// Connectors are a MocoCue Pro feature (Pro or an unexpired free trial, the
 // same gate as Profile Intelligence: services/proAccess.ts).
 //
 // The connector code stays in this open repo on purpose: anyone can read it,

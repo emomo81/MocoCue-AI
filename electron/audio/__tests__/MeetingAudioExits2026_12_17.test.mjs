@@ -21,7 +21,7 @@ const require = createRequire(import.meta.url)
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const MEETING = '0f0e8d1c-2b3a-4c5d-8e6f-7a8b9c0d1e2f'
 // Nothing is sent: the relay holds everything while a meeting runs, and no timer of it fires here.
-process.env.NATIVELY_TELEMETRY_ENDPOINT = 'http://127.0.0.1:9/never-reached'
+process.env.MOCOCUE_TELEMETRY_ENDPOINT = 'http://127.0.0.1:9/never-reached'
 
 const source = (rel) => ts.createSourceFile(rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'), ts.ScriptTarget.Latest, true)
 const MAIN = source('electron/main.ts')
@@ -58,7 +58,7 @@ async function launch(platform) {
       b.onLoad({ filter: /.*/, namespace: 'fake' }, () => ({ contents: fakeElectron, loader: 'js' }))
     } }],
   })
-  const dir = path.join(ROOT, 'node_modules/.cache/natively-tests')
+  const dir = path.join(ROOT, 'node_modules/.cache/mococue-tests')
   fs.mkdirSync(dir, { recursive: true })
   const file = path.join(fs.mkdtempSync(path.join(dir, 'exits-')), 'bundle.cjs')
   fs.writeFileSync(file, out.outputFiles[0].text)
@@ -67,7 +67,7 @@ async function launch(platform) {
 
   const relay = m.startDesktopRelay()
   assert.ok(relay, 'the relay runs')
-  m.telemetryService.configure({ enabled: true, localEnabled: false, userDataPath: userData, sinks: [{ name: 'natively', enabled: true }] })
+  m.telemetryService.configure({ enabled: true, localEnabled: false, userDataPath: userData, sinks: [{ name: 'mococue', enabled: true }] })
   m.telemetryService.setMeetingId(MEETING)
   const meetingAudio = m.createMeetingAudio({ platform, fallback: { mic: null, system: null }, ownSpeechServer: () => false, countDevices: () => ({ inputs: 1, outputs: 1 }), defer: (fn) => fn() })
   meetingAudio.begin({ audioOff: false })

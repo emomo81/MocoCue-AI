@@ -80,11 +80,11 @@ describe('past meetings get their transcript back in search', () => {
 
   beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'chunk-backfill-'));
-    process.env.NATIVELY_TEST_USERDATA = tmp;
+    process.env.MOCOCUE_TEST_USERDATA = tmp;
     delete require.cache[DB_PATH];
     dbMgr = require(DB_PATH).DatabaseManager.getInstance();
     db = dbMgr.getDb();
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     ready = true; standIn = false; live = false; loadable = false; loads = 0;
 
     // The real manager, store and pipeline over a real database. The pipeline
@@ -113,7 +113,7 @@ describe('past meetings get their transcript back in search', () => {
     rag.cancelPendingReindex();
     try { dbMgr.close?.(); } catch {}
     delete require.cache[DB_PATH];
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
   });
 
@@ -128,7 +128,7 @@ describe('past meetings get their transcript back in search', () => {
     assert.equal(cursor(), 'done');
 
     // The next launch reads one row and does nothing.
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     const before = chunksOf('lost');
     assert.equal(await quiet(() => rag.backfillMeetingChunks()), 0);
     assert.equal(chunksOf('lost'), before);
@@ -165,7 +165,7 @@ describe('past meetings get their transcript back in search', () => {
     const indexedBefore = chunksOf('lost');
 
     copyIn('copied');
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     assert.equal(await quiet(() => rag.backfillMeetingChunks()), 1, 'only the copied meeting is indexed');
 
     assert.ok(chunksOf('copied') > 0);
@@ -182,7 +182,7 @@ describe('past meetings get their transcript back in search', () => {
     await quiet(() => rag.backfillMeetingChunks());
     copyIn('copied', { ask: false });
 
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     assert.equal(await quiet(() => rag.backfillMeetingChunks()), 0);
     assert.equal(chunksOf('copied'), 0);
   });
@@ -201,7 +201,7 @@ describe('past meetings get their transcript back in search', () => {
     copyIn('copied-1');
     copyIn('copied-2');
     const loaded = watchLoads();
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     assert.equal(await quiet(() => rag.backfillMeetingChunks()), 2);
 
     assert.deepEqual(loaded, ['copied-2', 'copied-1'], 'the old meeting below them is not opened again');
@@ -218,12 +218,12 @@ describe('past meetings get their transcript back in search', () => {
     copyIn('copied-2');
     const loaded = watchLoads();
 
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     assert.equal(await quiet(() => rag.backfillMeetingChunks(1)), 1);
     assert.notEqual(cursor(), 'done');
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     assert.equal(await quiet(() => rag.backfillMeetingChunks(1)), 1);
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     await quiet(() => rag.backfillMeetingChunks(1));
 
     assert.deepEqual(loaded, ['copied-2', 'copied-1']);
@@ -239,7 +239,7 @@ describe('past meetings get their transcript back in search', () => {
     assert.equal(chunksOf('oldest'), 0);
 
     copyIn('copied');
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     await quiet(() => rag.backfillMeetingChunks());
 
     assert.ok(chunksOf('copied') > 0);
@@ -266,7 +266,7 @@ describe('past meetings get their transcript back in search', () => {
     assert.ok(rag._chunkBackfillTimer, 'another walk is scheduled in this launch');
     rag.cancelPendingReindex();
 
-    globalThis.__nativelyChunkBackfillInFlightV1__ = false;
+    globalThis.__mocoCueChunkBackfillInFlightV1__ = false;
     assert.equal(await quiet(() => rag.backfillMeetingChunks()), 1);
     assert.ok(chunksOf('copied-mid-walk') > 0);
     assert.equal(rearm(), undefined);

@@ -2,7 +2,7 @@
 // scripts/upload-release.mjs
 //
 // Auto-upload the signed .dmg produced by `npm run dist:signed` to the
-// natively release Google Drive folder, via the existing `rclone` remote
+// mococue release Google Drive folder, via the existing `rclone` remote
 // named `gdrive:`.
 //
 // WHY RCLONE (not the Drive REST API): the project already has a configured
@@ -20,7 +20,7 @@
 //
 // TARGET FOLDER (Google Drive):
 //   id  : 18efvri8m_JBwuVdD3AxrCG8QZ_SbghSn
-//   name: "natively 2.8.1 beta 1"  (this may evolve per release)
+//   name: "mococue 2.8.1 beta 1"  (this may evolve per release)
 //   The remote is personal OAuth for evinjohnignatious@gmail.com — the folder
 //   must be shared (editor) with that exact email. rclone accesses it via
 //   the curly-brace folder-id syntax: `gdrive:{18efvri8m_JBwuVdD3AxrCG8QZ_SbghSn}/`.
@@ -34,13 +34,13 @@
 //   the real verification, not the pre-upload listing.
 //
 // SKIP ESCAPE HATCHES:
-//   NATIVELY_SKIP_RELEASE_UPLOAD=1  → exit 0 silently (local dev / CI dry-runs)
-//   NATIVELY_SKIP_RELEASE_UPLOAD=prompt  → ask before uploading (default in TTY)
+//   MOCOCUE_SKIP_RELEASE_UPLOAD=1  → exit 0 silently (local dev / CI dry-runs)
+//   MOCOCUE_SKIP_RELEASE_UPLOAD=prompt  → ask before uploading (default in TTY)
 //
 // Usage:
 //   node scripts/upload-release.mjs                       # upload current version
-//   NATIVELY_SKIP_RELEASE_UPLOAD=1 node scripts/upload-release.mjs
-//   NATIVELY_RELEASE_VERSION=2.8.0 node scripts/upload-release.mjs  # explicit override
+//   MOCOCUE_SKIP_RELEASE_UPLOAD=1 node scripts/upload-release.mjs
+//   MOCOCUE_RELEASE_VERSION=2.8.0 node scripts/upload-release.mjs  # explicit override
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,7 +51,7 @@ import { execFileSync } from 'node:child_process';
 // The on-disk app identity (and thus the DMG file name) is disguised at build
 // time — see scripts/disguise-name.cjs. The DMG is named "<alias>-<version>.dmg"
 // by scripts/afterAllArtifactBuild.cjs (VOLNAME = the darwin alias), so the
-// filename match below must use the same alias, not the historical "Natively".
+// filename match below must use the same alias, not the historical "MocoCue AI".
 const require = createRequire(import.meta.url);
 const DISGUISE_MAC = require('./disguise-name.cjs').darwin;
 
@@ -88,21 +88,21 @@ function fail(msg, code = 1) {
 
 // 1. Resolve version: env override > package.json
 const pkg = readJson(path.join(repoRoot, 'package.json'));
-const version = (process.env.NATIVELY_RELEASE_VERSION || pkg.version || '').replace(/^v/, '');
+const version = (process.env.MOCOCUE_RELEASE_VERSION || pkg.version || '').replace(/^v/, '');
 if (!/^\d+\.\d+\.\d+(-\w+(\.\d+)?)?$/.test(version)) {
-  fail(`could not resolve a valid version (got "${version}"). Set NATIVELY_RELEASE_VERSION or fix package.json#version.`);
+  fail(`could not resolve a valid version (got "${version}"). Set MOCOCUE_RELEASE_VERSION or fix package.json#version.`);
 }
 console.log(`[upload-release] version = ${version}`);
 
 // 2. Find the signed .dmg — search both dist/ and release/ (electron-builder's
 //    `output` setting + afterAllArtifactBuild's path resolution vary by build).
 //    We build a regex because:
-//      (a) `productName` may be missing from package.json (live: only `name:"natively"`)
+//      (a) `productName` may be missing from package.json (live: only `name:"mococue"`)
 //      (b) scripts/afterAllArtifactBuild.cjs names the DMG from the darwin disguise
 //          alias (VOLNAME), so the actual filename is "<alias>-…", not always
 //          matching productName
 //      (c) multiple architectures can ship side-by-side (universal / arm64 / x64)
-const productName = pkg.productName || pkg.name || 'natively';
+const productName = pkg.productName || pkg.name || 'mococue';
 const dmgRegexes = [
   new RegExp(`^${DISGUISE_MAC}-${version.replace(/\./g, '\\.')}\\.dmg$`, 'i'),
   new RegExp(`^${DISGUISE_MAC}-${version.replace(/\./g, '\\.')}-arm64\\.dmg$`, 'i'),
@@ -142,16 +142,16 @@ for (const d of uniqueDmgs) {
 }
 
 // 3. Skip if requested
-if (process.env.NATIVELY_SKIP_RELEASE_UPLOAD === '1') {
-  console.log('[upload-release] NATIVELY_SKIP_RELEASE_UPLOAD=1 — skipping upload.');
+if (process.env.MOCOCUE_SKIP_RELEASE_UPLOAD === '1') {
+  console.log('[upload-release] MOCOCUE_SKIP_RELEASE_UPLOAD=1 — skipping upload.');
   process.exit(0);
 }
 
 // 4. Confirm in interactive mode (TTY) — auto-upload only if -y / CI / explicit yes
 const autoYes =
-  process.env.NATIVELY_SKIP_RELEASE_UPLOAD !== 'prompt' &&
+  process.env.MOCOCUE_SKIP_RELEASE_UPLOAD !== 'prompt' &&
   (process.env.CI === 'true' || process.env.CI === '1' || !process.stdin.isTTY || process.argv.includes('-y'));
-if (process.env.NATIVELY_SKIP_RELEASE_UPLOAD !== 'prompt' && !autoYes && process.stdin.isTTY) {
+if (process.env.MOCOCUE_SKIP_RELEASE_UPLOAD !== 'prompt' && !autoYes && process.stdin.isTTY) {
   console.log(`[upload-release] about to upload ${uniqueDmgs.length} file(s) to Google Drive folder`);
   console.log(`              ${GDRIVE_REMOTE}`);
   console.log('              (re-run with -y or set CI=1 to skip this prompt)');
@@ -182,7 +182,7 @@ try {
 }
 
 // 6. Upload each .dmg. Use `copyto` (not `copy`) so the destination filename
-//    matches the source — preserves `Natively-2.8.1.dmg` / `-arm64.dmg` exactly,
+//    matches the source — preserves `MocoCue AI-2.8.1.dmg` / `-arm64.dmg` exactly,
 //    which is what latest-mac.yml expects for auto-updater sanity.
 //    `--drive-root-folder-id` scopes the destination to the real target folder
 //    and bypasses any sibling folder whose name happens to look like a path.

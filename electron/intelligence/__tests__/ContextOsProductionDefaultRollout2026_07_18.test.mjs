@@ -22,7 +22,7 @@
 //      surface or umbrella env OFF is set.
 //   4. Multi-family coordinator admission predicate under production-like
 //      defaults is unreachable (multi-family flag OFF); under explicit
-//      `NATIVELY_CONTEXT_OS_MULTI_FAMILY_EVIDENCE=1`, in-scope profile/JD
+//      `MOCOCUE_CONTEXT_OS_MULTI_FAMILY_EVIDENCE=1`, in-scope profile/JD
 //      combinations admit the coordinator, transcript-required
 //      combinations stay out of scope, and a coordinator throw resets
 //      `coordinatorGovernedProfileEvidence`/`manualContextOsGeneration`
@@ -87,19 +87,19 @@ describe('Context OS — production-default flag contract (2026-07-18)', () => {
   const CLEAR_ENV_KEYS = [
     'NODE_ENV',
     'BENCHMARK_MODEL',
-    'NATIVELY_INTERNAL',
-    'NATIVELY_DEV',
-    'NATIVELY_VERIFICATION_MODE',
+    'MOCOCUE_INTERNAL',
+    'MOCOCUE_DEV',
+    'MOCOCUE_VERIFICATION_MODE',
     ...Object.values({
-      contextOsEnabled: 'NATIVELY_CONTEXT_OS',
-      contextOsManualChatEnabled: 'NATIVELY_CONTEXT_OS_MANUAL_CHAT',
-      contextOsWtaEnabled: 'NATIVELY_CONTEXT_OS_WTA',
-      contextOsRecapFollowupEnabled: 'NATIVELY_CONTEXT_OS_RECAP_FOLLOWUP',
-      contextOsEvidencePackEnabled: 'NATIVELY_CONTEXT_OS_EVIDENCE_PACK',
-      contextOsMemorySafetyEnabled: 'NATIVELY_CONTEXT_OS_MEMORY_SAFETY',
-      contextOsEnforceSourceCapabilities: 'NATIVELY_CONTEXT_OS_ENFORCE_CAPABILITIES',
-      contextOsPropertyValidation: 'NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION',
-      contextOsMultiFamilyEvidenceEnabled: 'NATIVELY_CONTEXT_OS_MULTI_FAMILY_EVIDENCE',
+      contextOsEnabled: 'MOCOCUE_CONTEXT_OS',
+      contextOsManualChatEnabled: 'MOCOCUE_CONTEXT_OS_MANUAL_CHAT',
+      contextOsWtaEnabled: 'MOCOCUE_CONTEXT_OS_WTA',
+      contextOsRecapFollowupEnabled: 'MOCOCUE_CONTEXT_OS_RECAP_FOLLOWUP',
+      contextOsEvidencePackEnabled: 'MOCOCUE_CONTEXT_OS_EVIDENCE_PACK',
+      contextOsMemorySafetyEnabled: 'MOCOCUE_CONTEXT_OS_MEMORY_SAFETY',
+      contextOsEnforceSourceCapabilities: 'MOCOCUE_CONTEXT_OS_ENFORCE_CAPABILITIES',
+      contextOsPropertyValidation: 'MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION',
+      contextOsMultiFamilyEvidenceEnabled: 'MOCOCUE_CONTEXT_OS_MULTI_FAMILY_EVIDENCE',
     }),
   ];
 
@@ -178,11 +178,11 @@ describe('Context OS — production-default flag contract (2026-07-18)', () => {
     }
   });
 
-  test('an explicit NATIVELY_CONTEXT_OS_MULTI_FAMILY_EVIDENCE=0 forces the gate OFF without affecting siblings', () => {
+  test('an explicit MOCOCUE_CONTEXT_OS_MULTI_FAMILY_EVIDENCE=0 forces the gate OFF without affecting siblings', () => {
     // contextOsMultiFamilyEvidenceEnabled defaults true (2026-08-30 promotion)
     // now, so the meaningful complementary case is verifying the OFF override
     // still works and doesn't drag its siblings down with it.
-    process.env.NATIVELY_CONTEXT_OS_MULTI_FAMILY_EVIDENCE = '0';
+    process.env.MOCOCUE_CONTEXT_OS_MULTI_FAMILY_EVIDENCE = '0';
     assert.equal(mod.isIntelligenceFlagEnabled('contextOsMultiFamilyEvidenceEnabled'), false);
     for (const key of PRODUCTION_DEFAULT_ON) {
       if (key === 'contextOsMultiFamilyEvidenceEnabled') continue;
@@ -262,17 +262,17 @@ describe('Context OS — production-default contract build behavior (2026-07-18)
   const CLEAR_ENV_KEYS = [
     'NODE_ENV',
     'BENCHMARK_MODEL',
-    'NATIVELY_INTERNAL',
-    'NATIVELY_DEV',
-    'NATIVELY_CONTEXT_OS',
-    'NATIVELY_CONTEXT_OS_MANUAL_CHAT',
-    'NATIVELY_CONTEXT_OS_WTA',
-    'NATIVELY_CONTEXT_OS_RECAP_FOLLOWUP',
-    'NATIVELY_CONTEXT_OS_EVIDENCE_PACK',
-    'NATIVELY_CONTEXT_OS_MEMORY_SAFETY',
-    'NATIVELY_CONTEXT_OS_ENFORCE_CAPABILITIES',
-    'NATIVELY_CONTEXT_OS_PROPERTY_VALIDATION',
-    'NATIVELY_CONTEXT_OS_MULTI_FAMILY_EVIDENCE',
+    'MOCOCUE_INTERNAL',
+    'MOCOCUE_DEV',
+    'MOCOCUE_CONTEXT_OS',
+    'MOCOCUE_CONTEXT_OS_MANUAL_CHAT',
+    'MOCOCUE_CONTEXT_OS_WTA',
+    'MOCOCUE_CONTEXT_OS_RECAP_FOLLOWUP',
+    'MOCOCUE_CONTEXT_OS_EVIDENCE_PACK',
+    'MOCOCUE_CONTEXT_OS_MEMORY_SAFETY',
+    'MOCOCUE_CONTEXT_OS_ENFORCE_CAPABILITIES',
+    'MOCOCUE_CONTEXT_OS_PROPERTY_VALIDATION',
+    'MOCOCUE_CONTEXT_OS_MULTI_FAMILY_EVIDENCE',
   ];
 
   beforeEach(() => {
@@ -324,8 +324,8 @@ describe('Context OS — production-default contract build behavior (2026-07-18)
     assert.equal(co.allowsEvidence(contract, 'profile_project'), false);
   });
 
-  test('explicit NATIVELY_CONTEXT_OS=0 returns null (legacy fallback), not a contract', () => {
-    process.env.NATIVELY_CONTEXT_OS = '0';
+  test('explicit MOCOCUE_CONTEXT_OS=0 returns null (legacy fallback), not a contract', () => {
+    process.env.MOCOCUE_CONTEXT_OS = '0';
     const contract = co.buildTurnContractIfEnabled({
       surface: 'manual_chat',
       question: 'phases',
@@ -341,7 +341,7 @@ describe('Context OS — production-default contract build behavior (2026-07-18)
   });
 
   test('explicit surface flag OFF returns null even when the umbrella is on', () => {
-    process.env.NATIVELY_CONTEXT_OS_MANUAL_CHAT = '0';
+    process.env.MOCOCUE_CONTEXT_OS_MANUAL_CHAT = '0';
     const contract = co.buildTurnContractIfEnabled({
       surface: 'manual_chat',
       question: 'phases',
@@ -355,8 +355,8 @@ describe('Context OS — production-default contract build behavior (2026-07-18)
     });
     assert.equal(contract, null, 'surface OFF must yield the legacy null contract');
 
-    process.env.NATIVELY_CONTEXT_OS_MANUAL_CHAT = '1';
-    process.env.NATIVELY_CONTEXT_OS_WTA = '0';
+    process.env.MOCOCUE_CONTEXT_OS_MANUAL_CHAT = '1';
+    process.env.MOCOCUE_CONTEXT_OS_WTA = '0';
     const wta = co.buildTurnContractIfEnabled({
       surface: 'what_to_answer',
       question: 'phases',

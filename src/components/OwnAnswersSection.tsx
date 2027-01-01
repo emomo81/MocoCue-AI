@@ -3,7 +3,7 @@ import { AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { failureText } from '../lib/proRefusal.mjs';
 
 // "Cue Cards" in Profile Intelligence: the questions only the user can
-// answer (biggest weakness, why they left, a salary range). Natively drafts the
+// answer (biggest weakness, why they left, a salary range). MocoCue AI drafts the
 // ones a résumé can suggest when a résumé is saved; every box is the user's to
 // edit. A meeting reads an answer only once it is saved, which is what Use and
 // Save do: a draft on screen is a proposal, not yet the user's words.

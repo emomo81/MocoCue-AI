@@ -17,7 +17,7 @@
 import { TRIAL_SENTINEL_KEY } from '../../config/constants';
 import { modelToSend } from '../telemetry/userRunAi.mjs';
 
-export type RerankerProvider = 'local' | 'natively' | 'openrouter' | 'jina' | 'voyage' | 'custom';
+export type RerankerProvider = 'local' | 'mococue' | 'openrouter' | 'jina' | 'voyage' | 'custom';
 
 export interface RerankerSettings {
   /**
@@ -28,12 +28,12 @@ export interface RerankerSettings {
   /** OpenRouter model id. No default is hard-coded — see defaultRerankModel(). */
   openrouterModel?: string;
   /**
-   * Managed Natively rerank model. Absent means the one model the API serves —
+   * Managed MocoCue AI rerank model. Absent means the one model the API serves —
    * unlike the BYOK providers there is nothing for the user to choose, so this
    * exists only so a future second managed model does not need a settings
    * migration.
    */
-  nativelyModel?: string;
+  mocoCueModel?: string;
   /** Jina AI model id, e.g. jina-reranker-v3.5. */
   jinaModel?: string;
   /** Voyage AI model id, e.g. rerank-2.5. */
@@ -181,7 +181,7 @@ export function evaluateHostedEligibility(input: EligibilityInputs): HostedEligi
     const blocked = customRerankPrivacyBlock(input);
     return blocked ? { eligible: false, reason: blocked } : { eligible: true };
   }
-  if (input.provider !== 'natively' && input.provider !== 'openrouter' && input.provider !== 'jina' && input.provider !== 'voyage') {
+  if (input.provider !== 'mococue' && input.provider !== 'openrouter' && input.provider !== 'jina' && input.provider !== 'voyage') {
     return { eligible: false, reason: 'provider-not-selected' };
   }
   if (input.localOnly) return { eligible: false, reason: 'local-only-mode' };
@@ -201,7 +201,7 @@ export function describeIneligibility(reason: HostedIneligibility): string {
       return 'Reference-file content is not allowed to leave this machine '
         + '(Settings > Privacy). Hosted reranking would send retrieved document text, '
         + 'so it is unavailable.';
-    // Provider-neutral: these are reached for Natively and Jina too, and naming
+    // Provider-neutral: these are reached for MocoCue AI and Jina too, and naming
     // OpenRouter to a user who picked one of the others sends them to fix a
     // credential they never configured.
     case 'no-api-key':
@@ -242,11 +242,11 @@ export function readHostedApiKey(provider: RerankerProvider): string | undefined
     } catch { /* fall through */ }
     return undefined;
   }
-  if (provider === 'natively') {
+  if (provider === 'mococue') {
     try {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { CredentialsManager } = require('../CredentialsManager');
-      const stored = CredentialsManager.getInstance().getNativelyApiKey?.();
+      const stored = CredentialsManager.getInstance().getMocoCueApiKey?.();
       const key = (stored || '').trim();
       // The trial sentinel is NOT a credential. A trial authenticates with a
       // paired x-trial-token header, and the shared hosted client sends only
@@ -255,7 +255,7 @@ export function readHostedApiKey(provider: RerankerProvider): string | undefined
       // the real situation and costs no network call.
       if (key && key !== TRIAL_SENTINEL_KEY) return key;
     } catch { /* fall through to env */ }
-    const env = (process.env.NATIVELY_API_KEY || '').trim();
+    const env = (process.env.MOCOCUE_API_KEY || '').trim();
     return env && env !== TRIAL_SENTINEL_KEY ? env : undefined;
   }
   if (provider === 'jina') {
@@ -294,16 +294,16 @@ export function readHostedModel(settings: RerankerSettings): string | undefined 
       return settings.customModel;
     }
   }
-  if (settings.provider === 'natively') {
+  if (settings.provider === 'mococue') {
     // Falls back to the managed model rather than to undefined: with one model
     // served and nothing to pick, an unset setting must mean "the managed one",
     // not 'no-model' ineligibility on a provider the user just selected.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { defaultHostedModel } = require('../../rag/hostedRerankProviders') as typeof import('../../rag/hostedRerankProviders');
-    return settings.nativelyModel || defaultHostedModel('natively') || undefined;
+    return settings.mocoCueModel || defaultHostedModel('mococue') || undefined;
   }
   if (settings.provider === 'jina') {
-    // Same reasoning as the natively branch: Jina's catalogue is curated and
+    // Same reasoning as the mococue branch: Jina's catalogue is curated and
     // static, so an unset model means "the recommended one", not 'no-model'
     // ineligibility on a provider whose key the user just pasted. Without this
     // a Jina key activated nothing and silently fell back to the local
@@ -574,7 +574,7 @@ async function rerankInSafeBatches(
  * the retrieval one stayed resident for the life of the process with nothing
  * able to reach it.
  */
-const GGUF_PORT_KEY = 'natively.reranker.ggufPort';
+const GGUF_PORT_KEY = 'mococue.reranker.ggufPort';
 
 type GgufPortEntry = { id: string; port: RerankSeamPort } | null;
 

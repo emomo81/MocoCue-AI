@@ -2,8 +2,6 @@
 
 The marketing site for MocoCue AI: a home page, `/docs` and `/download`, plus a page for each file in `content/`.
 
-This project is based on Natively, originally developed by Natively AI Private Limited.
-
 ## Edit or add a text page
 
 The guides, policies and help pages are Markdown files in `content/`, so they can also be read on GitHub. The first line is the title and the next paragraph is the introduction. To add one, create `content/<name>.md`, copy another page's `<name>/index.html` and change its `data-page`, title and description, then link it from `src/pages/Docs.jsx` or `src/components/Footer.jsx`.

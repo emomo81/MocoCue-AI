@@ -2,7 +2,7 @@
  * Dictation cleanup (2026-10-15): the raw transcript of what the user said,
  * tidied by the user's own model into the text they meant to write.
  *
- * Natively's own short prompt. The dictation is DATA: it is fenced, and the
+ * MocoCue AI's own short prompt. The dictation is DATA: it is fenced, and the
  * model is told it may contain questions or orders addressed to someone else
  * which it must leave as text. What comes back is checked before it is used
  * (outputLooksFaithful): an answer instead of a cleanup, a translation, or a

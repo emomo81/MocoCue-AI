@@ -2,7 +2,7 @@ import { _electron as electron } from '@playwright/test';
 import fs from 'node:fs';
 import { loadGeminiKeysFromEnv, extractText } from './corpusLoader.mjs';
 const keys=loadGeminiKeysFromEnv();
-const env={...process.env,NATIVELY_E2E:'1',NATIVELY_API_URL:'http://localhost:3000',NODE_ENV:'development',NATIVELY_DEV_BYPASS_SCREEN_TCC:'1',NATIVELY_E2E_LOCAL_TEST_TOKEN:'local-test',OPENAI_API_KEY:'',OLLAMA_URL:'http://127.0.0.1:1',NATIVELY_GEMINI_EMBED_DIMS:'768'};
+const env={...process.env,MOCOCUE_E2E:'1',MOCOCUE_API_URL:'http://localhost:3000',NODE_ENV:'development',MOCOCUE_DEV_BYPASS_SCREEN_TCC:'1',MOCOCUE_E2E_LOCAL_TEST_TOKEN:'local-test',OPENAI_API_KEY:'',OLLAMA_URL:'http://127.0.0.1:1',MOCOCUE_GEMINI_EMBED_DIMS:'768'};
 keys.forEach((k,i)=>{env[i===0?'GEMINI_API_KEY':`GEMINI_API_KEY_${i+1}`]=k;});
 if(keys[0])env.GOOGLE_API_KEY=keys[0];
 const app=await electron.launch({args:['dist-electron/electron/main.js'],env,timeout:60000});

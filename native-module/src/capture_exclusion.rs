@@ -4,7 +4,7 @@
 //! else the process puts on screen is its own OS window with default capture
 //! visibility: file pickers, message boxes, tooltips, `<select>` popups,
 //! context menus. Measured 2026-09-27 on macOS: the resume picker was an
-//! 880x448 window owned by the Natively process (its contents come from the
+//! 880x448 window owned by the MocoCue AI process (its contents come from the
 //! openAndSavePanelService XPC, but the window is ours) reading
 //! kCGWindowSharingState 1, so it showed in a screen share while the launcher
 //! beside it read 0.

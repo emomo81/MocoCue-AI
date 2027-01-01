@@ -4,7 +4,7 @@
 // reasoning across two screenshots.
 import fs from 'node:fs'
 import path from 'node:path'
-import sharp from '../../../natively-api/node_modules/sharp/dist/index.cjs'
+import sharp from '../../../mococue-api/node_modules/sharp/dist/index.cjs'
 
 const OUT = path.resolve(process.argv[2])
 fs.mkdirSync(OUT, { recursive: true })
@@ -71,7 +71,7 @@ const LOG = Array.from({ length: 34 }, (_, i) => {
   return [t, lv, ['billing.worker', 'stt.relay', 'api.http', 'reconciler'][i % 4], msgs[i % msgs.length]]
 })
 const logSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900"><rect width="1440" height="900" fill="#0d1117"/>
-  ${txt(14, 22, 'production logs — natively-api — tail -f', 12, '#8b949e')}
+  ${txt(14, 22, 'production logs — mococue-api — tail -f', 12, '#8b949e')}
   ${LOG.map((l, i) => {
     const y = 48 + i * 24
     const colour = l[1] === 'ERROR' ? '#ff7b72' : l[1] === 'WARN' ? '#d29922' : '#8b949e'

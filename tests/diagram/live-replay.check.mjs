@@ -23,7 +23,7 @@ import { isPlaceholderDiagram } from '../../src/lib/diagram/diagramPolicy.mjs';
 
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3);
 // Default: where live-deepseek.cjs writes when it is given no --out.
-const IN_DIR = resolve(arg('in', join(tmpdir(), 'natively-diagram-live')));
+const IN_DIR = resolve(arg('in', join(tmpdir(), 'mococue-diagram-live')));
 const SHOTS = arg('shots', '');
 const file = join(IN_DIR, 'live-answers.json');
 if (!existsSync(file)) {
@@ -93,9 +93,9 @@ async function replay(page, record) {
         await new Promise((r) => setTimeout(r, 50));
         sample();
         const s = rowState();
-        const streaming = document.querySelectorAll('.natively-streaming-answer').length;
+        const streaming = document.querySelectorAll('.mococue-streaming-answer').length;
         const settled = s.states.every((st) => st === 'ready' || st === 'error' || st === 'cut-off');
-        const log = typeof window.__nativelyDiagramTimings === 'function' ? window.__nativelyDiagramTimings() : [];
+        const log = typeof window.__mocoCueDiagramTimings === 'function' ? window.__mocoCueDiagramTimings() : [];
         const latest = Array.isArray(log) && log.length ? log[log.length - 1] : null;
         const sealed = !latest || latest.answerCompleteMs !== null;
         if (streaming === 0 && settled && sealed && s.text.replace(/\s+/g, ' ').includes(tail)) break;

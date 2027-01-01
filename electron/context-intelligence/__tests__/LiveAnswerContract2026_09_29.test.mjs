@@ -346,11 +346,11 @@ describe('Prompt System v2 carries the same contract', () => {
 
   test('"tell me about yourself" can never be read as a question about MocoCue AI', () => {
     const cloud = v2.buildSystemPrompt({ mode: 'general', action: 'answer', tier: 'cloud' });
-    assert.doesNotMatch(cloud, /If asked who you are, say: "I'm (?:MocoCue AI|Natively)/);
+    assert.doesNotMatch(cloud, /If asked who you are, say: "I'm (?:MocoCue AI|MocoCue AI)/);
     assert.match(cloud, /Only when the user asks what YOU are/);
     assert.match(cloud, /"tell me about yourself", "introduce yourself", "why should we hire you"\) is about the user, never about you/);
     const local = v2.buildSystemPrompt({ mode: 'general', action: 'answer', tier: 'local' });
-    assert.match(local, /"Tell me about yourself" means the user, never (?:MocoCue AI|Natively)/);
+    assert.match(local, /"Tell me about yourself" means the user, never (?:MocoCue AI|MocoCue AI)/);
   });
 
   test('no-story personal questions are answered as the user\'s approach, never as a disclaimer', () => {

@@ -1,6 +1,6 @@
 // electron/llm/__tests__/ProviderPerformanceProfile2026_09_08.test.mjs
 //
-// The Provider Performance Profile — the evidence layer behind Natively's
+// The Provider Performance Profile — the evidence layer behind MocoCue AI's
 // adaptive deadlines.
 //
 // WHAT THESE TESTS ARE ACTUALLY DEFENDING. This area has a documented history of
@@ -15,7 +15,7 @@
 // store observes every route, but only the routes the shipped route table marks
 // adaptive may have their deadline moved. A test that let evidence move
 // `server_cascade` would be re-arming F-301 (the client abandoning a turn 2s
-// before natively-api rotates providers), so that separation is pinned here.
+// before mococue-api rotates providers), so that separation is pinned here.
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -297,7 +297,7 @@ describe('adaptive TTFT — recording is not adapting', () => {
   });
 
   test('the server cascade is IMMOVABLE — this is the F-301 invariant', () => {
-    // 13000 is "natively-api's 10s provider cutover + 3s". Narrowing it puts the
+    // 13000 is "mococue-api's 10s provider cutover + 3s". Narrowing it puts the
     // client back to abandoning turns before the server can rotate. Evidence has
     // nothing to correct on a number derived from a mechanism we can read.
     const d = adaptiveTtftCeilingMs(
@@ -771,8 +771,8 @@ describe('user-facing grading and diagnostics', () => {
     // remember: PerformanceTurnRecord has no field that could hold a prompt, a
     // transcript line, a filename or an image.
     const { performanceHooks, __setProviderPerformanceStore, __setRuntimeSignals, RuntimeSignals } = M;
-    const prev = process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
+    const prev = process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
     const s = store();
     __setProviderPerformanceStore(s);
     __setRuntimeSignals(new RuntimeSignals({ readNetwork: () => ({ id: 'n', interfaceClass: 'wifi', offline: false }) }));
@@ -788,7 +788,7 @@ describe('user-facing grading and diagnostics', () => {
     });
     __setProviderPerformanceStore(null);
     __setRuntimeSignals(null);
-    if (prev === undefined) delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE; else process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = prev;
+    if (prev === undefined) delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE; else process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = prev;
 
     assert.equal(records.length, 1);
     const serialized = JSON.stringify(records[0]);
@@ -853,22 +853,22 @@ describe('the flags are the rollback story, so the OFF path is pinned too', () =
     }
     __setProviderPerformanceStore(s);
     __setRuntimeSignals(new RuntimeSignals({ readNetwork: () => ({ id: 'testnet', interfaceClass: 'wifi', offline: false }) }));
-    const prevProfile = process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    const prevIdle = process.env.NATIVELY_ADAPTIVE_STREAM_IDLE;
-    const prevTtft = process.env.NATIVELY_ADAPTIVE_TTFT;
+    const prevProfile = process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    const prevIdle = process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE;
+    const prevTtft = process.env.MOCOCUE_ADAPTIVE_TTFT;
     try { return fn(s); } finally {
       __setProviderPerformanceStore(null);
       __setRuntimeSignals(null);
-      if (prevProfile === undefined) delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE; else process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = prevProfile;
-      if (prevIdle === undefined) delete process.env.NATIVELY_ADAPTIVE_STREAM_IDLE; else process.env.NATIVELY_ADAPTIVE_STREAM_IDLE = prevIdle;
-      if (prevTtft === undefined) delete process.env.NATIVELY_ADAPTIVE_TTFT; else process.env.NATIVELY_ADAPTIVE_TTFT = prevTtft;
+      if (prevProfile === undefined) delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE; else process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = prevProfile;
+      if (prevIdle === undefined) delete process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE; else process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE = prevIdle;
+      if (prevTtft === undefined) delete process.env.MOCOCUE_ADAPTIVE_TTFT; else process.env.MOCOCUE_ADAPTIVE_TTFT = prevTtft;
     }
   }
 
   test('adaptiveStreamIdle OFF returns the shipped constant despite strong evidence', () => {
     withStrongEvidence(() => {
-      process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
-      process.env.NATIVELY_ADAPTIVE_STREAM_IDLE = '0';
+      process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
+      process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE = '0';
       const hooks = performanceHooks({ llmHelper: helper, hasImages: false, inputTokens: 2000 });
       assert.equal(hooks.interTokenStallMs, LIVE_INTER_TOKEN_STALL_MS);
       // The DECISION is still computed, so diagnostics can show what it would
@@ -880,8 +880,8 @@ describe('the flags are the rollback story, so the OFF path is pinned too', () =
 
   test('adaptiveStreamIdle ON acts on the same evidence', () => {
     withStrongEvidence(() => {
-      process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
-      process.env.NATIVELY_ADAPTIVE_STREAM_IDLE = '1';
+      process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
+      process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE = '1';
       const hooks = performanceHooks({ llmHelper: helper, hasImages: false, inputTokens: 2000 });
       assert.ok(hooks.interTokenStallMs < LIVE_INTER_TOKEN_STALL_MS);
       assert.ok(hooks.interTokenStallMs >= STREAM_IDLE_MIN_MS);
@@ -890,8 +890,8 @@ describe('the flags are the rollback story, so the OFF path is pinned too', () =
 
   test('the master flag OFF disables recording as well as acting', () => {
     withStrongEvidence(() => {
-      process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '0';
-      process.env.NATIVELY_ADAPTIVE_STREAM_IDLE = '1';
+      process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '0';
+      process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE = '1';
       const hooks = performanceHooks({ llmHelper: helper, hasImages: false, inputTokens: 2000 });
       assert.equal(hooks.interTokenStallMs, LIVE_INTER_TOKEN_STALL_MS);
       assert.equal(hooks.observe, undefined, 'no observer at all when the profile is off');
@@ -900,8 +900,8 @@ describe('the flags are the rollback story, so the OFF path is pinned too', () =
 
   test('adaptiveTtft OFF is the identity function on the shipped value', () => {
     withStrongEvidence(() => {
-      process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
-      process.env.NATIVELY_ADAPTIVE_TTFT = '0';
+      process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
+      process.env.MOCOCUE_ADAPTIVE_TTFT = '0';
       assert.equal(applyAdaptiveTtft(15_000, { llmHelper: helper, hasImages: false, inputTokens: 2000 }), 15_000);
     });
   });
@@ -909,15 +909,15 @@ describe('the flags are the rollback story, so the OFF path is pinned too', () =
   test('a missing or broken llmHelper never changes a deadline', () => {
     // Fail-open: every path in the wiring returns the shipped value rather than
     // throwing on the answer path.
-    process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
-    process.env.NATIVELY_ADAPTIVE_STREAM_IDLE = '1';
+    process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
+    process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE = '1';
     for (const bad of [null, undefined, {}, { performanceIdentity: () => { throw new Error('boom'); } }]) {
       const hooks = performanceHooks({ llmHelper: bad, hasImages: false, inputTokens: 100 });
       assert.equal(hooks.interTokenStallMs, LIVE_INTER_TOKEN_STALL_MS);
       assert.equal(applyAdaptiveTtft(15_000, { llmHelper: bad, hasImages: false, inputTokens: 100 }), 15_000);
     }
-    delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    delete process.env.NATIVELY_ADAPTIVE_STREAM_IDLE;
+    delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    delete process.env.MOCOCUE_ADAPTIVE_STREAM_IDLE;
   });
 });
 
@@ -1048,14 +1048,14 @@ describe('going live: what the default-ON flags must never do', () => {
     __resetSecondaryStreamTallies();
     const s = store();
     __setProviderPerformanceStore(s);
-    const prev = process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
+    const prev = process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
     const observe = secondaryStreamObserver('repair');
     observe({ ttftMs: 300, totalMs: 900, interChunkGapsMs: [10, 10, 10], chunkCount: 4,
       reason: 'done', firstUsefulBudgetMs: 7000, interTokenStallMs: 8000, speculative: false });
     observe({ ttftMs: null, totalMs: 7000, interChunkGapsMs: [], chunkCount: 0,
       reason: 'first_useful_timeout', firstUsefulBudgetMs: 7000, interTokenStallMs: 8000, speculative: false });
-    if (prev === undefined) delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE; else process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = prev;
+    if (prev === undefined) delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE; else process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = prev;
     __setProviderPerformanceStore(null);
 
     const tally = secondaryStreamTallies().find((t) => t.kind === 'repair');
@@ -1084,8 +1084,8 @@ describe('going live: what the default-ON flags must never do', () => {
 
   test('capability facts are seeded into the profile by the live hook', () => {
     const { performanceHooks, __setRuntimeSignals, RuntimeSignals } = M;
-    const prev = process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
+    const prev = process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
     const s = store();
     __setProviderPerformanceStore(s);
     __setRuntimeSignals(new RuntimeSignals({ readNetwork: () => ({ id: 'n', interfaceClass: 'wifi', offline: false }) }));
@@ -1098,7 +1098,7 @@ describe('going live: what the default-ON flags must never do', () => {
     assert.ok(p.capability.contextWindowTokens > 0);
     __setProviderPerformanceStore(null);
     __setRuntimeSignals(null);
-    if (prev === undefined) delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE; else process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = prev;
+    if (prev === undefined) delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE; else process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = prev;
   });
 
   test('an over-limit request is a capability finding; poor big requests are a reliability one', () => {
@@ -1334,13 +1334,13 @@ describe('the image-compression responder (Phase 18)', () => {
   const { imageProfileForTurn, __setProviderPerformanceStore, __setRuntimeSignals, RuntimeSignals } = M;
 
   function withSlowVisionProvider(fn) {
-    const prev = process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    const prevImg = process.env.NATIVELY_ADAPTIVE_IMAGE_QUALITY;
-    process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
+    const prev = process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    const prevImg = process.env.MOCOCUE_ADAPTIVE_IMAGE_QUALITY;
+    process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
     // This responder has its OWN flag, default OFF — it is the only adaptive
     // consumer that visibly degrades output rather than being bounded so that
     // ON is safer or equal, so it has to be asked for.
-    process.env.NATIVELY_ADAPTIVE_IMAGE_QUALITY = '1';
+    process.env.MOCOCUE_ADAPTIVE_IMAGE_QUALITY = '1';
     const s = store();
     // A vision provider measured at 9s TTFT and 8 tokens/sec: a 400-token
     // answer needs ~50s more, far past any interactive budget.
@@ -1353,10 +1353,10 @@ describe('the image-compression responder (Phase 18)', () => {
     try { return fn(); } finally {
       __setProviderPerformanceStore(null);
       __setRuntimeSignals(null);
-      if (prev === undefined) delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-      else process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = prev;
-      if (prevImg === undefined) delete process.env.NATIVELY_ADAPTIVE_IMAGE_QUALITY;
-      else process.env.NATIVELY_ADAPTIVE_IMAGE_QUALITY = prevImg;
+      if (prev === undefined) delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+      else process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = prev;
+      if (prevImg === undefined) delete process.env.MOCOCUE_ADAPTIVE_IMAGE_QUALITY;
+      else process.env.MOCOCUE_ADAPTIVE_IMAGE_QUALITY = prevImg;
     }
   }
 
@@ -1364,9 +1364,9 @@ describe('the image-compression responder (Phase 18)', () => {
 
   test('with its flag OFF (the default) nothing is ever downgraded', () => {
     // The kill switch a user seeing blurrier screenshots needs.
-    const prev = process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = '1';
-    delete process.env.NATIVELY_ADAPTIVE_IMAGE_QUALITY;
+    const prev = process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = '1';
+    delete process.env.MOCOCUE_ADAPTIVE_IMAGE_QUALITY;
     const s = store();
     for (let i = 0; i < 3; i++) {
       s.record(sample({ providerId: 'custom', modelId: 'gw/m', networkProfileId: 'n',
@@ -1377,8 +1377,8 @@ describe('the image-compression responder (Phase 18)', () => {
     assert.equal(imageProfileForTurn('balanced', { llmHelper: helper, inputTokens: 2000 }), 'balanced');
     __setProviderPerformanceStore(null);
     __setRuntimeSignals(null);
-    if (prev === undefined) delete process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE;
-    else process.env.NATIVELY_PROVIDER_PERFORMANCE_PROFILE = prev;
+    if (prev === undefined) delete process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE;
+    else process.env.MOCOCUE_PROVIDER_PERFORMANCE_PROFILE = prev;
   });
 
   test('a slow vision provider downgrades balanced → fast', () => {
@@ -1606,7 +1606,7 @@ describe('retry counting (Phase 6 / 27)', () => {
     reason: 'done', firstUsefulBudgetMs: 8000, interTokenStallMs: 8000, speculative: false, ...over,
   });
   const ident = (over = {}) => ({
-    providerId: 'natively', modelId: 'natively', route: 'server_cascade', inputTokens: 2000,
+    providerId: 'mococue', modelId: 'mococue', route: 'server_cascade', inputTokens: 2000,
     outputTokens: 0, hasImages: false, startedAt: 0, coldStart: false, userCancelled: false, ...over,
   });
   const sig = { contaminatedSince: () => null };
@@ -1614,27 +1614,27 @@ describe('retry counting (Phase 6 / 27)', () => {
   test('a banked transport retry lands on the next sample for that identity', () => {
     __resetTransportRetries();
     const s = store();
-    noteTransportRetry('natively', 'natively');
-    noteTransportRetry('natively', 'natively');
+    noteTransportRetry('mococue', 'mococue');
+    noteTransportRetry('mococue', 'mococue');
     const written = recordStreamObservation(obs(), ident(), { store: s, signals: sig, networkProfileId: 'n' });
     assert.equal(written.retryCount, 2);
-    assert.equal(s.getExact('natively', 'natively', 'n').workloads.small.reliability.retries, 2);
+    assert.equal(s.getExact('mococue', 'mococue', 'n').workloads.small.reliability.retries, 2);
   });
 
   test('retries are DRAINED, so one retry is never counted twice', () => {
     __resetTransportRetries();
     const s = store();
-    noteTransportRetry('natively', 'natively');
+    noteTransportRetry('mococue', 'mococue');
     recordStreamObservation(obs(), ident(), { store: s, signals: sig, networkProfileId: 'n' });
     const second = recordStreamObservation(obs(), ident(), { store: s, signals: sig, networkProfileId: 'n' });
     assert.equal(second.retryCount, 0, 'the bank is emptied by the first sample');
-    assert.equal(s.getExact('natively', 'natively', 'n').workloads.small.reliability.retries, 1);
+    assert.equal(s.getExact('mococue', 'mococue', 'n').workloads.small.reliability.retries, 1);
   });
 
   test('a retry on ONE identity does not leak onto another', () => {
     __resetTransportRetries();
     const s = store();
-    noteTransportRetry('natively', 'natively');
+    noteTransportRetry('mococue', 'mococue');
     const other = recordStreamObservation(obs(), ident({ providerId: 'gemini', modelId: 'gemini-3.7-flash' }),
       { store: s, signals: sig, networkProfileId: 'n' });
     assert.equal(other.retryCount, 0);
@@ -1647,10 +1647,10 @@ describe('retry counting (Phase 6 / 27)', () => {
     // would hide precisely that.
     __resetTransportRetries();
     const s = store();
-    noteTransportRetry('natively', 'natively');
-    noteTransportRetry('natively', 'natively');
+    noteTransportRetry('mococue', 'mococue');
+    noteTransportRetry('mococue', 'mococue');
     recordStreamObservation(obs({ reason: 'done' }), ident(), { store: s, signals: sig, networkProfileId: 'n' });
-    const r = s.getExact('natively', 'natively', 'n').workloads.small.reliability;
+    const r = s.getExact('mococue', 'mococue', 'n').workloads.small.reliability;
     assert.equal(r.ok, 1, 'the turn succeeded');
     assert.equal(r.retries, 2, 'and it took three attempts to do so');
   });
@@ -1660,7 +1660,7 @@ describe('retry counting (Phase 6 / 27)', () => {
     // inheriting whatever the shared bank happens to hold.
     __resetTransportRetries();
     const s = store();
-    noteTransportRetry('natively', 'natively');
+    noteTransportRetry('mococue', 'mococue');
     const w = recordStreamObservation(obs(), ident({ retryCount: 0 }), { store: s, signals: sig, networkProfileId: 'n' });
     assert.equal(w.retryCount, 0);
     __resetTransportRetries();
@@ -1669,9 +1669,9 @@ describe('retry counting (Phase 6 / 27)', () => {
   test('a user cancellation banks nothing against the provider', () => {
     __resetTransportRetries();
     const s = store();
-    noteTransportRetry('natively', 'natively');
+    noteTransportRetry('mococue', 'mococue');
     recordStreamObservation(obs({ reason: 'aborted' }), ident(), { store: s, signals: sig, networkProfileId: 'n' });
-    assert.equal(s.getExact('natively', 'natively', 'n').workloads.small.reliability.retries, 0,
+    assert.equal(s.getExact('mococue', 'mococue', 'n').workloads.small.reliability.retries, 0,
       'a turn the user stopped is not the provider working hard');
     __resetTransportRetries();
   });

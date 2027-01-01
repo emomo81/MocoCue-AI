@@ -13,7 +13,7 @@ import { useSyncExternalStore } from 'react';
  * hop through main, because the `storage` event does not reliably cross
  * BrowserWindows. The IPC value is taken as sent, not re-read.
  */
-export const KEEP_OVERLAY_SIZE_KEY = 'natively_keep_overlay_size';
+export const KEEP_OVERLAY_SIZE_KEY = 'mococue_keep_overlay_size';
 
 function read(): boolean {
     try {

@@ -5,7 +5,7 @@ import { MEETING_TITLE_RULE } from "../services/meeting/MeetingSummaryV3";
 // CORE IDENTITY & SHARED GUIDELINES
 // ==========================================
 /**
- * Shared identity for "Natively" - The unified assistant.
+ * Shared identity for "MocoCue AI" - The unified assistant.
  */
 export const CORE_IDENTITY = `
    <core_identity>

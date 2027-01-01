@@ -1,5 +1,5 @@
 {
-  "about": "Every diagnostic event the Natively desktop app sends (TelemetryService.track). This file is the allowlist the app enforces (catalogueCore.mjs) and the reference for reading a customer's timeline: each event says what it tells you, each property its type and meaning. A property not listed here never leaves the app. An event whose name is not listed is still sent, marked uncatalogued: true, with the sanitizer's usual rules.",
+  "about": "Every diagnostic event the MocoCue AI desktop app sends (TelemetryService.track). This file is the allowlist the app enforces (catalogueCore.mjs) and the reference for reading a customer's timeline: each event says what it tells you, each property its type and meaning. A property not listed here never leaves the app. An event whose name is not listed is still sent, marked uncatalogued: true, with the sanitizer's usual rules.",
   "record_fields": {
     "name": "Event name (an entry below).",
     "timestamp": "When the app recorded it (ISO 8601, the machine clock; the server keeps its own time when the clock is far off).",
@@ -17,7 +17,7 @@
     "platform": "Operating system: 'darwin' (macOS), 'win32' (Windows) or 'linux'.",
     "os_version": "The system's release number as Node reports it: the Darwin kernel version on macOS, '10.0.<build>' on Windows.",
     "arch": "Processor type the app was built for: 'arm64' or 'x64'.",
-    "build": "'release', or 'dev' for an unpackaged run or a package built with NATIVELY_DEV_BUILD=1 (never a customer)."
+    "build": "'release', or 'dev' for an unpackaged run or a package built with MOCOCUE_DEV_BUILD=1 (never a customer)."
   },
   "reserved_fields": {
     "expected": {
@@ -486,7 +486,7 @@
     },
     {
       "name": "relay_session_resolved",
-      "tells": "Natively speech: the server picked a regional speech relay for this session.",
+      "tells": "MocoCue AI speech: the server picked a regional speech relay for this session.",
       "fields": {
         "region": {
           "type": "string",
@@ -500,7 +500,7 @@
     },
     {
       "name": "relay_selected",
-      "tells": "Natively speech: which speech connection the app will open first.",
+      "tells": "MocoCue AI speech: which speech connection the app will open first.",
       "fields": {
         "kind": {
           "type": "string",
@@ -514,7 +514,7 @@
     },
     {
       "name": "relay_connected",
-      "tells": "Natively speech: the speech connection opened and the server accepted it.",
+      "tells": "MocoCue AI speech: the speech connection opened and the server accepted it.",
       "fields": {
         "kind": {
           "type": "string",
@@ -532,7 +532,7 @@
     },
     {
       "name": "relay_failed",
-      "tells": "Natively speech: a speech connection closed, or the relay refused the session token. Two failures on one relay (or one token refusal) move the app to the next rung.",
+      "tells": "MocoCue AI speech: a speech connection closed, or the relay refused the session token. Two failures on one relay (or one token refusal) move the app to the next rung.",
       "fields": {
         "kind": {
           "type": "string",
@@ -550,7 +550,7 @@
     },
     {
       "name": "relay_fallback_used",
-      "tells": "Natively speech: the app moved to the next speech connection after failures.",
+      "tells": "MocoCue AI speech: the app moved to the next speech connection after failures.",
       "fields": {
         "fromKind": {
           "type": "string",
@@ -564,7 +564,7 @@
     },
     {
       "name": "first_transcript_latency_bucket",
-      "tells": "Natively speech: time from opening the speech connection to the first transcript of the session, in buckets.",
+      "tells": "MocoCue AI speech: time from opening the speech connection to the first transcript of the session, in buckets.",
       "fields": {
         "bucket": {
           "type": "string",
@@ -578,7 +578,7 @@
     },
     {
       "name": "stt_relay_disabled_flag_off",
-      "tells": "Natively speech: regional relays are off for this key, so the app connected straight to the main server. Once per speech session.",
+      "tells": "MocoCue AI speech: regional relays are off for this key, so the app connected straight to the main server. Once per speech session.",
       "fields": {
         "channel": {
           "type": "string",
@@ -593,7 +593,7 @@
       "fields": {
         "provider": {
           "type": "string",
-          "meaning": "AI provider id that served the stream (for example natively, gemini, openai, anthropic, groq, ollama, custom)."
+          "meaning": "AI provider id that served the stream (for example mococue, gemini, openai, anthropic, groq, ollama, custom)."
         },
         "model": {
           "type": "string",
@@ -601,7 +601,7 @@
         },
         "route": {
           "type": "string",
-          "meaning": "How the request was routed: 'server_cascade' (Natively's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
+          "meaning": "How the request was routed: 'server_cascade' (MocoCue AI's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
         },
         "workload": {
           "type": "string",
@@ -636,7 +636,7 @@
       "fields": {
         "provider": {
           "type": "string",
-          "meaning": "AI provider id that served the stream (for example natively, gemini, openai, anthropic, groq, ollama, custom)."
+          "meaning": "AI provider id that served the stream (for example mococue, gemini, openai, anthropic, groq, ollama, custom)."
         },
         "model": {
           "type": "string",
@@ -644,7 +644,7 @@
         },
         "route": {
           "type": "string",
-          "meaning": "How the request was routed: 'server_cascade' (Natively's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
+          "meaning": "How the request was routed: 'server_cascade' (MocoCue AI's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
         },
         "workload": {
           "type": "string",
@@ -690,7 +690,7 @@
         },
         "provider": {
           "type": "string",
-          "meaning": "AI provider id that served the stream (for example natively, gemini, openai, anthropic, groq, ollama, custom)."
+          "meaning": "AI provider id that served the stream (for example mococue, gemini, openai, anthropic, groq, ollama, custom)."
         },
         "model": {
           "type": "string",
@@ -698,7 +698,7 @@
         },
         "route": {
           "type": "string",
-          "meaning": "How the request was routed: 'server_cascade' (Natively's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
+          "meaning": "How the request was routed: 'server_cascade' (MocoCue AI's server, which rotates providers itself), 'default_provider' (a provider called directly), 'user_endpoint' (Custom, cURL, LiteLLM, NVIDIA NIM), 'local' (Ollama or Codex CLI) or 'vision'."
         },
         "workload": {
           "type": "string",
@@ -821,7 +821,7 @@
         },
         "testRunId": {
           "type": "string",
-          "meaning": "Test runs only (NATIVELY_TELEMETRY_TEST_RUN_ID); never set in production."
+          "meaning": "Test runs only (MOCOCUE_TELEMETRY_TEST_RUN_ID); never set in production."
         }
       }
     },
@@ -880,7 +880,7 @@
         },
         "testRunId": {
           "type": "string",
-          "meaning": "Test runs only (NATIVELY_TELEMETRY_TEST_RUN_ID); never set in production."
+          "meaning": "Test runs only (MOCOCUE_TELEMETRY_TEST_RUN_ID); never set in production."
         }
       }
     },
@@ -1286,7 +1286,7 @@
     },
     {
       "name": "answer_finished",
-      "tells": "One per answer, when it is over: who answered, how fast and how it ended. Start here when a customer says the AI did not answer, was slow, or was not Natively. A request that ended in an error before any AI was reached is here too, with route 'none'. Not sent when no answer was needed or the question was not asked of an AI (Natively judged that nothing needed an answer, asked a clarifying question, or a newer question replaced this one first).",
+      "tells": "One per answer, when it is over: who answered, how fast and how it ended. Start here when a customer says the AI did not answer, was slow, or was not MocoCue AI. A request that ended in an error before any AI was reached is here too, with route 'none'. Not sent when no answer was needed or the question was not asked of an AI (MocoCue AI judged that nothing needed an answer, asked a clarifying question, or a newer question replaced this one first).",
       "fields": {
         "request_id": {
           "type": "string",
@@ -1294,7 +1294,7 @@
         },
         "trigger": {
           "type": "string",
-          "meaning": "What asked: 'press' (What to answer or another answer button), 'auto_answer' (Natively heard a question and answered by itself), 'chat' (the chat in the main window) or 'typed' (a question typed in the overlay or on the phone).",
+          "meaning": "What asked: 'press' (What to answer or another answer button), 'auto_answer' (MocoCue AI heard a question and answered by itself), 'chat' (the chat in the main window) or 'typed' (a question typed in the overlay or on the phone).",
           "values": [
             "press",
             "auto_answer",
@@ -1304,9 +1304,9 @@
         },
         "route": {
           "type": "string",
-          "meaning": "Who served the answer, after any fallback: 'natively' (Natively's server), 'own' (the user's own key, account or endpoint), 'local' (an AI on this computer) or 'none' (it ended in an error before any AI was reached: error_kind says why).",
+          "meaning": "Who served the answer, after any fallback: 'mococue' (MocoCue AI's server), 'own' (the user's own key, account or endpoint), 'local' (an AI on this computer) or 'none' (it ended in an error before any AI was reached: error_kind says why).",
           "values": [
-            "natively",
+            "mococue",
             "own",
             "local",
             "none"
@@ -1314,11 +1314,11 @@
         },
         "provider": {
           "type": "string",
-          "meaning": "AI provider id that gave the answer, or the last one tried when none did (for example natively, gemini, openai, claude, groq, codex-cli, ollama, custom). Absent, like model, when no AI was reached."
+          "meaning": "AI provider id that gave the answer, or the last one tried when none did (for example mococue, gemini, openai, claude, groq, codex-cli, ollama, custom). Absent, like model, when no AI was reached."
         },
         "model": {
           "type": "string",
-          "meaning": "Model id that gave the answer ('natively' when Natively's server chose it). 'custom' for an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama); an Ollama model is named only when it is one the app itself suggests."
+          "meaning": "Model id that gave the answer ('mococue' when MocoCue AI's server chose it). 'custom' for an AI the user runs or set up themselves (a saved endpoint, a cURL provider, LiteLLM, NVIDIA NIM, 9Router, Ollama); an Ollama model is named only when it is one the app itself suggests."
         },
         "first_word_ms": {
           "type": "number",
@@ -1330,7 +1330,7 @@
         },
         "outcome": {
           "type": "string",
-          "meaning": "'answered' (an AI's answer was shown, whole or in part), 'message' (a fixed Natively line was shown in place of an answer), 'empty' (nothing was shown) or 'failed' (an error: the AI gave one and no other AI answered, or the request failed before any AI was reached, route 'none').",
+          "meaning": "'answered' (an AI's answer was shown, whole or in part), 'message' (a fixed MocoCue AI line was shown in place of an answer), 'empty' (nothing was shown) or 'failed' (an error: the AI gave one and no other AI answered, or the request failed before any AI was reached, route 'none').",
           "values": [
             "answered",
             "message",
@@ -1340,7 +1340,7 @@
         },
         "error_kind": {
           "type": "string",
-          "meaning": "Why it was not a plain, whole answer; absent when it was one. Ended early, not an error: 'user_stopped' (the user pressed stop), 'superseded' (a newer question took over), 'mode_changed' (the mode was switched), 'session_ended' (the meeting ended, was reset, or the AI keys were changed), 'user_spoke' (Auto Answer gave way because the user began to speak). What came back: 'timeout' (no useful words by the deadline), 'cut_off' (it began, then stopped early: a length limit, a repeating or stalled stream, a lost connection), 'declined' (the AI judged that nothing needed an answer), 'unusable' (the AI's text could not be shown, so a fixed line was), 'no_text' (nothing came back). Not set up, or used up: 'no_provider' (no AI that can take the request is set up, signed in or switched on, or none that reads a screenshot), 'trial_ended', 'plan_limit', 'plan_expired' (the Natively trial or plan). The AI's own error: 'rate_limit', 'auth' (a wrong or refused key), 'overloaded', 'server_error', 'network' (it could not be reached), 'rejected' (it refuses this model or request for good), 'too_large' (the request is too long), 'not_sent' (a setting, the attachment or the request itself stopped it before it was sent), 'held_back' (Natively asked no AI: each one had just failed repeatedly, or this request's limit on calls was used up; the real cause is in the answer_finished events just before this one, and the '503 unavailable' in error_message, like http_status 503, is Natively's own wording, not an AI's reply), 'other' (read error_message). Natively's own error: 'internal' (Natively itself failed before any AI was reached; read error_message).",
+          "meaning": "Why it was not a plain, whole answer; absent when it was one. Ended early, not an error: 'user_stopped' (the user pressed stop), 'superseded' (a newer question took over), 'mode_changed' (the mode was switched), 'session_ended' (the meeting ended, was reset, or the AI keys were changed), 'user_spoke' (Auto Answer gave way because the user began to speak). What came back: 'timeout' (no useful words by the deadline), 'cut_off' (it began, then stopped early: a length limit, a repeating or stalled stream, a lost connection), 'declined' (the AI judged that nothing needed an answer), 'unusable' (the AI's text could not be shown, so a fixed line was), 'no_text' (nothing came back). Not set up, or used up: 'no_provider' (no AI that can take the request is set up, signed in or switched on, or none that reads a screenshot), 'trial_ended', 'plan_limit', 'plan_expired' (the MocoCue AI trial or plan). The AI's own error: 'rate_limit', 'auth' (a wrong or refused key), 'overloaded', 'server_error', 'network' (it could not be reached), 'rejected' (it refuses this model or request for good), 'too_large' (the request is too long), 'not_sent' (a setting, the attachment or the request itself stopped it before it was sent), 'held_back' (MocoCue AI asked no AI: each one had just failed repeatedly, or this request's limit on calls was used up; the real cause is in the answer_finished events just before this one, and the '503 unavailable' in error_message, like http_status 503, is MocoCue AI's own wording, not an AI's reply), 'other' (read error_message). MocoCue AI's own error: 'internal' (MocoCue AI itself failed before any AI was reached; read error_message).",
           "values": [
             "user_stopped",
             "superseded",
@@ -2616,9 +2616,9 @@
         },
         "stt_route": {
           "type": "string",
-          "meaning": "Who transcribed the channel last: 'natively' (Natively's speech), 'own' (the user's own key or server), 'local' (a model on this computer), 'none' (the user has speech to text switched off), 'no_key' (the chosen provider has no key saved), 'off' (the meeting ran without audio because the user chose it, Ambient AI Chat) or 'unknown' (no provider was set up, for example because the meeting ended while starting).",
+          "meaning": "Who transcribed the channel last: 'mococue' (MocoCue AI's speech), 'own' (the user's own key or server), 'local' (a model on this computer), 'none' (the user has speech to text switched off), 'no_key' (the chosen provider has no key saved), 'off' (the meeting ran without audio because the user chose it, Ambient AI Chat) or 'unknown' (no provider was set up, for example because the meeting ended while starting).",
           "values": [
-            "natively",
+            "mococue",
             "own",
             "local",
             "none",
@@ -2817,7 +2817,7 @@
           "type": "string",
           "meaning": "Speech-to-text provider: 'custom' is a server whose address the user typed, 'local-whisper' and 'apple-speech' run on this computer, 'unknown' is an id this version does not know.",
           "values": [
-            "natively",
+            "mococue",
             "deepgram",
             "soniox",
             "qwen",
@@ -2836,9 +2836,9 @@
         },
         "stt_route": {
           "type": "string",
-          "meaning": "Whose service it is: 'natively' (Natively's speech), 'own' (the user's own key or server), 'local' (a model on this computer) or 'unknown'.",
+          "meaning": "Whose service it is: 'mococue' (MocoCue AI's speech), 'own' (the user's own key or server), 'local' (a model on this computer) or 'unknown'.",
           "values": [
-            "natively",
+            "mococue",
             "own",
             "local",
             "unknown"
@@ -2866,7 +2866,7 @@
           "type": "string",
           "meaning": "Speech-to-text provider: 'custom' is a server whose address the user typed, 'local-whisper' and 'apple-speech' run on this computer, 'unknown' is an id this version does not know.",
           "values": [
-            "natively",
+            "mococue",
             "deepgram",
             "soniox",
             "qwen",
@@ -2915,7 +2915,7 @@
           "type": "string",
           "meaning": "Who transcribed until now. Speech-to-text provider: 'custom' is a server whose address the user typed, 'local-whisper' and 'apple-speech' run on this computer, 'unknown' is an id this version does not know.",
           "values": [
-            "natively",
+            "mococue",
             "deepgram",
             "soniox",
             "qwen",
@@ -2936,7 +2936,7 @@
           "type": "string",
           "meaning": "Who transcribes from now on, as in from; 'none' when every stand-in has failed and the channel waits for its own provider again.",
           "values": [
-            "natively",
+            "mococue",
             "deepgram",
             "soniox",
             "qwen",
@@ -2987,7 +2987,7 @@
     },
     {
       "name": "setting_changed",
-      "tells": "One of five settings changed: the AI chosen in Settings (ai_route), the speech to text (stt_route), Auto Answer, Undetectable, or the active mode. by says whether the user changed it or the app did (a provider switched off moved the choice, a key stored or removed moved it to or from Natively, a trial switched Auto Answer on or off). Loading the settings at start sends nothing, and a change that keeps the same route (one own provider for another) sends nothing. Values only: never a key, a model, an endpoint, an address or a mode's name.",
+      "tells": "One of five settings changed: the AI chosen in Settings (ai_route), the speech to text (stt_route), Auto Answer, Undetectable, or the active mode. by says whether the user changed it or the app did (a provider switched off moved the choice, a key stored or removed moved it to or from MocoCue AI, a trial switched Auto Answer on or off). Loading the settings at start sends nothing, and a change that keeps the same route (one own provider for another) sends nothing. Values only: never a key, a model, an endpoint, an address or a mode's name.",
       "fields": {
         "setting": {
           "type": "string",
@@ -3002,9 +3002,9 @@
         },
         "from": {
           "type": "string",
-          "meaning": "The value before. ai_route and stt_route: 'natively', 'own' (the user's own provider or key), 'local' (Ollama, or an endpoint on this computer or its network; for speech, Whisper or Apple speech on this computer), 'none' (no speech provider). auto_answer and undetectable: 'on' or 'off'. mode: a built-in mode's id, 'custom' for a mode the user made, 'none' for no mode.",
+          "meaning": "The value before. ai_route and stt_route: 'mococue', 'own' (the user's own provider or key), 'local' (Ollama, or an endpoint on this computer or its network; for speech, Whisper or Apple speech on this computer), 'none' (no speech provider). auto_answer and undetectable: 'on' or 'off'. mode: a built-in mode's id, 'custom' for a mode the user made, 'none' for no mode.",
           "values": [
-            "natively",
+            "mococue",
             "own",
             "local",
             "none",
@@ -3026,7 +3026,7 @@
           "type": "string",
           "meaning": "The value after, in the same words as from.",
           "values": [
-            "natively",
+            "mococue",
             "own",
             "local",
             "none",
@@ -3296,7 +3296,7 @@
     },
     {
       "name": "key_check",
-      "tells": "One real check of a Natively API key with our server (/v1/pro/verify): when a key is saved or entered in the licence box, at the startup and periodic re-check of a Pro licence that comes from the key, and when the Pro retry or the pack switch activates Pro with a key. Once per check, never per AI request. A refused key is expected (a typo, a lapsed plan). The key itself never travels in the event.",
+      "tells": "One real check of a MocoCue API key with our server (/v1/pro/verify): when a key is saved or entered in the licence box, at the startup and periodic re-check of a Pro licence that comes from the key, and when the Pro retry or the pack switch activates Pro with a key. Once per check, never per AI request. A refused key is expected (a typo, a lapsed plan). The key itself never travels in the event.",
       "fields": {
         "result": {
           "type": "string",
@@ -3332,7 +3332,7 @@
         },
         "at": {
           "type": "string",
-          "meaning": "When the check ran: 'entry' (the user entered or saved a key: the licence box, Natively Key in Settings, a pack key put back or removed), 'startup' (the licence check a few seconds after launch), 'periodic' (a check the app makes by itself while it runs: every 6 hours, on wake, after a usage read without Pro, the Pro retry after a failed activation, the pack switch, the renderer's fallback check).",
+          "meaning": "When the check ran: 'entry' (the user entered or saved a key: the licence box, MocoCue AI Key in Settings, a pack key put back or removed), 'startup' (the licence check a few seconds after launch), 'periodic' (a check the app makes by itself while it runs: every 6 hours, on wake, after a usage read without Pro, the Pro retry after a failed activation, the pack switch, the renderer's fallback check).",
           "values": [
             "entry",
             "startup",
@@ -3343,7 +3343,7 @@
     },
     {
       "name": "licence_check",
-      "tells": "One check of a Pro licence bought from Dodo or Gumroad: when one is entered in the licence box, a few seconds after launch, and when the app re-checks it by itself. At startup it also says when no licence is stored, or when the stored one cannot be used here (another device, unreadable). One per check, whatever the check asked (an entry can ask Dodo, then Gumroad). A Pro licence that comes from a Natively API key is a key_check instead. The seller's own words never travel (they can quote the key or the buyer's email): error_message is our sentence for error_code. A mistyped, refunded or foreign licence is expected.",
+      "tells": "One check of a Pro licence bought from Dodo or Gumroad: when one is entered in the licence box, a few seconds after launch, and when the app re-checks it by itself. At startup it also says when no licence is stored, or when the stored one cannot be used here (another device, unreadable). One per check, whatever the check asked (an entry can ask Dodo, then Gumroad). A Pro licence that comes from a MocoCue API key is a key_check instead. The seller's own words never travel (they can quote the key or the buyer's email): error_message is our sentence for error_code. A mistyped, refunded or foreign licence is expected.",
       "fields": {
         "provider": {
           "type": "string",
@@ -3370,7 +3370,7 @@
         },
         "at": {
           "type": "string",
-          "meaning": "When the check ran: 'entry' (the user entered or saved a key: the licence box, Natively Key in Settings, a pack key put back or removed), 'startup' (the licence check a few seconds after launch), 'periodic' (a check the app makes by itself while it runs: every 6 hours, on wake, after a usage read without Pro, the Pro retry after a failed activation, the pack switch, the renderer's fallback check).",
+          "meaning": "When the check ran: 'entry' (the user entered or saved a key: the licence box, MocoCue AI Key in Settings, a pack key put back or removed), 'startup' (the licence check a few seconds after launch), 'periodic' (a check the app makes by itself while it runs: every 6 hours, on wake, after a usage read without Pro, the Pro retry after a failed activation, the pack switch, the renderer's fallback check).",
           "values": [
             "entry",
             "startup",

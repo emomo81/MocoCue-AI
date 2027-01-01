@@ -11,7 +11,7 @@ test('no sources: an empty patch', () => {
 });
 
 test('credentials: MocoCue AI key and own AI keys', () => {
-  assert.deepEqual(cardInputsFromSources({ creds: { hasNativelyKey: true } }), { hasNativelyKey: true, hasOwnAiKey: false });
+  assert.deepEqual(cardInputsFromSources({ creds: { hasMocoCueKey: true } }), { hasMocoCueKey: true, hasOwnAiKey: false });
   for (const flag of ['hasGeminiKey', 'hasGroqKey', 'hasOpenaiKey', 'hasClaudeKey', 'hasDeepseekKey', 'hasNvidiaNimKey',
     'hasOpenrouterKey', 'hasFluxionKey', 'hasNinerouterKey', 'hasLitellmBaseURL', 'hasOpencodeKey']) {
     assert.equal(cardInputsFromSources({ creds: { [flag]: true } }).hasOwnAiKey, true, flag);
@@ -64,8 +64,8 @@ test('quotaPercent: the fullest metered meter; unmetered meters never count', ()
 
 test('usage feeds the quota percentage and the cycle end', () => {
   const usage = { ok: true, quota: { ai: meter(81, 100), resets_at: '2026-10-01T00:00:00.000Z' } };
-  assert.deepEqual(cardInputsFromSources({ usage }), { nativelyQuotaPct: 81, nativelyQuotaResetsAt: Date.UTC(2026, 9, 1) });
-  assert.deepEqual(cardInputsFromSources({ usage: { ok: false } }), { nativelyQuotaPct: 0, nativelyQuotaResetsAt: null });
+  assert.deepEqual(cardInputsFromSources({ usage }), { mocoCueQuotaPct: 81, mocoCueQuotaResetsAt: Date.UTC(2026, 9, 1) });
+  assert.deepEqual(cardInputsFromSources({ usage: { ok: false } }), { mocoCueQuotaPct: 0, mocoCueQuotaResetsAt: null });
 });
 
 test('quotaCycleEnd: the reset date as a timestamp, or undefined', () => {
@@ -77,7 +77,7 @@ test('quotaCycleEnd: the reset date as a timestamp, or undefined', () => {
 // Toaster policy Phase 3 (spec §6 row 18): the stored licence plan is never
 // rewritten after a Pro → Max upgrade (the reconciler stops once premium is
 // true), so a Max subscriber at 80 %+ still read as Pro and got the Max/Ultra
-// upsell. The plan the Natively API reports with the usage is the fresh one.
+// upsell. The plan the MocoCue API reports with the usage is the fresh one.
 test('planTier: the plan the usage reports wins over the stored licence plan', () => {
   const quota = { ai: meter(90, 100) };
   assert.equal(cardInputsFromSources({ licence: { isPremium: true, plan: 'pro' }, usage: { ok: true, plan: 'max', quota } }).planTier, 'max');
@@ -94,7 +94,7 @@ test('planTier: the plan the usage reports wins over the stored licence plan', (
 // someone who has paid.
 test('lastCheckout passes through with licence and creds; "no checkout yet" is null; a missing source leaves it out', () => {
   const lastCheckout = { at: 1764800000000, product: 'api_pro', surface: 'trial_card', paidAtCheckout: false };
-  const creds = { hasNativelyKey: true };
+  const creds = { hasMocoCueKey: true };
   const licence = { isPremium: false };
   assert.deepEqual(cardInputsFromSources({ creds, licence, lastCheckout }).lastCheckout, lastCheckout);
   assert.equal(cardInputsFromSources({ creds, licence, lastCheckout: null }).lastCheckout, null);
@@ -104,8 +104,8 @@ test('lastCheckout passes through with licence and creds; "no checkout yet" is n
 
 test('lastCheckout waits for the plan: no licence or no creds in the same read → no lastCheckout key', () => {
   const lastCheckout = { at: 1764800000000, product: 'api_pro', surface: 'trial_card', paidAtCheckout: false };
-  assert.ok(!('lastCheckout' in cardInputsFromSources({ creds: { hasNativelyKey: true }, lastCheckout })), 'creds but no licence');
+  assert.ok(!('lastCheckout' in cardInputsFromSources({ creds: { hasMocoCueKey: true }, lastCheckout })), 'creds but no licence');
   assert.ok(!('lastCheckout' in cardInputsFromSources({ licence: { isPremium: true, plan: 'pro' }, lastCheckout })), 'licence but no creds');
   assert.ok(!('lastCheckout' in cardInputsFromSources({ lastCheckout })), 'neither');
-  assert.ok(!('lastCheckout' in cardInputsFromSources({ creds: { hasNativelyKey: true }, lastCheckout: null })), 'null waits too');
+  assert.ok(!('lastCheckout' in cardInputsFromSources({ creds: { hasMocoCueKey: true }, lastCheckout: null })), 'null waits too');
 });

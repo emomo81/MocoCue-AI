@@ -603,7 +603,7 @@ export class IntelligenceEngine extends EventEmitter {
             // prefill, which no text-sized window can clear.
             hasImages: turnKey ? h?.replayedAnswerHasImages?.(turnKey) === true : false,
             isLocal: typeof h?.isUsingOllama === 'function' ? h.isUsingOllama() === true : false,
-            viaServerCascade: typeof h?.isUsingNativelyServerCascade === 'function' ? h.isUsingNativelyServerCascade() === true : false,
+            viaServerCascade: typeof h?.isUsingMocoCueServerCascade === 'function' ? h.isUsingMocoCueServerCascade() === true : false,
             isUserEndpoint,
             observedUserEndpointLatency: isUserEndpoint && typeof h?.observedAnswerLatency === 'function'
                 ? h.observedAnswerLatency() : null,
@@ -1771,15 +1771,15 @@ export class IntelligenceEngine extends EventEmitter {
         this.nextRunIsAutomatic = trigger.automatic === true;
         // Fast routing for automatic answers: OFF by default, and the default
         // is a MEASUREMENT, not a preference. Paired real-API runs against the
-        // Natively endpoint (8 reps at ~1.4k prompt tokens, 5 at ~6k, 2026-08-25)
+        // MocoCue AI endpoint (8 reps at ~1.4k prompt tokens, 5 at ~6k, 2026-08-25)
         // put `fast_mode` at 1364 ms vs 1415 ms median TTFT (4% — inside the
         // run-to-run spread) and at the larger size 1436 vs 1338 ms, i.e.
         // slightly SLOWER. It routes to a different, smaller model, so turning
         // it on trades answer quality for no measured speed. The mechanism
         // stays for endpoints where it does pay:
-        // NATIVELY_AUTO_ANSWER_FAST=on enables it.
+        // MOCOCUE_AUTO_ANSWER_FAST=on enables it.
         const fastAuto = trigger.automatic === true
-            && (process.env.NATIVELY_AUTO_ANSWER_FAST || '').toLowerCase() === 'on';
+            && (process.env.MOCOCUE_AUTO_ANSWER_FAST || '').toLowerCase() === 'on';
         const previousFastMode = this.llmHelper.getGroqFastTextMode?.() ?? false;
         if (fastAuto && !previousFastMode) {
             try { this.llmHelper.setGroqFastTextMode(true); } catch { /* routing hint only */ }
@@ -3248,7 +3248,7 @@ export class IntelligenceEngine extends EventEmitter {
             // [TRACE:LONGCTX] Campaign 2 forensics (temporary, R10: removed before
             // production). Dumps transcript-window size + extraction result at every
             // WTA press so the Golden Trace driver can diff minute-2 vs minute-24.
-            if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+            if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                 try {
                     const rawCharLen = transcriptTurns.reduce((n, t) => n + (t.text?.length || 0), 0);
                     console.log('[TRACE:LONGCTX] question_extracted', JSON.stringify({
@@ -3471,7 +3471,7 @@ export class IntelligenceEngine extends EventEmitter {
                                     matchCount: recall.matchCount,
                                     ageBucket: ageBucket(recall.bestAgeSeconds ?? undefined),
                                 });
-                                if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+                                if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                                     console.log('[TRACE:LONGCTX] long_range_recall_fired', JSON.stringify({
                                         question: extractedQuestion.latestQuestion,
                                         matchCount: recall.matchCount,
@@ -3505,7 +3505,7 @@ export class IntelligenceEngine extends EventEmitter {
                 const problem = activeCoding?.question.trim() ?? '';
                 const latestAsk = (question || extractedQuestion.latestQuestion || '').trim();
                 const isContinuation = Boolean(activeCoding && problem && latestAsk && latestAsk.toLowerCase() !== problem.toLowerCase() && isCodingContinuation(latestAsk));
-                // The interviewer's reply to clarifying questions Natively showed for this problem (Technical
+                // The interviewer's reply to clarifying questions MocoCue AI showed for this problem (Technical
                 // Interview, 2026-12-16). A reply has no coding words, so the continuation test above does not see
                 // it; without this the turn after the questions was planned as general talk and the solution never
                 // came. Heard turns only: a typed question is the user's own ask.
@@ -3515,8 +3515,8 @@ export class IntelligenceEngine extends EventEmitter {
                 // Auto Answer and its prefetch pass the heard line in as `question`, so "no question passed" alone
                 // left them out: recorded 2026-12-17, the reply picked up by Auto Answer got "Got it. I'll keep a
                 // set of values..." and no code. The owner's words were "then you can answer automatically".
-                // NATIVELY_CLARIFY_REPLY_AUTO=0 goes back to presses only.
-                const heardRun = !question || ((runIsAutomatic || isSpeculative) && process.env.NATIVELY_CLARIFY_REPLY_AUTO !== '0');
+                // MOCOCUE_CLARIFY_REPLY_AUTO=0 goes back to presses only.
+                const heardRun = !question || ((runIsAutomatic || isSpeculative) && process.env.MOCOCUE_CLARIFY_REPLY_AUTO !== '0');
                 const repliesToClarification = !isContinuation && heardRun && Boolean(this.clarifyingQuestionsAsked && activeCoding && problem && latestAsk)
                     && isClarificationReply({
                         asked: this.clarifyingQuestionsAsked,
@@ -3604,7 +3604,7 @@ export class IntelligenceEngine extends EventEmitter {
                     // across 28 presses: noteContext only fills an in-memory
                     // IntelligenceTrace whose toRecord() has no production
                     // consumer, and piTelemetry buffers to a ring that prints
-                    // only under NATIVELY_PI_TELEMETRY_DEBUG. The shadow ran
+                    // only under MOCOCUE_PI_TELEMETRY_DEBUG. The shadow ran
                     // correctly and was simply invisible, so the session
                     // collected no promotion evidence. Emit a console line on
                     // the same [TRACE:*] convention the LONGCTX marker already
@@ -3994,7 +3994,7 @@ export class IntelligenceEngine extends EventEmitter {
             // a plain identity/profile fact ("who are you?", "what's your name?",
             // "where did you study?"), derive the grounding straight from the
             // structured résumé via the manual fast-path builder. Without this, an
-            // empty candidateProfile lets the model answer "I'm Natively, an AI
+            // empty candidateProfile lets the model answer "I'm MocoCue AI, an AI
             // assistant" or "I can't share that" — the exact benchmark failures.
             // This supplies FACTS only; the first-person VOICE is owned by the
             // WhatToAnswer prompt. Best-effort and fully guarded.
@@ -4409,7 +4409,7 @@ export class IntelligenceEngine extends EventEmitter {
             });
             // CONTEXT INTELLIGENCE V3 — legacy trace emission (Layer A: WTA).
             //
-            // Observability only: gated on NATIVELY_CI_V3_TRACE (default off),
+            // Observability only: gated on MOCOCUE_CI_V3_TRACE (default off),
             // never throws, and carries evidence IDENTITY only — no source text.
             // This is the prerequisite for shadow-mode parity: until the legacy
             // layers emit a comparable decision object, there is nothing for the
@@ -5040,7 +5040,7 @@ export class IntelligenceEngine extends EventEmitter {
                         keepConversationState: askedByApp,
                         // Low-confidence query rewrite: the user's fast model, 1.5 s hard cap.
                         queryRewriter: require('./context-intelligence/retrieval/rewriter-binding').bindQueryRewriter(this.llmHelper),
-                        // Off by default (NATIVELY_OWN_ANSWER_PRECHECK=1): one label on the heard question, see ownAnswerPrecheck.ts.
+                        // Off by default (MOCOCUE_OWN_ANSWER_PRECHECK=1): one label on the heard question, see ownAnswerPrecheck.ts.
                         ownAnswerPrecheck: (require('./context-intelligence/generation/ownAnswerPrecheck') as typeof import('./context-intelligence/generation/ownAnswerPrecheck')).bindOwnAnswerPrecheck(this.llmHelper),
                         screenText: _screenDescription,
                         // The chat-history rollback must reach THIS surface too.
@@ -5538,7 +5538,7 @@ export class IntelligenceEngine extends EventEmitter {
             // Same conditions as the verifyAnswerClaims call below. A speculative run is gated too: its tokens go
             // through the gate from the first one, shown or not, so an adopted stream starts from cleaned text.
             const experienceGate = (!codingGate && !isCodingAnswerType(answerPlan.answerType) && !wtaDiagramTurn?.signals
-                && requestSnapshot.v3Prompt && process.env.NATIVELY_CLAIM_VERIFIER !== '0')
+                && requestSnapshot.v3Prompt && process.env.MOCOCUE_CLAIM_VERIFIER !== '0')
                 ? (() => {
                     try {
                         const { ExperienceStreamGate } = require('./llm/experienceStreamGate') as typeof import('./llm/experienceStreamGate');
@@ -5592,13 +5592,13 @@ export class IntelligenceEngine extends EventEmitter {
                 : false;
             // An image-bearing turn goes through streamVisionWithFallback, whose
             // per-attempt budget is 20s and up — but only when the outer ceiling
-            // lets it. LIVE_TOTAL_HARD_TIMEOUT_MS is derived from the natively
+            // lets it. LIVE_TOTAL_HARD_TIMEOUT_MS is derived from the mococue
             // server's provider cutover, so it is the right ceiling ONLY for a
             // turn actually routed through that server. `viaServerCascade` is the
             // vocabulary firstUsefulDeadlineMs() already uses for that question;
             // reuse it rather than inventing a second way to ask.
-            const viaServerCascade = typeof answerLlm.isUsingNativelyServerCascade === 'function'
-                ? answerLlm.isUsingNativelyServerCascade() === true
+            const viaServerCascade = typeof answerLlm.isUsingMocoCueServerCascade === 'function'
+                ? answerLlm.isUsingMocoCueServerCascade() === true
                 : false;
             const isVisionTurn = (imagePaths?.length ?? 0) > 0;
             // A user-supplied endpoint (Custom / cURL / LiteLLM / NVIDIA NIM) is an
@@ -6165,7 +6165,7 @@ export class IntelligenceEngine extends EventEmitter {
             //
             // `discardOpenRow` only at the abort itself. The renderer clears
             // the CURRENT what-to-answer row on a discard (by intent, no
-            // generation id: NativelyInterface onIntelligenceSuggestedAnswerDiscard),
+            // generation id: MocoCueInterface onIntelligenceSuggestedAnswerDiscard),
             // so a discard sent once the successor may be painting would wipe
             // the successor's answer — the very failure this guards against.
             const yieldToSupersedingRun = (discardOpenRow: boolean): null => {
@@ -6350,7 +6350,7 @@ export class IntelligenceEngine extends EventEmitter {
             // LEAKED-INTERNAL-TAG-BLOCK GUARD — same early-return discipline as
             // the two guards above. Campaign 2, run-023 press A7 root-cause work
             // (2026-07-18) surfaced a SIBLING bug to the think-tag leak fixed in
-            // natively-api: the model sometimes opens its ENTIRE visible answer
+            // mococue-api: the model sometimes opens its ENTIRE visible answer
             // with a leaked internal instruction/state-tracking block instead of
             // a real spoken answer — either a REAL prompt-structure tag name
             // (`<injected_context>`, `<active_mode>`, `<answer_contract>`,
@@ -6364,7 +6364,7 @@ export class IntelligenceEngine extends EventEmitter {
             // ENTIRE visible answer is meta/instructional content, never a
             // leaked tag followed by a genuine spoken answer — so, like the
             // schema-stub guard, full replacement (not partial stripping) is
-            // correct here. Most acute instance: press A7 (see the natively-api
+            // correct here. Most acute instance: press A7 (see the mococue-api
             // fix) fabricated a complete unrelated candidate identity inside
             // exactly this shape of leak; that specific case is now caught
             // upstream by the think-tag stripper, but this guard covers every
@@ -6622,7 +6622,7 @@ export class IntelligenceEngine extends EventEmitter {
                 && isScaffoldRegenerationEligible(answerPlan.answerType, fullAnswer)
                 && this.currentGenerationId === generationId) {
                 try {
-                    if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+                    if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                         try {
                             console.log('[TRACE:LONGCTX] scaffold_contamination_discard', JSON.stringify({
                                 question: scaffoldQuestion || null,
@@ -7061,7 +7061,7 @@ export class IntelligenceEngine extends EventEmitter {
 
             // Phase 4/7: profile-OUTPUT safety net for the what-to-answer path. The
             // interview-copilot surface must NEVER answer a candidate question as
-            // "Natively / an AI assistant", and must NEVER falsely refuse ("I can't
+            // "MocoCue AI / an AI assistant", and must NEVER falsely refuse ("I can't
             // share that", "I don't have your resume loaded") when the profile IS
             // loaded. These are CRITICAL correctness failures, so — unlike the
             // log-only manual evidence check — we REPAIR them here with ONE bounded
@@ -7333,7 +7333,7 @@ export class IntelligenceEngine extends EventEmitter {
             }
 
             // Release 2026-06-07c: FINAL candidate-answer sanitizer on the WTA path —
-            // strip an assistant-meta tail ("as an AI assistant", "I'm Natively", "I
+            // strip an assistant-meta tail ("as an AI assistant", "I'm MocoCue AI", "I
             // can't share") from a candidate-voice answer.
             if (CANDIDATE_VOICE_ANSWER_TYPES.has(answerPlan.answerType)) {
                 try {
@@ -7378,7 +7378,7 @@ export class IntelligenceEngine extends EventEmitter {
             // instead, never the bare refusal (PRODUCT_ABOUT_TEMPLATE already instructs this;
             // M3 over-applies the system-prompt refusal). Mirror of the manual-path backstop.
             if (answerPlan.answerType === 'project_about_answer' || answerPlan.answerType === 'project_answer') {
-                if (/^\s*(?:I(?:'m| am) (?:MocoCue AI|Natively)[.,]?\s*(?:an? AI assistant[.,]?\s*)?)?I\s+(?:cannot|can\s?not|can'?t)\s+share\s+that(?:\s+information)?\s*\.?\s*$/i.test(fullAnswer.trim())) {
+                if (/^\s*(?:I(?:'m| am) (?:MocoCue AI|MocoCue AI)[.,]?\s*(?:an? AI assistant[.,]?\s*)?)?I\s+(?:cannot|can\s?not|can'?t)\s+share\s+that(?:\s+information)?\s*\.?\s*$/i.test(fullAnswer.trim())) {
                     fullAnswer = "I don't have that product detail in my loaded context. I can only speak to what's in the loaded project description.";
                     trace.mark('repair_used', { reason: 'product_about_refusal_repaired' });
                 }
@@ -7389,7 +7389,7 @@ export class IntelligenceEngine extends EventEmitter {
             // answers speak in the ASSISTANT's voice and so bypass the candidate
             // sanitizer above. Smaller models over-apply the prompt's identity reply to
             // short, context-free questions ("who owns the next step", "now optimize
-            // it") and emit "I'm Natively, an AI assistant" / "I can't share that"
+            // it") and emit "I'm MocoCue AI, an AI assistant" / "I can't share that"
             // instead of a real answer. Replace that misfire with an honest line — the
             // manual path (ipcHandlers) applies the identical guard.
             // A whole-answer "could you repeat/rephrase that?" is a misfire on EVERY
@@ -7446,7 +7446,7 @@ export class IntelligenceEngine extends EventEmitter {
             if (fullAnswer && !isCodingAnswerType(answerPlan.answerType)
                 && !IntelligenceEngine.isNonAnswerSentinel(fullAnswer)
                 && !wtaDiagramTurn?.signals
-                && requestSnapshot.v3Prompt && process.env.NATIVELY_CLAIM_VERIFIER !== '0'
+                && requestSnapshot.v3Prompt && process.env.MOCOCUE_CLAIM_VERIFIER !== '0'
                 && isSpeculative && this.speculativeAdoptedGenerationId !== generationId) {
                 deferredClaimCheck = {
                     modeId: requestSnapshot.modeId ?? null,
@@ -7459,7 +7459,7 @@ export class IntelligenceEngine extends EventEmitter {
             } else if (fullAnswer && !isCodingAnswerType(answerPlan.answerType)
                 && !IntelligenceEngine.isNonAnswerSentinel(fullAnswer)
                 && !wtaDiagramTurn?.signals
-                && requestSnapshot.v3Prompt && process.env.NATIVELY_CLAIM_VERIFIER !== '0') {
+                && requestSnapshot.v3Prompt && process.env.MOCOCUE_CLAIM_VERIFIER !== '0') {
                 try {
                     fullAnswer = await this.verifyAnswerClaims({
                         answer: fullAnswer,
@@ -7493,7 +7493,7 @@ export class IntelligenceEngine extends EventEmitter {
                 && IntelligenceEngine.isFalseNoContentClaim(fullAnswer)
                 && extractedQuestion.latestQuestion
                 && extractedQuestion.confidence >= 0.6) {
-                if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+                if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                     try {
                         console.log('[TRACE:LONGCTX] false_no_content_claim_discard', JSON.stringify({
                             question: question || extractedQuestion.latestQuestion || lastInterviewerTurn || null,
@@ -7521,7 +7521,7 @@ export class IntelligenceEngine extends EventEmitter {
             // BOTH outcomes, not just the silent one — is what makes the ring
             // yield a RATE rather than an unanchored count.
             //
-            // The routing audit (docs/natively-current-routing-map.md) could not
+            // The routing audit (docs/mococue-current-routing-map.md) could not
             // answer what share of live generations end in a silence string,
             // because the decision is made by the cloud LLM after a full
             // generation rather than by a pre-check. That share is the size of
@@ -7531,7 +7531,7 @@ export class IntelligenceEngine extends EventEmitter {
             // Marker-only and observe-only. No branch reads `silenced`, nothing
             // downstream changes, and piTelemetry.scrubTelemetry drops anything
             // that is not an allow-listed marker key. Buffered in the bounded
-            // ring; a line is logged only under NATIVELY_PI_TELEMETRY_DEBUG or
+            // ring; a line is logged only under MOCOCUE_PI_TELEMETRY_DEBUG or
             // the 'full' debug level. Wrapped because instrumentation must never
             // be able to fail a live turn.
             try {
@@ -7607,7 +7607,7 @@ export class IntelligenceEngine extends EventEmitter {
                 // defect class, even though the literal text differs. A manual press
                 // is explicit user intent; the user must always see SOMETHING. The
                 // speculative path is unaffected — small talk still shows nothing.
-                if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+                if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                     try {
                         console.log('[TRACE:LONGCTX] nonanswer_sentinel_discard', JSON.stringify({
                             question: question || extractedQuestion.latestQuestion || lastInterviewerTurn || null,
@@ -7862,7 +7862,7 @@ export class IntelligenceEngine extends EventEmitter {
                         this.pendingObserveOnlyRelevanceCheck = checkAnswerRelevance(relevanceQuestion, fullAnswer)
                             .then(relevance => {
                                 if (relevance && !relevance.relevant && this.currentGenerationId === generationId) {
-                                    if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+                                    if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                                         try {
                                             console.log('[TRACE:LONGCTX] answer_relevance_discard', JSON.stringify({
                                                 question: relevanceQuestion || null,
@@ -7890,7 +7890,7 @@ export class IntelligenceEngine extends EventEmitter {
                         // could still mutate fullAnswer and reach
                         // session.addAssistantMessage/emit for an abandoned generation.
                         if (relevance && !relevance.relevant && this.currentGenerationId === generationId) {
-                            if (process.env.NATIVELY_TRACE_LONGCTX === '1') {
+                            if (process.env.MOCOCUE_TRACE_LONGCTX === '1') {
                                 try {
                                     console.log('[TRACE:LONGCTX] answer_relevance_discard', JSON.stringify({
                                         question: relevanceQuestion || null,
@@ -8123,7 +8123,7 @@ export class IntelligenceEngine extends EventEmitter {
                     // bracket-speaker-label shape) rather than re-deriving
                     // the exact stripFabricatedTranscriptPreamble boundary
                     // here — good enough for a telemetry signal, not a gate.
-                    if (process.env.NATIVELY_TRACE_LONGCTX === '1'
+                    if (process.env.MOCOCUE_TRACE_LONGCTX === '1'
                         && cleaned !== finalWtaAnswer
                         && /^\s*\[[A-Za-z][A-Za-z ]{0,30}\]\s*:/.test(finalWtaAnswer)) {
                         console.log('[TRACE:LONGCTX] fabricated_transcript_preamble_stripped', JSON.stringify({
@@ -8277,7 +8277,7 @@ export class IntelligenceEngine extends EventEmitter {
             // was actually said. That made "is the answer grounded?"
             // unanswerable from a 516K log. Emit the answer alongside the
             // grounding channels that produced it, on the same [TRACE:*]
-            // convention as LONGCTX/LEDGER, gated by NATIVELY_TRACE_ANSWERS
+            // convention as LONGCTX/LEDGER, gated by MOCOCUE_TRACE_ANSWERS
             // (the shadow-session launcher sets it; default off elsewhere so
             // normal runs never write answer text to disk).
             try {
@@ -8288,7 +8288,7 @@ export class IntelligenceEngine extends EventEmitter {
                 // graph, and a missing module must never break answering.
                 let fullDebug = false;
                 try { fullDebug = require('./verboseLog').isVerboseLogging(); } catch { /* optional */ }
-                if (process.env.NATIVELY_TRACE_ANSWERS === '1' || fullDebug) {
+                if (process.env.MOCOCUE_TRACE_ANSWERS === '1' || fullDebug) {
                     console.log('[TRACE:ANSWER] wta_answer', JSON.stringify(redactSecretsOnlyForTrace({
                         question: question || extractedQuestion.latestQuestion || '',
                         questionConfidence: extractedQuestion.confidence,

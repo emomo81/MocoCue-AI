@@ -60,7 +60,7 @@ Both cost well over the $5 line, so I've stopped and am asking.
 
 **Cost (ESTIMATES, not measured).** Assumed DeepSeek Flash list price is about $0.30/M input
 and $1.10/M output. The exact current rate wasn't on the pricing pages I could fetch;
-natively-api's own pack test uses a $0.347/M blended "bad day" rate.
+mococue-api's own pack test uses a $0.347/M blended "bad day" rate.
 
 | item | tokens (estimate) | DeepSeek Flash | DeepSeek V4 Pro (assume about 4x) |
 |---|---|---|---|
@@ -74,12 +74,12 @@ DeepSeek's cache. The judge prompt cannot: its rules sit after the transcript on
 because that ordering was measured as load-bearing.
 
 **Important: do not use the prod keys in `.env`.** `DEEPSEEK_API_KEY`, `GEMINI_API_KEY` and
-`NATIVELY_API_KEY` there are the production keys serving users (DeepSeek balance $60.75 on
+`MOCOCUE_API_KEY` there are the production keys serving users (DeepSeek balance $60.75 on
 11-09; the Gemini prepay ran dry on 11-08). A labeling run would drain them mid-day. I need a
 **separate key** in an env var you set, for example `DECIDER_TEACHER_DEEPSEEK_KEY`, with its
 own budget.
 
-(Phase 0's judge gate did run on the Natively key, as the gate always does: 3 × 187 calls,
+(Phase 0's judge gate did run on the MocoCue AI key, as the gate always does: 3 × 187 calls,
 about 1.4M tokens, about $0.50 by estimate.)
 
 **Recommendation:**
@@ -142,7 +142,7 @@ and the decider is `off` in packaged builds.
 arena cuts p90 from 1301 to 724 ms in onnxruntime-node 1.22.
 
 **Current state.** The decider worker keeps the app's bounded options (arena off).
-`NATIVELY_ONNX_ENABLE_CPU_MEM_ARENA=1` already overrides it for testing.
+`MOCOCUE_ONNX_ENABLE_CPU_MEM_ARENA=1` already overrides it for testing.
 
 **Question.** Enable the arena for this one worker? It runs at most one call at a time and holds
 an ONNX slot, but the crash class was aggregate pressure across sessions, so it is not obviously

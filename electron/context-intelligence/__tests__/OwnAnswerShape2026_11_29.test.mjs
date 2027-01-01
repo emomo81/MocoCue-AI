@@ -48,7 +48,7 @@ describe('when the section rides', () => {
     assert.equal(section({ question: 'What is a Bloom filter?' }), '');
   });
   test('the switch turns it off', () => {
-    assert.equal(section({ env: { NATIVELY_OWN_ANSWER_SHAPE: '0' } }), '');
+    assert.equal(section({ env: { MOCOCUE_OWN_ANSWER_SHAPE: '0' } }), '');
   });
   test('the section states the ordinary answer as the default and both shapes', () => {
     assert.match(OWN_ANSWER_SHAPE, /Skip this section and answer normally unless BOTH are true/);
@@ -165,7 +165,7 @@ describe('the composed prompt', () => {
     assert.match(c.user, /already speak to: work authorization or sponsorship\./);
   });
   test('typed turns and the other modes are byte-identical with the switch on or off', () => {
-    const both = (fn) => { const on = fn(); process.env.NATIVELY_OWN_ANSWER_SHAPE = '0'; try { return [on, fn()]; } finally { delete process.env.NATIVELY_OWN_ANSWER_SHAPE; } };
+    const both = (fn) => { const on = fn(); process.env.MOCOCUE_OWN_ANSWER_SHAPE = '0'; try { return [on, fn()]; } finally { delete process.env.MOCOCUE_OWN_ANSWER_SHAPE; } };
     for (const modeId of Object.keys(MODE_POLICIES)) {
       if (modeId === 'looking-for-work' || modeId === 'technical-interview') continue;
       const [on, off] = both(() => compose(modeId, 'Do you have other offers, and are you authorized to work here?'));
@@ -176,12 +176,12 @@ describe('the composed prompt', () => {
     assert.ok(!on.sections.includes('own_answer_shape'));
   });
   test('with the switch off a job-mode heard prompt has no trace of it', () => {
-    process.env.NATIVELY_OWN_ANSWER_SHAPE = '0';
+    process.env.MOCOCUE_OWN_ANSWER_SHAPE = '0';
     try {
       const c = compose('looking-for-work', Q);
       assert.ok(!c.sections.includes('own_answer_shape'));
       assert.ok(!c.user.includes('Only if this question asks for something only the user knows'));
-    } finally { delete process.env.NATIVELY_OWN_ANSWER_SHAPE; }
+    } finally { delete process.env.MOCOCUE_OWN_ANSWER_SHAPE; }
   });
 });
 

@@ -12,18 +12,18 @@
 //     debug). The backend is the source of truth for cross-install dedupe;
 //     this file just keeps the renderer cheap (no extra round trip on every
 //     launch).
-//   * API keys are NOT stored here — review submissions use x-natively-key
+//   * API keys are NOT stored here — review submissions use x-mococue-key
 //     transparently via the request handler.
 
 import { app } from "electron"
 import fs from "fs"
 import path from "path"
 import { loadNativeModule } from "../audio/nativeModuleLoader"
-import { nativelyApiBase } from "./nativelyApiBase"
-import { nativelyIdentityHeaders } from "./nativelyIdentity"
+import { mocoCueApiBase } from "./mocoCueApiBase"
+import { mocoCueIdentityHeaders } from "./mocoCueIdentity"
 import { noteNoticesVersion } from "./notices/noticeHooks"
 
-const NATIVELY_API_URL = nativelyApiBase()
+const MOCOCUE_API_URL = mocoCueApiBase()
 const REVIEW_STATE_FILE = "review-state.json"
 
 // Pure eligibility logic is in ReviewPromptLogic.ts (testable without Electron),
@@ -82,7 +82,7 @@ export class ReviewService {
      * connection reset). A timeout is not retried: the user already waited.
      */
     private async fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
-        // Each answer passes the server's notice set version (x-natively-notices)
+        // Each answer passes the server's notice set version (x-mococue-notices)
         // on to server notices. The fetch calls stay plain fetch(url, ...) so the
         // identity-header contract scan still sees where the headers go.
         try {
@@ -249,11 +249,11 @@ export class ReviewService {
      *  on app launch so a "Don't show again" from another install sticks. */
     async syncWithBackend(apiKey: string | null, hardwareId: string | null): Promise<void> {
         try {
-            const headers: Record<string, string> = nativelyIdentityHeaders()
-            if (apiKey) headers["x-natively-key"] = apiKey
+            const headers: Record<string, string> = mocoCueIdentityHeaders()
+            if (apiKey) headers["x-mococue-key"] = apiKey
             const params = new URLSearchParams()
             if (hardwareId) params.set("hwid", hardwareId)
-            const url = `${NATIVELY_API_URL}/api/reviews/prompt-state?${params}`
+            const url = `${MOCOCUE_API_URL}/api/reviews/prompt-state?${params}`
             const res = noteNoticesVersion(await fetch(url, { method: "GET", headers, signal: AbortSignal.timeout(8000) }))
             if (!res.ok) return
             const data = await res.json()
@@ -287,9 +287,9 @@ export class ReviewService {
     /** Fire-and-forget usage sync after a session ends. */
     async reportUsage(apiKey: string | null, hardwareId: string | null, usageMs: number): Promise<void> {
         try {
-            const headers: Record<string, string> = { "Content-Type": "application/json", ...nativelyIdentityHeaders() }
-            if (apiKey) headers["x-natively-key"] = apiKey
-            noteNoticesVersion(await fetch(`${NATIVELY_API_URL}/api/reviews/prompt-state`, {
+            const headers: Record<string, string> = { "Content-Type": "application/json", ...mocoCueIdentityHeaders() }
+            if (apiKey) headers["x-mococue-key"] = apiKey
+            noteNoticesVersion(await fetch(`${MOCOCUE_API_URL}/api/reviews/prompt-state`, {
                 method: "POST",
                 headers,
                 body: JSON.stringify({
@@ -307,9 +307,9 @@ export class ReviewService {
 
     async reportEvent(apiKey: string | null, hardwareId: string | null, event: Record<string, unknown>): Promise<void> {
         try {
-            const headers: Record<string, string> = { "Content-Type": "application/json", ...nativelyIdentityHeaders() }
-            if (apiKey) headers["x-natively-key"] = apiKey
-            noteNoticesVersion(await fetch(`${NATIVELY_API_URL}/api/reviews/prompt-state`, {
+            const headers: Record<string, string> = { "Content-Type": "application/json", ...mocoCueIdentityHeaders() }
+            if (apiKey) headers["x-mococue-key"] = apiKey
+            noteNoticesVersion(await fetch(`${MOCOCUE_API_URL}/api/reviews/prompt-state`, {
                 method: "POST",
                 headers,
                 body: JSON.stringify({ hardware_id: hardwareId, event }),
@@ -333,15 +333,15 @@ export class ReviewService {
         contact_email?: string | null
     }): Promise<{ ok: boolean; id?: string; error?: string; status?: number }> {
         try {
-            const headers: Record<string, string> = { "Content-Type": "application/json", ...nativelyIdentityHeaders() }
-            if (apiKey) headers["x-natively-key"] = apiKey
+            const headers: Record<string, string> = { "Content-Type": "application/json", ...mocoCueIdentityHeaders() }
+            if (apiKey) headers["x-mococue-key"] = apiKey
             // `email` (the account address, which the server keeps as it is) is
             // never sent from here, whatever a caller passes: this request's
             // only address is the one the reviewer typed. It is in no log line.
             const { contact_email, email: _accountEmail, ...rest } = payload as typeof payload & { email?: unknown }
             const contactEmail = normalizeContactEmail(contact_email)
             const body = JSON.stringify({ ...rest, ...(contactEmail ? { contact_email: contactEmail } : {}), hardware_id: hardwareId })
-            const res = await this.fetchWithRetry(`${NATIVELY_API_URL}/api/reviews`, {
+            const res = await this.fetchWithRetry(`${MOCOCUE_API_URL}/api/reviews`, {
                 method: "POST",
                 headers,
                 body,
@@ -366,10 +366,10 @@ export class ReviewService {
         display_name_publicly: boolean
     }): Promise<{ ok: boolean; error?: string; status?: number }> {
         try {
-            const headers: Record<string, string> = { "Content-Type": "application/json", ...nativelyIdentityHeaders() }
-            if (apiKey) headers["x-natively-key"] = apiKey
+            const headers: Record<string, string> = { "Content-Type": "application/json", ...mocoCueIdentityHeaders() }
+            if (apiKey) headers["x-mococue-key"] = apiKey
             const body = JSON.stringify({ ...payload, hardware_id: hardwareId })
-            const res = await this.fetchWithRetry(`${NATIVELY_API_URL}/api/reviews/${reviewId}/testimonial-details`, {
+            const res = await this.fetchWithRetry(`${MOCOCUE_API_URL}/api/reviews/${reviewId}/testimonial-details`, {
                 method: "PATCH",
                 headers,
                 body,
@@ -388,11 +388,11 @@ export class ReviewService {
 
     async getPromptState(apiKey: string | null, hardwareId: string | null): Promise<{ ok: boolean; state?: ReviewPromptLocalState; eligible?: boolean; reason?: string }> {
         try {
-            const headers: Record<string, string> = nativelyIdentityHeaders()
-            if (apiKey) headers["x-natively-key"] = apiKey
+            const headers: Record<string, string> = mocoCueIdentityHeaders()
+            if (apiKey) headers["x-mococue-key"] = apiKey
             const params = new URLSearchParams()
             if (hardwareId) params.set("hwid", hardwareId)
-            const url = `${NATIVELY_API_URL}/api/reviews/prompt-state?${params}`
+            const url = `${MOCOCUE_API_URL}/api/reviews/prompt-state?${params}`
             const res = noteNoticesVersion(await fetch(url, { method: "GET", headers, signal: AbortSignal.timeout(8000) }))
             if (!res.ok) return { ok: false }
             const data = await res.json()
@@ -445,15 +445,15 @@ export async function getReviewHardwareId(): Promise<string | null> {
     return null
 }
 
-/** The stored Natively API key, as it goes in x-natively-key. Throws when the
+/** The stored MocoCue API key, as it goes in x-mococue-key. Throws when the
  *  credential store cannot be read. */
 function readReviewApiKey(): string | null {
     const { CredentialsManager } = require("./CredentialsManager")
-    const key = CredentialsManager.getInstance().getNativelyApiKey?.()
-    return key && key.startsWith("natively_sk_") ? key : null
+    const key = CredentialsManager.getInstance().getMocoCueApiKey?.()
+    return key && key.startsWith("mococue_sk_") ? key : null
 }
 
-/** Get the natively API key for outbound calls (paid users). Free/trial
+/** Get the mococue API key for outbound calls (paid users). Free/trial
  *  users fall back to anonymous HWID-only submission (a trial token is sent as
  *  x-trial-token elsewhere; we don't mix it in here). */
 export function getReviewApiKey(): string | null {

@@ -21,7 +21,7 @@
  *    passes on a User-Agent prefix (`claude-cli/`, `codex_cli_rs/`, `cline`,
  *    `opencode/`, `Kilo-Code/`, `RooCode/`, `QwenCode/`, `Hermes-Agent/`) or on
  *    an `originator: codex_*` header. The SDKs' own User-Agents, curl's and
- *    `Natively/<ver>` are all refused. See AGENTROUTER_CLIENT_HEADERS.
+ *    `MocoCue AI/<ver>` are all refused. See AGENTROUTER_CLIENT_HEADERS.
  *
  * 2. CONTENT FILTER, BEFORE AUTH. A canned probe ("Say WIRE-OK") is refused
  *    with `400 {"error":{"code":"content-blocked"}}` — even with a bogus key,
@@ -96,12 +96,12 @@ export const AGENTROUTER_PREFIX = 'agentrouter/';
  * CLIENT IDENTITY — a DELIBERATE IMPERSONATION, chosen by Evin on 2026-09-30.
  *
  * AgentRouter answers only the coding tools on its allow-list (see fact 1 in
- * the header). Natively is not on it, and no honest identity passes: the SDK
- * User-Agents, `Natively/<ver>`, `Natively (compatible; opencode)` and an
- * `originator: natively` header were all refused. The options were put to Evin
+ * the header). MocoCue AI is not on it, and no honest identity passes: the SDK
+ * User-Agents, `MocoCue AI/<ver>`, `MocoCue AI (compatible; opencode)` and an
+ * `originator: mococue` header were all refused. The options were put to Evin
  * with the risk stated plainly — AgentRouter's terms list bypassing its
  * restrictions and heavy general Q&A use as grounds for suspension, and it
- * publishes a ban list — against asking AgentRouter to allow-list Natively. He
+ * publishes a ban list — against asking AgentRouter to allow-list MocoCue AI. He
  * chose to present as Codex CLI.
  *
  * The narrowest claim that works is this one header. The User-Agent stays the
@@ -206,7 +206,7 @@ export function agentRouterProtocolFor(wireModel: string): AgentRouterProtocol {
 /**
  * The reasoning effort sent with a Responses request. `none` where it was
  * accepted live through AgentRouter (2026-10-28: each of these answered with
- * it), because the first word is what Natively is judged on; `low` otherwise,
+ * it), because the first word is what MocoCue AI is judged on; `low` otherwise,
  * the floor every gpt-5.1+ / o-series model accepts. A wrong `none` is a 400,
  * a wrong `low` only a slower answer, so unknown ids get `low`.
  */

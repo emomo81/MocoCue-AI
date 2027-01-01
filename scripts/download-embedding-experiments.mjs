@@ -13,7 +13,7 @@
 //                              tokenizer_config.json
 //                              onnx/model_quantized.onnx
 //
-// which makes `<cache>/<key>` a valid NATIVELY_LOCAL_MODELS_PATH.
+// which makes `<cache>/<key>` a valid MOCOCUE_LOCAL_MODELS_PATH.
 //
 // Every file is fetched at the PINNED REVISION from embeddingExperiments.ts —
 // never `main` — and its sha256 is recorded in `manifest.json` beside it, so a
@@ -28,8 +28,8 @@ import path from 'path';
 import os from 'os';
 import crypto from 'crypto';
 
-const CACHE_ROOT = process.env.NATIVELY_EMBEDDING_EXPERIMENT_CACHE
-  || path.join(os.homedir(), 'Library', 'Application Support', 'natively', 'embedding-experiments');
+const CACHE_ROOT = process.env.MOCOCUE_EMBEDDING_EXPERIMENT_CACHE
+  || path.join(os.homedir(), 'Library', 'Application Support', 'mococue', 'embedding-experiments');
 
 // Mirrors embeddingExperiments.ts. Kept as plain data here because this script
 // runs under bare node, outside the electron TS build.
@@ -66,7 +66,7 @@ const OPTIONAL = ['tokenizer_config.json', 'special_tokens_map.json'];
 
 async function fetchTo(repo, revision, rel, dest) {
   const url = `https://huggingface.co/${repo}/resolve/${revision}/${rel}`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'natively-embedding-experiments' } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'mococue-embedding-experiments' } });
   if (!res.ok) return { ok: false, status: res.status };
   const buf = Buffer.from(await res.arrayBuffer());
   fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -113,7 +113,7 @@ async function download(key) {
 
   // INSTALLED SIZE = exactly the bytes that landed on disk for this candidate.
   // Not the HF repo size: the repo also carries fp32/fp16/bnb4/q4/uint8 siblings
-  // and training artifacts that Natively would never copy.
+  // and training artifacts that MocoCue AI would never copy.
   const installedBytes = Object.values(files).reduce((a, f) => a + f.bytes, 0);
   const m = { key, ...c, complete: true, files, installedBytes, downloadedAt: new Date().toISOString() };
   fs.writeFileSync(manifestPath, JSON.stringify(m, null, 2));

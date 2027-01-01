@@ -25,7 +25,7 @@
 // — an earlier assumption that this app "never sends Nemotron literal auto"
 // was wrong. Nemotron has no real auto-detect mode, so this must follow the
 // same precedent AppState.setRecognitionLanguage already applies for every
-// other non-NativelyProSTT provider: normalize 'auto' -> 'english-us'
+// other non-MocoCueProSTT provider: normalize 'auto' -> 'english-us'
 // (lang_id 0), not fail closed. Without this fix, any user who previously
 // picked "Auto Detect" would hit the fail-closed path on every app launch
 // while on the Nemotron model (createSTTProvider reads the persisted

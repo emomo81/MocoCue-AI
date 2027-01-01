@@ -67,7 +67,7 @@ const WORKER_EXIT_WAIT_MS = 10_000;
  * On `globalThis`, not module scope: esbuild inlines this file into more than
  * one bundle, and a module-scoped set would give each bundle its own view.
  */
-const LIVE_PROVIDERS_KEY = '__nativelyLiveLocalEmbeddingProviders';
+const LIVE_PROVIDERS_KEY = '__mocoCueLiveLocalEmbeddingProviders';
 function liveProviders(): Set<LocalEmbeddingProvider> {
   const g = globalThis as unknown as Record<string, Set<LocalEmbeddingProvider> | undefined>;
   return (g[LIVE_PROVIDERS_KEY] ??= new Set<LocalEmbeddingProvider>());
@@ -138,7 +138,7 @@ export class LocalEmbeddingProvider implements IEmbeddingProvider {
     // embedding space). The resolver passes the pick explicitly.
     const modelId = opts?.modelId;
     const catalogEntry = modelId ? findEmbeddingCatalogModel(modelId) : null;
-    // R&D only: NATIVELY_EMBEDDING_EXPERIMENT swaps the argument-less (bundled)
+    // R&D only: MOCOCUE_EMBEDDING_EXPERIMENT swaps the argument-less (bundled)
     // provider for a registered benchmark recipe. Unset in every shipped build.
     const experiment = catalogEntry ? null : resolveEmbeddingExperiment();
     if (catalogEntry) {
@@ -200,7 +200,7 @@ export class LocalEmbeddingProvider implements IEmbeddingProvider {
   // exhausted-cloud-quota run had NO working embedder (tokenizer 404).
   private static resolveModelPath(probeModelId: string = BUNDLED_LOCAL_EMBEDDING.modelId): string {
     const candidates: string[] = [];
-    if (process.env.NATIVELY_LOCAL_MODELS_PATH) candidates.push(process.env.NATIVELY_LOCAL_MODELS_PATH);
+    if (process.env.MOCOCUE_LOCAL_MODELS_PATH) candidates.push(process.env.MOCOCUE_LOCAL_MODELS_PATH);
     try {
       if (app?.isPackaged && process.resourcesPath) {
         candidates.push(path.join(process.resourcesPath, 'models'));

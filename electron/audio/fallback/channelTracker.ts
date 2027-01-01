@@ -41,7 +41,7 @@ export class ChannelTracker {
 
 // On globalThis for the reason captureHost.ts gives: the mic and system
 // wrappers are bundled apart, and both channels must share one tracker.
-const TRACKER_KEY = Symbol.for('natively.audioFallback.channelTracker');
+const TRACKER_KEY = Symbol.for('mococue.audioFallback.channelTracker');
 type TrackerGlobal = { [TRACKER_KEY]?: ChannelTracker };
 
 export function sharedFallbackTracker(): ChannelTracker {

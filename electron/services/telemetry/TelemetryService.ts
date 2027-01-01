@@ -141,7 +141,7 @@ export type TelemetryEventName =
   | 'update_downloaded'
   | 'app_updated';
 
-export type TelemetrySinkName = 'local-jsonl' | 'posthog' | 'axiom' | 'sentry' | 'natively';
+export type TelemetrySinkName = 'local-jsonl' | 'posthog' | 'axiom' | 'sentry' | 'mococue';
 
 export interface TelemetrySinkConfig {
   name: TelemetrySinkName;
@@ -240,7 +240,7 @@ const SENSITIVE_KEY_RE = /(api[_-]?key|authorization|bearer|token|secret|passwor
 const REMOVE_VALUE_KEY_RE = /(raw[_-]?(transcript|prompt|reference|content|query|resume|jd|persona|negotiation)|transcript(text)?|prompt|reference(content)?|evidence(text)?|screenshot(path)?|image(path)?|error(body|response)?|responsebody|body|query(text|string)?|user(input|message)|chunk(text|content)?|snippet(text)?|resume(text)?|persona(text)?|negotiation(text|script|context)?|jd(text|content)?|customcontext|customnotes|notes|note|answer(text)?|question(text)?|latestquestion|content|text)$/i;
 const API_KEY_VALUE_PATTERNS = [
   /Bearer\s+[A-Za-z0-9._~+\/=:-]{12,}/gi,
-  /natively_sk_[A-Za-z0-9._-]+/gi,
+  /mococue_sk_[A-Za-z0-9._-]+/gi,
   /sk-[A-Za-z0-9]{20,}/gi,
   /gsk_[A-Za-z0-9]{20,}/gi,
   /dg_[A-Za-z0-9]{20,}/gi,
@@ -314,7 +314,7 @@ export class TelemetryService {
   private sinks: TelemetrySinkConfig[];
   private debugMetadata: Record<string, unknown> | null;
   /**
-   * The 'natively' sink: records go to our own server, which forwards them to
+   * The 'mococue' sink: records go to our own server, which forwards them to
    * Axiom / Sentry / PostHog with its keys (desktopRelayCore.mjs). Set by
    * main.ts in packaged builds; null = the sink is a no-op.
    */
@@ -443,7 +443,7 @@ export class TelemetryService {
       if (meetingId && UUID_RE.test(meetingId)) record.meeting_id = meetingId;
       // Only what goes to our server is numbered, so a gap there is a loss and
       // never an event that was not meant to go.
-      if (routed.relay && this.relay && this.sinks.some((s) => s.enabled && s.name === 'natively')) record.seq = ++this.seq;
+      if (routed.relay && this.relay && this.sinks.some((s) => s.enabled && s.name === 'mococue')) record.seq = ++this.seq;
 
       if (this.localEnabled) {
         this.appendLocal(debug ? { ...record, properties: { ...record.properties, debug } } : record);
@@ -494,7 +494,7 @@ export class TelemetryService {
         }
       };
 
-      if (sink.name === 'natively') {
+      if (sink.name === 'mococue') {
         // Our own server: no key in the app. The relay queues and batches.
         this.relay?.(record);
         return;
@@ -510,7 +510,7 @@ export class TelemetryService {
           body: JSON.stringify({
             api_key: apiKey,
             event: record.name,
-            distinct_id: sink.distinctId || 'natively-desktop',
+            distinct_id: sink.distinctId || 'mococue-desktop',
             properties: {
               ...record.properties,
               ...(record.sessionId ? { session_id: record.sessionId } : {}),
@@ -518,7 +518,7 @@ export class TelemetryService {
               ...(record.provider ? { provider: record.provider } : {}),
               ...(typeof record.durationMs === 'number' ? { duration_ms: record.durationMs } : {}),
               ...(record.status ? { status: record.status } : {}),
-              $lib: 'natively-desktop',
+              $lib: 'mococue-desktop',
             },
             timestamp: record.timestamp,
           }),
@@ -561,10 +561,10 @@ export class TelemetryService {
           timestamp: record.timestamp,
           platform: 'node',
           level: 'error',
-          logger: 'natively-desktop',
+          logger: 'mococue-desktop',
           release: sink.release || 'unknown',
           environment: sink.environment || 'production',
-          tags: { service: 'natively-desktop', event: record.name, ...(record.provider ? { provider: record.provider } : {}) },
+          tags: { service: 'mococue-desktop', event: record.name, ...(record.provider ? { provider: record.provider } : {}) },
           extra: { ...record.properties, ...(record.status ? { status: record.status } : {}) },
           message: { formatted: `desktop:${record.name}${record.status ? ` (${record.status})` : ''}` },
         };
@@ -659,7 +659,7 @@ export function parseClientSentryDsn(dsn: string | undefined): ParsedSentryDsn |
     return {
       dsn,
       envelopeUrl: `${u.protocol}//${u.host}/api/${projectId}/envelope/`,
-      authHeader: `Sentry sentry_version=7, sentry_client=natively-desktop/1.0, sentry_key=${publicKey}`,
+      authHeader: `Sentry sentry_version=7, sentry_client=mococue-desktop/1.0, sentry_key=${publicKey}`,
     };
   } catch {
     return null;

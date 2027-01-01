@@ -1,6 +1,6 @@
 // electron/services/__tests__/StreamPaintsEveryToken2026_09_27.test.mjs
 //
-// Live 2026-09-27 (Auto Answer, Natively): answers reached the overlay in
+// Live 2026-09-27 (Auto Answer, MocoCue AI): answers reached the overlay in
 // 160-167-char lumps 120-230 ms apart. The non-coding paint path held the first
 // paint until 160 chars (the "safe prefix") and then RESET its buffer, so every
 // later paint waited for another 160 too: the first lump cost ~250-400 ms after

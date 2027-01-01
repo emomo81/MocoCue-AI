@@ -4,7 +4,7 @@
  *
  *   self   the user is presenting: the app shows its share toolbar ("Stop
  *          Share", "Pause Share", "Stop presenting", "You're presenting").
- *          Wins over everything: Natively never takes a picture then.
+ *          Wins over everything: MocoCue AI never takes a picture then.
  *   other  someone else's screen is on show: "You are viewing Ana's screen",
  *          "Ana is presenting", a share's own controls ("View Options" in
  *          Zoom; "Zoom in", "Zoom out", "Open in new window" in Teams,
@@ -16,7 +16,7 @@
  *
  * UNVERIFIED (2026-10-15): wording from the apps' published labels and from
  * what other tools look for; no recorded tree yet. English only. Check on a
- * real call per app and OS, sharing and viewing (NATIVELY_DUMP_CALL_TREE=1).
+ * real call per app and OS, sharing and viewing (MOCOCUE_DUMP_CALL_TREE=1).
  */
 import { plausibleName, type CallTree, type CallTreeNode, type DesktopCallApp } from './callTreeSolvers';
 

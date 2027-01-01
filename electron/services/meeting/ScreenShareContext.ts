@@ -2,7 +2,7 @@
  * "Snapshot shared screens" (Settings › Calendar, off by default).
  *
  * While someone ELSE shares a screen in a Zoom or Teams call (callScreenShare.ts
- * reads that from the app's window, every ~500 ms), Natively takes a picture
+ * reads that from the app's window, every ~500 ms), MocoCue AI takes a picture
  * of the window the share is shown in every CAPTURE_EVERY_MS, through its
  * screenshot path (meeting/screenShareCapture.ts). A picture is kept when it
  * changed visibly since the last one, or KEEP_EVERY_MS have passed

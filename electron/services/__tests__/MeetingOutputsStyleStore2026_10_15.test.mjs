@@ -4,7 +4,7 @@
 // connection secrets (never written in plain text). Model calls are fakes.
 //
 // Run (after `npm run build:electron`):
-//   node scripts/run-with-env.mjs --default-tmpdir NATIVELY_TEST_USERDATA=natively-test-userdata \
+//   node scripts/run-with-env.mjs --default-tmpdir MOCOCUE_TEST_USERDATA=mococue-test-userdata \
 //     --set ELECTRON_RUN_AS_NODE=1 -- electron --test --test-force-exit <this file>
 // Paths go through node:path and os.tmpdir(), so the same assertions hold on macOS and Windows.
 import { test, describe, beforeEach, afterEach } from 'node:test';
@@ -23,7 +23,7 @@ const { ConnectionsStore, CONNECTIONS_FILE } = dist('outputs/connectionsStore.js
 const { FollowUpDraftGenerator } = dist('meeting/FollowUpDraftGenerator.js');
 
 let dir;
-beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-outputs-')); });
+beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-outputs-')); });
 afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
 
 const EMAIL_A = "Hi Sam,\n\nQuick note on the pricing call. We're holding list price and I'll send the sheet Friday. Happy to jump on a call if that's easier!\n\nThanks,\nEvin";
@@ -127,13 +127,13 @@ describe('samples and the cached profile', () => {
         assert.equal(svc.status().stale, true);
         await svc.guideForFollowUp(model);
         assert.equal(calls, 2, 're-derived after the samples changed');
-        const offline = new style.WritingStyleService({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'natively-outputs-')) });
+        const offline = new style.WritingStyleService({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-outputs-')) });
         offline.addSample(EMAIL_A, 'pasted');
         const g2 = await offline.guideForFollowUp(null);
         assert.match(g2, /Their usual sign-off: "Thanks,"/);
     });
     test('no samples: no guide; samples are used, with no switch (2026-10-17)', async () => {
-        const fresh = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-outputs-'));
+        const fresh = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-outputs-'));
         const svc = new style.WritingStyleService({ dir: fresh });
         assert.equal(await svc.guideForFollowUp(async () => ({})), null);
         svc.addSample(EMAIL_A, 'pasted');
@@ -142,7 +142,7 @@ describe('samples and the cached profile', () => {
         assert.equal(typeof svc.setEnabled, 'undefined');
     });
     test('an "off" saved before the switch was removed is ignored', async () => {
-        const old = fs.mkdtempSync(path.join(os.tmpdir(), 'natively-outputs-'));
+        const old = fs.mkdtempSync(path.join(os.tmpdir(), 'mococue-outputs-'));
         fs.writeFileSync(path.join(old, style.WRITING_STYLE_FILE), JSON.stringify({
             version: 1, enabled: false, samples: [{ id: 's1', source: 'pasted', text: EMAIL_A, at: 1 }],
         }));

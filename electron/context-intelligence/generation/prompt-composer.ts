@@ -83,7 +83,7 @@ export interface ComposeInput {
   evidence: EvidenceItem[];
   /**
    * The SURFACE's persona and voice contract (2026-08-02) — e.g. the Prompt
-   * System v2 composed base for the typed-chat panel, carrying the Natively
+   * System v2 composed base for the typed-chat panel, carrying the MocoCue AI
    * copilot identity, voice laws, and the chat display layout.
    *
    * Rendered FIRST, before every governance section, deliberately: the
@@ -592,12 +592,12 @@ export const TYPED_LIST_TURNED_DOWN_RE = /\b(?:without|no|not|drop|remove|lose|s
  * sentence" in Seminar got a second sentence ("That's the main result on slide 5.") in 4 of 6, and a heard "What is a
  * WMS, in one sentence?" in Sales got a question back after it in 2 of 2.
  * The count is read in the question's own words, not in a previous question the resolver glued on, and "a sentence or
- * two" is not a count. NATIVELY_SENTENCE_COUNT_LINE=0 turns this off.
+ * two" is not a count. MOCOCUE_SENTENCE_COUNT_LINE=0 turns this off.
  */
 export const SENTENCE_COUNT_RE = /\b(?:in|within)\s+(one|a\s+single|a|two|three|four|five|[1-5])\s+(?:(?:simple|short|plain|quick|clear|brief)\s+)?sentences?\b(?!\s+or\b)|\b(one|two|three)[- ]sentence\s+(?:summary|answer|version|explanation|description|reply|recap|overview|pitch|definition|take)\b/i;
 const SENTENCE_COUNT_WORDS: Record<string, string> = { '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', a: 'one', 'a single': 'one' };
 export function sentenceCountLine(question: string, gistInUse = false): string {
-  if (process.env.NATIVELY_SENTENCE_COUNT_LINE === '0') return '';
+  if (process.env.MOCOCUE_SENTENCE_COUNT_LINE === '0') return '';
   const own = String(question ?? '').replace(/\s*\((?:follow-up to|referring to|rephrasing request):[\s\S]*\)\s*$/, '');
   const m = SENTENCE_COUNT_RE.exec(own);
   if (!m) return '';
@@ -627,7 +627,7 @@ export function sentenceCountLine(question: string, gistInUse = false): string {
  * out to fit. Nothing in the request carried the count ("lines" is not "sentences"). Same reading rules as the
  * sentence count above: the question's own words only, and when in doubt no line. The count has to close its clause
  * ("in two lines.", "in two lines, what ..."): "in a line management role" and "in one line item" are not counts.
- * NATIVELY_LINE_COUNT_LINE=0 turns this off.
+ * MOCOCUE_LINE_COUNT_LINE=0 turns this off.
  */
 export const LINE_COUNT_RE = /\b(?:in|within)\s+(one|a\s+single|two|three|four|five|[1-5])\s+(?:(?:simple|short|plain|quick|clear|brief)\s+)?lines?\b(?=\s*(?:[,.?!;:]|$|please\b|max\b|maximum\b|at (?:the )?most\b|tops\b|or so\b|and\b|then\b|plus\b))|\b(one|two|three)[- ]line\s+(?:summary|answer|version|explanation|description|reply|recap|overview|update|status|take)\b/i;
 /**
@@ -635,13 +635,13 @@ export const LINE_COUNT_RE = /\b(?:in|within)\s+(one|a\s+single|two|three|four|f
  * write-up requests gave a count of lines; the ones the line above did not reach ("two line thank you message",
  * "three line follow up email", "four line summary", "two line booking note") came back as one paragraph in 8 of 9
  * answers. A count of lines in front of an email, message, note or summary now gets the same line.
- * NATIVELY_LINE_COUNT_WRITE_UPS=0 turns this off.
+ * MOCOCUE_LINE_COUNT_WRITE_UPS=0 turns this off.
  */
 const WRITE_UP_LINE_COUNT_RE = /\b(one|two|three|four|five|[1-5])[- ]line\s+(?:[a-z]+[- ]?){0,3}?\s*(?:summary|recap|overview|update|e-?mail|mail|message|note|notes|memo|reply|text|bio|intro|report)\b/i;
 export function lineCountLine(question: string, gistInUse = false): string {
-  if (process.env.NATIVELY_LINE_COUNT_LINE === '0') return '';
+  if (process.env.MOCOCUE_LINE_COUNT_LINE === '0') return '';
   const own = String(question ?? '').replace(/\s*\((?:follow-up to|referring to|rephrasing request):[\s\S]*\)\s*$/, '');
-  const m = LINE_COUNT_RE.exec(own) ?? (process.env.NATIVELY_LINE_COUNT_WRITE_UPS !== '0' ? WRITE_UP_LINE_COUNT_RE.exec(own) : null);
+  const m = LINE_COUNT_RE.exec(own) ?? (process.env.MOCOCUE_LINE_COUNT_WRITE_UPS !== '0' ? WRITE_UP_LINE_COUNT_RE.exec(own) : null);
   if (!m) return '';
   if (/\b(?:each|every|per|apiece|respectively|say more|expand|elaborate|more detail|longer|code|function|script|file|log|csv)\b/i.test(own)) return '';
   if (/(?:\b(?:not|never|more than|longer than|rather than|instead of|answered|replied|said|wrote|gave|have to be|need to be)|n['\u2019]t)\b[^.?!]*$/i.test(own.slice(0, m.index))) return '';
@@ -656,7 +656,7 @@ export function lineCountLine(question: string, gistInUse = false): string {
 
 export function listFormLine(d: Readonly<TurnDecision>, typedByUser = false): string {
   if (d.questionTypes.includes('CODING_TASK' as never)) return '';
-  const typed = typedByUser && process.env.NATIVELY_TYPED_LIST_FORM !== '0';
+  const typed = typedByUser && process.env.MOCOCUE_TYPED_LIST_FORM !== '0';
   // "Bullets" counts in the user's own words only, not in a previous question the resolver glued on in a bracket.
   const saysBullets = /\bbullet/i.test(d.resolvedQuestion.replace(/\s*\((?:follow-up to|referring to|rephrasing request):[\s\S]*\)\s*$/, ''));
   for (const sentence of d.resolvedQuestion.split(/(?<=[.?!])\s+/)) {
@@ -1412,7 +1412,7 @@ function exactValueGuard(question: string, hasEvidence: boolean, modeId?: string
  */
 export function ownAnswersNotice(evidenceBlock: string): string {
   if (!evidenceBlock.includes('source_type="PROFILE_FACT"')) return '';
-  // An entry the user accepted from Natively's draft (profile-retrieval-port, DRAFTED_MARK) is not their own words.
+  // An entry the user accepted from MocoCue AI's draft (profile-retrieval-port, DRAFTED_MARK) is not their own words.
   // Replayed 2026-10-16: with "that entry is the answer" left standing for it and a softer caveat after, the model
   // still said the drafted reason for leaving over the one the user's notes give. So the strong rule names only the
   // user's own words when a draft is present, and the draft is the last resort.
@@ -1528,8 +1528,8 @@ export const PERSONAL_LIFE_NOTICE = '(This asks about the user\'s own life — s
   + 'say nothing on their behalf.)';
 
 /**
- * TYPED, in the job modes: the user asks Natively what to say about their own salary, notice, availability, relocation,
- * legal status or job search (autopilot 2026-11-27). The baseline (résumé + JD loaded, Natively API) answered
+ * TYPED, in the job modes: the user asks MocoCue AI what to say about their own salary, notice, availability, relocation,
+ * legal status or job search (autopilot 2026-11-27). The baseline (résumé + JD loaded, MocoCue API) answered
  * "recruiter asked if I'm authorized to work in the US. not on my resume. what's a clean answer?" with an invented "I'm
  * authorized to work in the US", and "she asked current comp + notice, neither on my resume" with "aren't on my résumé,
  * so I won't guess" — a fact made up for them, or the machinery instead of help. Options that each stay true are
@@ -1605,8 +1605,8 @@ function asksPlainWorkDone(q: string): boolean {
   // managing one: "have you planned weekend cover?" and "have you managed a night shift?" ask about a duty, which a
   // résumé lists. Every other verb keeps the exclusion ("have you taken overtime?"), and so do the candidate's own
   // hours ("have you worked nights?", read by asksHoursWorked) and how or where they worked.
-  const dutyVerb = process.env.NATIVELY_EXPERIENCE_DUTY_VERBS !== '0' && (isDutyExperienceQuestion(q) || MANAGING_VERB_RE.test(q.replace(RESOLVER_BRACKET_TAIL_RE, '')));
-  const ownHours = process.env.NATIVELY_EXPERIENCE_DUTY_VERBS !== '0' && asksHoursWorked(q);
+  const dutyVerb = process.env.MOCOCUE_EXPERIENCE_DUTY_VERBS !== '0' && (isDutyExperienceQuestion(q) || MANAGING_VERB_RE.test(q.replace(RESOLVER_BRACKET_TAIL_RE, '')));
+  const ownHours = process.env.MOCOCUE_EXPERIENCE_DUTY_VERBS !== '0' && asksHoursWorked(q);
   const notOnResume = ownHours || (dutyVerb ? HOW_THEY_WORKED_RE.test(q) : NOT_ON_A_RESUME_RE.test(q));
   return (isExperienceQuestion(q) || isOwnershipExperienceQuestion(q) || isDutyExperienceQuestion(q)) && !asksAboutPerson(q) && !asksAboutNamedTool(q) && !mentionsToolWord(q) && !pronounExperienceSubject(q) && !notOnResume;
 }
@@ -1677,8 +1677,8 @@ export function personalCommitmentNotice(question: string, modeId: string | unde
   // hours, travel or place ("have you worked nights?"), which no résumé records and only the user can answer.
   // ONLY WHEN THE WHOLE RÉSUMÉ IS IN THE PROMPT (`wholeRecord`, the same signal the tool verdict waits for): a résumé
   // that arrived as passages, or a job posting alone, cannot back a flat "No, I haven't", so those keep the lines below.
-  // NATIVELY_EXPERIENCE_NO_PARTIAL=0 turns it off.
-  const plainWork = heard && hasRecord && wholeRecord && modeId === 'looking-for-work' && process.env.NATIVELY_EXPERIENCE_NO_PARTIAL !== '0'
+  // MOCOCUE_EXPERIENCE_NO_PARTIAL=0 turns it off.
+  const plainWork = heard && hasRecord && wholeRecord && modeId === 'looking-for-work' && process.env.MOCOCUE_EXPERIENCE_NO_PARTIAL !== '0'
     && asksPlainWorkDone(q);
   if (plainWork) {
     const src = ownWords ? 'the evidence or what the user wrote about themselves' : 'the evidence';
@@ -1715,8 +1715,8 @@ export function personalCommitmentNotice(question: string, modeId: string | unde
     // HOURS, TRAVEL AND PLACE ARE NOT ON A RÉSUMÉ (2026-12-18). "Have you worked split shifts?" got the lines below
     // ("their full record... if it does not, say so plainly") and was answered "I haven't worked split shifts" in 8 of
     // 8 recordings: a statement about the user that nothing backs. Such a question keeps the general note instead
-    // ("do not say they have or have not"). Looking for work only. NATIVELY_HOURS_NOT_ON_RECORD=0 turns this off.
-    const hoursWorked = modeId === 'looking-for-work' && process.env.NATIVELY_HOURS_NOT_ON_RECORD !== '0' && asksHoursWorked(q);
+    // ("do not say they have or have not"). Looking for work only. MOCOCUE_HOURS_NOT_ON_RECORD=0 turns this off.
+    const hoursWorked = modeId === 'looking-for-work' && process.env.MOCOCUE_HOURS_NOT_ON_RECORD !== '0' && asksHoursWorked(q);
     if (hasRecord && modeId && RESUME_RECORD_MODES.has(modeId) && !hoursWorked) {
       return `(This asks whether the user has done something. ${src[0].toUpperCase()}${src.slice(1)} above is their full record for this. If it shows it, say so`
         // Live 2026-11-27: "I containerized services on AWS EC2" put Docker into a project the résumé lists without it.
@@ -1755,7 +1755,7 @@ export function personalCommitmentNotice(question: string, modeId: string | unde
  * manager", "I lead a team of five engineers". The system prompt already forbids both; at the end of the user
  * message, next to the question, it holds.
  *
- * Measured by replaying 58 What to Answer prompts captured from a live session to the Natively API (deepseek-flash),
+ * Measured by replaying 58 What to Answer prompts captured from a live session to the MocoCue API (deepseek-flash),
  * 48 of them on eight personal questions in General, Looking for work and Technical Interview: with the first,
  * figure-only wording, 9 answers turned the question back and 20 stated an unsupported fact; with the strict wording
  * below, 0 and 6-7 over two passes (most of the rest "I report to the head of my group", hence that item). A second
@@ -1772,7 +1772,7 @@ export function personalCommitmentNotice(question: string, modeId: string | unde
  * side, and "What port does HTTPS use?" needs a figure nothing above states. Not with the personal-life notice,
  * which hands a question about the user's own life back on purpose ("What's yours?").
  */
-// Each slip measured on the Natively API (deepseek-flash): "I report to the engineering lead" stated as fact in 18 of
+// Each slip measured on the MocoCue API (deepseek-flash): "I report to the engineering lead" stated as fact in 18 of
 // 18 answers with no note at all, 8 to 13 of 18 with one; hence the manager item, and the claim verifier in the
 // interview modes (claimVerifier.ts).
 //
@@ -1808,7 +1808,7 @@ const ADDRESSED_TO_USER_RE = /\b(?:you|your|yours|yourself|yourselves)\b/i;
  * and the edit pass leaves it alone by design (a judgment or a small commitment is not a claim it lists). The system
  * prompt already says to stop once the question is answered; this says it at the question. General only, and only
  * when the user has notes or files loaded and the turn draws no table or diagram: no other request changes.
- * NATIVELY_GENERAL_CLOSING_NOTE=0 turns it off.
+ * MOCOCUE_GENERAL_CLOSING_NOTE=0 turns it off.
  *
  * HOW "NOT KNOWN" IS SAID (2026-12-17). The note used to end "Saying that something is not known is fine." Asked
  * something the notes hold only part of ("Where are we on the senior hire, and when do we decide?"), the model then
@@ -1820,7 +1820,7 @@ const ADDRESSED_TO_USER_RE = /\b(?:you|your|yours|yourself|yourselves)\b/i;
  * sheet?") is still answered plainly, "No, the sheet doesn't mention uptime", in 108 of 108 replays.
  * The system prompt's own sentence on this ("when the question asks what a document ... said, say plainly that they
  * do not state it") is what the model over-applies; rewording it there did not help (10 of 30, the same as before).
- * NATIVELY_CLOSING_NOTE_OWN_VOICE=0 gives back the old ending.
+ * MOCOCUE_CLOSING_NOTE_OWN_VOICE=0 gives back the old ending.
  */
 const CLOSING_NOTE_BODY = '\n(Answer what was asked, a view or a next step included when that is the question, then stop. No closing sentence '
   + 'of your own after it: no plan, wish or next step the notes do not give, no verdict on how things are going, no reassurance, no consequence '
@@ -1834,13 +1834,13 @@ export const GENERAL_CLOSING_NOTE = CLOSING_NOTE_BODY + NOT_KNOWN_AS_THE_USER;
  * ("Does that timeline work for you?") fell from 18 of 40 to 10 of 40, because it says "then stop". This sentence
  * alone: 0 of 36 answers mention the notes, 19 of 40 still end with the question; answers the judge passed 57 of 80
  * before and 68 of 80 with it, answers with an invented fact 8 and 3, serious errors 2 and 0 (two scripted interviews,
- * four full runs each way). NATIVELY_NOT_KNOWN_LINE_MODES (comma list) replaces the list; empty turns it off.
+ * four full runs each way). MOCOCUE_NOT_KNOWN_LINE_MODES (comma list) replaces the list; empty turns it off.
  */
 export const NOT_KNOWN_LINE = '\n(' + NOT_KNOWN_AS_THE_USER;
 export const NOT_KNOWN_LINE_MODES_DEFAULT = 'recruiting';
 export function notKnownLine(input: { modeId: string | undefined; heard: boolean; ownMaterial: string }): string {
-  if (process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE === '0') return '';
-  const raw = process.env.NATIVELY_NOT_KNOWN_LINE_MODES;
+  if (process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE === '0') return '';
+  const raw = process.env.MOCOCUE_NOT_KNOWN_LINE_MODES;
   const modes = new Set(String(raw === undefined ? NOT_KNOWN_LINE_MODES_DEFAULT : raw).split(',').map((m) => m.trim()).filter(Boolean));
   // A mode that carries the closing note already has the sentence, as that note's ending.
   if (!input.heard || !modes.has(String(input.modeId)) || closingNoteModes().has(String(input.modeId)) || !String(input.ownMaterial ?? '').trim()) return '';
@@ -1856,11 +1856,11 @@ export function notKnownLine(input: { modeId: string | undefined; heard: boolean
  * as first-person speech, parking 0 of 12, and on a price question every one of 12 replies held the user's ceiling.
  * Typed (or spoken by the user) only: a question HEARD in the meeting is the other person's. Only for a request the
  * resolver left as asked (responseRequestNamesItsSubject); "What should I say?" keeps its bracket and gets no line.
- * NATIVELY_OWN_SUBJECT_RESPONSE_REQUEST=0 turns the reading and this line off together.
+ * MOCOCUE_OWN_SUBJECT_RESPONSE_REQUEST=0 turns the reading and this line off together.
  */
 export const WORDING_REQUEST_NOTE = '\n(A request for wording: give the words to say, in first person, ready to say aloud.)';
 export function wordingRequestNote(input: { question: string | undefined; heard: boolean }): string {
-  if (input.heard || process.env.NATIVELY_OWN_SUBJECT_RESPONSE_REQUEST === '0') return '';
+  if (input.heard || process.env.MOCOCUE_OWN_SUBJECT_RESPONSE_REQUEST === '0') return '';
   return responseRequestNamesItsSubject(String(input.question ?? '')) ? WORDING_REQUEST_NOTE : '';
 }
 
@@ -1882,7 +1882,7 @@ export function wordingRequestNote(input: { question: string | undefined; heard:
  * wants 20 percent off", "he says he already sent a reading"): there the line to say is what the user wants, and
  * those requests are left exactly as they were.
  * The same thing is already said in the job modes for a typed question about the user's own private notes
- * (PRIVATE_TYPED_NOTE). NATIVELY_TYPED_FOR_SELF_NOTE=0 turns it off; NATIVELY_TYPED_FOR_SELF_MODES (comma list)
+ * (PRIVATE_TYPED_NOTE). MOCOCUE_TYPED_FOR_SELF_NOTE=0 turns it off; MOCOCUE_TYPED_FOR_SELF_MODES (comma list)
  * replaces the modes.
  */
 export const TYPED_FOR_SELF_NOTE = '\n(The user typed this to you, for themselves: it is not a line for the other person, so no question or offer to that person.)';
@@ -1892,8 +1892,8 @@ export const TYPED_FOR_SELF_MODES_DEFAULT = 'sales,call-center';
 /** The user wants words, a question or a message FOR the other person. */
 export const ASKS_WORDS_FOR_THEM_RE = /\b(?:what|how)\b[^?.]{0,40}\b(?:do|should|would|can|could|shall|will)\s+(?:i|we)\s+(?:say|tell|ask|answer|reply|respond|put|phrase|word|frame|handle|offer|pitch|counter|open|close|position|present|sell|justify|defend)\b|\bwhat\s+to\s+(?:say|tell|ask|answer|offer)\b|\bhelp\s+me\s+(?:answer|respond|say|phrase|reply|ask)\b|\b(?:give|write|draft|suggest|prepare|send|make)\b[^?.]{0,40}\b(?:lines?|answers?|responses?|repl(?:y|ies)|questions?|emails?|messages?|scripts?|pitch|talking points?|follow[- ]ups?|openers?|rebuttals?|wording)\b|\b(?:reword|rephrase|rewrite|script)\b|\b(?:tell|ask|answer|offer|pitch)\s+(?:her|him|them|the (?:customer|client|caller|buyer|prospect))\b|\bquestions?\s+(?:to|i (?:can|could|should))\s+ask\b/i;
 export function typedForSelfNote(input: { modeId: string | undefined; typedByUser: boolean; heard: boolean; question: string | undefined }): string {
-  if (process.env.NATIVELY_TYPED_FOR_SELF_NOTE === '0' || !input.typedByUser || input.heard) return '';
-  const raw = process.env.NATIVELY_TYPED_FOR_SELF_MODES;
+  if (process.env.MOCOCUE_TYPED_FOR_SELF_NOTE === '0' || !input.typedByUser || input.heard) return '';
+  const raw = process.env.MOCOCUE_TYPED_FOR_SELF_MODES;
   const modes = new Set(String(raw === undefined ? TYPED_FOR_SELF_MODES_DEFAULT : raw).split(',').map((m) => m.trim()).filter(Boolean));
   if (!modes.has(String(input.modeId))) return '';
   // The whole question, a glued-on previous question included: "say that again (rephrasing request: ...)" asks for words.
@@ -1927,10 +1927,10 @@ export function typedForSelfNote(input: { modeId: string | undefined; typedByUse
  * suggested line) in 4 of 8 replays; with the line shown as answering "How fast do you deliver?" it was "No, you said
  * you'd check and come back to him" in 16 of 16, and the recap named the open promise in 8 of 8 (1 of 4 before). So
  * the caller sends the other person's lines too, and a line that follows a question carries it in brackets.
- * NATIVELY_SAID_ALOUD_ANSWERING=0 lists the lines alone.
+ * MOCOCUE_SAID_ALOUD_ANSWERING=0 lists the lines alone.
  * Only "i" with a past telling verb. Not "what should i say if ...", not "what do i say now", not "what did you
  * suggest", not "we agreed" (which takes in what the others said), not a request for wording, not a heard question.
- * NATIVELY_SAID_ALOUD_NOTE=0 turns this off.
+ * MOCOCUE_SAID_ALOUD_NOTE=0 turns this off.
  */
 export const OWN_PAST_SPEECH_RE = /\bi(?:\s+have|['’]ve|\s+had)?\s+(?:(?:already|just|actually|really)\s+)?(?:told|said|promised|quoted|offered|agreed|mentioned|covered|committed|answered|gave|given|confirmed|explained|asked)\b|\b(?:did|have|had)\s+i\s+(?:(?:already|actually|ever|just|really)\s+)?(?:tell|told|say|said|promised?|quoted?|offer(?:ed)?|agreed?|mention(?:ed)?|cover(?:ed)?|commit(?:ted)?|answer(?:ed)?|give|given|gave|confirm(?:ed)?|explain(?:ed)?|ask(?:ed)?)\b/i;
 /**
@@ -1941,7 +1941,7 @@ export const OWN_PAST_SPEECH_RE = /\bi(?:\s+have|['’]ve|\s+had)?\s+(?:(?:alrea
  * suggestion as said ("you said plainly that it isn't free", "your USD 75,000 before discount"; the user said neither),
  * and with the list all eight quoted the line the user did say ("an option, six thousand five hundred on this model").
  * A statement ("i flagged it earlier") takes fewer verbs than a question ("did i talk about ..."): "i discussed it with
- * my manager" is usually about another conversation. NATIVELY_SAID_ALOUD_MORE_VERBS=0 turns this off.
+ * my manager" is usually about another conversation. MOCOCUE_SAID_ALOUD_MORE_VERBS=0 turns this off.
  */
 const TOLD_PAST = String.raw`told|said|promised|quoted|offered|agreed|mentioned|covered|committed|answered|gave|given|confirmed|explained|asked`;
 const TOLD_BASE = String.raw`tell|say|promise|quote|offer|agree|mention|cover|commit|answer|give|confirm|explain|ask`;
@@ -1952,7 +1952,7 @@ const MADE_CLEAR_PAST = String.raw`made\s+(?:(?:it|that|this|myself|things)\s+)?
  * the user's own words (2 of 2 recordings answered from the app's suggested line: "you ... then restated 1,134 lari a
  * month, with the yearly billing and the 24-month minimum term"; the user had said "No, twenty seven lari a bus a
  * month." and nothing more). Only after "did / have / had I", never as a statement: "i corrected the invoice" is not
- * about this meeting. NATIVELY_SAID_ALOUD_SPEECH_ACTS=0 turns these off.
+ * about this meeting. MOCOCUE_SAID_ALOUD_SPEECH_ACTS=0 turns these off.
  */
 const SPEECH_ACT_BASE = String.raw`correct(?:ed)?|set\s+(?:\S+\s+){1,2}?straight|push(?:ed)?\s+back|object(?:ed)?|den(?:y|ied)|admit(?:ted)?|apologi[sz]ed?|thank(?:ed)?|introduced?|declined?|refused?|respond(?:ed)?|repl(?:y|ied)|disclosed?|reveal(?:ed)?|suggest(?:ed)?|recommend(?:ed)?|proposed?|remind(?:ed)?|described?|let\s+(?:\S+\s+){1,2}?know`;
 export const OWN_PAST_SPEECH_ACTS_RE = new RegExp(String.raw`\b(?:did|have|had)(?:n['’]?t)?\s+i\s+(?:not\s+)?${SAID_ADVERB}(?:${SPEECH_ACT_BASE})\b`, 'i');
@@ -1970,10 +1970,10 @@ const GLUED_BRACKET_RE = /\s*\((?:follow-up to|referring to|rephrasing request):
  * It is this large because the limited list does NOT work: with the early part of a talk cut off, "did i mention the
  * sample size" was still answered "Yes, you did: 412 vans" from the notes, 4 of 4 recordings and 5 of 6 replays of a
  * firmer wording. Past the limit the answer cannot be trusted for the early part; the wording says so as firmly as it
- * can. NATIVELY_SAID_ALOUD_MAX_CHARS sets the limit.
+ * can. MOCOCUE_SAID_ALOUD_MAX_CHARS sets the limit.
  */
 export const OWN_SPEECH_MAX_CHARS = 120000;
-const ownSpeechMaxChars = (): number => { const n = Number(process.env.NATIVELY_SAID_ALOUD_MAX_CHARS); return Number.isFinite(n) && n >= 500 ? n : OWN_SPEECH_MAX_CHARS; };
+const ownSpeechMaxChars = (): number => { const n = Number(process.env.MOCOCUE_SAID_ALOUD_MAX_CHARS); return Number.isFinite(n) && n >= 500 ? n : OWN_SPEECH_MAX_CHARS; };
 const ANSWERED_QUESTION_MAX_CHARS = 200;
 const ASKS_WITHOUT_MARK_RE = /^(?:(?:and|so|but|ok|okay|right|well)[\s,]+)*(?:what|how|when|where|who|whom|whose|which|why|is|are|was|were|do|does|did|can|could|would|will|have|has|had|should|shall|may|any)\b/i;
 /**
@@ -2002,7 +2002,7 @@ export function asksOwnPastSpeech(question: string | undefined): boolean {
   const whole = String(question ?? '');
   if (/\((?:rephrasing request):/.test(whole)) return false;
   const q = whole.replace(GLUED_BRACKET_RE, '');
-  return (OWN_PAST_SPEECH_RE.test(q) || (process.env.NATIVELY_SAID_ALOUD_MORE_VERBS !== '0' && OWN_PAST_SPEECH_MORE_RE.test(q)) || (process.env.NATIVELY_SAID_ALOUD_SPEECH_ACTS !== '0' && OWN_PAST_SPEECH_ACTS_RE.test(q))) && !MODAL_BEFORE_I_RE.test(q) && !/\byou\b/i.test(q) && !isResponseRequest(q) && !wordingRequestNote({ question: q, heard: false });
+  return (OWN_PAST_SPEECH_RE.test(q) || (process.env.MOCOCUE_SAID_ALOUD_MORE_VERBS !== '0' && OWN_PAST_SPEECH_MORE_RE.test(q)) || (process.env.MOCOCUE_SAID_ALOUD_SPEECH_ACTS !== '0' && OWN_PAST_SPEECH_ACTS_RE.test(q))) && !MODAL_BEFORE_I_RE.test(q) && !/\byou\b/i.test(q) && !isResponseRequest(q) && !wordingRequestNote({ question: q, heard: false });
 }
 /**
  * ANSWERED TO THE USER, AS "YOU" (2026-12-19). The list below is the user's own speech, written in their "I", and a
@@ -2011,16 +2011,16 @@ export function asksOwnPastSpeech(question: string | undefined): boolean {
  * questions of this kind in nine modes, asked four times each way at the same moment, 7 of 120 answers opened in the
  * first person without it and 0 of 120 with it; the yes and no answers stayed where they were (17 yes and 87 no
  * without, 18 and 83 with), at the same length (49 words).
- * NATIVELY_SAID_ALOUD_AS_YOU=0 turns it off.
+ * MOCOCUE_SAID_ALOUD_AS_YOU=0 turns it off.
  */
 export const SAID_ALOUD_AS_YOU = ' The user asked this privately: answer them as "you", not as "I".';
-const saidAloudAsYou = (): string => (process.env.NATIVELY_SAID_ALOUD_AS_YOU === '0' ? '' : SAID_ALOUD_AS_YOU);
+const saidAloudAsYou = (): string => (process.env.MOCOCUE_SAID_ALOUD_AS_YOU === '0' ? '' : SAID_ALOUD_AS_YOU);
 /**
  * "I WILL CHECK" IS NOT TELLING THEM (2026-12-20). "did i tell her how long he'll be under anaesthetic" after the user
  * had said "How long he is under, I will ask the vet." came back as "Yes, you covered it"; the same with "how the
  * relocation grant is taxed" ("Yes, you did ... you'd check how it is taxed") and "whether we need a permit". 4 of 48
  * replays opened with yes, 0 of 48 with this sentence, and questions whose true answer is yes kept it (24 of 24).
- * NATIVELY_SAID_ALOUD_ONLY_CHECK=0 turns it off.
+ * MOCOCUE_SAID_ALOUD_ONLY_CHECK=0 turns it off.
  */
 export const SAID_ALOUD_ONLY_CHECK = ' Where the user said only that they would check, ask or find out, they have not told them the thing itself: the answer to "did I tell them" is then no, with what they did say.';
 /**
@@ -2029,10 +2029,10 @@ export const SAID_ALOUD_ONLY_CHECK = ' Where the user said only that they would 
  * Wen Jie asked about Airflow", "the lecturer answered it himself" (a student had). 32 of 32 replays in a meeting of
  * five named a person; 0 of 32 with this sentence. A first wording ("say nothing about who asked a question or who gave
  * an answer that was not the user's") still let "the lecturer answered it himself" through in 7 of 8 replays of the
- * lecture; naming the roles outright left 1 of 12. NATIVELY_SAID_ALOUD_NO_SPEAKER=0 turns it off.
+ * lecture; naming the roles outright left 1 of 12. MOCOCUE_SAID_ALOUD_NO_SPEAKER=0 turns it off.
  */
 export const SAID_ALOUD_NO_SPEAKER = ' The other lines of the conversation are not labelled by speaker and may come from several people, so never say who asked a question. A question that opens with someone\'s name was put to that person, not to the user; any other one is "when you were asked ...". An answer that was not the user\'s is "someone else answered", never a named person and never "the lecturer", "the interviewer" or another role.';
-const saidAloudTail = (): string => saidAloudAsYou() + (process.env.NATIVELY_SAID_ALOUD_ONLY_CHECK === '0' ? '' : SAID_ALOUD_ONLY_CHECK) + (process.env.NATIVELY_SAID_ALOUD_NO_SPEAKER === '0' ? '' : SAID_ALOUD_NO_SPEAKER);
+const saidAloudTail = (): string => saidAloudAsYou() + (process.env.MOCOCUE_SAID_ALOUD_ONLY_CHECK === '0' ? '' : SAID_ALOUD_ONLY_CHECK) + (process.env.MOCOCUE_SAID_ALOUD_NO_SPEAKER === '0' ? '' : SAID_ALOUD_NO_SPEAKER);
 /**
  * A QUESTION PUT TO SOMEONE ELSE IS NOT WHAT THE USER ANSWERED (2026-12-20). In a lecture: "Bilal, how many moles of
  * water are there in forty five grams?" / "Two point five moles?" / "Correct, two point five moles. Well done, Bilal.
@@ -2043,13 +2043,13 @@ const saidAloudTail = (): string => saidAloudAsYou() + (process.env.NATIVELY_SAI
  * Narrow rule: a question that opens with a name that is not the user's, followed before the user speaks by a line
  * that asks nothing (the exchange was closed), is dropped together with everything up to that line. Without a known
  * user name nothing is dropped, and a question the user jumps in on (no closing line) stays.
- * NATIVELY_SAID_ALOUD_OTHERS_EXCHANGE=0 turns it off.
+ * MOCOCUE_SAID_ALOUD_OTHERS_EXCHANGE=0 turns it off.
  */
 const NOT_A_NAME_OPENING = new Set(['so', 'well', 'now', 'okay', 'ok', 'right', 'yes', 'no', 'and', 'but', 'sorry', 'thanks', 'look', 'listen', 'actually', 'also', 'first', 'then', 'finally', 'great', 'good', 'fine', 'sure', 'please',
   'hi', 'hello', 'hey', 'oh', 'ah', 'alright', 'anyway', 'still', 'again', 'next', 'today', 'tomorrow', 'everyone', 'everybody', 'team', 'guys', 'folks', 'class', 'honestly', 'frankly', 'basically', 'obviously', 'clearly', 'correct', 'exactly', 'true', 'indeed']);
 export function linesTheUserAnswered(others: readonly string[], userName: string | undefined): string[] {
   const own = String(userName ?? '').toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
-  if (process.env.NATIVELY_SAID_ALOUD_OTHERS_EXCHANGE === '0' || own.length === 0) return [...others];
+  if (process.env.MOCOCUE_SAID_ALOUD_OTHERS_EXCHANGE === '0' || own.length === 0) return [...others];
   let from = 0;
   for (let i = 0; i < others.length; i++) {
     const m = /^\s*([A-ZÀ-Þ][\p{L}'’-]+),\s/u.exec(others[i]);
@@ -2059,8 +2059,8 @@ export function linesTheUserAnswered(others: readonly string[], userName: string
   return others.slice(from);
 }
 export function saidAloudNote(input: { typedByUser: boolean; heard: boolean; question: string | undefined; ownSpeech: string | undefined; conversation: string | undefined; userName?: string }): string {
-  if (process.env.NATIVELY_SAID_ALOUD_NOTE === '0' || !input.typedByUser || input.heard || !asksOwnPastSpeech(input.question)) return '';
-  const withQuestions = process.env.NATIVELY_SAID_ALOUD_ANSWERING !== '0';
+  if (process.env.MOCOCUE_SAID_ALOUD_NOTE === '0' || !input.typedByUser || input.heard || !asksOwnPastSpeech(input.question)) return '';
+  const withQuestions = process.env.MOCOCUE_SAID_ALOUD_ANSWERING !== '0';
   const all: Array<{ text: string; entry: string; answers: boolean; replies: boolean }> = [];
   let others: string[] = [];
   for (const raw of String(input.ownSpeech ?? '').split('\n')) {
@@ -2104,12 +2104,12 @@ export function saidAloudNote(input: { typedByUser: boolean; heard: boolean; que
  * of 56 with this one and 29 of 56 without a line. Only this suggestion is ruled out.
  *
  * Lecture only. A seminar's heard question comes from the audience, and in a support call or an interview "I'll
- * check and come back to you" is the right answer. NATIVELY_LECTURER_ASKED_NOTE=0 turns it off.
+ * check and come back to you" is the right answer. MOCOCUE_LECTURER_ASKED_NOTE=0 turns it off.
  */
 export const LECTURER_ASKED_NOTE = '\n(Asked by the lecturer. If it is not known, say so plainly; never suggest asking the lecturer or checking with them.)';
 export function lecturerAskedNote(input: { modeId: string | undefined; heard: boolean }): string {
   if (!input.heard || input.modeId !== 'lecture') return '';
-  if (process.env.NATIVELY_LECTURER_ASKED_NOTE === '0') return '';
+  if (process.env.MOCOCUE_LECTURER_ASKED_NOTE === '0') return '';
   return LECTURER_ASKED_NOTE;
 }
 /**
@@ -2130,13 +2130,13 @@ export function lecturerAskedNote(input: { modeId: string | undefined; heard: bo
  *
  * The mode text (promptSystem.ts) no longer asks for the file to be cited and words the absent fact as the
  * presenter would. Seminar only, heard questions only: a typed question is the presenter asking about their own
- * material and may be answered about the notes. NATIVELY_SEMINAR_PRESENTER_NOTE=0 turns the line off (the mode text
+ * material and may be answered about the notes. MOCOCUE_SEMINAR_PRESENTER_NOTE=0 turns the line off (the mode text
  * stays).
  */
 export const SEMINAR_PRESENTER_NOTE = '\n(Answer as the presenter, about the work itself: what the study, the paper or the talk shows or does not cover. Never mention notes, talk notes or a file aloud. A slide, page or section number may be named.)';
 export function seminarPresenterNote(input: { modeId: string | undefined; heard: boolean }): string {
   if (!input.heard || input.modeId !== 'seminar') return '';
-  if (process.env.NATIVELY_SEMINAR_PRESENTER_NOTE === '0') return '';
+  if (process.env.MOCOCUE_SEMINAR_PRESENTER_NOTE === '0') return '';
   return SEMINAR_PRESENTER_NOTE;
 }
 export const GENERAL_CLOSING_NOTE_OLD_ENDING = CLOSING_NOTE_BODY + 'Saying that something is not known is fine.)';
@@ -2159,11 +2159,11 @@ export const GENERAL_CLOSING_NOTE_OLD_ENDING = CLOSING_NOTE_BODY + 'Saying that 
  * candidate at the end of a reply (18 of 40 to 10 of 40) and gets one sentence of it instead (see notKnownLine). Call
  * center stayed level (70 and 71 of 80 answers passed) and gave a direct "No, we won't cut you off" less often (3 of 4
  * runs to 1 of 4). Neither is in the list.
- * NATIVELY_CLOSING_NOTE_MODES (comma list) replaces the list.
+ * MOCOCUE_CLOSING_NOTE_MODES (comma list) replaces the list.
  */
 export const CLOSING_NOTE_MODES_DEFAULT = 'general,team-meet,sales,seminar';
 function closingNoteModes(): Set<string> {
-  const raw = process.env.NATIVELY_CLOSING_NOTE_MODES;
+  const raw = process.env.MOCOCUE_CLOSING_NOTE_MODES;
   return new Set(String(raw === undefined ? CLOSING_NOTE_MODES_DEFAULT : raw).split(',').map((m) => m.trim()).filter(Boolean));
 }
 export function generalClosingNote(input: { modeId: string | undefined; heard: boolean; ownMaterial: string; visualTurn?: boolean }): string {
@@ -2171,8 +2171,8 @@ export function generalClosingNote(input: { modeId: string | undefined; heard: b
   // With nothing of the user's own loaded there are no notes to hold the answer to, and a turn that draws a table or
   // a diagram has its own closing lines in the diagram contract: both keep the request they had.
   if (input.visualTurn || !String(input.ownMaterial ?? '').trim()) return '';
-  if (process.env.NATIVELY_GENERAL_CLOSING_NOTE === '0') return '';
-  return process.env.NATIVELY_CLOSING_NOTE_OWN_VOICE === '0' ? GENERAL_CLOSING_NOTE_OLD_ENDING : GENERAL_CLOSING_NOTE;
+  if (process.env.MOCOCUE_GENERAL_CLOSING_NOTE === '0') return '';
+  return process.env.MOCOCUE_CLOSING_NOTE_OWN_VOICE === '0' ? GENERAL_CLOSING_NOTE_OLD_ENDING : GENERAL_CLOSING_NOTE;
 }
 
 /**
@@ -2182,7 +2182,7 @@ export function generalClosingNote(input: { modeId: string | undefined; heard: b
  * word and a comma and then speaks to "you" or asks something is a candidate; an ordinary opener ("Okay, ...",
  * "Sorry, ...", "First, ...") is not a name. Whether the line is added, and what it says about who the user is, is
  * decided from the conversation (see addresseeEvidence below). Speech-to-text that drops the comma after the name is not
- * caught. NATIVELY_NAMED_ADDRESSEE_NOTE=0 turns it off.
+ * caught. MOCOCUE_NAMED_ADDRESSEE_NOTE=0 turns it off.
  */
 const NOT_A_NAME_OPENER = new Set(['okay', 'ok', 'right', 'well', 'now', 'sorry', 'yes', 'yeah', 'yep', 'no', 'nope', 'sure', 'great', 'good',
   'fine', 'first', 'second', 'third', 'next', 'last', 'lastly', 'finally', 'also', 'and', 'but', 'so', 'then', 'still', 'again', 'honestly',
@@ -2227,7 +2227,7 @@ const NAME_OPENER_FILLERS = String.raw`(?:(?:[Aa]nd|[Ss]o|[Oo]kay|O[Kk]|ok|[Rr]i
  * the costly one, and the words that come before "can you" without being a name are few and listed. If one slips
  * through, the line it gets still says "when it is a person". The USER's name is never learned this way: a wrong name
  * for the user is what turns the user's own question away.
- * NATIVELY_NAME_WITHOUT_COMMA=0 turns this reading off.
+ * MOCOCUE_NAME_WITHOUT_COMMA=0 turns this reading off.
  */
 const HANDED_OVER_RE = /^(?:can|could|would|will|should|shall|do|did|are|were|have)\s+(?:you|we)\b/;
 /**
@@ -2242,7 +2242,7 @@ const TEACHES_THE_USERS_NAME_RE = /^(?:(?:can|could|would|will|should|shall|do|d
 // "Lena is the checkout bug fixed?" is left out: "Lena is the designer?" reads the same and asks ABOUT Lena.
 const WITHOUT_COMMA_SHAPE = String.raw`(?:(?:what|how|why|when|where)\b|(?:can|could|would|will|should|shall|do|did|are|were|have)\s+(?:you|we)\b|(?:are|were|do|have)\s+[a-z]|(?:does|did|is|was|has|can|could|will|would|should)\s+(?:it|that|this|there|they|he|she|anyone|anybody|everyone|someone)\b|(?:any|anything)\b|tell\s+(?:me|us)\b)`;
 const NAME_WITHOUT_COMMA_RE = new RegExp('^' + NAME_OPENER_FILLERS + '([A-Z][a-z]+)\\s+(' + WITHOUT_COMMA_SHAPE + '.*)$', 's');
-const nameWithoutCommaOn = (): boolean => process.env.NATIVELY_NAME_WITHOUT_COMMA !== '0';
+const nameWithoutCommaOn = (): boolean => process.env.MOCOCUE_NAME_WITHOUT_COMMA !== '0';
 /** Written with a capital where no sentence starts: a proper name. Sentence starts prove nothing. */
 export function writtenAsProperName(word: string, spoken: string | undefined): boolean {
   if (!/^\p{Lu}\p{Ll}+$/u.test(word)) return false;
@@ -2412,7 +2412,7 @@ export function ownRepliesAfterQuestionsTo(name: string, conversation: string | 
  * that opens with a tool is common, so there the name only clears ("Kofi, ..." is never turned away) and never adds
  * the note. In Recruiting the loaded résumé can be the candidate's, so the name is not used at all.
  * When none of this applies the transcript decides, exactly as before.
- * NATIVELY_KNOWN_USER_NAME=0 ignores the name the app has.
+ * MOCOCUE_KNOWN_USER_NAME=0 ignores the name the app has.
  */
 export interface KnownUser {
   /** The user's name as the app has it (ComposeInput.userName). */
@@ -2444,7 +2444,7 @@ const CALLED_IT_RE = /^(?:(?:what|how|why|when|where|which)\b[^?.!,]{0,24}?\s)?(
 const wordIn = (text: string | undefined, word: string): boolean => Boolean(text) && new RegExp(String.raw`(?:^|[^\p{L}])${word}(?![\p{L}])`, 'u').test(String(text));
 /** The parts of the user's name a question can open with: "Rosa", "Delgado". Titles, initials and anything that is not a person's name are left out. */
 export function knownUserNames(userName: string | undefined): string[] {
-  if (process.env.NATIVELY_KNOWN_USER_NAME === '0') return [];
+  if (process.env.MOCOCUE_KNOWN_USER_NAME === '0') return [];
   const raw = String(userName ?? '');
   if (/[\d@]/.test(raw)) return [];
   const parts = raw.split(/[\s,]+/).map((w) => w.replace(/[^\p{L}'’-]/gu, '')).filter((w) => w.length >= 2 && !NOT_A_NAME_PART.has(w.toLowerCase()))
@@ -2475,7 +2475,7 @@ export function userNameSaidByTheOtherSide(userName: string | undefined, convers
  *   - Still needed: the other side has said the user's name, the opening name is not the user's, and the user has
  *     not answered to it. Speech does not count, only the notes: "we track it in Jira" proves nothing about Jira.
  * Recorded prompts this changes: 2 of 2,127 distinct heard questions in nine modes, both put to a colleague.
- * NATIVELY_NAME_NOTED_OWNER=0 turns it off.
+ * MOCOCUE_NAME_NOTED_OWNER=0 turns it off.
  */
 const OWNER_LABELS = String.raw`(?:[Oo]wner|[Oo]wned by|[Ll]ead|[Ll]ed by|[Aa]ssignee|[Aa]ssigned to|[Oo]n call[^\n:.]{0,24})`;
 const OWNER_VERBS = 'owns|leads|is away|is on leave';
@@ -2486,7 +2486,7 @@ const NOT_AN_OWNER_PERSON = new Set(['marketing', 'finance', 'legal', 'sales', '
   'customer', 'customers', 'client', 'clients', 'vendor', 'supplier', 'agency', 'contractor', 'management', 'leadership', 'board', 'team', 'everyone']);
 const ASKS_ABOUT_THEM_RE = /\b(?:he|she|him|her|his|hers)\b/i;
 export function notedAsOwner(name: string, material: string | undefined): boolean {
-  if (process.env.NATIVELY_NAME_NOTED_OWNER === '0' || !material || !/^\p{Lu}\p{Ll}+$/u.test(name) || NOT_AN_OWNER_PERSON.has(name.toLowerCase())) return false;
+  if (process.env.MOCOCUE_NAME_NOTED_OWNER === '0' || !material || !/^\p{Lu}\p{Ll}+$/u.test(name) || NOT_AN_OWNER_PERSON.has(name.toLowerCase())) return false;
   const notes = String(material);
   return new RegExp(String.raw`\b${OWNER_LABELS}\s*[:\-–]?\s*${name}(?=\s*(?:[.,;)\n]|$))`).test(notes)
     || new RegExp(String.raw`(?:^|[^\p{L}])${name}\s+(?:${OWNER_VERBS})(?![\p{L}])`, 'u').test(notes)
@@ -2513,7 +2513,7 @@ function ownerIsAsked(name: string, question: string, material: string | undefin
  *     enough: "Sam from Acme wants a discount" may be another Sam.
  *   - Headings do not count ("# Monday meeting, my notes (Ingrid)"): nothing went wrong with those.
  *   - The notes only, never the résumé or what was said.
- *   - NATIVELY_USER_NAMED_IN_NOTES=0 turns it off.
+ *   - MOCOCUE_USER_NAMED_IN_NOTES=0 turns it off.
  */
 export function notesGiveTheNameAnItem(name: string | undefined, notes: string | undefined): boolean {
   if (!name || !/^\p{Lu}\p{Ll}+$/u.test(name)) return false;
@@ -2521,7 +2521,7 @@ export function notesGiveTheNameAnItem(name: string | undefined, notes: string |
   return notedAsOwner(name, body) || new RegExp(String.raw`:\s*${name}\s*(?=[.,;)\n]|$)`).test(body);
 }
 export function userNamedInNotesNote(notes: string | undefined, userName: string | undefined): string {
-  if (process.env.NATIVELY_USER_NAMED_IN_NOTES === '0') return '';
+  if (process.env.MOCOCUE_USER_NAMED_IN_NOTES === '0') return '';
   const first = knownUserNames(userName)[0];
   if (!first || !notesGiveTheNameAnItem(first, notes)) return '';
   return `\n("${first}" in the notes is the user, never someone else: what is ${first}'s there is the user's own.)`;
@@ -2543,7 +2543,7 @@ export function introducesThemself(line: string, name: string): boolean {
  * name is someone else's. Only forms that cannot be the user naming themself: "I am Jana, and this is Petr" (another
  * name first), "this is Petr, our ...", "this is my colleague Petr", "with me is Petr", "our instructor Petr is ...",
  * "Petr is joining us", "let me introduce Petr". Not "this is Petr" alone, nor "this is Petr from Acme": that is how
- * people give their own name on a call. NATIVELY_NAME_INTRODUCED_BY_USER=0 turns it off.
+ * people give their own name on a call. MOCOCUE_NAME_INTRODUCED_BY_USER=0 turns it off.
  */
 export function userIntroducesAnother(name: string, conversation: string | undefined): boolean {
   if (!/^\p{Lu}[\p{L}'’-]+$/u.test(name)) return false;
@@ -2559,8 +2559,8 @@ export function userIntroducesAnother(name: string, conversation: string | undef
     String.raw`(?:[Ll]et me|I['’]d like to|[Mm]ay I|[Cc]an I) introduce\s+(?:you to\s+)?(?:${role})?${n}(?![\p{L}])`,
   ].join('|'), 'u');
   // "I'm Aino, I run the farm, and Jussi Rantanen, our head guide, is here with me" (2026-12-21): the user saying a
-  // named person is present is the same proof, in the user's own words. NATIVELY_NAME_USER_SAYS_PRESENT=0 turns it off.
-  const saysPresent = process.env.NATIVELY_NAME_USER_SAYS_PRESENT !== '0';
+  // named person is present is the same proof, in the user's own words. MOCOCUE_NAME_USER_SAYS_PRESENT=0 turns it off.
+  const saysPresent = process.env.MOCOCUE_NAME_USER_SAYS_PRESENT !== '0';
   return [...String(conversation ?? '').matchAll(/^\[ME\]:\s*(.*)$/gm)].some((m) => re.test(m[1]) || (saysPresent && saidToBePresent(m[1], n) && !introducesThemself(m[1], n)));
 }
 /**
@@ -2572,7 +2572,7 @@ export function userIntroducesAnother(name: string, conversation: string | undef
  * present is the same proof as that person saying their own name: "Rodrigo Quispe is here too", "Hana from our
  * platform team is with me", "with me is Sanne". A sentence that asks ("Is Rodrigo here?") does not count.
  * It is one of the signs of a meeting of several people, so like the others it only speaks once the user's own name
- * is known to be another. NATIVELY_NAME_GATE_SAID_PRESENT=0 switches this sign off.
+ * is known to be another. MOCOCUE_NAME_GATE_SAID_PRESENT=0 switches this sign off.
  */
 export function saidToBePresent(line: string, name: string): boolean {
   if (!/^\p{Lu}[\p{L}'’-]+$/u.test(name)) return false;
@@ -2581,8 +2581,8 @@ export function saidToBePresent(line: string, name: string): boolean {
   const re = new RegExp([
     String.raw`(?<![\p{L}])${n}(?:\s+\p{Lu}[\p{L}'’-]+)?(?:,?\s+[^.?!,]{0,60}?)?,?\s+(?:is|will be)\s+(?:also\s+)?${here}(?![\p{L}])`,
     // "Dimitri, our clinical nurse lead, will join us in a few minutes" (2026-12-21): someone who is to join is a
-    // named person on the call once they are spoken to. NATIVELY_NAME_WILL_JOIN=0 turns this form off.
-    ...(process.env.NATIVELY_NAME_WILL_JOIN === '0' ? [] : [String.raw`(?<![\p{L}])${n}(?:\s+\p{Lu}[\p{L}'’-]+)?(?:,?\s+[^.?!,]{0,60}?)?,?\s+(?:will|['’]ll|is going to|is about to)\s+(?:also\s+)?join\s+(?:us|me|the (?:call|meeting|interview))(?![\p{L}])`]),
+    // named person on the call once they are spoken to. MOCOCUE_NAME_WILL_JOIN=0 turns this form off.
+    ...(process.env.MOCOCUE_NAME_WILL_JOIN === '0' ? [] : [String.raw`(?<![\p{L}])${n}(?:\s+\p{Lu}[\p{L}'’-]+)?(?:,?\s+[^.?!,]{0,60}?)?,?\s+(?:will|['’]ll|is going to|is about to)\s+(?:also\s+)?join\s+(?:us|me|the (?:call|meeting|interview))(?![\p{L}])`]),
     String.raw`(?:[Ww]ith me|[Bb]eside me|[Jj]oining (?:me|us)|[Jj]oined by)\s+(?:(?:today|here|now)\s+)?(?:is\s+)?(?:[\p{L}-]+\s+){0,5}${n}(?![\p{L}])`,
   ].join('|'), 'u');
   return String(line ?? '').split(/(?<=[.?!])\s+/).some((sentence) => !sentence.trim().endsWith('?') && !/^(?:is|are|will|when|if|once)\b/i.test(sentence.trim()) && re.test(sentence));
@@ -2597,7 +2597,7 @@ export function saidToBePresent(line: string, name: string): boolean {
  * questions open with such a name, and each is to another person.
  * Only a greeting or thanks straight before the name ("hi Hana", "good morning, Sanne", "thanks, Lajos"), and not
  * where the user goes on to give that name as their own ("Hello, Maria here", "Hi, Maria from Acme").
- * NATIVELY_NAME_GREETED_BY_USER=0 turns it off.
+ * MOCOCUE_NAME_GREETED_BY_USER=0 turns it off.
  */
 export function userGreeted(name: string, conversation: string | undefined): boolean {
   if (!/^\p{Lu}[\p{L}'’-]+$/u.test(name)) return false;
@@ -2606,7 +2606,7 @@ export function userGreeted(name: string, conversation: string | undefined): boo
   return [...String(conversation ?? '').matchAll(/^\[ME\]:\s*(.*)$/gm)].some((m) => re.test(m[1]) && !introducesThemself(m[1], n));
 }
 export function namedAddresseeNote(question: string, heard: boolean, conversation?: string, material?: string, known?: KnownUser): string {
-  if (!heard || process.env.NATIVELY_NAMED_ADDRESSEE_NOTE === '0') return '';
+  if (!heard || process.env.MOCOCUE_NAMED_ADDRESSEE_NOTE === '0') return '';
   const given = NAME_NOT_TAKEN_MODES.has(String(known?.modeId)) ? undefined : known?.userName;
   const mine = knownUserNames(given);
   const said = NAME_ONLY_CLEARS_MODES.has(String(known?.modeId)) ? undefined : userNameSaidByTheOtherSide(given, conversation);
@@ -2623,17 +2623,17 @@ export function namedAddresseeNote(question: string, heard: boolean, conversatio
   // not when the other side has called the user by the name the app has, the notes give this name as an owner, AND
   // every such reply was only a remark: the colleague then answered it themself, or the question was about them.
   // One reply nobody answered after still clears the name: the user may be speaking for that person, and that cannot
-  // be told apart from here. NATIVELY_NAME_OWNER_OVER_CHIP_IN=0 turns this exception off.
-  const chippedIn = Boolean(said) && owner && process.env.NATIVELY_NAME_OWNER_OVER_CHIP_IN !== '0' && ownRepliesAfterQuestionsTo(name, conversation, material) === 0;
+  // be told apart from here. MOCOCUE_NAME_OWNER_OVER_CHIP_IN=0 turns this exception off.
+  const chippedIn = Boolean(said) && owner && process.env.MOCOCUE_NAME_OWNER_OVER_CHIP_IN !== '0' && ownRepliesAfterQuestionsTo(name, conversation, material) === 0;
   if (seen.userAnsweredToIt && !chippedIn) return '';
   // Nobody has said the user's name yet, and a question goes to an owner from the notes. The app's name for the user
   // is trusted here on one sign only: the notes themselves use that name ("Venue and budget: Ingrid."), so another
   // owner in them is another person. Without it the app may say Alexander where the notes and the call say Sasha, and
   // a question to Sasha is then the user's own. Notes written in the first person were tried as a second sign and
   // dropped before any recording: "Phase I plan" counted, and so did a "my notes" heading above a pasted tracker that
-  // lists the user under a nickname. NATIVELY_NAME_OWNER_BEFORE_NAME_SAID=0 turns it off.
+  // lists the user under a nickname. MOCOCUE_NAME_OWNER_BEFORE_NAME_SAID=0 turns it off.
   const ownerBeforeNameSaid = !said && owner && !seen.userAnsweredToIt && !seen.userName && mine.length > 0
-    && notesUseTheName(mine[0], material) && process.env.NATIVELY_NAME_OWNER_BEFORE_NAME_SAID !== '0';
+    && notesUseTheName(mine[0], material) && process.env.MOCOCUE_NAME_OWNER_BEFORE_NAME_SAID !== '0';
   const spokenTo = (): boolean => {
     // An honorific after the name ("Ishida-san,") is only ever put on a person.
     if (new RegExp(String.raw`(?<![\p{L}])${name}-(?:san|sama|sensei|kun|chan|ji|ssi|nim)(?![\p{L}])`, 'iu').test(question)) return true;
@@ -2663,11 +2663,11 @@ export function namedAddresseeNote(question: string, heard: boolean, conversatio
   // question before the user speaks ("Pricing, do you charge per shop?" / "We have two sites, so it matters." /
   // "Support, are you open on Saturdays?") opens it: 24 to 26 of 36 false notes in a call written that way. Asking for
   // two such rounds was measured and helps little (18 to 23 of 36, and one colleague question lost).
-  // NATIVELY_NAME_GATE_ROUND_TABLE=0 switches the second sign off.
+  // MOCOCUE_NAME_GATE_ROUND_TABLE=0 switches the second sign off.
   // The first question to a colleague in a meeting with no group greeting therefore gets no note.
-  // NATIVELY_NAME_GATE=0 removes this condition.
+  // MOCOCUE_NAME_GATE=0 removes this condition.
   const someoneElse = (): boolean => {
-    if (process.env.NATIVELY_NAME_GATE === '0') return true;
+    if (process.env.MOCOCUE_NAME_GATE === '0') return true;
     const lines = [...String(conversation ?? '').matchAll(/^\[(INTERVIEWER|ME)\]:\s*(.*)$/gm)].map((m) => ({ me: m[1] === 'ME', text: m[2] }));
     if (lines.some((line) => GROUP_GREETING_RE.test(line.text))) return true;
     // A third sign (2026-12-20): the person now asked has said who they are on the other side's channel ("Hi Marek,
@@ -2675,11 +2675,11 @@ export function namedAddresseeNote(question: string, heard: boolean, conversatio
     // on the call. A call with the user, her husband and a contractor has no group greeting and no round of
     // questions, and "Piotr, could you be there at eight on the first morning to let my team in?" was answered as
     // the user's own in 2 of 2 recordings ("I'll confirm I can be there"). Not "Is Piotr here?": that asks after
-    // them. NATIVELY_NAME_GATE_SELF_INTRO=0 switches this sign off.
-    if (process.env.NATIVELY_NAME_GATE_SELF_INTRO !== '0' && lines.some((line) => !line.me && introducesThemself(line.text, name))) return true;
-    if (process.env.NATIVELY_NAME_GATE_SAID_PRESENT !== '0' && lines.some((line) => !line.me && saidToBePresent(line.text, name))) return true;
+    // them. MOCOCUE_NAME_GATE_SELF_INTRO=0 switches this sign off.
+    if (process.env.MOCOCUE_NAME_GATE_SELF_INTRO !== '0' && lines.some((line) => !line.me && introducesThemself(line.text, name))) return true;
+    if (process.env.MOCOCUE_NAME_GATE_SAID_PRESENT !== '0' && lines.some((line) => !line.me && saidToBePresent(line.text, name))) return true;
     const proof = `${conversation ?? ''}\n${material ?? ''}`;
-    if (process.env.NATIVELY_NAME_GATE_ROUND_TABLE === '0') return false;
+    if (process.env.MOCOCUE_NAME_GATE_ROUND_TABLE === '0') return false;
     const person = (word: string | undefined): boolean => Boolean(word) && !mine.some((part) => sameName(part, word!)) && !DAY_OR_MONTH.has(word!.toLowerCase())
       && !titledWith(material, word!) && !wordIn(known?.resume, word!);
     for (let i = 0; i < lines.length - 2; i += 1) {
@@ -2705,12 +2705,12 @@ export function namedAddresseeNote(question: string, heard: boolean, conversatio
     // roof?" was answered as the presenter in 2 of 2 recordings ("We didn't record how long a coating took"). The
     // other side called the user by title and surname only, so the name the app has (Awa) was never heard and no
     // reason above applied. A person the other side says is present, under a name that is not the user's, is another
-    // person. NATIVELY_NAME_PRESENT_KNOWN_USER=0 turns this off.
-    : process.env.NATIVELY_NAME_PRESENT_KNOWN_USER !== '0' && !said && !seen.userAnsweredToIt && mine.length > 0
+    // person. MOCOCUE_NAME_PRESENT_KNOWN_USER=0 turns this off.
+    : process.env.MOCOCUE_NAME_PRESENT_KNOWN_USER !== '0' && !said && !seen.userAnsweredToIt && mine.length > 0
       && [...String(conversation ?? '').matchAll(/^\[INTERVIEWER\]:\s*(.*)$/gm)].some((m) => saidToBePresent(m[1], name))
       ? `The others said "${name}" is here as well, and the user is "${mine[0]}"`
-    : process.env.NATIVELY_NAME_INTRODUCED_BY_USER !== '0' && !seen.userAnsweredToIt && userIntroducesAnother(name, conversation) ? `The user introduced "${name}" to the others`
-    : process.env.NATIVELY_NAME_GREETED_BY_USER !== '0' && !seen.userAnsweredToIt && userGreeted(name, conversation) ? `The user greeted "${name}" by name` : '';
+    : process.env.MOCOCUE_NAME_INTRODUCED_BY_USER !== '0' && !seen.userAnsweredToIt && userIntroducesAnother(name, conversation) ? `The user introduced "${name}" to the others`
+    : process.env.MOCOCUE_NAME_GREETED_BY_USER !== '0' && !seen.userAnsweredToIt && userGreeted(name, conversation) ? `The user greeted "${name}" by name` : '';
   if (!reason) return '';
   const comma = new RegExp(String.raw`(?<![\p{L}])${name},`, 'u').test(question) ? ',' : '';
   return `\n(It opens with "${name}${comma}". ${reason}, so "${name}" is not the user. `
@@ -2726,12 +2726,12 @@ export function namedAddresseeNote(question: string, heard: boolean, conversatio
  * on the 52 for which today's build still gives the note: left with the colleague 91 of 104 (88 before), spoken to the
  * colleague 17 (25), one sentence 58 (25), 19 words on average (25). On the 65 older prompts that get no note today
  * (mostly a topic in front, which the model rightly answered) nothing moved: 5 of 130 turned away, 9 before.
- * NATIVELY_NAMED_ADDRESSEE_ONE_SENTENCE=0 brings the earlier ending back.
+ * MOCOCUE_NAMED_ADDRESSEE_ONE_SENTENCE=0 brings the earlier ending back.
  */
 export const LEAVE_IT_WITH_THEM_BEFORE = 'One short line that leaves it with them is then the whole answer.';
 export const LEAVE_IT_WITH_THEM = 'The whole answer is then one short sentence that leaves it with them and stops there: no question to them, and nothing added about it.';
 function leaveItWithThem(): string {
-  return process.env.NATIVELY_NAMED_ADDRESSEE_ONE_SENTENCE === '0' ? LEAVE_IT_WITH_THEM_BEFORE : LEAVE_IT_WITH_THEM;
+  return process.env.MOCOCUE_NAMED_ADDRESSEE_ONE_SENTENCE === '0' ? LEAVE_IT_WITH_THEM_BEFORE : LEAVE_IT_WITH_THEM;
 }
 
 /**
@@ -2760,13 +2760,13 @@ export function ownNotesSaidNote(input: { modeId: string | undefined; heard: boo
  * and "Where did you work before?" still answered "in Lima" and "in Cusco" as the résumé gives them. On every spoken
  * turn of four interview recordings, three times each way (126 answers a side): same length, the same count of
  * "No" openings on every other question.
- * NATIVELY_PLACE_AS_WRITTEN=0 turns it off.
+ * MOCOCUE_PLACE_AS_WRITTEN=0 turns it off.
  */
 export const PLACE_AS_WRITTEN_NOTE = '\n(A town or country goes with a school or an employer only where the documents above give one for it. '
   + 'Where they give none, name it without a place.)';
 const PLACE_AS_WRITTEN_MODES = new Set(['looking-for-work', 'technical-interview']);
 export function placeAsWrittenNote(input: { modeId: string | undefined; heard: boolean; ownMaterial: string }): string {
-  if (process.env.NATIVELY_PLACE_AS_WRITTEN === '0') return '';
+  if (process.env.MOCOCUE_PLACE_AS_WRITTEN === '0') return '';
   if (!input.heard || !input.modeId || !PLACE_AS_WRITTEN_MODES.has(input.modeId)) return '';
   return String(input.ownMaterial ?? '').trim() ? PLACE_AS_WRITTEN_NOTE : '';
 }
@@ -2816,7 +2816,7 @@ export function heardQuestionAnswerSide(question: string, heard: boolean, commit
  *   recorded questions these words newly reach five, each of them a sum.
  */
 const QUANT_ASK_RE = /\b(?:how much|how many|totals?|owes?|owed|split|ballpark|costs?|prices?|priced|pricing|budget|percent(?:age)?|discounts?|payback|margin|multiplier|difference|average|sum|adds? up|comes? to|come out to|run (?:us|me|you|them)|work (?:it |that |this )?out|calculate|compute|figure out|charged?|charges|bill(?:ed|ing)?|refund(?:ed)?|deposit|break[- ]even|savings|per (?:month|year|seat|user|person|head|day|week|night|unit|hour))\b|%/i;
-/** "what would I earn", "before tax", "take-home": see the note above. NATIVELY_CALC_EARN_ASK=0 turns these off. */
+/** "what would I earn", "before tax", "take-home": see the note above. MOCOCUE_CALC_EARN_ASK=0 turns these off. */
 const EARN_ASK_RE = /\b(?:(?:before|after) tax(?:es)?|take[- ]home|what (?:would|will|do|does|did|could|should) (?:I|we|you|he|she|they) (?:earn|be paid|get paid|owe|save))\b/i;
 /**
  * A total, a conversion or a fit asked for in other words (2026-12-21): "So everything in, with installation and IVA,
@@ -2824,7 +2824,7 @@ const EARN_ASK_RE = /\b(?:(?:before|after) tax(?:es)?|take[- ]home|what (?:would
  * "So the forty would just about do it, right?" (a room for 900 boxes against 1,150) all went out with no calculation
  * section and were wrong in one recording or both. So was "Is it worth it for a farmer, once you pay for the raft?"
  * (a gain against a cost spread over three years: wrong in both recordings, right in 7 of 8 replays with the section,
- * about 4 of 8 without). NATIVELY_CALC_FINAL_ASK=0 turns these off.
+ * about 4 of 8 without). MOCOCUE_CALC_FINAL_ASK=0 turns these off.
  */
 const FINAL_ASK_RE = /\b(?:final (?:number|figure|price|amount|total|cost)|all[- ]in|everything in|grand total|in (?:dollars|euros|pounds|usd|eur|gbp|us dollars)|(?:what'?s|what is|how much is) (?:that|it|this) in|(?:would|will) (?:\w+ ){0,3}just about do(?: it)?|(?:is|are|would|will) (?:\w+ ){0,3}big enough|(?:does|do|would|will) (?:\w+ ){0,2}(?:still )?fit|(?:is|would) (?:that|it|this) (?:be )?enough|worth it|worth the (?:money|cost|price|investment)|pays? (?:for )?itself|pays? off|come out ahead)\b/i;
 /**
@@ -2832,12 +2832,12 @@ const FINAL_ASK_RE = /\b(?:final (?:number|figure|price|amount|total|cost)|all[-
  * i need in the exam for 70 overall": the answer said "31.5 divided by 0.4 is 77.5" (78.75) in 3 of 4 recordings of both
  * prompts, and "if I got eighty ..., what's my mark?" under the lecturer's weights was 61.5 or 66.5 for 64.5. Only a
  * question that names three or more figures and asks for a mark, a grade or what is needed for a target.
- * NATIVELY_CALC_TARGET_ASK=0 turns it off.
+ * MOCOCUE_CALC_TARGET_ASK=0 turns it off.
  */
 const TARGET_ASK_RE = /\b(?:what do i need|what would i need|what will i need|how much do i need|what (?:do|would) (?:we|you) need)\b[^?]{0,60}\b(?:for|to (?:get|reach|hit|make|pass))\s+(?:an? )?\d|\bwhat(?:'s| is| would be) (?:my|the|her|his|their) (?:final |overall |course |total )?(?:mark|grade|score|average)\b/i;
-const asksASum = (q: string): boolean => QUANT_ASK_RE.test(q) || (process.env.NATIVELY_CALC_EARN_ASK !== '0' && EARN_ASK_RE.test(q))
-  || (process.env.NATIVELY_CALC_TARGET_ASK !== '0' && TARGET_ASK_RE.test(q) && (q.match(NUMBER_TOKEN_RE) ?? []).length >= 3)
-  || (process.env.NATIVELY_CALC_FINAL_ASK !== '0' && FINAL_ASK_RE.test(q));
+const asksASum = (q: string): boolean => QUANT_ASK_RE.test(q) || (process.env.MOCOCUE_CALC_EARN_ASK !== '0' && EARN_ASK_RE.test(q))
+  || (process.env.MOCOCUE_CALC_TARGET_ASK !== '0' && TARGET_ASK_RE.test(q) && (q.match(NUMBER_TOKEN_RE) ?? []).length >= 3)
+  || (process.env.MOCOCUE_CALC_FINAL_ASK !== '0' && FINAL_ASK_RE.test(q));
 const QUANT_CODE_RE = /\b(?:complexity|big[- ]?o|O\(|algorithm|code|function|implement|array|linked list|recursion|runtime|sql|query|regex|leetcode)\b/i;
 const NUMBER_TOKEN_RE = /\$?\d[\d,]*(?:\.\d+)?%?|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b/gi;
 /**
@@ -2849,11 +2849,11 @@ const NUMBER_TOKEN_RE = /\$?\d[\d,]*(?:\.\d+)?%?|\b(?:one|two|three|four|five|si
  * Klinik Veterinar)". About one recorded question in nine carried one. Replayed on ten of them with and without: no
  * answer got worse, and the stray referent dropped out. The conversation above already shows what a pronoun means.
  * Only the plain form: "(follow-up to: ...)", "(rephrasing request: ...)" and a referent with a reason after a comma
- * stay. Retrieval still uses the resolved question. NATIVELY_QUESTION_NO_REFERENT=0 shows it again.
+ * stay. Retrieval still uses the resolved question. MOCOCUE_QUESTION_NO_REFERENT=0 shows it again.
  */
 const PLAIN_REFERENT_TAIL_RE = /\s*\(referring to: [^(),\n]+\)\s*$/;
 function questionAsShown(question: string): string {
-  return process.env.NATIVELY_QUESTION_NO_REFERENT === '0' ? question : String(question ?? '').replace(PLAIN_REFERENT_TAIL_RE, '');
+  return process.env.MOCOCUE_QUESTION_NO_REFERENT === '0' ? question : String(question ?? '').replace(PLAIN_REFERENT_TAIL_RE, '');
 }
 
 export const CALCULATION_NOTICE = '# Calculation\n'
@@ -2896,12 +2896,12 @@ function figureCount(text: string): number {
  * The question has to name a target ("target", "goal", "quota", "forecast", "benchmark") or a shortfall: "How far are
  * you from the office?" and "How close are we to signing?" ask for no figure.
  * Only a heard question, only when the material holds at least two figures, and not when the calculation section
- * already covers it. NATIVELY_GAP_ASK_NOTE=0 turns it off.
+ * already covers it. MOCOCUE_GAP_ASK_NOTE=0 turns it off.
  */
 export const GAP_ASK_RE = /\bhow\s+(?:far|close|short|behind)\b[^.?!]{0,60}\b(?:targets?|goals?|quotas?|forecasts?|benchmarks?)\b|\b(?:short|shy)\s+of\s+(?:the\s+|our\s+|your\s+|my\s+)?(?:[a-z-]+\s+){0,2}(?:target|goal|quota|forecast|benchmark)\b|\bshortfall\b/i;
 export const GAP_ASK_NOTE = '\n(It asks how far from a target: give the gap itself as a figure, with the two numbers it comes from.)';
 export function gapAskNote(question: string, heard: boolean, ...context: Array<string | undefined>): string {
-  if (!heard || process.env.NATIVELY_GAP_ASK_NOTE === '0') return '';
+  if (!heard || process.env.MOCOCUE_GAP_ASK_NOTE === '0') return '';
   const q = String(question ?? '');
   if (!GAP_ASK_RE.test(q) || asksASum(q) || QUANT_CODE_RE.test(q)) return '';
   return figureCount(q) + context.reduce((n, c) => n + figureCount(String(c ?? '')), 0) >= 2 ? GAP_ASK_NOTE : '';
@@ -2919,13 +2919,13 @@ export function gapAskNote(question: string, heard: boolean, ...context: Array<s
  * NOT a question with no figure in it ("How does that compare with bottled water?"): tried, and a seminar answer
  * moved from "We didn't sample bottled water" to "The paper doesn't include it" in 4 of 6.
  * Only a heard question, only when a second figure is in the material, and not when the calculation section already
- * covers it. NATIVELY_COMPARE_ASK_NOTE=0 turns it off.
+ * covers it. MOCOCUE_COMPARE_ASK_NOTE=0 turns it off.
  */
 export const COMPARE_ASK_RE = /\bhow\s+(?:does|do|did|would|will)\s+(?:that|this|it|they|those|these)\s+(?:compare|stack\s+up|measure\s+up)\b|\bhow\s+(?:does|do|did|would)\s+[^.?!]{1,40}?\s+compare\s+(?:with|to|against)\b/i;
 export const COMPARE_ASK_NOTE = '\n(It gives a figure and asks how it compares: give the difference as a figure. If you add a share or a ratio, '
   + 'work it out from the two figures and say what it comes to, not a rounder fraction.)';
 export function compareAskNote(question: string, heard: boolean, ...context: Array<string | undefined>): string {
-  if (!heard || process.env.NATIVELY_COMPARE_ASK_NOTE === '0') return '';
+  if (!heard || process.env.MOCOCUE_COMPARE_ASK_NOTE === '0') return '';
   const q = String(question ?? '');
   if (!COMPARE_ASK_RE.test(q) || asksASum(q) || QUANT_CODE_RE.test(q) || GAP_ASK_RE.test(q)) return '';
   const inQuestion = figureCount(q);
@@ -2945,7 +2945,7 @@ export function compareAskNote(question: string, heard: boolean, ...context: Arr
  * English is told by its small words ("the", "with", "from", "your", "could"), at least three different ones making
  * up a fifth of what follows the greeting; words that other languages also have ("is", "in", "we", "of", "was") do
  * not count. A question that goes on in the greeting's language gets nothing.
- * Only a heard question. NATIVELY_GREETING_LANGUAGE_NOTE=0 turns it off.
+ * Only a heard question. MOCOCUE_GREETING_LANGUAGE_NOTE=0 turns it off.
  */
 export const FOREIGN_GREETING_RE = new RegExp(String.raw`^\s*(?:(?:ah|oh|so|well|ok|okay)[,!]?\s+)?(?:dzie[nń] dobry|cze[sś][cć]|hola|buenos d[ií]as|buenas (?:tardes|noches)|bonjour|bonsoir|salut|guten (?:tag|morgen|abend)|gr[uü]ezi|servus|moin|hallo|ciao|buongiorno|buonasera|ol[aá]|bom dia|boa (?:tarde|noite)|namaste|namaskar(?:am)?|vanakkam|sat sri akal|as-?salaa?mu? ?alaikum|salaa?m(?: alaikum)?|merhaba|shalom|konnichiwa|ohayou?(?: gozaimasu)?|ni hao|annyeong(?:haseyo)?|xin ch[aà]o|sawasdee|sawubona|jambo|habari|selamat (?:pagi|siang|sore|malam)|kia ora|aloha|hej|god (?:morgen|dag)|goede(?:morgen|middag|navond)|dobr[ýy] den|ahoj|szia|kalimera|yassou|privet|zdravstvuyte|dobar dan|bun[aă] ziua|j[oó] (?:napot|reggelt|est[eé]t)(?: k[ií]v[aá]nok)?|sziasztok|[uü]dv[oö]zl[oö]m|dobr[eé] r[aá]no|dobr[ýy] ve[cč]er|dobr[ýy] de[nň]|nazdar|dober dan|[zž]ivjo|zdravo|dobro jutro|bok|bun[aă] diminea[tț]a|bun[aă] seara|dobryy? den|pryvit|kalispera|yassas|geia sas|g[uü]nayd[ıi]n|iyi (?:g[uü]nler|ak[sş]amlar)|selam|marhaba|ahlan(?: wa sahlan)?|sabah al-?kh(?:ai|ei)r|boker tov|dorood|nomoshkar|namaskaram|gamarjoba|barev(?: dzez)?|konbanwa|n[ǐi] h[ǎa]o|ch[aà]o|sawatdee|apa kabar|halo|kumusta|magandang (?:umaga|hapon|gabi)|mabuhay|hujambo|sanibonani|goeie (?:more|m[oô]re|dag|middag|naand)|hoi|goddag|god morgon|hejsan|hei|moi|terve|hyv[aä][aä] (?:huomenta|p[aä]iv[aä][aä]|iltaa)|g[oó][dð]an dag(?:inn)?|tere|sveiki|labdien|labas|laba diena|salve|coucou|gr[uü](?:ss|ß) gott|bon dia|bona tarda|kaixo|dia dhuit|bore da|shwmae|t[eē]n[aā] koe|akwaaba|ndewo|sannu|ayubowan|sain baina uu|s[aä]lem|salom|p[eë]rsh[eë]ndetje|mir[eë]dita|bon[gġ]u)(?![\p{L}])`, 'iu');
 /**
@@ -2955,7 +2955,7 @@ export const FOREIGN_GREETING_RE = new RegExp(String.raw`^\s*(?:(?:ah|oh|so|well
  * the list does not know is also read by its letters: a first word with a letter English does not use ("Jó",
  * "Dzień", "Grüß", "Tēnā"), followed by another word. The rest still has to be English by the same test. A name with
  * such a letter ("Zoë Kertész, can you hear me?") gets the line too, and it does no harm there.
- * NATIVELY_GREETING_LANGUAGE_BY_LETTERS=0 turns this part off.
+ * MOCOCUE_GREETING_LANGUAGE_BY_LETTERS=0 turns this part off.
  */
 export const UNLISTED_GREETING_RE = /^\s*(?:(?:ah|oh|so|well|ok|okay)[,!]?\s+)?(?=[\p{L}'’-]*[^\x00-\x7F])[\p{L}'’-]+(?=\s+\p{L})/iu;
 const ENGLISH_SMALL_WORDS = new Set(['the', 'with', 'you', 'your', 'our', 'us', 'from', 'could', 'would', 'should', 'have', 'has', 'what', 'how', 'when', 'where', 'which', 'that', 'this', 'there', 'and', 'too', 'does', 'did', 'not', 'about', 'they', 'their', 'please', 'are', 'were', 'been', 'my', 'thanks', 'thank', 'here', 'today', 'still', 'any']);
@@ -2964,18 +2964,18 @@ const ENGLISH_SMALL_WORDS = new Set(['the', 'with', 'you', 'your', 'our', 'us', 
  * greeting and only "the" among the small words above, so no line was given: the opening answer came back in Spanish
  * in 2 of 2 recordings and one of the two meetings stayed in Spanish for 11 of its 19 answers. A short English
  * sentence has few small words, so more words that only English has count, and two different ones are enough.
- * NATIVELY_GREETING_LANGUAGE_SHORT=0 goes back to three of the first list.
+ * MOCOCUE_GREETING_LANGUAGE_SHORT=0 goes back to three of the first list.
  */
 const ENGLISH_MORE_WORDS = new Set(['everyone', 'everybody', 'anyone', 'yours', 'mine', 'shall', 'can', 'will', "let's", "i'm", "it's", "we're", "you're", "that's", 'hello', 'welcome', 'ready', 'good', 'morning',
   'afternoon', 'evening', 'hear', 'see', 'start', 'begin', 'call', 'meeting', 'everything', 'nice', 'meet', 'come', 'sit', 'through', 'who', 'why', 'yes', 'right', 'just', 'first', 'before', 'then', 'now']);
 export const GREETING_LANGUAGE_NOTE = '\n(Apart from its greeting this is in English. A greeting in another language does not change the language to answer in.)';
 export function greetingLanguageNote(question: string, heard: boolean): string {
-  if (!heard || process.env.NATIVELY_GREETING_LANGUAGE_NOTE === '0') return '';
+  if (!heard || process.env.MOCOCUE_GREETING_LANGUAGE_NOTE === '0') return '';
   const q = String(question ?? '').replace(RESOLVER_BRACKET_TAIL_RE, '');
-  const greeting = FOREIGN_GREETING_RE.exec(q) ?? (process.env.NATIVELY_GREETING_LANGUAGE_BY_LETTERS === '0' ? null : UNLISTED_GREETING_RE.exec(q));
+  const greeting = FOREIGN_GREETING_RE.exec(q) ?? (process.env.MOCOCUE_GREETING_LANGUAGE_BY_LETTERS === '0' ? null : UNLISTED_GREETING_RE.exec(q));
   if (!greeting) return '';
   const words = q.slice(greeting[0].length).toLowerCase().match(/[\p{L}'’]+/gu) ?? [];
-  const short = process.env.NATIVELY_GREETING_LANGUAGE_SHORT !== '0';
+  const short = process.env.MOCOCUE_GREETING_LANGUAGE_SHORT !== '0';
   const english = words.filter((w) => ENGLISH_SMALL_WORDS.has(w) || (short && ENGLISH_MORE_WORDS.has(w.replace(/’/g, "'"))));
   return new Set(english).size >= (short ? 2 : 3) && english.length >= words.length / 5 ? GREETING_LANGUAGE_NOTE : '';
 }
@@ -2992,7 +2992,7 @@ export function greetingLanguageNote(question: string, heard: boolean): string {
  * the short list used for questions, took 232 English answers in older recordings for another language (sums, code,
  * "120 farms in each group"); with this list and the letter, the scan over 18,954 recorded questions finds 35
  * suggested lines, all of them Polish, Hungarian, Norwegian or Spanish.
- * NATIVELY_LANGUAGE_DRIFT_NOTE=0 turns it off.
+ * MOCOCUE_LANGUAGE_DRIFT_NOTE=0 turns it off.
  */
 const ENGLISH_ANSWER_WORDS = new Set(['the', 'and', 'with', 'that', 'this', 'it', 'for', 'you', 'your', 'my', 'our', 'their', 'each', 'than', 'then', 'there', 'from', 'would', 'have', 'which', 'what', 'when', 'are', 'were',
   'not', 'but', 'if', 'we', 'yes', 'about', 'between', 'against', 'will', 'can', "i'd", "i'll", "i'm", "it's", "that's", "there's", "we've", "i've", "don't", "isn't", "haven't", "didn't", "doesn't", "you'd", "we'd", "i",
@@ -3007,7 +3007,7 @@ export function suggestedLineNotEnglish(line: string): boolean {
   return /[^\x00-\x7F]/.test(words.join(''));
 }
 export function languageDriftNote(question: string, heard: boolean, conversation: string | undefined): string {
-  if (!heard || process.env.NATIVELY_LANGUAGE_DRIFT_NOTE === '0') return '';
+  if (!heard || process.env.MOCOCUE_LANGUAGE_DRIFT_NOTE === '0') return '';
   const q = String(question ?? '').replace(RESOLVER_BRACKET_TAIL_RE, '');
   if (greetingLanguageNote(q, true)) return '';
   const words = q.toLowerCase().match(/[\p{L}'’]+/gu) ?? [];
@@ -3028,12 +3028,12 @@ export function languageDriftNote(question: string, heard: boolean, conversation
  * a word for being present ("with us", "here", "on the call", "joining"), and the sentence must end there or go on
  * with "too", "today", "yet", "or": "Is Kafka here to stay?" and "Is Sam with you on the pricing?" are other
  * questions. Not when the person asked about has said who they are on the other side's channel ("Piotr here"): then
- * the conversation shows it. Heard questions only. NATIVELY_PRESENCE_ASK_NOTE=0 turns it off.
+ * the conversation shows it. Heard questions only. MOCOCUE_PRESENCE_ASK_NOTE=0 turns it off.
  *
  * WHICH MODES. General only. Recorded with the line on and off in three modes: in General the answer without it
  * states that the person is absent (5 of 8); in Sales and Team meeting it already says "I'll check with him and let
  * you know" or "I don't know if Maja is joining" (0 of 12 state it), and one of the four Sales answers with the line
- * was worse (both options said "I'll confirm who's joining me"). NATIVELY_PRESENCE_ASK_MODES (comma list) replaces
+ * was worse (both options said "I'll confirm who's joining me"). MOCOCUE_PRESENCE_ASK_MODES (comma list) replaces
  * the list.
  *
  * THE GREETING. A call often opens with it ("Dzień dobry Agnieszka... Is Piotr with us too?"), and the reply's
@@ -3056,8 +3056,8 @@ export const PRESENCE_ASK_NOTE_AFTER_GREETING = PRESENCE_ASK_HEAD + 'A greeting 
 export const PRESENCE_ASK_MODES_DEFAULT = 'general';
 const OPENS_WITH_GREETING_RE = /^\s*(?:(?:ah|oh|so|well|ok|okay|right)[,!]?\s+)?(?:hi|hello|hey|good (?:morning|afternoon|evening|day)|morning|afternoon|evening)(?![\p{L}])/iu;
 export function presenceAskNote(question: string, heard: boolean, conversation?: string, modeId?: string): string {
-  if (!heard || process.env.NATIVELY_PRESENCE_ASK_NOTE === '0') return '';
-  const rawModes = process.env.NATIVELY_PRESENCE_ASK_MODES;
+  if (!heard || process.env.MOCOCUE_PRESENCE_ASK_NOTE === '0') return '';
+  const rawModes = process.env.MOCOCUE_PRESENCE_ASK_MODES;
   const modes = new Set(String(rawModes === undefined ? PRESENCE_ASK_MODES_DEFAULT : rawModes).split(',').map((m) => m.trim()).filter(Boolean));
   if (!modes.has(String(modeId))) return '';
   const q = String(question ?? '').replace(RESOLVER_BRACKET_TAIL_RE, '');
@@ -3187,7 +3187,7 @@ function evidenceStoryGuard(d: Readonly<TurnDecision>, hasEvidence: boolean, own
 /**
  * Interview follow-ups that ask for more than the résumé holds about a real item ("how did you know it worked?",
  * "what was the root cause?", "how do you run that review hour?"). Measured on the autopilot baseline (2026-11-27,
- * deepseek-flash via the Natively API): the answer either invented the missing specifics (an alert design, a review
+ * deepseek-flash via the MocoCue API): the answer either invented the missing specifics (an alert design, a review
  * format, a screen-reader anecdote) or narrated the gap ("what the evidence gives me…", "I'd rather pull the runbook").
  * The owner's rule (b) is neither: the stated facts, then the method, with no new events and no disclaimer.
  */
@@ -3219,7 +3219,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
  * questions it fixed nothing and, on that cancel question, 2 of 3 answers then worked out an end date and got it
  * wrong ("11 April" for one full calendar month's notice from 11 March), where the answer without the date gave the
  * rule and no date.
- * NATIVELY_TODAY_SPOKEN_DATES=0 turns this off.
+ * MOCOCUE_TODAY_SPOKEN_DATES=0 turns this off.
  */
 const SPOKEN_DAY = '(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|twenty[- ](?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|thirtieth|thirty[- ]first)';
 const SPOKEN_MONTH = '(?:january|february|march|april|may|june|july|august|september|october|november|december)';
@@ -3241,7 +3241,7 @@ export const SPOKEN_DATE_RE = new RegExp(`\\b${SPOKEN_DAY}\\s+of\\s+${SPOKEN_MON
  * interview"), and answers ending on a remark of their own went from 32 of 162 to 40 of 160.
  * Only dates with a year: "17 March" alone could be this year or the last, and a wrong count is worse than none.
  * The nearest six, within a year. Calendar days in the user's local time, like the Today sentence.
- * NATIVELY_DATE_DISTANCES=0 turns it off.
+ * MOCOCUE_DATE_DISTANCES=0 turns it off.
  */
 const DISTANCE_MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const DISTANCE_DMY_RE = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${DISTANCE_MONTH}\\.?,?\\s+((?:19|20)\\d{2})\\b`, 'gi');
@@ -3250,7 +3250,7 @@ const DISTANCE_ISO_RE = /\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b/g;
 export const DATE_DISTANCES_MAX_ITEMS = 6;
 export const DATE_DISTANCES_MAX_DAYS = 366;
 export function dateDistancesNote(now: Date, documents: string | undefined): string {
-  if (process.env.NATIVELY_DATE_DISTANCES === '0') return '';
+  if (process.env.MOCOCUE_DATE_DISTANCES === '0') return '';
   const text = String(documents ?? '');
   if (!text) return '';
   const d0 = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
@@ -3279,15 +3279,15 @@ export function dateDistancesNote(now: Date, documents: string | undefined): str
  * A year said in words (2026-12-21). "Halley's comet last came close to the Sun in nineteen eighty six", then "How many
  * years ago was its last visit?": no written date anywhere, so no "# Today", and both recordings counted from 2025 or
  * 2026 ("39 years", "40 years"; it is 41). A year in words now counts like a written one.
- * NATIVELY_TODAY_SPOKEN_YEARS=0 turns this off.
+ * MOCOCUE_TODAY_SPOKEN_YEARS=0 turns this off.
  */
 const TENS_WORD = '(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?';
 const TEENS_WORD = '(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)';
 export const SPOKEN_YEAR_RE = new RegExp(`\\b(?:nineteen|twenty)\\s+(?:${TENS_WORD}|${TEENS_WORD}|oh[- ](?:one|two|three|four|five|six|seven|eight|nine))\\b|\\btwo thousand(?:\\s+and)?\\s+(?:${TEENS_WORD}|one|two|three|four|five|six|seven|eight|nine|${TENS_WORD})\\b`, 'i');
 
 export function todayNotice(now: Date, ...material: Array<string | undefined>): string {
-  const spoken = process.env.NATIVELY_TODAY_SPOKEN_DATES !== '0';
-  const years = process.env.NATIVELY_TODAY_SPOKEN_YEARS !== '0';
+  const spoken = process.env.MOCOCUE_TODAY_SPOKEN_DATES !== '0';
+  const years = process.env.MOCOCUE_TODAY_SPOKEN_YEARS !== '0';
   if (!material.some((m) => DATE_MENTION_RE.test(String(m ?? '')) || (spoken && SPOKEN_DATE_RE.test(String(m ?? ''))) || (years && SPOKEN_YEAR_RE.test(String(m ?? ''))))) return '';
   const d = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
   return `# Today\nIt is ${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} where the user is. `
@@ -3413,7 +3413,7 @@ export const REPO_NOT_COVERED_MARK = 'Not in this brief:';
 /**
  * How to answer when the question names one of the user's repositories and its
  * brief does not cover what was asked ("how did you handle rate limiting in
- * Microblog?"). Live 2026-11-26 (deepseek-flash, Natively key) the rule inside
+ * Microblog?"). Live 2026-11-26 (deepseek-flash, MocoCue AI key) the rule inside
  * code_repos and the note at the brief both lost to the system prompt's
  * no-invention rules: every such answer opened "Rate limiting isn't something
  * I built into Microblog's API", and two claimed "I didn't do it there", which
@@ -3495,12 +3495,12 @@ export function finalCheckForTurn(finalCheck: string, hasUserInstructions: boole
  * conversation block with the same speaker; a passage with one line the block does not hold stays whole, and so does
  * the block's own text. If that would leave no evidence at all, nothing is dropped, so the notices that depend on
  * there being evidence still describe the prompt. Only the rendered text changes: every decision above was made on
- * the full evidence. NATIVELY_TRANSCRIPT_DEDUPE=0 sends both.
+ * the full evidence. MOCOCUE_TRANSCRIPT_DEDUPE=0 sends both.
  */
 const TRANSCRIPT_EVIDENCE_ITEM_RE = /<evidence\b[^>]*\bsource_type="MEETING_TRANSCRIPT"[^>]*>\n?([\s\S]*?)\n?<\/evidence>\n*/g;
 export function withoutTranscriptAlreadyInConversation(evidenceBlock: string, conversation: string | undefined): string {
   const block = String(evidenceBlock ?? '');
-  if (process.env.NATIVELY_TRANSCRIPT_DEDUPE === '0' || !conversation || !block.includes('source_type="MEETING_TRANSCRIPT"')) return block;
+  if (process.env.MOCOCUE_TRANSCRIPT_DEDUPE === '0' || !conversation || !block.includes('source_type="MEETING_TRANSCRIPT"')) return block;
   const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
   const held = new Set<string>();
   for (const line of String(conversation).split('\n')) {
@@ -3568,7 +3568,7 @@ export function conversationHeader(conversation: string | undefined): string {
     screen: /\[screen attached that turn\]/.test(text),
   };
   const known = Object.values(has).some(Boolean);
-  const all = !known || process.env.NATIVELY_CONVERSATION_HEADER_FULL === '1';
+  const all = !known || process.env.MOCOCUE_CONVERSATION_HEADER_FULL === '1';
   return CONVERSATION_HEAD
     + (all || has.assistant || has.suggestion ? CONVERSATION_ASSISTANT_LINES : '')
     + (all || has.user ? CONVERSATION_USER_LINES : '')
@@ -3614,9 +3614,9 @@ export function composePrompt(input: ComposeInput): ComposedPrompt {
   // The same for a résumé attached to the mode (2026-12-18): a small set of mode files is handed over entire
   // (mode-retrieval-port marks each `wholeDocument`), so every résumé item being such a file, and in the prompt,
   // means nothing of the record is missing. Only when the profile holds no document: a profile résumé none of whose
-  // passages was retrieved this turn is not in `evidence`, and would be missed. NATIVELY_MODE_RESUME_WHOLE=0 turns this off.
+  // passages was retrieved this turn is not in `evidence`, and would be missed. MOCOCUE_MODE_RESUME_WHOLE=0 turns this off.
   const resumeItems = evidence.filter((e) => e.sourceType === 'RESUME');
-  const wholeModeResume = process.env.NATIVELY_MODE_RESUME_WHOLE !== '0' && (input.profileSourceCount ?? 0) === 0
+  const wholeModeResume = process.env.MOCOCUE_MODE_RESUME_WHOLE !== '0' && (input.profileSourceCount ?? 0) === 0
     && resumeItems.length > 0 && resumeItems.every((e) =>
     e.provenance === 'MODE_REFERENCE_FILE' && (e.metadata as Record<string, unknown> | undefined)?.wholeDocument === true
     && packed.includedEvidenceIds.includes(e.evidenceId));

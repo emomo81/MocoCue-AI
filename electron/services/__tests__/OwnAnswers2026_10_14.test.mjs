@@ -1,7 +1,7 @@
 // "Cue Cards" in Profile Intelligence (2026-10-14): the store, the drafting run and the wipe.
 //
 // What the user says about themselves that no résumé states ("biggest weakness", "why did you leave", a salary
-// range). Natively drafts the ones a résumé can suggest when a résumé is saved; a meeting reads an answer only once
+// range). MocoCue AI drafts the ones a résumé can suggest when a résumé is saved; a meeting reads an answer only once
 // the user wrote or approved it. The retrieval half is pinned in
 // context-intelligence/__tests__/OwnAnswersInProfile2026_10_14.test.mjs.
 //
@@ -158,14 +158,14 @@ describe('the store (profile_own_answers) and what the profile collector serves'
   let dbMgr; let store; let tmp;
   before(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'own-answers-test-'));
-    process.env.NATIVELY_TEST_USERDATA = tmp;
+    process.env.MOCOCUE_TEST_USERDATA = tmp;
     try { delete require.cache[DB_PATH]; } catch {}
     dbMgr = require(DB_PATH).DatabaseManager.getInstance();
     store = require(dist('services/knowledge/OwnAnswersStore.js'));
   });
   after(() => {
     try { dbMgr?.close?.(); } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
   });
   beforeEach(() => { if (dbMgr.isAvailable()) store.wipeOwnAnswers(); });

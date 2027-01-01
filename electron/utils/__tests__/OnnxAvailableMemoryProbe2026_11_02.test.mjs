@@ -44,7 +44,7 @@ const probes = (over = {}) => ({
 const boom = () => { throw new Error('probe failed'); };
 
 afterEach(() => {
-  delete process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB;
+  delete process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB;
   __setAvailableMemoryProbesForTests(null, null);
 });
 
@@ -84,7 +84,7 @@ test('low but real memory is still reported, so the gate can still refuse', () =
 });
 
 test('the override names itself, and the gate reports its source', () => {
-  process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '0.4';
+  process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '0.4';
   assert.deepEqual(getAvailableMemoryReading(), { gb: 0.4, source: 'override' });
   assert.deepEqual(checkMemoryForModelSize(60), { ok: false, availableGB: 0.4, source: 'override', floorGB: 0.62 });
 });
@@ -98,14 +98,14 @@ test('this host: a real reading is cached, so the gate and its message see the s
 });
 
 test('the shared-floor gate (embedder, reranker) reports the same shape and wording', () => {
-  process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '1.996';
+  process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '1.996';
   const plain = checkMemoryForOnnxSession();
   assert.deepEqual(plain, { ok: false, availableGB: 1.996, source: 'override', floorGB: 2 });
   assert.equal(describeModelMemoryShortfall(plain), '1.99GB available, this model needs 2GB');
   // A heavier model's headroom raises the floor; bad headroom never lowers it.
   assert.equal(checkMemoryForOnnxSession(0.5).floorGB, 2.5);
   assert.equal(checkMemoryForOnnxSession(-3).floorGB, 2);
-  process.env.NATIVELY_ONNX_AVAILABLE_MEM_GB = '2';
+  process.env.MOCOCUE_ONNX_AVAILABLE_MEM_GB = '2';
   assert.equal(checkMemoryForOnnxSession().ok, true);
 });
 

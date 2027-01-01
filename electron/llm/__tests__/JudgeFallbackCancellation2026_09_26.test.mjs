@@ -6,7 +6,7 @@
 // fallback on every judge call, and in the PR's telemetry 41 of 83 judge calls were
 // superseded while running. Each of those kept walking the ladder: up to three rotations with
 // 1 s and 2 s backoffs, spending quota and rate-limit capacity on a verdict the controller had
-// already thrown away. The in-flight provider call is not interrupted (only the Natively rung
+// already thrown away. The in-flight provider call is not interrupted (only the MocoCue AI rung
 // takes the signal); what stops is every call AFTER the abort.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ function bareHelper() {
   const h = Object.create(LLMHelper.prototype);
   Object.assign(h, {
     rateLimitCircuit: new Map(), isLocalOnlyMode: false, client: null, openaiClient: null, claudeClient: null,
-    currentModelId: 'gemini-test', useOllama: false, customProvider: null, activeCurlProvider: null, nativelyKey: null,
+    currentModelId: 'gemini-test', useOllama: false, customProvider: null, activeCurlProvider: null, mocoCueKey: null,
     _client: null, _openaiClient: null, _claudeClient: null, _groqClient: null, _deepseekClient: null,
     getDisabledProviderFamilies: () => [],
     rateLimiters: { openai: { acquire: async () => {} }, claude: { acquire: async () => {} }, gemini: { acquire: async () => {} } },
@@ -77,15 +77,15 @@ test('an already-cancelled call never reaches a provider', async () => {
 test('the MocoCue AI rung and the preferFast pick receive the signal', async () => {
   const controller = new AbortController();
   const h = bareHelper();
-  h.nativelyKey = 'k';
-  let nativelyOpts;
-  h.generateWithNatively = async (_m, _s, _i, opts) => { nativelyOpts = opts; return '{"ok":true}'; };
+  h.mocoCueKey = 'k';
+  let mocoCueOpts;
+  h.generateWithMocoCue = async (_m, _s, _i, opts) => { mocoCueOpts = opts; return '{"ok":true}'; };
   let fastOpts;
   h.callFastModel = async (_m, opts) => { fastOpts = opts; return null; };
   assert.equal(await h.generateContentStructured('x', { preferFast: true, signal: controller.signal }), '{"ok":true}');
   assert.equal(fastOpts?.signal, controller.signal, 'preferFast pick');
-  assert.equal(nativelyOpts?.signal, controller.signal, 'MocoCue AI rung');
-  assert.equal(nativelyOpts?.purpose, 'extraction', 'the server-side extraction routing is unchanged');
+  assert.equal(mocoCueOpts?.signal, controller.signal, 'MocoCue AI rung');
+  assert.equal(mocoCueOpts?.purpose, 'extraction', 'the server-side extraction routing is unchanged');
 });
 
 test('without a signal the ladder behaves exactly as before', async () => {

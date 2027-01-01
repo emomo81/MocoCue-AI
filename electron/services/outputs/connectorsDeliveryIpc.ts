@@ -75,7 +75,7 @@ export const connectorsDelivery = {
             rules ? rules.onNotesReady(meetingId) : undefined,
         ]).catch(() => { console.warn('[ConnectorsDelivery] notesReady failed'); });
     },
-    /** Someone edited the notes in Natively: one note.edited a minute after the last change. */
+    /** Someone edited the notes in MocoCue AI: one note.edited a minute after the last change. */
     notesEdited(meetingId: string): void {
         if (!mayDeliver()) return;
         try { webhooks?.noteEdited(meetingId); } catch { console.warn('[ConnectorsDelivery] notesEdited failed'); }

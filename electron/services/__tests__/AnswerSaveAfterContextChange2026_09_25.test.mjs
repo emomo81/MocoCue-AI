@@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const COMPILED = path.join(ROOT, 'dist-electron/electron/ipcHandlers.js');
-const V3_ENV = 'NATIVELY_CONTEXT_INTELLIGENCE_V3';
+const V3_ENV = 'MOCOCUE_CONTEXT_INTELLIGENCE_V3';
 
 const noop = () => {};
 const handlers = new Map();
@@ -43,7 +43,7 @@ const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'answer-save-context-chan
 const fakeElectron = {
   app: {
     getPath: () => userData, getAppPath: () => ROOT, isPackaged: false,
-    getVersion: () => '0.0.0-test', getName: () => 'natively',
+    getVersion: () => '0.0.0-test', getName: () => 'mococue',
     on: noop, once: noop, off: noop, removeAllListeners: noop,
     whenReady: () => Promise.resolve(),
   },

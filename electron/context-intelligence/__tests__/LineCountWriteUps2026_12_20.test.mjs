@@ -2,7 +2,7 @@
 //
 // A count of lines in front of an email, message, note or summary gets the same line-count instruction as "in two
 // lines". Replayed on six recorded requests: exact line count 31 of 36 with it, 20 of 36 without.
-// NATIVELY_LINE_COUNT_WRITE_UPS=0 turns it off. Text only: the same on macOS and Windows.
+// MOCOCUE_LINE_COUNT_WRITE_UPS=0 turns it off. Text only: the same on macOS and Windows.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -22,7 +22,7 @@ describe('a count of lines on a write-up', () => {
       assert.equal(lineCountLine(q), '', q);
   });
   test('switched off: as before', () => {
-    process.env.NATIVELY_LINE_COUNT_WRITE_UPS = '0';
-    try { assert.equal(lineCountLine('write a two line booking note for bruno'), ''); } finally { delete process.env.NATIVELY_LINE_COUNT_WRITE_UPS; }
+    process.env.MOCOCUE_LINE_COUNT_WRITE_UPS = '0';
+    try { assert.equal(lineCountLine('write a two line booking note for bruno'), ''); } finally { delete process.env.MOCOCUE_LINE_COUNT_WRITE_UPS; }
   });
 });

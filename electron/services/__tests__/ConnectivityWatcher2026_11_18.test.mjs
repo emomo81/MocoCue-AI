@@ -236,7 +236,7 @@ describe('trigger: the kind of error that started the check', async () => {
       ['ECONNRESET read ECONNRESET', 'reset'],
       ['ECONNREFUSED connect ECONNREFUSED', 'refused'],
       ['EHOSTUNREACH', 'refused'],
-      ['getaddrinfo ENOTFOUND api.natively.software', 'dns'],
+      ['getaddrinfo ENOTFOUND api.mococue-ai.vercel.app', 'dns'],
       ['EAI_AGAIN', 'dns'],
       ['UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'cert'],
       ['socket hang up', 'hang_up'],

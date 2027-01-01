@@ -613,7 +613,7 @@ class UtilityProcessExtensionHost implements ExtensionHost {
     const declared = Number(response.headers.get('content-length'));
     if (Number.isFinite(declared) && declared > MAX_BROKERED_BODY_BYTES) {
       throw new Error(
-        `[natively] response body of ${declared} bytes exceeds the ${MAX_BROKERED_BODY_BYTES}-byte ` +
+        `[mococue] response body of ${declared} bytes exceeds the ${MAX_BROKERED_BODY_BYTES}-byte ` +
         'brokered-fetch limit. Large downloads must go through the model store, not fetch().',
       );
     }
@@ -621,7 +621,7 @@ class UtilityProcessExtensionHost implements ExtensionHost {
     const buffer = Buffer.from(await response.arrayBuffer());
     if (buffer.byteLength > MAX_BROKERED_BODY_BYTES) {
       throw new Error(
-        `[natively] response body of ${buffer.byteLength} bytes exceeds the ` +
+        `[mococue] response body of ${buffer.byteLength} bytes exceeds the ` +
         `${MAX_BROKERED_BODY_BYTES}-byte brokered-fetch limit.`,
       );
     }

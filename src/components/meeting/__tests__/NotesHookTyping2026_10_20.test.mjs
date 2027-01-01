@@ -52,7 +52,7 @@ test('the page starts its own session on click, blocks the focus, and acts only 
 });
 
 test('the overlay ignores a notes session (no expanding, no typing into its input)', () => {
-  const overlay = read('src/components/NativelyInterface.tsx');
+  const overlay = read('src/components/MocoCueInterface.tsx');
   assert.match(overlay, /const active = anyActive && \(target \?\? 'overlay'\) === 'overlay';/);
 });
 
@@ -133,7 +133,7 @@ test("laid out like Granola's: neutral with pastel accents, serif title, Today +
   // Answers are drawn from Markdown in notepad ink (2026-11-01); Copy still copies plain text.
   assert.match(page, /<NotepadAnswer text=\{turn\.text\} \/>/);
   assert.match(page, /copyText\(`turn-\$\{i\}`, plainAnswerText\(turn\.text\)\)/);
-  assert.doesNotMatch(read('src/components/NativelyInterface.tsx'), /onOverlayAskFromNotes/);
+  assert.doesNotMatch(read('src/components/MocoCueInterface.tsx'), /onOverlayAskFromNotes/);
   // Return in a small field (Ask among them) submits it while hook-typing.
   assert.match(page, /ev\.isKeyDown && \(ev\.keyCode === 36 \|\| ev\.keyCode === 76\)\) \{\s*setFieldSel\(null\);\s*tf\.submit\(\);/);
   const ipc = read('electron/ipcHandlers.ts');
@@ -151,8 +151,8 @@ test('the notepad as a preview: talks to nothing, no drag handle, takes no click
 
 test('Settings › Overlay: the switcher at the top picks what meetings open, and the notepad side shows the real page', () => {
   const settings = read('src/components/settings/OverlaySettings.tsx');
-  assert.match(settings, /label: '(?:MocoCue AI|Natively) overlay'/);
-  assert.match(settings, /label: '(?:MocoCue AI|Natively) notepad'/);
+  assert.match(settings, /label: '(?:MocoCue AI|MocoCue AI) overlay'/);
+  assert.match(settings, /label: '(?:MocoCue AI|MocoCue AI) notepad'/);
   assert.match(settings, /role="radiogroup"/);
   assert.match(settings, /window\.electronAPI\?\.setMeetingSurface\?\.\(next\)/);
   assert.match(settings, /<NotesWindow preview=\{NOTEPAD_SAMPLE\} \/>/);
@@ -205,7 +205,7 @@ test('notepad Ask answers: Markdown in notepad ink, no math, no accent edge on t
   assert.doesNotMatch(answer, /border-l/);
   const css = read('src/index.css');
   assert.match(css, /\.np-md \.np-md-ul > \.np-md-li::before \{[^}]*background: var\(--np-ink-tertiary\)/);
-  assert.match(css, /\.natively-thinking-label\.np-thinking \{ --natively-thinking-base: var\(--np-ink-tertiary\); --natively-thinking-sweep: var\(--np-ink\); \}/);
+  assert.match(css, /\.mococue-thinking-label\.np-thinking \{ --mococue-thinking-base: var\(--np-ink-tertiary\); --mococue-thinking-sweep: var\(--np-ink\); \}/);
   assert.doesNotMatch(read('src/components/NotesWindow.tsx'), /np-dots/);
 });
 
@@ -259,7 +259,7 @@ test('notepad after Stop: your notes sweep down under the pill, same-size chips,
   assert.match(notes, /const softBtn = `\$\{NP_PILL\} justify-center`;/);
   assert.match(read('src/components/notes/NotesTemplateMenu.tsx'), /className=\{`\$\{NP_PILL\} justify-center disabled:opacity-50`\}/);
   // The Open meeting logo button beside Share was removed (2026-11-01, Evin).
-  assert.doesNotMatch(notes, /aria-label="Open meeting"|NativelyLogoMark/);
+  assert.doesNotMatch(notes, /aria-label="Open meeting"|MocoCueLogoMark/);
   assert.doesNotMatch(notes, /ExternalLink/);
 });
 

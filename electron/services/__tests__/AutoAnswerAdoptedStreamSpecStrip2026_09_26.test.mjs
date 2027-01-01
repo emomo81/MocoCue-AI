@@ -14,7 +14,7 @@
  * Its own file because verificationEnabled caches the env value on first read:
  * it must be set before anything asks.
  */
-process.env.NATIVELY_CODE_VERIFY = '1';
+process.env.MOCOCUE_CODE_VERIFY = '1';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -54,7 +54,7 @@ test('the main process advertises more than one hosted provider', () => {
 test('the panel renders one card per DISCOVERED provider, not per literal', () => {
   // The substance: cards come from the list, so a provider added to the table
   // gets a card without touching this file.
-  // The cards map a FILTERED list (Natively has its own card), so allow one
+  // The cards map a FILTERED list (MocoCue AI has its own card), so allow one
   // `.filter(…)` between the list and `.map(`. The old /hostedProviders\.map\(/
   // never matched the cards: it passed on the fallback sentence's list of
   // provider names, and it failed when that sentence stopped naming providers.
@@ -143,7 +143,7 @@ test('every hosted provider has a real brand mark, not a monogram', () => {
   // to the table with no mark should fail here rather than on screen.
   for (const id of advertisedProviderIds()) {
     // An SVG in AI_PROVIDER_MARKS or a raster in AI_PROVIDER_MARK_IMAGES (the
-    // Natively row uses the app icon). Both map an id to an imported asset
+    // MocoCue AI row uses the app icon). Both map an id to an imported asset
     // binding; AI_PROVIDER_BRANDS entries are object literals and never match.
     assert.match(marks, new RegExp(`\\b${id}: [A-Za-z_]\\w*,`),
       `${id} has no entry in AI_PROVIDER_MARKS or AI_PROVIDER_MARK_IMAGES, so its card renders a monogram`);

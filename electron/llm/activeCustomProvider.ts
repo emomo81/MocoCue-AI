@@ -53,8 +53,8 @@ export interface ActiveCustomProvider {
 export function readActiveCustomProvider(): ActiveCustomProvider | null {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return null;
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return null;
+    const helper = g.__mocoCueGetLLMHelper();
     if (!helper || typeof helper.getActiveCustomProvider !== 'function') return null;
     return helper.getActiveCustomProvider() || null;
   } catch {
@@ -79,8 +79,8 @@ export function readActiveCustomProvider(): ActiveCustomProvider | null {
 export function readActiveModelId(): string {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return '';
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return '';
+    const helper = g.__mocoCueGetLLMHelper();
     if (!helper || typeof helper.getCurrentModelId !== 'function') return '';
     return helper.getCurrentModelId() || '';
   } catch {
@@ -96,8 +96,8 @@ export function readActiveModelId(): string {
 export function readFixedVisionModels(): { openai?: string; claude?: string } {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return {};
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return {};
+    const helper = g.__mocoCueGetLLMHelper();
     if (!helper || typeof helper.getFixedVisionModels !== 'function') return {};
     return helper.getFixedVisionModels() || {};
   } catch {
@@ -113,8 +113,8 @@ export function readFixedVisionModels(): { openai?: string; claude?: string } {
 export function readActiveSelection(): { provider: string; model: string } | null {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return null;
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return null;
+    const helper = g.__mocoCueGetLLMHelper();
     if (!helper || typeof helper.getDirectAssistSelection !== 'function') return null;
     const sel = helper.getDirectAssistSelection();
     return sel && typeof sel.provider === 'string' ? { provider: sel.provider, model: String(sel.model ?? '') } : null;
@@ -127,8 +127,8 @@ export function readActiveSelection(): { provider: string; model: string } | nul
 export function readActiveCurlProvider(): ActiveCustomProvider | null {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return null;
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return null;
+    const helper = g.__mocoCueGetLLMHelper();
     if (!helper || typeof helper.getActiveCurlProvider !== 'function') return null;
     return helper.getActiveCurlProvider() || null;
   } catch {
@@ -143,8 +143,8 @@ export function readActiveCurlProvider(): ActiveCustomProvider | null {
 export function readOllamaRecordTarget(): { model: string; url: string } | null {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return null;
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return null;
+    const helper = g.__mocoCueGetLLMHelper();
     if (!helper || typeof helper.getOllamaRecordTarget !== 'function') return null;
     const target = helper.getOllamaRecordTarget();
     return target && typeof target.model === 'string' && target.model ? { model: target.model, url: String(target.url ?? '') } : null;
@@ -160,8 +160,8 @@ export function readOllamaRecordTarget(): { model: string; url: string } | null 
 export function readOAuthRecordReader(): { family: 'codex-cli' | 'antigravity'; model: string } | null {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return null;
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return null;
+    const helper = g.__mocoCueGetLLMHelper();
     if (!helper || typeof helper.getOAuthRecordReader !== 'function') return null;
     const reader = helper.getOAuthRecordReader();
     return reader && (reader.family === 'codex-cli' || reader.family === 'antigravity') && typeof reader.model === 'string' && reader.model
@@ -176,8 +176,8 @@ export function readOAuthRecordReader(): { family: 'codex-cli' | 'antigravity'; 
 export async function resolveOllamaRecordTarget(): Promise<void> {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return;
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return;
+    const helper = g.__mocoCueGetLLMHelper();
     if (helper && typeof helper.resolveOllamaRecordTarget === 'function') await helper.resolveOllamaRecordTarget();
   } catch {
     /* no local record this turn */
@@ -194,8 +194,8 @@ export async function resolveOllamaRecordTarget(): Promise<void> {
 export function readUsingOllama(): boolean {
   try {
     const g = globalThis as any;
-    if (typeof g.__nativelyGetLLMHelper !== 'function') return false;
-    const helper = g.__nativelyGetLLMHelper();
+    if (typeof g.__mocoCueGetLLMHelper !== 'function') return false;
+    const helper = g.__mocoCueGetLLMHelper();
     return !!helper && typeof helper.isUsingOllama === 'function' && helper.isUsingOllama() === true;
   } catch {
     return false;
@@ -212,7 +212,7 @@ export function readUsingOllama(): boolean {
  */
 export function readSelectionStaysOnDevice(): boolean {
   try {
-    const getHelper = (globalThis as Record<string, unknown>).__nativelyGetLLMHelper as (() => any) | undefined;
+    const getHelper = (globalThis as Record<string, unknown>).__mocoCueGetLLMHelper as (() => any) | undefined;
     return getHelper?.()?.selectionStaysOnDevice?.() === true;
   } catch {
     return false;

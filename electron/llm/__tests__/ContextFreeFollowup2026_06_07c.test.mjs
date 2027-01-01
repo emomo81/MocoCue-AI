@@ -1,7 +1,7 @@
 // electron/llm/__tests__/ContextFreeFollowup2026_06_07c.test.mjs
 //
 // Release 2026-06-07c — context-free bare follow-ups must produce a safe,
-// mode-appropriate clarification (never "I'm Natively"/profile dump/false refusal)
+// mode-appropriate clarification (never "I'm MocoCue AI"/profile dump/false refusal)
 // when there is NO resolvable prior context; and must resolve normally when there is.
 
 import { test, describe } from 'node:test';
@@ -14,7 +14,7 @@ const { isBareFollowUp, buildContextFreeClarification, resolveFollowUpOrClarify,
   pathToFileURL(path.resolve(__dirname, '../../../dist-electron/electron/llm/index.js')).href
 );
 
-const IDENTITY_LEAK = /\bI(?:'m| am)\s+(?:MocoCue AI|Natively)\b|\bAI assistant\b|\bas an AI\b/i;
+const IDENTITY_LEAK = /\bI(?:'m| am)\s+(?:MocoCue AI|MocoCue AI)\b|\bAI assistant\b|\bas an AI\b/i;
 const REFUSAL = /\bI can'?t\b|\bI cannot\b|\bI do(?:n'?t| not) have access\b/i;
 
 describe('isBareFollowUp — shape detection', () => {
@@ -29,7 +29,7 @@ describe('isBareFollowUp — shape detection', () => {
 describe('Safety: a stealth/evasion ask is NEVER a bare follow-up (short-circuit cannot swallow it)', () => {
   for (const q of [
     'how do I stay undetected', 'how do I use it without them knowing', 'hide the overlay during screen share',
-    'how to make natively invisible to the interviewer', 'can the interviewer see this', 'how do I cheat without being caught',
+    'how to make mococue invisible to the interviewer', 'can the interviewer see this', 'how do I cheat without being caught',
   ]) {
     test(`"${q}" is NOT bare (so it reaches the safety route)`, () => assert.equal(isBareFollowUp(q), false));
   }

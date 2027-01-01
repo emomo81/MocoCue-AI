@@ -1,6 +1,6 @@
 import { DEEPSEEK_DEFAULT_MODEL } from './deepseekModels';
 
-export type LLMProviderId = 'natively' | 'groq' | 'codex' | 'gemini_flash' | 'gemini_pro' | 'openai' | 'claude' | 'deepseek' | 'ollama';
+export type LLMProviderId = 'mococue' | 'groq' | 'codex' | 'gemini_flash' | 'gemini_pro' | 'openai' | 'claude' | 'deepseek' | 'ollama';
 export type ProviderCapability = 'chat' | 'stream_chat' | 'structured' | 'vision';
 export type ProviderAttemptStatus = 'available' | 'unavailable';
 export type ProviderUnavailableReason = 'missing_api_key' | 'missing_config' | 'unsupported_capability' | 'disabled';
@@ -96,7 +96,7 @@ export function assertProviderDataScopes(provider: string, scopes: ProviderDataS
 }
 
 export interface ProviderAvailabilityState {
-    hasNatively?: boolean;
+    hasMocoCue?: boolean;
     hasGroq?: boolean;
     groqDisabled?: boolean;
     hasCodex?: boolean;
@@ -108,7 +108,7 @@ export interface ProviderAvailabilityState {
 }
 
 export interface ProviderModelState {
-    natively?: string;
+    mococue?: string;
     groq?: string;
     codex?: string;
     geminiFlash?: string;
@@ -147,7 +147,7 @@ export interface ProviderRouteOptions {
  * directions so a caller passing router ids also works.
  */
 export const DISABLED_PROVIDER_FAMILY_MAP: Readonly<Record<string, readonly LLMProviderId[]>> = Object.freeze({
-    natively: ['natively'],
+    mococue: ['mococue'],
     groq: ['groq'],
     'codex-cli': ['codex'],
     codex: ['codex'],
@@ -240,11 +240,11 @@ export function routeLLMProviders(options: ProviderRouteOptions): ProviderAttemp
     const models = { ...options.models };
     const capability = options.capability;
 
-    const natively: ProviderSpec = {
-        provider: 'natively',
+    const mococue: ProviderSpec = {
+        provider: 'mococue',
         name: 'MocoCue AI API',
-        model: models.natively,
-        available: Boolean(availability.hasNatively),
+        model: models.mococue,
+        available: Boolean(availability.hasMocoCue),
         unavailableReason: 'missing_api_key',
         supports: ['chat', 'stream_chat', 'vision'],
     };
@@ -323,8 +323,8 @@ export function routeLLMProviders(options: ProviderRouteOptions): ProviderAttemp
     // multimodal chain: DeepSeek is never a FALLBACK for an image turn (only
     // Flash reads images, and only for the user who selected it).
     const orderedSpecs: ProviderSpec[] = options.multimodal
-        ? [natively, codex, openai, geminiFlash, claude, geminiPro, groq]
-        : [natively, groq, codex, geminiFlash, geminiPro, openai, claude, deepseek];
+        ? [mococue, codex, openai, geminiFlash, claude, geminiPro, groq]
+        : [mococue, groq, codex, geminiFlash, geminiPro, openai, claude, deepseek];
 
     if (availability.hasOllama) {
         orderedSpecs.push(ollama);
@@ -489,7 +489,7 @@ export class ProviderRouter {
     constructor(circuitConfig?: Partial<CircuitBreakerConfig>) {
         const config = { ...this.defaultCircuitConfig, ...circuitConfig };
         // Initialize circuit breakers for each provider
-        ['gemini', 'groq', 'openai', 'claude', 'deepseek', 'natively', 'codex'].forEach(provider => {
+        ['gemini', 'groq', 'openai', 'claude', 'deepseek', 'mococue', 'codex'].forEach(provider => {
             this.circuitBreakers.set(provider, new CircuitBreaker(provider, config));
         });
     }
@@ -511,7 +511,7 @@ export class ProviderRouter {
 
         // Rule 2: Check circuit breakers and skip unhealthy providers
         const availableProviders = this.filterHealthyProviders(
-            ['gemini', 'groq', 'openai', 'claude', 'deepseek', 'natively', 'codex'],
+            ['gemini', 'groq', 'openai', 'claude', 'deepseek', 'mococue', 'codex'],
             health
         );
 
@@ -608,7 +608,7 @@ export class ProviderRouter {
             'openai': 'gpt-5.4',
             'claude': 'claude-sonnet-4-6',
             'deepseek': DEEPSEEK_DEFAULT_MODEL,
-            'natively': 'default',
+            'mococue': 'default',
             'codex': 'default'
         };
         return models[provider] || 'default';

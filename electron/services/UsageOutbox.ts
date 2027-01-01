@@ -4,7 +4,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * WHY THIS EXISTS
  *
- * When a customer supplies their own provider key, Natively's backend executes
+ * When a customer supplies their own provider key, MocoCue AI's backend executes
  * nothing on their behalf and can therefore meter nothing. There is no
  * server-side observation of BYOK feature use to be had. The only signal that a
  * feature ran is this client saying so — which makes a dropped event not a gap
@@ -43,8 +43,8 @@
 import { app } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { DatabaseManager } from '../db/DatabaseManager';
-import { nativelyApiBase } from './nativelyApiBase';
-import { nativelyIdentityHeaders } from './nativelyIdentity';
+import { mocoCueApiBase } from './mocoCueApiBase';
+import { mocoCueIdentityHeaders } from './mocoCueIdentity';
 import { noteNoticesVersion } from './notices/noticeHooks';
 
 /**
@@ -75,7 +75,7 @@ function installId(): string | undefined {
     }
 }
 
-const NATIVELY_API_URL = nativelyApiBase();
+const MOCOCUE_API_URL = mocoCueApiBase();
 
 const DISPATCH_INTERVAL_MS = 30_000;
 const BATCH_SIZE = 100;
@@ -163,7 +163,7 @@ export class UsageOutbox {
     }
 
     /**
-     * On by default. `NATIVELY_USAGE_OUTBOX_ENABLED=0` (or `false`/`off`/`no`)
+     * On by default. `MOCOCUE_USAGE_OUTBOX_ENABLED=0` (or `false`/`off`/`no`)
      * turns it off.
      *
      * HONEST LIMIT OF THIS SWITCH. It reads `process.env`, and a packaged app
@@ -180,11 +180,11 @@ export class UsageOutbox {
      * therefore costs no data, which is why one lever is enough.
      */
     public isEnabled(): boolean {
-        return usageFlagEnabled(process.env.NATIVELY_USAGE_OUTBOX_ENABLED);
+        return usageFlagEnabled(process.env.MOCOCUE_USAGE_OUTBOX_ENABLED);
     }
 
     /**
-     * @param getApiKey resolves the Natively API key at DISPATCH time, not at
+     * @param getApiKey resolves the MocoCue API key at DISPATCH time, not at
      * start time — a user who pastes their key after launch must not need a
      * restart before their queued events can drain.
      */
@@ -309,9 +309,9 @@ export class UsageOutbox {
             const ids = live.map((b) => b.event_id);
             let res: Response;
             try {
-                res = await fetch(`${NATIVELY_API_URL}/v1/usage/audit`, {
+                res = await fetch(`${MOCOCUE_API_URL}/v1/usage/audit`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', ...nativelyIdentityHeaders(), 'x-natively-key': apiKey },
+                    headers: { 'Content-Type': 'application/json', ...mocoCueIdentityHeaders(), 'x-mococue-key': apiKey },
                     body: JSON.stringify({ events: live.map((b) => b.payload) }),
                     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
                 });

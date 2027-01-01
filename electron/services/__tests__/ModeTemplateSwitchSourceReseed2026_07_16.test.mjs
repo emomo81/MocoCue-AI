@@ -50,7 +50,7 @@ let tmpDir;
 describe('ModesManager.updateMode — re-seed sourceContract on templateType change (2026-07-16)', () => {
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'modes-template-switch-reseed-test-'));
-    process.env.NATIVELY_TEST_USERDATA = tmpDir;
+    process.env.MOCOCUE_TEST_USERDATA = tmpDir;
     try { delete require.cache[DB_PATH]; } catch {}
     try { delete require.cache[MODES_PATH]; } catch {}
     DatabaseManager = require(DB_PATH).DatabaseManager;
@@ -63,7 +63,7 @@ describe('ModesManager.updateMode — re-seed sourceContract on templateType cha
     try { dbMgr?.close?.(); } catch {}
     try { delete require.cache[DB_PATH]; } catch {}
     try { delete require.cache[MODES_PATH]; } catch {}
-    delete process.env.NATIVELY_TEST_USERDATA;
+    delete process.env.MOCOCUE_TEST_USERDATA;
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
   });
 

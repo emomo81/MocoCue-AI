@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 // meters. With the meters gone (see the active-trial card) the time IS the
 // card's statement, so the caller needs the value, not a rendering of it.
 //
-// Lives here rather than in NativelyApiSettings because FreeTrialModal needs the
+// Lives here rather than in MocoCueApiSettings because FreeTrialModal needs the
 // same clock: that panel already imports the modal, so the modal cannot import
 // back without a cycle. One implementation, so the card and the modal can never
 // disagree about how much trial is left.

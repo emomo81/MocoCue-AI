@@ -1,7 +1,7 @@
 // electron/utils/__tests__/DeleteScreenshotPath2026_12_02.test.mjs
 //
 // Audit 2026-12-02: 'delete-screenshot' only checked that the path began with
-// userData, so the renderer could delete natively.db, credentials or settings;
+// userData, so the renderer could delete mococue.db, credentials or settings;
 // and on Windows the startsWith test was case-sensitive, refusing a real
 // screenshot whose drive letter or folder case differed. isDeletableScreenshotPath
 // allows only a file directly inside ScreenshotHelper's own folders, using
@@ -19,9 +19,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../../..');
 const { isDeletableScreenshotPath } = require(path.join(repoRoot, 'dist-electron/electron/utils/screenshotPathPolicy.js'));
 
-const MAC_UD = '/Users/sam/Library/Application Support/natively';
+const MAC_UD = '/Users/sam/Library/Application Support/mococue';
 const MAC_DIRS = [`${MAC_UD}/screenshots`, `${MAC_UD}/extra_screenshots`];
-const WIN_UD = 'C:\\Users\\Sai K\\AppData\\Roaming\\natively';
+const WIN_UD = 'C:\\Users\\Sai K\\AppData\\Roaming\\mococue';
 const WIN_DIRS = [`${WIN_UD}\\screenshots`, `${WIN_UD}\\extra_screenshots`];
 
 test('darwin: a screenshot in either folder may be deleted', () => {
@@ -30,8 +30,8 @@ test('darwin: a screenshot in either folder may be deleted', () => {
 });
 
 test('darwin: the database, settings, credentials and traversal are refused', () => {
-  for (const p of [`${MAC_UD}/natively.db`, `${MAC_UD}/settings.json`, `${MAC_UD}/credentials.enc`,
-    `${MAC_UD}/screenshots/../natively.db`, `${MAC_UD}/screenshots`, `${MAC_UD}/screenshots/sub/x.png`,
+  for (const p of [`${MAC_UD}/mococue.db`, `${MAC_UD}/settings.json`, `${MAC_UD}/credentials.enc`,
+    `${MAC_UD}/screenshots/../mococue.db`, `${MAC_UD}/screenshots`, `${MAC_UD}/screenshots/sub/x.png`,
     `${MAC_UD}/screenshots-evil/x.png`, '/etc/passwd', 'screenshots/x.png', '', `${MAC_UD}/screenshots/x\0.png`]) {
     assert.equal(isDeletableScreenshotPath(p, MAC_DIRS, 'darwin'), false, p);
   }
@@ -40,13 +40,13 @@ test('darwin: the database, settings, credentials and traversal are refused', ()
 
 test('win32: drive-letter and folder case, and forward slashes, still match', () => {
   assert.equal(isDeletableScreenshotPath(`${WIN_UD}\\screenshots\\0b1c.png`, WIN_DIRS, 'win32'), true);
-  assert.equal(isDeletableScreenshotPath('c:\\users\\sai k\\appdata\\roaming\\NATIVELY\\Screenshots\\0b1c.png', WIN_DIRS, 'win32'), true);
-  assert.equal(isDeletableScreenshotPath('C:/Users/Sai K/AppData/Roaming/natively/extra_screenshots/a.jpg', WIN_DIRS, 'win32'), true);
+  assert.equal(isDeletableScreenshotPath('c:\\users\\sai k\\appdata\\roaming\\MOCOCUE\\Screenshots\\0b1c.png', WIN_DIRS, 'win32'), true);
+  assert.equal(isDeletableScreenshotPath('C:/Users/Sai K/AppData/Roaming/mococue/extra_screenshots/a.jpg', WIN_DIRS, 'win32'), true);
 });
 
 test('win32: the database, another drive, UNC and traversal are refused', () => {
-  for (const p of [`${WIN_UD}\\natively.db`, `${WIN_UD}\\screenshots\\..\\natively.db`, `${WIN_UD}\\screenshots`,
-    `${WIN_UD}\\screenshots\\sub\\x.png`, 'D:\\Users\\Sai K\\AppData\\Roaming\\natively\\screenshots\\x.png',
+  for (const p of [`${WIN_UD}\\mococue.db`, `${WIN_UD}\\screenshots\\..\\mococue.db`, `${WIN_UD}\\screenshots`,
+    `${WIN_UD}\\screenshots\\sub\\x.png`, 'D:\\Users\\Sai K\\AppData\\Roaming\\mococue\\screenshots\\x.png',
     '\\\\server\\share\\screenshots\\x.png', 'C:\\Windows\\System32\\drivers\\etc\\hosts', 'screenshots\\x.png']) {
     assert.equal(isDeletableScreenshotPath(p, WIN_DIRS, 'win32'), false, p);
   }

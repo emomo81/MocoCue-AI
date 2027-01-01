@@ -6,7 +6,7 @@
 // called more than 48 hours away at 10:00 on Thursday; "12 to 15 working days after the first payment" with three
 // holidays, "12 to 15 days after the order" and "7 to 10 working days" were each set wrongly against a date in the
 // question; and "nineteen eighty six" with no written date gave no Today line, so "how many years ago" was 39 or 40.
-// NATIVELY_WINDOW_CHECK, NATIVELY_QUESTION_DATE_RANGE (+ _COMPARE), NATIVELY_TODAY_SPOKEN_YEARS =0 turn them off.
+// MOCOCUE_WINDOW_CHECK, MOCOCUE_QUESTION_DATE_RANGE (+ _COMPARE), MOCOCUE_TODAY_SPOKEN_YEARS =0 turn them off.
 // Calendar arithmetic only: no platform branch, the same on macOS and Windows.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/WindowAndRange2026_12_21.test.mjs
@@ -55,7 +55,7 @@ describe('a window before a dated event', () => {
     const note = windowCheckNote({ question: "Our boat on Saturday at eight in the morning, the three of us. Cancel it. I get everything back, yes?", heard: true, material: FERRY, now: NOW });
     assert.match(note, /it is now Thursday 11 March 2027, 10:00; Saturday 13 March 2027 at 08:00 is 46 hours from now/);
     assert.match(note, /48 hours before it is Thursday 11 March 2027 at 08:00, already past; 24 hours before it is Friday 12 March 2027 at 08:00, in 22 hours/);
-    withEnv({ NATIVELY_WINDOW_CHECK_POINTS: '0' }, () => assert.doesNotMatch(windowCheckNote({ question: "Our boat on Saturday at eight in the morning. Cancel it. I get everything back, yes?", heard: true, material: FERRY, now: NOW }), /already past/));
+    withEnv({ MOCOCUE_WINDOW_CHECK_POINTS: '0' }, () => assert.doesNotMatch(windowCheckNote({ question: "Our boat on Saturday at eight in the morning. Cancel it. I get everything back, yes?", heard: true, material: FERRY, now: NOW }), /already past/));
   });
   test('clock times in words and figures', () => {
     assert.deepEqual(clockTimeIn('at eight in the morning'), { h: 8, m: 0 });
@@ -66,7 +66,7 @@ describe('a window before a dated event', () => {
   test('a typed question, or the switch off, gets nothing', () => {
     const q = 'if we sign this week and cancel, do we get the two thousand back?';
     assert.equal(windowCheckNote({ question: q, heard: false, material: WEDDING, now: NOW }), '');
-    withEnv({ NATIVELY_WINDOW_CHECK: '0' }, () => assert.equal(windowCheckNote({ question: q, heard: true, material: WEDDING, now: NOW }), ''));
+    withEnv({ MOCOCUE_WINDOW_CHECK: '0' }, () => assert.equal(windowCheckNote({ question: q, heard: true, material: WEDDING, now: NOW }), ''));
   });
 });
 
@@ -86,11 +86,11 @@ describe('a range of days in the notes', () => {
     const note = questionDateRangeNote({ question: 'When does that money come back? I fly home on Saturday the twentieth.', heard: true, material: FERRY, now: NOW });
     assert.match(note, /7 to 10 working days from today, Thursday 11 March 2027, is between Monday 22 March 2027 and Thursday 25 March 2027/);
     assert.match(note, /Saturday 20 March 2027 comes before the first of those days/);
-    withEnv({ NATIVELY_QUESTION_DATE_RANGE_COMPARE: '0' }, () => assert.doesNotMatch(questionDateRangeNote({ question: 'When does that money come back? I fly home on Saturday the twentieth.', heard: true, material: FERRY, now: NOW }), /comes before/));
+    withEnv({ MOCOCUE_QUESTION_DATE_RANGE_COMPARE: '0' }, () => assert.doesNotMatch(questionDateRangeNote({ question: 'When does that money come back? I fly home on Saturday the twentieth.', heard: true, material: FERRY, now: NOW }), /comes before/));
   });
   test('a question that does not ask about timing, or the switch off, gets nothing', () => {
     assert.equal(questionDateRangeNote({ question: 'How long does installation take?', heard: true, material: SHEET, now: NOW }), '');
-    withEnv({ NATIVELY_QUESTION_DATE_RANGE: '0' }, () => assert.equal(questionDateRangeNote({ question: 'If we pay on Monday the fifteenth, will it be running by Tuesday the sixth of April?', heard: true, material: SHEET, now: NOW }), ''));
+    withEnv({ MOCOCUE_QUESTION_DATE_RANGE: '0' }, () => assert.equal(questionDateRangeNote({ question: 'If we pay on Monday the fifteenth, will it be running by Tuesday the sixth of April?', heard: true, material: SHEET, now: NOW }), ''));
   });
 });
 
@@ -98,7 +98,7 @@ describe('a year said in words', () => {
   test('brings the Today line', () => {
     assert.match(todayNotice(NOW, 'How many years ago was its last visit?', "[INTERVIEWER]: Halley's comet last came close to the Sun in nineteen eighty six."), /It is Thursday 11 March 2027/);
     assert.equal(todayNotice(NOW, 'How many people came?', '[INTERVIEWER]: About twenty five of us.'), '');
-    withEnv({ NATIVELY_TODAY_SPOKEN_YEARS: '0' }, () => assert.equal(todayNotice(NOW, 'How many years ago?', 'in nineteen eighty six'), ''));
+    withEnv({ MOCOCUE_TODAY_SPOKEN_YEARS: '0' }, () => assert.equal(todayNotice(NOW, 'How many years ago?', 'in nineteen eighty six'), ''));
   });
 });
 
@@ -112,7 +112,7 @@ describe('not decided yet', () => {
     const material = '- Not decided: whether my husband and our son move to Doha with me at the start.';
     assert.ok(notDecidedLine('Would your family move to Doha with you?', material));
     assert.equal(notDecidedLine("How is the weather in Alexandria? Here in Doha it's lovely now.", material), null);
-    withEnv({ NATIVELY_NOT_DECIDED_SHORT_WORDS: '0' }, () => assert.equal(notDecidedLine('Would your family move to Doha with you?', material), null));
+    withEnv({ MOCOCUE_NOT_DECIDED_SHORT_WORDS: '0' }, () => assert.equal(notDecidedLine('Would your family move to Doha with you?', material), null));
   });
 });
 
@@ -126,6 +126,6 @@ describe('a total, a conversion or a fit asked in other words', async () => {
   });
   test('not without figures, and not with the switch off', () => {
     assert.equal(calculationNotice('Is the hall big enough?', 'No figures here.'), '');
-    withEnv({ NATIVELY_CALC_FINAL_ASK: '0' }, () => assert.equal(calculationNotice("What's the final number?", ctx), ''));
+    withEnv({ MOCOCUE_CALC_FINAL_ASK: '0' }, () => assert.equal(calculationNotice("What's the final number?", ctx), ''));
   });
 });

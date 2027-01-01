@@ -38,7 +38,7 @@ Module._load = function patched(request) {
 };
 
 // Read once at import: lets the give-up path below run for real in ~60ms.
-process.env.NATIVELY_LOCAL_STT_READY_TIMEOUT_MS = '60';
+process.env.MOCOCUE_LOCAL_STT_READY_TIMEOUT_MS = '60';
 
 const distRoot = path.resolve(__dirname, '../../../dist-electron/electron/audio');
 const { LocalWhisperSTT } = await import(pathToFileURL(path.join(distRoot, 'LocalWhisperSTT.js')).href);

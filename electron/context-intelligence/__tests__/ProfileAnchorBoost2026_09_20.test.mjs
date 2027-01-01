@@ -4,7 +4,7 @@
 // evidence slots went to structured sections about four OTHER projects, while the raw chunk naming
 // Cinder-115 was cut at the cap. Lexical questions reached the prompt 50% of the time, sibling facts
 // 58% — 100% with structured data absent, so better structuring meant worse retrieval.
-// Red-checked by running this file with NATIVELY_RETRIEVAL_ANCHOR_BOOST=0.00001.
+// Red-checked by running this file with MOCOCUE_RETRIEVAL_ANCHOR_BOOST=0.00001.
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

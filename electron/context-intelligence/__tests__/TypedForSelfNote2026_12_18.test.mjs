@@ -12,7 +12,7 @@
 // with this one).
 // A request for words or questions FOR the other person, and the customer's words relayed as they came ("she wants
 // 20 percent off"), get no line and are byte-identical. The answers speak to the user as "you": that is the default
-// here, behind NATIVELY_TYPED_FOR_SELF_NOTE=0, until the owner says which voice a typed answer should have.
+// here, behind MOCOCUE_TYPED_FOR_SELF_NOTE=0, until the owner says which voice a typed answer should have.
 // Text only: no platform branch.
 //
 // Run: npm run build:electron && node --test electron/context-intelligence/__tests__/TypedForSelfNote2026_12_18.test.mjs
@@ -30,7 +30,7 @@ const { MODE_POLICIES } = require(path.join(DIST, 'context-intelligence/policies
 const { typedForSelfNote, TYPED_FOR_SELF_NOTE } = composer;
 
 const env = (name, value, fn) => { const before = process.env[name]; if (value === undefined) delete process.env[name]; else process.env[name] = value; try { return fn(); } finally { if (before === undefined) delete process.env[name]; else process.env[name] = before; } };
-const off = (fn) => env('NATIVELY_TYPED_FOR_SELF_NOTE', '0', fn);
+const off = (fn) => env('MOCOCUE_TYPED_FOR_SELF_NOTE', '0', fn);
 const note = (question, modeId = 'sales', extra = {}) => typedForSelfNote({ modeId, typedByUser: true, heard: false, question, ...extra });
 
 const OWN = ['summarise what she has asked so far', 'what has she not asked about yet', 'what would starter cost her', 'which of her questions did i answer with a no',
@@ -69,9 +69,9 @@ describe('the note', () => {
     assert.equal(note('', 'sales'), '');
   });
   test('the mode list can be replaced', () => {
-    assert.equal(env('NATIVELY_TYPED_FOR_SELF_MODES', 'recruiting', () => note('is training on the sheet', 'recruiting')), TYPED_FOR_SELF_NOTE);
-    assert.equal(env('NATIVELY_TYPED_FOR_SELF_MODES', 'recruiting', () => note('is training on the sheet', 'sales')), '');
-    assert.equal(env('NATIVELY_TYPED_FOR_SELF_MODES', '', () => note('is training on the sheet', 'sales')), '');
+    assert.equal(env('MOCOCUE_TYPED_FOR_SELF_MODES', 'recruiting', () => note('is training on the sheet', 'recruiting')), TYPED_FOR_SELF_NOTE);
+    assert.equal(env('MOCOCUE_TYPED_FOR_SELF_MODES', 'recruiting', () => note('is training on the sheet', 'sales')), '');
+    assert.equal(env('MOCOCUE_TYPED_FOR_SELF_MODES', '', () => note('is training on the sheet', 'sales')), '');
   });
   test('it sets no wording for the answer', () => assert.doesNotMatch(TYPED_FOR_SELF_NOTE, /"/));
 });

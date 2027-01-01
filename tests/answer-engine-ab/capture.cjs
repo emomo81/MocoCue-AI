@@ -30,7 +30,7 @@ const COND = process.env.AB_CONDITION || 'A';
 // (the default is V3, the main system). The control arm needs it: Hindsight live
 // recall sits AFTER V3's early return in gemini-chat-stream, so on the default path
 // it is unreachable whatever the flags say.
-process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = process.env.AB_V3 === '0' ? '0' : '1';
+process.env.MOCOCUE_CONTEXT_INTELLIGENCE_V3 = process.env.AB_V3 === '0' ? '0' : '1';
 // AB_MEETING=1 puts the turn inside a meeting: a real mode whose source is the
 // transcript (created through the real ModesManager), plus a live transcript. Needed by
 // the control pair (A0m/C0m): in General mode a typed question's owner resolves to
@@ -40,13 +40,13 @@ process.env.NATIVELY_CONTEXT_INTELLIGENCE_V3 = process.env.AB_V3 === '0' ? '0' :
 const MEETING = process.env.AB_MEETING === '1';
 const TRANSCRIPT = '[Them]: Let us pick up the budget for next quarter.\n[Me]: Sure, where did we land?';
 const OUT = process.env.AB_OUT;
-const userData = fs.mkdtempSync(path.join(os.tmpdir(), `natively-ab-${COND}-`));
-process.env.NATIVELY_TEST_USERDATA = userData;
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), `mococue-ab-${COND}-`));
+process.env.MOCOCUE_TEST_USERDATA = userData;
 
 // A and C pin the flags by ENV (env wins over settings at read time); B leaves them to
 // the settings the real save handler writes, so B tests the change, not the env.
 const ARM = COND.replace(/m?$/, '').replace(/0$/, ''); // A0/B0/C0 fallback; *m in a meeting
-const HS_FLAG_ENV = ['NATIVELY_HINDSIGHT_MEMORY', 'NATIVELY_HINDSIGHT_POST_MEETING_RETAIN', 'NATIVELY_HINDSIGHT_LIVE_RECALL'];
+const HS_FLAG_ENV = ['MOCOCUE_HINDSIGHT_MEMORY', 'MOCOCUE_HINDSIGHT_POST_MEETING_RETAIN', 'MOCOCUE_HINDSIGHT_LIVE_RECALL'];
 for (const k of HS_FLAG_ENV) {
   if (ARM === 'B') delete process.env[k];
   else process.env[k] = ARM === 'C' ? '1' : '0';
@@ -85,7 +85,7 @@ globalThis.fetch = async (input, init) => {
 const noop = () => {};
 const handlers = new Map();
 const fakeElectron = {
-  app: { isReady: () => true, getPath: () => userData, getAppPath: () => root, isPackaged: false, getVersion: () => '0.0.0-ab', getName: () => 'natively-ab', on: noop, once: noop, off: noop, removeAllListeners: noop, whenReady: () => Promise.resolve() },
+  app: { isReady: () => true, getPath: () => userData, getAppPath: () => root, isPackaged: false, getVersion: () => '0.0.0-ab', getName: () => 'mococue-ab', on: noop, once: noop, off: noop, removeAllListeners: noop, whenReady: () => Promise.resolve() },
   BrowserWindow: Object.assign(function BrowserWindow() {}, { getAllWindows: () => [] }),
   ipcMain: { handle: (c, fn) => handlers.set(c, fn), handleOnce: (c, fn) => handlers.set(c, fn), on: noop, once: noop, off: noop, removeHandler: noop, removeListener: noop, removeAllListeners: noop, listenerCount: () => 0, emit: noop },
   safeStorage: { isEncryptionAvailable: () => false, encryptString: (s) => Buffer.from(String(s)), decryptString: (b) => Buffer.from(b).toString() },
@@ -237,7 +237,7 @@ async function memoryUse() {
   }
   await new Promise((r) => setTimeout(r, 300)); // the retain queue drains on a microtask
   const retainFetches = fetchLog.slice(retainFrom);
-  process.env.NATIVELY_GLOBAL_SEARCH_V2 = '1'; // search only; every answer is already captured
+  process.env.MOCOCUE_GLOBAL_SEARCH_V2 = '1'; // search only; every answer is already captured
   const searchFrom = fetchLog.length;
   const search = await handlers.get('search:global-meetings')({}, { query: SEARCH_QUERY });
   const searchFetches = fetchLog.slice(searchFrom);

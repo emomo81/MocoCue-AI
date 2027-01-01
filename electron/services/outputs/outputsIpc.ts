@@ -16,7 +16,7 @@ import type {
 } from '../../../src/types/meetingOutputs';
 import { ConnectionsStore } from './connectionsStore';
 import { STORE_UNREADABLE, ShareLinkStore, ShareLinks, ShareStoreUnreadable, sharePayload } from './shareLink';
-import { nativelyApiBase } from '../nativelyApiBase';
+import { mocoCueApiBase } from '../mocoCueApiBase';
 import { observeMeetingDeletes } from '../../db/meetingDeleteObservers';
 import { buildNotesDocument, type NotesDocument } from './notesDocument';
 import { buildNotesHtml } from './htmlExport';
@@ -176,7 +176,7 @@ function installIdForShare(): string | undefined {
 function callerForShare(): { apiKey?: string; trialToken?: string } {
     try {
         const cm = (require('../CredentialsManager') as typeof import('../CredentialsManager')).CredentialsManager.getInstance();
-        return { apiKey: cm.getNativelyApiKey() || undefined, trialToken: cm.getTrialToken() || undefined };
+        return { apiKey: cm.getMocoCueApiKey() || undefined, trialToken: cm.getTrialToken() || undefined };
     } catch {
         return {};
     }
@@ -187,7 +187,7 @@ function shareLinks(): ShareLinks {
     if (!shareLinksInstance) {
         shareLinksInstance = new ShareLinks(
             new ShareLinkStore(app.getPath('userData')),
-            () => ({ apiBase: nativelyApiBase(), installId: installIdForShare(), ...callerForShare() }),
+            () => ({ apiBase: mocoCueApiBase(), installId: installIdForShare(), ...callerForShare() }),
         );
     }
     return shareLinksInstance;
@@ -433,7 +433,7 @@ export function registerOutputsIpc(
     const llm = () => { try { return appState.processingHelper.getLLMHelper(); } catch { return null; } };
 
     // Browser sign-in (connectorOAuth.ts) and the tokens it keeps fresh.
-    const oauthDeps = () => ({ apiBase: nativelyApiBase(), store: getConnectionsStore() });
+    const oauthDeps = () => ({ apiBase: mocoCueApiBase(), store: getConnectionsStore() });
     let browserSignIn: AbortController | null = null;
     /** Runs `fn` with the service's token; a signed-in token is renewed when it runs out or is refused. */
     const withToken = async <T>(service: TokenService, fn: (token: string) => Promise<T>): Promise<T> => {
@@ -469,7 +469,7 @@ export function registerOutputsIpc(
         }
     }));
 
-    // Share as link. The notes go to natively-api only when the user presses
+    // Share as link. The notes go to mococue-api only when the user presses
     // Create link; the record (link + the token that turns it off) stays here.
     startShareLinks();
     const SHARE_FAILED: OutputResult = { ok: false, kind: 'unknown', message: 'Something went wrong with the share link. Try again.' };
@@ -536,7 +536,7 @@ export function registerOutputsIpc(
         };
     }));
 
-    safeHandle('outputs:oauth-services', guard({ slack: false, notion: false, hubspot: false, salesforce: false, pipedrive: false, attio: false }, async () => oauthServices({ apiBase: nativelyApiBase() })));
+    safeHandle('outputs:oauth-services', guard({ slack: false, notion: false, hubspot: false, salesforce: false, pipedrive: false, attio: false }, async () => oauthServices({ apiBase: mocoCueApiBase() })));
     safeHandle('outputs:oauth-connect', proGuard(FORBIDDEN, async (_e, service: unknown): Promise<OutputResult> => {
         if (!isOAuthConnector(service)) return { ok: false, kind: 'invalid_input', message: 'Unknown service.' };
         // One sign-in at a time: a second Connect replaces the first, whose port closes.

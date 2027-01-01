@@ -99,8 +99,8 @@ describe('ModeHybridRetriever.probeAnchors on a small file', () => {
 describe('a query embed that hard-fails mid-turn (hybrid_threw)', () => {
   const failing = {
     isReady: () => true,
-    getActiveProviderName: () => 'natively',
-    getActiveSpaceKey: () => 'natively:voyage-4:2048',
+    getActiveProviderName: () => 'mococue',
+    getActiveSpaceKey: () => 'mococue:voyage-4:2048',
     getEmbedding: async () => [0.1, 0.2, 0.3],
     getEmbeddingForQuery: async () => { throw new Error('embedQuery() timed out after 3000ms'); },
   };

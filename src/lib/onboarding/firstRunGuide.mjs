@@ -200,15 +200,15 @@ export function reduceGuide(state, event, now) {
     }
     case 'trial_out':
     case 'trial_unavailable': {
-      // A paid Natively key covers the meeting: no trial is no reason to leave
+      // A paid MocoCue AI key covers the meeting: no trial is no reason to leave
       // the walk (main attaches its own facts; Evin hit this 2026-11-15).
       // Nor is it for someone on their own AI keys: those run the meeting.
-      if (!BEFORE_PLANS.includes(state.step) || event.facts?.hasNativelyKey || event.facts?.hasOwnAiKey) return state;
+      if (!BEFORE_PLANS.includes(state.step) || event.facts?.hasMocoCueKey || event.facts?.hasOwnAiKey) return state;
       return move(state, { step: 'plans', variant: event.type === 'trial_out' ? 'trial_out' : 'no_trial' }, now);
     }
     case 'plan_changed': {
       if (state.step !== 'plans' || !event.facts) return state;
-      if (event.facts.hasNativelyKey) return move(state, { status: 'finished', outcome: 'bought' }, now);
+      if (event.facts.hasMocoCueKey) return move(state, { status: 'finished', outcome: 'bought' }, now);
       if (event.facts.isPremium) return move(state, { step: 'keys' }, now);
       return state;
     }
@@ -226,14 +226,14 @@ export function reduceGuide(state, event, now) {
 
 /**
  * The facts plan_changed is judged on, from main's own sources. A running
- * trial stores a placeholder Natively key (TRIAL_SENTINEL_KEY): that is not a
+ * trial stores a placeholder MocoCue AI key (TRIAL_SENTINEL_KEY): that is not a
  * purchase, so it never counts as one.
  */
-export function guideFactsFromSources({ nativelyKey, trialSentinel, licensed, hasOwnAiKey, hasMeetings, launchCount = 0 } = {}) {
+export function guideFactsFromSources({ mocoCueKey, trialSentinel, licensed, hasOwnAiKey, hasMeetings, launchCount = 0 } = {}) {
   return {
     hasOwnAiKey: !!hasOwnAiKey,
     hasMeetings: !!hasMeetings,
-    hasNativelyKey: typeof nativelyKey === 'string' && nativelyKey.length > 0 && nativelyKey !== trialSentinel,
+    hasMocoCueKey: typeof mocoCueKey === 'string' && mocoCueKey.length > 0 && mocoCueKey !== trialSentinel,
     isPremium: !!licensed,
     launchCount: Number(launchCount) || 0,
   };
@@ -274,11 +274,11 @@ export function trialEventFromLocal(local) {
 
 /**
  * What covers the first meeting, for step 1's line: a running trial, else a
- * paid Natively key. A fresh install has neither yet: its trial starts with
+ * paid MocoCue AI key. A fresh install has neither yet: its trial starts with
  * the meeting. Never promise a trial a paid user does not have (2026-11-15).
  */
-export function startCoverage({ trial, hasNativelyKey } = {}) {
+export function startCoverage({ trial, hasMocoCueKey } = {}) {
   const trialRunning = !!trial && !!trial.hasToken && !trial.expired;
   if (trialRunning) return 'trial';
-  return hasNativelyKey ? 'plan' : 'trial';
+  return hasMocoCueKey ? 'plan' : 'trial';
 }

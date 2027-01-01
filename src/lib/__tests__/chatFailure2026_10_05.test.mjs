@@ -2,7 +2,7 @@
 // path does (2026-10-05).
 //
 // A quick action, a typed question on the legacy stream and an engine error
-// used to print whatever was thrown: "❌ Error (what_to_say): Natively API HTTP
+// used to print whatever was thrown: "❌ Error (what_to_say): MocoCue API HTTP
 // 403 requestId=… endpoint=…: trial_expired", "[Error: …]", "Error: Error:
 // Error invoking remote method …". chatFailureFromError sorts that string into
 // the data DirectAssistNotice is drawn from. These are the real strings.
@@ -21,16 +21,16 @@ const shown = (raw, context) => {
   return [v.headline, v.detail ?? '', ...v.rows.flatMap((r) => [r.text, r.detail ?? ''])].join(' | ');
 };
 
-const NATIVELY_TRIAL = 'MocoCue AI API HTTP 403 requestId=nat_json_0d7b1f3a-6c2e-4b8a-a1f5-9e4c7d2b8f60 serverRequestId=n/a endpoint=https://api.natively.software/v1/chat: trial_expired';
-const NATIVELY_STREAM_TRIAL = 'MocoCue AI API stream HTTP 403 requestId=nat_stream_5f0c2f6e-8a1d-4c57-9f0e-2b7d3a6e41c9 serverRequestId=n/a endpoint=https://api.natively.software/v1/chat: trial_expired';
+const MOCOCUE_TRIAL = 'MocoCue AI API HTTP 403 requestId=nat_json_0d7b1f3a-6c2e-4b8a-a1f5-9e4c7d2b8f60 serverRequestId=n/a endpoint=https://api.mococue-ai.vercel.app/v1/chat: trial_expired';
+const MOCOCUE_STREAM_TRIAL = 'MocoCue AI API stream HTTP 403 requestId=nat_stream_5f0c2f6e-8a1d-4c57-9f0e-2b7d3a6e41c9 serverRequestId=n/a endpoint=https://api.mococue-ai.vercel.app/v1/chat: trial_expired';
 const IPC_NO_HANDLER = "Error: Error: Error invoking remote method 'generate-clarify': Error: No handler registered for 'generate-clarify'";
 const GEMINI_QUOTA = '[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse: [429 Too Many Requests] You exceeded your current quota, please check your plan and billing details.';
 const OPENAI_KEY = 'Incorrect API key provided: sk-proj-****6789. You can find your API key at https://platform.openai.com/account/api-keys.';
 
 const RAW = [
-  [NATIVELY_TRIAL, {}],
-  [NATIVELY_STREAM_TRIAL, {}],
-  ['MocoCue AI API HTTP 401 requestId=nat_1 serverRequestId=n/a endpoint=https://api.natively.software/v1/chat: invalid_api_key', {}],
+  [MOCOCUE_TRIAL, {}],
+  [MOCOCUE_STREAM_TRIAL, {}],
+  ['MocoCue AI API HTTP 401 requestId=nat_1 serverRequestId=n/a endpoint=https://api.mococue-ai.vercel.app/v1/chat: invalid_api_key', {}],
   [IPC_NO_HANDLER, { provider: 'Google' }],
   [GEMINI_QUOTA, { provider: 'Google' }],
   [OPENAI_KEY, { provider: 'OpenAI' }],
@@ -60,7 +60,7 @@ test('nothing machine-made reaches the screen: no code, status, id, endpoint, ke
 });
 
 test('a trial that ended says so, and does not send the user to AI Providers', () => {
-  for (const raw of [NATIVELY_TRIAL, NATIVELY_STREAM_TRIAL]) {
+  for (const raw of [MOCOCUE_TRIAL, MOCOCUE_STREAM_TRIAL]) {
     assert.deepEqual(chatFailureFromError(raw), { code: 'TRIAL_ENDED' });
     const v = view(raw);
     assert.equal(v.tone, 'failed');
@@ -93,7 +93,7 @@ test("a provider's failure names the provider and the cause, with its own words 
 });
 
 test('our own relay is named MocoCue AI whatever model is selected', () => {
-  const failure = chatFailureFromError('MocoCue AI API HTTP 401 requestId=nat_1 serverRequestId=n/a endpoint=https://api.natively.software/v1/chat: invalid_api_key', { provider: 'Google' });
+  const failure = chatFailureFromError('MocoCue AI API HTTP 401 requestId=nat_1 serverRequestId=n/a endpoint=https://api.mococue-ai.vercel.app/v1/chat: invalid_api_key', { provider: 'Google' });
   assert.equal(failure.provider, 'MocoCue AI');
   assert.equal(failure.code, 'AUTH_FAILED');
 });
@@ -137,7 +137,7 @@ test('with nothing to go on, one plain sentence and never an empty line', () => 
 
 test('the text kept for Copy and later context is one sentence, with no provider words in it', () => {
   assert.equal(directAssistFailureText(chatFailureFromError(GEMINI_QUOTA, { provider: 'Google' })), 'Google is out of credits.');
-  assert.equal(directAssistFailureText(chatFailureFromError(NATIVELY_TRIAL)), 'Your free trial has ended.');
+  assert.equal(directAssistFailureText(chatFailureFromError(MOCOCUE_TRIAL)), 'Your free trial has ended.');
 });
 
 test('scrubbing keeps a readable sentence whole and caps a long one', () => {
@@ -156,7 +156,7 @@ test('the two "still working" hints are published sentences, so they are transla
 });
 
 test("MocoCue AI's own plan running out is said as that, with no AI Providers button", () => {
-  const api = (code) => `MocoCue AI API HTTP 402 requestId=nat_1 serverRequestId=n/a endpoint=https://api.natively.software/v1/chat: ${code}`;
+  const api = (code) => `MocoCue AI API HTTP 402 requestId=nat_1 serverRequestId=n/a endpoint=https://api.mococue-ai.vercel.app/v1/chat: ${code}`;
   for (const code of ['quota_exceeded', 'ai_quota_exceeded', 'plan_limit', 'limit_exceeded', 'lifetime_exceeded']) {
     assert.deepEqual(chatFailureFromError(api(code)), { code: 'PLAN_LIMIT' }, code);
     const v = view(api(code));
