@@ -1,0 +1,38 @@
+{
+"guide": [
+"Here's how to use MocoCue AI, from install to your first meeting notes.",
+"First, download it for Windows or Mac from the MocoCue site, and run the installer.",
+"If Windows shows a warning, choose More info, then Run anyway. The installer isn't signed yet.",
+"Now open Settings, then Audio. Pick a speech provider. It turns voices into text.",
+"Paste its key, save, and test the connection. Local Models need no key at all.",
+"Next, open AI Providers. Add your key, and choose the model that answers.",
+"In Assistant, pick the mode that fits. An interview, a lecture, or a team meeting.",
+"Ready? Press Start MocoCue AI.",
+"Tell people you are transcribing. In many places, the law requires it.",
+"The overlay follows the conversation. Press What to answer, and it suggests a reply.",
+"Missed something? Press Recap. Or type your own question.",
+"To ask about your screen, press Control, Shift, Enter.",
+"When you're done, press the square to end the meeting.",
+"Open it from the home page. You get a summary, action items, and the full transcript.",
+"From there, draft the follow-up email, or search any past meeting.",
+"AI can be wrong, so check what matters. That's it. You're ready to go.",
+"This is the overlay. Clarify gives you a clarifying question, Follow Up Question keeps the talk going, and Speak lets you ask out loud.",
+"Below, change the AI model, open quick settings, or let clicks pass through. Control, Shift, H captures just part of your screen.",
+"On the home page, this switch says Detectable. That's normal: if you share your screen, people can see MocoCue.",
+"Switch it on, and it says Undetectable. MocoCue asks your computer to leave its windows out of screen shares.",
+"It isn't a promise, so try a test share first. And it doesn't change the rules. Many exams and interviews don't allow outside help."
+],
+"ad": [
+"You can listen, or you can take notes. Doing both is hard.",
+"MocoCue AI takes the notes, so you can pay attention.",
+"Students. Lost in a lecture? Ask, and get it in simple words.",
+"Then review the whole class from one page.",
+"Looking for a job? Practice interviews, with answers built from your own résumé.",
+"At work, it catches the decisions, the tasks, and who owns them.",
+"Then it drafts the follow-up email.",
+"No bot joins your call. And your notes are saved on your computer.",
+"MocoCue AI. Free for personal use, on Windows and Mac.",
+"It's one small overlay. Ask anything, catch up, or capture part of your screen.",
+"Sharing your screen? One switch asks your computer to leave MocoCue out of it."
+]
+}

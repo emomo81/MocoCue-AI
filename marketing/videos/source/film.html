@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=EB+Garamond:ital,wght@1,500&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@600&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}html,body{background:#f7f5ff;overflow:hidden;font-family:Inter,sans-serif;color:#2e2a38}
+#stage{position:absolute;left:0;top:0;overflow:hidden;background:#f7f5ff}
+.blob{position:absolute;border-radius:50%}
+.scene{position:absolute;inset:0;visibility:hidden}
+.abs{position:absolute}
+.disp{font-family:"Inter Tight",sans-serif;font-weight:600;letter-spacing:-.035em;color:#2e2a38;line-height:1.04}
+.it{font-family:"EB Garamond",serif;font-style:italic;font-weight:500;letter-spacing:-.02em;color:#8b6fe8}
+.lead{font-size:30px;line-height:1.45;color:#5a5266;font-weight:500}
+#sub{position:absolute;left:0;right:0;text-align:center;font-weight:600;color:#2e2a38;text-wrap:balance;line-height:1.25}
+.h #sub{bottom:38px;font-size:36px;padding:0 60px}.v #sub{top:1500px;font-size:46px;padding:0 90px}
+#prog{position:absolute;left:0;bottom:0;height:8px;background:#8b6fe8}
+.win{position:absolute;overflow:hidden;border-radius:22px;background:#e9e9ef;box-shadow:0 50px 90px -40px rgba(76,46,122,.5),0 10px 30px -14px rgba(76,46,122,.3),0 0 0 1px rgba(76,46,122,.14)}
+.win .in{position:absolute;left:0;top:0;width:1200px;height:800px;transform-origin:0 0}
+.win img{position:absolute;inset:0;width:1200px;height:800px}
+.ring{position:absolute;border:3px solid #7650d9;border-radius:12px;box-shadow:0 0 0 6px rgba(139,111,232,.22)}
+.cursor{position:absolute;left:0;top:0;width:44px;height:44px;z-index:30}
+.rip{position:absolute;border-radius:50%;border:5px solid #7650d9;z-index:29}
+.chip{display:inline-flex;align-items:center;gap:14px;border-radius:99px;font-weight:600;background:#fff;color:#3f2593;box-shadow:0 0 0 1px rgba(139,107,224,.2),0 14px 30px -18px rgba(76,46,122,.5)}
+.pill{position:absolute;white-space:nowrap;border-radius:99px;background:#3f2593;color:#fff;font-weight:600;font-size:26px;padding:14px 28px;box-shadow:0 18px 34px -14px rgba(63,37,147,.7)}
+/* overlay, after the app's own light overlay */
+.ov{position:absolute;width:660px;transform-origin:0 0;text-align:left}
+.ov-top{display:flex;gap:5px;justify-content:center;margin-bottom:9px;align-items:center}
+.ov-top>span{height:32px;border-radius:99px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px -10px rgba(60,40,110,.55),0 0 0 1px rgba(58,44,82,.1);font-size:12px;font-weight:600;color:#54496b}
+.ov-sq i{width:12px;height:12px;border-radius:3px;background:#3b3157;display:block}
+.ov-sh{border-radius:24px;background:rgba(250,248,255,.97);box-shadow:0 30px 60px -24px rgba(76,46,122,.6),0 0 0 1px rgba(58,44,82,.12);padding:18px 18px 16px}
+.ov-tr{font-size:14px;text-align:center;color:#7a6f90;min-height:20px}.ov-tr b{color:#2e2a38;font-weight:600}
+.ov-body{height:172px;padding:14px 8px 0;overflow:hidden}
+.ov-lab{font-size:13px;font-weight:600;color:#0f9f6e;margin-bottom:6px}
+.ov-ans{font-size:19px;line-height:1.5;color:#2e2a38;white-space:pre-wrap}
+.ov-acts{display:flex;gap:6px;justify-content:space-between;margin-top:8px}
+.ov-b{flex:auto;text-align:center;font-size:12px;font-weight:600;padding:8px 10px;border-radius:99px;background:#ece6fb;box-shadow:inset 0 0 0 1px #fff,0 0 0 1px rgba(139,107,224,.14);white-space:nowrap}
+.ov-in{margin-top:10px;border-radius:13px;background:#f0ecf8;box-shadow:inset 0 0 0 1px rgba(58,44,82,.1);padding:11px 14px;font-size:14px;color:#8a7f9e;height:40px;white-space:nowrap;overflow:hidden}
+.ad .ov-ans{font-size:24px;line-height:1.42}.ad .ov-lab{font-size:18px}.ad .ov-body{height:236px}.ad .ov-tr{font-size:20px;height:28px}.ad .ov-b{font-size:18px;padding:11px 12px}.ad .ov-in{font-size:20px;height:50px;padding:12px 16px}
+.ad .notes{width:720px;padding:36px 42px}.ad .n-tabs{margin-bottom:4px}.ad .n-t{margin:4px 0 14px}.ad .n-h{margin:18px 0 8px}
+/* call */
+.call{position:absolute;border-radius:22px;background:#25203a;overflow:hidden;box-shadow:0 50px 90px -40px rgba(76,46,122,.6)}
+.tile{position:absolute;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff}
+/* notes */
+.notes{position:absolute;width:900px;background:#fff;border-radius:28px;padding:46px 52px;box-shadow:0 50px 90px -40px rgba(76,46,122,.5),0 0 0 1px rgba(76,46,122,.1);transform-origin:0 0;text-align:left;overflow:hidden}
+.n-date{font-size:20px;color:#8a7f9e;font-weight:500}.n-t{font-family:"Inter Tight";font-weight:700;font-size:46px;letter-spacing:-.03em;margin:6px 0 20px}
+.n-tabs{display:inline-flex;background:#eeeaf6;border-radius:14px;padding:5px;margin-bottom:14px}.n-tabs span{font-size:20px;font-weight:600;padding:9px 20px;border-radius:10px;color:#7a6f90}.n-tabs .on{background:#fff;color:#2e2a38;box-shadow:0 2px 6px rgba(60,40,110,.14)}
+.n-h{font-size:25px;font-weight:700;margin:22px 0 10px}.n-p{font-size:24px;line-height:1.45;color:#4a4154}
+.n-li{display:flex;gap:16px;font-size:24px;line-height:1.4;color:#4a4154;margin:10px 0}.n-li:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#8b6fe8;margin-top:13px}
+.n-li b{color:#2e2a38}.own{display:inline-block;background:#ece6fb;color:#3f2593;border-radius:99px;font-size:19px;font-weight:600;padding:3px 14px;margin-left:8px}
+.key{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:20px;background:#fff;font-weight:600;color:#2e2a38}
+.paper{position:absolute;background:#fffdf3;border-radius:10px;font-family:Caveat;font-weight:600;color:#3a4a78;box-shadow:0 40px 80px -40px rgba(76,46,122,.5),0 0 0 1px rgba(90,80,40,.14);background-image:repeating-linear-gradient(transparent 0 73px,#d9dff0 73px 75px)}
+#fade{position:absolute;inset:0;background:#000;opacity:0;z-index:99}
+</style></head><body><div id="stage"><div id="bg"></div><div id="scenes"></div><div id="sub"></div><div id="prog"></div><div id="fade"></div></div>
+<script type="module" src="/js/main.js"></script></body></html>
