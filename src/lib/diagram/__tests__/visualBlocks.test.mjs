@@ -80,12 +80,12 @@ describe('the streaming gates', () => {
 
   test('a fence line that is turning into a visual tag stays hidden; any other shows at once', () => {
     const tail = (text) => parseFencedBlocks(text, { final: false }).tail;
-    for (const partial of ['```n', '```nat', '```mococue', '```mococue-', '```mococue-c', '```mococue-d', '```m', '```merm']) {
+    for (const partial of ['```mococue', '```mococue-', '```mococue-c', '```mococue-d', '```m', '```merm']) {
       assert.equal(isMermaidOpeningTail(tail(`Lead.\n\n${partial}`)), true, partial);
       assert.equal(mayHoldMermaidFence(`Lead.\n\n${partial}`, true), true, partial);
     }
-    for (const partial of ['```p', '```json', '```native', '```mococue-x', '```nix']) {
-      assert.equal(isMermaidOpeningTail(tail(`Lead.\n\n${partial}`)), partial === '```native' ? true : false, partial);
+    for (const partial of ['```n', '```nat', '```native', '```p', '```json', '```mococue-x', '```nix']) {
+      assert.equal(isMermaidOpeningTail(tail(`Lead.\n\n${partial}`)), false, partial);
     }
     assert.equal(mayHoldMermaidFence('Lead.\n\n```py', true), false);
     assert.equal(mayHoldMermaidFence('Lead.\n\n```nat', false), false, 'only while streaming');

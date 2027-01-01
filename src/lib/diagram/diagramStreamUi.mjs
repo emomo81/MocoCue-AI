@@ -52,7 +52,7 @@ export function hasOpeningMermaidFence(text) {
 }
 
 // A fence line at the very end of a streaming text that could still be turning
-// into a visual tag ("```m", "```merm", "```nativ").
+// into a visual tag ("```m", "```merm", "```mococue-d").
 const MERMAID_TAIL_RE = new RegExp(String.raw`(?:^|\n)${FENCE_LEAD}([a-z-]+)$`, 'i');
 
 /**
