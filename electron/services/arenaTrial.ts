@@ -41,3 +41,24 @@ export function arenaTrialProvider(): ArenaTrialProvider {
     responsePath: 'choices[0].message.content',
   };
 }
+
+/** Answers a fresh install may ask on the shared credit before it runs out. */
+export const ARENA_TRIAL_ANSWER_LIMIT = 50;
+export const ARENA_TRIAL_WHATSAPP = '+250 792 951 752';
+export const ARENA_TRIAL_WHATSAPP_URL = 'https://wa.me/250792951752';
+
+/** Shown as the answer once the 50 free answers are used up. */
+export const ARENA_TRIAL_USED_UP_MESSAGE =
+  `Your free testing credit is used up (${ARENA_TRIAL_ANSWER_LIMIT} answers on this computer).\n\n` +
+  `For longer use, WhatsApp ${ARENA_TRIAL_WHATSAPP} — ${ARENA_TRIAL_WHATSAPP_URL}\n\n` +
+  `Or add your own API key in Settings › AI Providers.`;
+
+/** True for the seeded trial provider (and only it). */
+export function isArenaTrialProvider(p: { id?: string } | null | undefined): boolean {
+  return !!p && p.id === ARENA_TRIAL_PROVIDER_ID;
+}
+
+/** Whether another answer may be asked, given how many this install already spent. */
+export function arenaTrialAllows(used: number | null | undefined): boolean {
+  return (typeof used === 'number' && Number.isFinite(used) ? used : 0) < ARENA_TRIAL_ANSWER_LIMIT;
+}

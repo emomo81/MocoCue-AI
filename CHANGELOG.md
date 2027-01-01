@@ -7,7 +7,7 @@ The 3.3.x name is gone: the app, the extension, the license and the legal pages 
 ### Changed
 
 * **Old brand removed everywhere** — UI copy, comments, docs, release notes, license name and website pages; the Companion folder, icon set, installer, database file, environment variables and settings keys were renamed.
-* **Free testing credit for new installs** — an empty profile is seeded with a pre-configured Arena provider (OpenAI-compatible) sharing a small test credit, set as the Active Model; existing installs are untouched. Longer use: WhatsApp +250 792 951 752.
+* **Free testing credit for new installs** — an empty profile is seeded with a pre-configured Arena provider (OpenAI-compatible, the Active Model), capped at **50 answers per install**; the 51st answer is a message pointing to WhatsApp +250 792 951 752 and Settings › AI Providers for your own key. Existing installs are untouched.
 * **Legal pages on the site** — Terms & Conditions and Refund Policy are published at `/termsandconditions/` and `/refundpolicy/`; the site footer and Terms of use link to them.
 
 ### Fixed

@@ -1,3 +1,4 @@
+import { isArenaTrialProvider, arenaTrialAllows, ARENA_TRIAL_USED_UP_MESSAGE } from './services/arenaTrial'
 import { mocoCueApiBase } from './services/mocoCueApiBase'
 import { mocoCueIdentityHeaders } from './services/mocoCueIdentity'
 import { noteNoticesVersion } from './services/notices/noticeHooks'
@@ -9883,6 +9884,10 @@ let isMultimodal = !!(imagePaths?.length);
   ): Promise<string> {
     this.assertOutboundScopes('custom_provider', combinedMessage, imagePath ? [imagePath] : undefined);
 
+    // Shared Arena trial: same fifty-answer budget as the streaming path.
+    if (this.arenaTrialUsedUp(this.customProvider)) return ARENA_TRIAL_USED_UP_MESSAGE;
+    if (isArenaTrialProvider(this.customProvider)) this.noteArenaTrialAnswer();
+
     // 1. Parse cURL to JSON object
     const requestConfig = curl2Json(curlCommand);
 
@@ -15680,6 +15685,31 @@ let isMultimodal = !!(imagePaths?.length);
     if (answer !== undefined) yield JSON.stringify(answer);
   }
 
+  // --- ARENA TRIAL ACCOUNTING ---
+  // A fresh install starts on a shared Arena credit (services/arenaTrial). The
+  // count lives in settings.json so it survives restarts and knows no user —
+  // one install, fifty answers, then the message says how to get more. Never
+  // throws: if settings cannot be read the trial simply counts as unused.
+  private arenaTrialAnswersUsed(): number {
+    try {
+      const { SettingsManager } = require('./services/SettingsManager');
+      const used = SettingsManager.getInstance().get('arenaTrialAnswersUsed');
+      return typeof used === 'number' && Number.isFinite(used) ? used : 0;
+    } catch { return 0; }
+  }
+
+  private noteArenaTrialAnswer(): void {
+    try {
+      const { SettingsManager } = require('./services/SettingsManager');
+      SettingsManager.getInstance().set('arenaTrialAnswersUsed', this.arenaTrialAnswersUsed() + 1);
+    } catch { /* best effort */ }
+  }
+
+  /** True when this provider is the shared trial and every answer is spent. */
+  private arenaTrialUsedUp(p: { id?: string } | null | undefined): boolean {
+    return isArenaTrialProvider(p) && !arenaTrialAllows(this.arenaTrialAnswersUsed());
+  }
+
   // --- CUSTOM PROVIDER STREAMING ---
   private async * streamWithCustom(message: string, context?: string, imagePaths?: string[], systemPrompt: string = UNIVERSAL_SYSTEM_PROMPT, abortSignal?: AbortSignal, providerOverride?: CustomProvider, strictErrors = false, bypassCloudDataScopes = false): AsyncGenerator<string, void, unknown> {
     // Direct Assist passes an immutable provider snapshot. Legacy callers omit
@@ -15705,6 +15735,14 @@ let isMultimodal = !!(imagePaths?.length);
     } else {
       this.assertOutboundScopes('custom_provider', message, imagePaths);
     }
+
+    // Shared Arena trial: one install, fifty answers. The 51st answer is the
+    // WhatsApp message and the request is never sent.
+    if (this.arenaTrialUsedUp(selectedCustomProvider)) {
+      yield ARENA_TRIAL_USED_UP_MESSAGE;
+      return;
+    }
+    if (isArenaTrialProvider(selectedCustomProvider)) this.noteArenaTrialAnswer();
 
     const curlCommand = selectedCustomProvider.curlCommand;
     const requestConfig = curl2Json(curlCommand);

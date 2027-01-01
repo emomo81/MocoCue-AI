@@ -13,7 +13,7 @@ What changed in MocoCue AI, newest first.
 ### Added
 
 - [Terms & Conditions](./termsandconditions.md) and [Refund Policy](./refundpolicy.md) pages on the site.
-- A free testing credit on Arena for new installs, so the first answer works before you add a key. For longer use, [message the maintainer on WhatsApp](https://wa.me/250792951752).
+- **50 free answers** on a shared Arena testing credit for new installs, so the first answer works before you add a key. After that the app says so and links to WhatsApp: [message the maintainer](https://wa.me/250792951752).
 
 ### Kept on upgrade
 

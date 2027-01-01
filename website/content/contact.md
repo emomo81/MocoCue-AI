@@ -20,4 +20,4 @@ MocoCue AI doesn't sell plans and can't see your purchase. The [Terms of use](./
 
 ## Free testing credit
 
-New installs can try answers straight away on a shared Arena API testing credit — no key to enter. The credit is small and meant for a first look; for longer use, message the maintainer on WhatsApp: [+250 792 951 752](https://wa.me/250792951752).
+New installs can try answers straight away on a shared Arena API testing credit — **50 free answers per computer**, no key to enter. When they are used up, message the maintainer on WhatsApp for longer use: [+250 792 951 752](https://wa.me/250792951752).
