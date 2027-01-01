@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.4.1] - 2027-01-01
+
+### Changed
+
+* **New demo video** — "Watch a 2-minute demo" on the Welcome screen, the demo card and Settings › Setup & Help open the new guide on the website's demo page instead of the 9-minute YouTube film. The first-run guide's practice meeting still plays that film.
+
 ## [3.4.0] - 2026-12-31
 
 The 3.3.x name is gone: the app, the extension, the license and the legal pages say MocoCue AI only, and every file, stored key and identifier was renamed with it.

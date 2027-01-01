@@ -1,6 +1,6 @@
 {
   "name": "mococue-ai-desktop",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "main": "dist-electron/electron/main.js",
   "engines": {
     "node": ">=22.13.0"
