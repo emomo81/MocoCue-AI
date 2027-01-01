@@ -2,6 +2,18 @@
 
 What changed in MocoCue AI, newest first.
 
+## Version 3.4.1
+
+1 January 2027. If you have 3.4.0, [download the new installer](https://mococue-ai.vercel.app/download/?os=windows). The app doesn't update itself.
+
+### Changed
+
+- **Watch a 2-minute demo** and the other Watch links in the app open the new [guide video](https://mococue-ai.vercel.app/demo/).
+
+### Kept on upgrade
+
+- Your meetings, settings and saved API keys carry over from 3.4.0.
+
 ## Version 3.4.0
 
 31 December 2026. If you have 3.3.3, [download the new installer](https://mococue-ai.vercel.app/download/?os=windows). The app doesn't update itself.
