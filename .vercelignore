@@ -10,7 +10,7 @@ native-module
 models
 benchmarks
 benchmark
-docs
+/docs
 tests
 test-fixtures
 experiments
