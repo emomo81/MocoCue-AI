@@ -1,0 +1,20 @@
+# Vercel builds only the website (project rootDirectory = website). Everything
+# else in the app repo is uploaded for nothing — the big folders are skipped.
+release
+dist
+dist-electron
+node_modules
+website/node_modules
+website/dist
+native-module
+models
+benchmarks
+benchmark
+docs
+tests
+test-fixtures
+experiments
+intelligence-eval-results
+logs
+.agent
+premium

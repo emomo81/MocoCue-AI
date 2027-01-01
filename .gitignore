@@ -741,3 +741,5 @@ resources/models/auto-answer-decider/*.onnx
 
 # HackerAI terminal logs: local paths and account details, never in the repo
 /.hackerai/
+
+.vercel
