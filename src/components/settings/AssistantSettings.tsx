@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, FileText, Loader2, MessageSquare, Pencil, Plus, Trash2, UserRound, Zap } from 'lucide-react';
 import { useT } from '../../i18n';
 import { AccountSection } from './AccountSection';
+import { useConfirmDialog } from '../ui/ConfirmDialog';
 import type { AssistantReply, AssistantView } from '../../types/electron';
 import {
   SETTINGS_BTN, SETTINGS_CARD, SETTINGS_FIELD_LABEL, SETTINGS_INPUT, SettingsRow, SettingsSectionHeading, SettingsSwitch,
@@ -54,6 +55,7 @@ const DocumentField: React.FC<{
 
 export const AssistantSettings: React.FC = () => {
   const t = useT();
+  const { confirm: askConfirm, dialog: confirmDialog } = useConfirmDialog();
   const [view, setView] = useState<AssistantView | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -156,8 +158,8 @@ export const AssistantSettings: React.FC = () => {
                     ><Pencil size={13} /></button>
                     <button
                       type="button" className={SETTINGS_BTN} disabled={busy} aria-label={`${t('Delete')} ${m.name}`}
-                      onClick={() => {
-                        if (!window.confirm(`${t('Delete')} "${m.name}"?`)) return;
+                      onClick={async () => {
+                        if (!(await askConfirm({ title: `${t('Delete')} "${m.name}"?`, confirmLabel: t('Delete'), destructive: true }))) return;
                         if (draft?.id === m.id) setDraft(null);
                         void run(api?.assistantDeleteMode?.(m.id as string), 'Mode deleted.');
                       }}
@@ -229,6 +231,7 @@ export const AssistantSettings: React.FC = () => {
           </div>
         </div>
       </section>
+      {confirmDialog}
     </div>
   );
 };
