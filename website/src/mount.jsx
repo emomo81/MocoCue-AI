@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { Analytics } from '@vercel/analytics/react';
 import '@fontsource/geist/400.css';
 import '@fontsource/geist/500.css';
 import '@fontsource/geist/600.css';
@@ -17,5 +18,10 @@ import './styles/base.css';
 import './styles/components.css';
 
 export function mount(Page) {
-  createRoot(document.getElementById('root')).render(<Page />);
+  createRoot(document.getElementById('root')).render(
+    <>
+      <Page />
+      <Analytics />
+    </>
+  );
 }
