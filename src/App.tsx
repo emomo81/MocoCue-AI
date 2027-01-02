@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react" // forcing refresh
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ToastProvider, ToastViewport } from "./components/ui/toast"
+import { Analytics } from "@vercel/analytics/react"
 import HindsightStatusBanner from "./components/HindsightStatusBanner"
 import SettingsPopup from "./components/SettingsPopup" // Keeping for legacy/specific window support if needed
 import Launcher, { type LauncherRequest } from "./components/Launcher"
@@ -1710,6 +1711,7 @@ const App: React.FC = () => {
 
       </div>
     </div>
+    <Analytics />
     </ErrorBoundary>
   )
 }
